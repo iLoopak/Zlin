@@ -220,7 +220,10 @@ public partial class District {
         }
         Expect(Level==2,"Pozornost reaches level 2");
         Expect(patrol!=null,"patrol joined the J. A. Bati traffic");
-        foreach(var c in DriveTo(new V(147,77.5f),5,1.5f))yield return c;
+        // Stay in the eastbound lane until clear of the street furniture at (145,79).
+        // Turning out earlier traps the car across the lane, blocking the patrol itself.
+        foreach(var c in DriveTo(new V(148.5f,81.8f),5,1.2f))yield return c;
+        foreach(var c in DriveTo(new V(152.5f,77.5f),4,1.3f))yield return c;
         foreach(var c in Halt())yield return c;
         foreach(var c in Idle(3,true))yield return c;
         Snap("m40-patrol");
