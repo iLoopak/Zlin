@@ -38,9 +38,6 @@ public partial class District {
             i=Max(1,Min(~i,path.Length-1));
             return path[i-1]+(path[i]-path[i-1])*((s-distances[i-1])/(distances[i]-distances[i-1]));
         }
-        // Only the two visual aprons outside the playable area extrapolate
-        // the edge height. In particular x>668 on the north tile has no DMR.
-        public static Vector3 OnLane(V p,float lift=.1f)=>P(p,Grade(p.y>900?Min(p.x,668):p.x,p.y)+lift);
         public V Direction(float s)=>(At(s+3.4f)-At(s-3.4f)).normalized;
     }
 
@@ -82,15 +79,15 @@ public partial class District {
         var line=new HillLine(route.ToArray(),new V[]{
             new(587.4f,129),new(397,245.5f),hillStops[0],hillStops[2],hillStops[5],hillStops[6]
         });
-        // Continue just the road beyond each survey edge until the entire
-        // trolley is out of sight. These strips do not unlock any terrain.
+        // A short southern exit beyond the survey. The eastern exit already
+        // follows the larger non-playable terrain tile at Slunečná.
         var apron=new Forms();
         void Runout(int first,int last){
             V Edge(int i){
                 V a=route[Max(first,i-1)],b=route[Min(last,i+1)];
                 return Right((b-a).normalized);
             }
-            Vector3 On(int i,float side,float h)=>HillLine.OnLane(route[i]+Edge(i)*side,h);
+            Vector3 On(int i,float side,float h) =>Ground(route[i]+Edge(i)*side,h);
             for(int j=first;j<last;j++){
                 var a=On(j,2.4f,.12f);var b=On(j,-6.8f,.12f);
                 var c=On(j+1,-6.8f,.12f);var d=On(j+1,2.4f,.12f);
@@ -100,12 +97,12 @@ public partial class District {
                     apron.Rod(On(j,n,5.1f),On(j+1,n,5.1f),.028f,0x493e38,0,5);
             }
         }
-        Runout(0,3);Runout(exit,route.Count-1);
+        Runout(0,3);
         apron.Finish("Linka 9 • průjezdy za okraj",null,false,false);
         // The avenue and hill already have paired wires. Add only the
         // two missing links. Short chords follow the same draped terrain.
-        for(int i=1;i<=joint;i++){
-            if(i>shared&&i<=turn)continue;
+        for(int i=1;i<route.Count;i++){
+            if((i>shared&&i<=turn)||(i>joint&&i<=exit))continue;
             V a=route[i-1],b=route[i];
             V n=Right((b-a).normalized)*.39f;
             int count=CeilToInt(D(a,b)/3.2f);

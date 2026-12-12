@@ -107,6 +107,7 @@ public partial class District {
         SurveyTile("North");
         SurveyTile("Centre");
         SurveyTile("Slope");
+        SurveyTile("Slunecna"); // camera apron only, no minimap or movement extension
         LoadSlopeDetail();
         Random.state=state;
     }

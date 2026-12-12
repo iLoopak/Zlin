@@ -37,7 +37,7 @@ public partial class District {
             var service=lineNine.hill;
             for(float q=0;q<service.Length;q+=.4f){
                 V p=service.At(q),dir=service.Direction(q);
-                float rise=HillLine.OnLane(service.At(q+.4f)).y-HillLine.OnLane(p).y;
+                float rise=Ground(service.At(q+.4f)).y-Ground(p).y;
                 if(Mathf.Abs(rise)>.16f){
                     Debug.LogError($"SVAHY discontinuous trolley grade at {p}");Application.Quit(2);return;
                 }
@@ -64,23 +64,37 @@ public partial class District {
                 }
                 Debug.Log($"SVAHY static {(walk?"foot":path==driveUp?"up":"down")} {length:F1} m");
             }
+            if(Grade(747,989)<42|| !Solid(new(652,976),.36f)||Solid(new(638,976),1.1f)){
+                Debug.LogError("SVAHY east apron or playable edge");Application.Quit(2);return;
+            }
             if(Grade(381.5f,470)-TerrainHeight(381.5f,470)<11 || !Solid(new(363,470),.36f)
                ||!Solid(new(430,470),.36f)||Grade(638,976)-Grade(140,682)<56){
                 Debug.LogError("SVAHY bridge or ascent");Application.Quit(2);return;
             }
         }
-        if(stage<=6){
+        if(stage<=8){
             var v=new (string title,V p)[]{
                 ("01-most",new(386,421)),("02-drevnice",new(388,467)),("03-cepkov",new(341,621)),
                 ("04-pod-babou",new(88,981)),("05-okruzni",new(458,1348)),
-                ("06-segment",new(493,1045)),("07-plan",new(500,1322))};
-            foot=focus=v[stage].p;atlasOpen=stage==6;Draw(2);Checkpoint(v[stage].title);return;
+                ("06-segment",new(493,1045)),("06b-ke-slunecne",new(493,1045)),
+                ("06c-segment-vychod",new(493,1045)),("07-plan",new(500,1322))};
+            // Preserve the original comparison view, then orbit from exactly
+            // that position to the stop and east with the normal follow rig.
+            if(stage==6)Orbit(102,0,false);
+            if(stage==7)Orbit(-25,0,false);
+            if(stage==8)Orbit(0,0,true);
+            foot=focus=v[stage].p;atlasOpen=stage==8;Draw(2);Checkpoint(v[stage].title);return;
         }
-        if(stage==7){
+        if(stage==9){
             atlasOpen=false;foot=focus=deckWalk[0];slopeStep=1;slopeStart=clock;stage++;return;
         }
-        if(stage==9||stage==11){
-            V[] route=stage==9?driveUp:driveDown;
+        if(stage==13){
+            // Same car pose and speed as 09-slunecna; no simulation ticks.
+            Orbit(85,0,false);Draw(2);Checkpoint("09b-slunecna-vychod");return;
+        }
+        if(stage==11||stage==14){
+            if(stage==14)Orbit(0,0,true);
+            V[] route=stage==11?driveUp:driveDown;
             if(!driving){
                 car=focus=route[0];yaw=Angle(route[1]-car);foot=car+Right(F(yaw))*1.72f;
                 Sim(new Controls{use=true});
@@ -96,7 +110,7 @@ public partial class District {
                 Application.Quit(2);return;
             }
             if(lineNine.dwell>0&&lineNine.doors==1)servedStops|=1<<lineNine.served;
-            if(stage==8){
+            if(stage==10){
                 V aim=deckWalk[slopeStep];
                 if(D(foot,aim)<.3f && ++slopeStep==deckWalk.Length){
                     Debug.Log($"SVAHY walked bridge in {clock-slopeStart:F1} s");
@@ -104,13 +118,13 @@ public partial class District {
                 }
                 Sim(new Controls{axes=deckWalk[slopeStep]-foot});
             }else{
-                V[] route=stage==10?driveUp:driveDown;
+                V[] route=stage==12?driveUp:driveDown;
                 while(slopeStep<route.Length-1 && D(car,route[slopeStep])<5.1f)slopeStep++;
                 float remaining=D(car,route[slopeStep]);
                 if(slopeStep==route.Length-1 && remaining<2){
                     Debug.Log($"SVAHY driven to {car} in {clock-slopeStart:F1} s, contacts={collisions}");
                     if(collisions!=0){Debug.LogError("SVAHY impact");Application.Quit(2);return;}
-                    if(stage==10){Checkpoint("09-slunecna");return;}
+                    if(stage==12){Checkpoint("09-slunecna");return;}
                     if(servedStops!=63){
                         Debug.LogError($"SVAHY missing line 9 stops: {servedStops}");Application.Quit(2);return;
                     }
