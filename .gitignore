@@ -24,3 +24,5 @@ __pycache__/
 !/Checks/survey-route/09-cafe.png
 District/Assets/TutorialInfo*
 District/Assets/Readme.asset*
+
+!/Checks/Visuals/

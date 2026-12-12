@@ -5,6 +5,7 @@ using V=UnityEngine.Vector2;
 public partial class District {
     Renderer roofMesh;
     bool openRoof;
+    bool matched;
     float bearing,interior,vehicle;
     V lead;
     readonly System.Collections.Generic.List<Bounds> blocks=new();
@@ -34,7 +35,34 @@ public partial class District {
         }
         return lift;
     }
+    readonly System.Collections.Generic.List<Vector3> trees=new();
+    float TreeClearance(V origin,float angle,float elevation){
+        V d=-F(angle);
+        float weight=0;
+        foreach(var tree in trees){
+            V offset=new V(tree.x,tree.z)-origin;
+            float depth=V.Dot(offset,d);
+            if(depth<=0||depth>17)continue;
+            float radius=tree.y*2.7f;
+            float cross=Abs(V.Dot(offset,Right(d)));
+            float top=tree.y*6.8f-depth*Tan(elevation*Deg2Rad);
+            weight=Max(weight,Ramp(radius+1,.32f*radius,cross)*Ramp(-2,1.3f,top)*Ramp(0,1.8f,depth));
+        }
+        return weight;
+    }
+    readonly System.Collections.Generic.List<(V center,V tangent,V half,Renderer sheet)> canopyList=new();
+    void TransitRoof(float dt){
+        foreach(var c in canopyList){
+            V offset=Target-c.center;
+            V local=new(Abs(V.Dot(offset,c.tangent)),Abs(V.Dot(offset,Right(c.tangent))));
+            float gap=Max(local.x-c.half.x,local.y-c.half.y);
+            var m=c.sheet.sharedMaterial;
+            float fade=MoveTowards(m.GetFloat("_Opacity"),Ramp(.05f,2.4f,gap),dt*4.6f);
+            m.SetFloat("_Opacity",fade);c.sheet.enabled=fade>.003f;
+        }
+    }
     void Follow(float dt){
+        TransitRoof(dt);
         orbit=Lerp(orbit,desiredOrbit,1-Exp(-dt*17));
         float blend=1-Exp(-dt*4.6f);
         float doorway=D(Target,new V(-7.7f,39.85f));
@@ -51,20 +79,25 @@ public partial class District {
         lead=V.Lerp(lead,motion*(driving?.91f:.34f),1-Exp(-dt*4.9f));
         V rest=V.Lerp(Relative(new V(-.76f,2.62f)),new V(-1.3f,.7f),interior);
         focus=V.Lerp(focus,Target+lead+rest*(1-vehicle),1-Exp(-dt*7.8f));
-        float z=Lerp(38.1f,22.4f,interior);
-        zoom=Lerp(zoom,Lerp(z,44+Abs(speed)*.98f,vehicle)*magnification,blend);
+        float z=matched?Lerp(38.1f,22.4f,interior):Lerp(25.9f,20.8f,interior);
+        zoom=Lerp(zoom,Lerp(z,(matched?44:36)+Abs(speed)*.98f,vehicle)*magnification,blend);
         float view=orbit+Lerp(13,5,Max(interior,vehicle));
         bool arch=Abs(Target.x-204.5f)<3&&Target.y>57&&Target.y<79;
         Shader.SetGlobalFloat("_Under",below?1:0);
         Shader.SetGlobalFloat("_Arch",arch?1:0);
         float needed=Max(Clearance(Target,view),Clearance(Target+.29f*motion,view));
+        float streetTilt=Lerp(25,44,Ramp(.63f,1.35f,magnification));
+        if(!matched){
+            float tree=TreeClearance(Target,view,Lerp(streetTilt,54,vehicle));
+            needed=Max(needed,.68f*tree);
+        }
         if(below||arch)needed=1;
         overhead=Lerp(overhead,needed,1-Exp(-dt*(needed>overhead?8:4)));
-        float baseTilt=Lerp(Lerp(49,68,interior),61,vehicle);
+        float baseTilt=Lerp(Lerp(matched?49:streetTilt,68,interior),matched?61:54,vehicle);
         tilt=Lerp(baseTilt,88,overhead);
         bearing=view;
         cam.transform.rotation=Quaternion.Euler(tilt,bearing,0);
-        float boom=zoom+overhead*55;
+        float boom=zoom+overhead*(matched?55:64);
         Shader.SetGlobalFloat("_Lift",boom-zoom);
         cam.fieldOfView=2*Atan(Tan(19*Deg2Rad)*zoom/boom)*Rad2Deg;
         cam.transform.position=P(focus,.4f+(below?LowLevel(Target.x,Target.y):Grade(focus.x,focus.y)))-cam.transform.forward*boom;

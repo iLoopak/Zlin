@@ -8,6 +8,8 @@ public partial class District {
     static readonly int[] wool={0x8c4333,0x354858,0x42716d,0x633f57,0xbe956d,0x52654d,0x763344,0x576a7a};
     Figure Pedestrian(int id){
         Look cut=(Look)(1+(id-1)%4);
+        if(id%7==0)cut=Look.Jersey;
+        else if(id%11==0)cut=Look.Guest;
         float variation=Sin(id*1.713f);
         float height=cut switch {Look.Trench=>1.73f,Look.Hiker=>1.861f,Look.Cap=>1.76f,_=>1.654f};
         float width=cut switch {Look.Trench=>.91f,Look.Hiker=>1.03f,Look.Cap=>1.178f,_=>.974f};
@@ -17,6 +19,15 @@ public partial class District {
     // Outerwear is built into the torso mesh. Independent accessories only where a joint needs them.
     void Layers(Forms b,Figure f,int color){
         int scarf=f.seed>30?0xe9a672:0xd9bf90;
+        if(f.style==Look.Courier||f.style==Look.Jersey){
+            int hide=f.style==Look.Courier?0x483a29:0x5c3122;
+            b.Rod(new(-.154f,.527f,-.117f),new(.176f,.063f,-.163f),.024f,hide);
+            b.Rod(new(-.154f,.542f,-.093f),new(-.154f,.54f,.112f),.032f,hide);
+            b.Rod(new(-.15f,.526f,.105f),new(.169f,.087f,.137f),.021f,hide);
+            b.Loft(hide,Leather,(.021f,.152f,-.232f,-.119f,.043f),(.071f,.18f,-.256f,-.104f,.048f),(.256f,.171f,-.245f,-.11f,.066f));
+            b.Box(0,.211f,-.248f,.32f,.106f,.023f,0x906444,Leather);
+            b.Box(0,.174f,-.268f,.048f,.041f,.016f,0xe6b057,Metal);
+        }
         if(f.style==Look.Trench){
             b.Loft(color,Cloth,(-.302f,.229f,-.205f,.236f,.118f),(-.272f,.226f,-.199f,.217f,.111f),
                 (-.046f,.187f,-.146f,.136f,.095f),(.139f,.158f,-.126f,.13f,.106f));

@@ -2,9 +2,13 @@
 
 Hratelný výřez Zlína od Atlasu a budovy 21 přes Desátou k náměstí Práce, Tržnici a Obchodnímu domu. Unity 6000.3.29f1, URP 17.3.0, macOS Apple Silicon.
 
-[Galerie po stažení](Checks/Extension/index.html) · [Porovnání s ortofotem](Checks/Extension/comparison.jpg) · [Přechod bývalého okraje, 6 s](Checks/Extension/crossing.mp4) · [Zdroje, přesnost a opakování testů](Data/Survey/Prace.md)
+[Pouliční osvětlení](Checks/Visuals/index.html#lampy) · [Porovnání sedmi míst](Checks/Visuals/index.html) · [Jízda a kavárna](Checks/Visuals/jizda.mp4) · [Měření a omezení](Checks/Visuals/README.md)
 
-![Obchodní dům v Unity](Checks/Extension/store.png)
+![Pohled od kavárny](Checks/Visuals/lamps/Svit.png)
+
+Pouliční osvětlení se zapíná podle výšky slunce. Ve hře je 55 nižších lamp pro chodce a 72 silničních svítidel, z toho 11 na trolejových stožárech. Čtrnáct pozic pochází z místního výřezu OSM. Ostatní polohy a typy svítidel jsou výtvarné odhady. [Modely a umístění](District/Assets/Scripts/StreetFixtures.cs) využívají stávající světelnou mapu a materiály města. Starší záznam jízdy a profil výkonu zachycují verzi před doplněním lamp.
+
+[Starší galerie rozšíření](Checks/Extension/index.html) · [Porovnání s ortofotem](Checks/Extension/comparison.jpg) · [Přechod bývalého okraje, 6 s](Checks/Extension/crossing.mp4) · [Zdroje, přesnost a opakování testů](Data/Survey/Prace.md)
 
 **Spuštění po stažení zdrojů** — otevři složku District v Unity, načti scénu [Zlin.unity](District/Assets/Scenes/Zlin.unity) a spusť Play. Pro samostatnou aplikaci na Macu použij v editoru District → Build Mac nebo při zavřeném editoru a nainstalovaném Unity CLI spusť `./build.command`. Poté otevři [Hrat.command](Hrat.command). Hotová aplikace v `Build/Zlin-Rain.app` běží offline. Build a lokální cache se na GitHub neukládají. Aplikace je lokálně podepsaná, bez notarizace.
 
@@ -15,7 +19,9 @@ Hratelný výřez Zlína od Atlasu a budovy 21 přes Desátou k náměstí Prác
 | E nastoupit k červenému autu | E vystoupit po zastavení |
 | Esc ukončit | Esc ukončit |
 
-**Kamera** — drž pravé tlačítko a táhni myší vodorovně, případně drž šipku vlevo nebo vpravo. Kolečko mění přiblížení. R plynule vrátí původní úhel i vzdálenost. Pěší pohyb se otáčí s pohledem, řízení auta zůstává vztažené k vozu. Mapka drží původní orientaci čtvrti. H přepíná nápovědu, která se na začátku ukáže na pár sekund.
+**Kamera** — drž pravé tlačítko a táhni myší vodorovně, případně drž šipku vlevo nebo vpravo. Kolečko mění přiblížení. R plynule vrátí původní úhel i vzdálenost. Pěší pohyb se otáčí s pohledem, řízení auta zůstává vztažené k vozu. Při přiblížení se kamera sklopí blíž k ulici. Mapka drží orientaci čtvrti, zlatá šipka v pravém horním rohu ukazuje zeměpisný sever. **M** otevře městský plán, **H** přepíná nápovědu a **F9** skryje nebo ukáže celé rozhraní. Při prohlížení mapy provoz pokračuje.
+
+Hra začíná po dešti za soumraku, čas a přeháňky se mění. Rychlou zkoušku konkrétního světla umožňují parametry aplikace. Například `open -n Build/Zlin-Rain.app --args -atmoTime 23 -atmoWeather rain -atmoWet 1 -atmoPause` spustí noční déšť a zastaví posun hodin. Pro suché poledne použij `-atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause`.
 
 Od kavárny jdi doleva a dolů k červenému crossoveru. Vyjeď ze stání, zatoč vlevo do uličky mezi auty a na jejím konci doprava k třídě Tomáše Bati. Po třídě jeď doprava směrem k Atlasu. Další pravé odbočení vede zpátky na parkoviště. Bílá šipka je hráč, zlatý bod kavárna a červený bod auto. Vstup do Ranní je otevřený, projdi mezi dveřmi. Pokud není místo na vystoupení, popojeď.
 
@@ -25,7 +31,7 @@ Od kavárny projdi mezerou mezi domy na J. A. Bati. Zahni doprava k Desáté. U 
 
 Původní výřez 324 × 167 m pokračuje na východ o 134 m a v části u Březnické dalších 128 m na jih. Hranice na minimapě je okrová. [Původní porovnání u budovy 21](Checks/Survey/index.html) a [popis starší verze](Data/Survey/README.md) zůstávají pro srovnání.
 
-## Kontrola v macOS aplikaci
+## Starší kontrola rozšíření v macOS aplikaci
 
 [Záznam kontrolních bodů](Checks/Extension/results.txt) · [Jízda u Desáté](Checks/Extension/driving.png) · [Podchod](Checks/Extension/underpass.png) · [Dům kultury](Checks/Extension/culture.png)
 

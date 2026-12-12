@@ -58,17 +58,35 @@ public partial class District {
         void Shelter(float x,float z,float w,float depth,float angle){
             V along=Right(F(angle));
             var b=new Forms();
-            b.Box(x,4.02f,z,w,.21f,depth,0xaab3be,Metal,0,angle);
+            var canopy=new Forms();
+            canopy.Box(x,4.02f,z,w,.21f,depth,0xaab3be,Metal,0,angle);
             int bays=RoundToInt(w/5);
             for(int i=0;i<bays;i++){
                 V p=new V(x,z)+along*(w*((i+.5f)/bays-.5f));
+                Dab(p,6.8f,1,.72f);
                 b.Box(p.x,2,p.y,.2f,4,.21f,iron);Block(p.x,p.y,.24f,.24f);
-                b.Box(p.x,3.83f,p.y,.19f,.44f,depth,concrete,Stone,0,angle);
-                b.Box(p.x,4.158f,p.y,w/bays-.24f,.092f,depth*.7f,0x668495,Metal,0,angle);
-                b.Box(p.x,3.75f,p.y,2.7f,.13f,.26f,lit,0,1.84f,angle);
+                canopy.Box(p.x,3.83f,p.y,.19f,.44f,depth,concrete,Stone,0,angle);
+                canopy.Box(p.x,4.158f,p.y,w/bays-.24f,.092f,depth*.7f,0x668495,Metal,0,angle);
+                if(i==0||i==bays-1){
+                    b.Box(p.x,1.63f,p.y,.95f,1.77f,.227f,0x144592,0,0,angle);
+                    b.Box(p.x,2.37f,p.y,.96f,.32f,.236f,yellow,0,.14f,angle);
+                    b.Box(p.x,1.51f,p.y,.79f,1.22f,.254f,concrete,0,.13f,angle);
+                    for(int j=0;j<7;j++)b.Box(p.x,1.13f+j*.14f,p.y,.64f,.035f,.267f,iron,0,0,angle);
+                }
+                if(i==bays/2){
+                    V q=p-F(angle)*(depth*.5f);
+                    b.Box(q.x,3.67f,q.y,5.29f,.59f,.14f,0x162e5a,0,0,angle);
+                    b.Box(q.x,3.98f,q.y,5.31f,.087f,.158f,yellow,0,.33f,angle);
+                    q-=F(angle)*.094f;
+                    Letter("NÁMĚSTÍ PRÁCE",q.x,Grade(q.x,q.y)+3.67f,q.y,.36f).rotation=Quaternion.Euler(0,angle,0);
+                }
+                canopy.Box(p.x,3.75f,p.y,2.7f,.13f,.26f,lit,0,1.84f,angle);
             }
             b.Drape(Grade);b.Finish("Zastávka • náměstí Práce");
-            Obstacle(x,z,w,depth+1,6);
+            canopy.Drape(Grade);
+            var sheet=canopy.Finish("Střecha MHD "+x,null,false,false).GetComponent<Renderer>();
+            sheet.sharedMaterial=new Material(roof);
+            canopyList.Add((new V(x,z),along,new V(w/2,depth/2),sheet));
         }
         Shelter(242.46f,-8.12f,43,8.57f,1);
         Shelter(298.2f,52.8f,15.2f,4.26f,-15);
@@ -84,6 +102,7 @@ public partial class District {
             foreach(float z in new[]{a,c}){
                 town.Rod(new(x,.02f,z),new(x,6.84f,z),.088f,iron);
                 Block(x,z,.17f,.17f);
+                if(z==a||x==257||x==292)RoadLamp(new(x,z),z==a?V.up:V.down,3.33f,true);
             }
             for(int j=0;j<12;j++)town.Rod(new(x,5.23f,Lerp(a,c,j/12f)),new(x,5.23f,Lerp(a,c,(j+1)/12f)),.024f,iron);
         }

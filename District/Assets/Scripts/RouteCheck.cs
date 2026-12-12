@@ -20,7 +20,10 @@ public partial class District {
         if(i<0)return;
         realtime=System.Array.IndexOf(args,"-realtime")>=0;testing=true;folder=args[i+1];Directory.CreateDirectory(folder);delay=10;
         recordEdge=System.Array.IndexOf(args,"-recordEdge")>=0;walkingTest=recordEdge||System.Array.IndexOf(args,"-walkEast")>=0;
-        longDrive=southTrip=System.Array.IndexOf(args,"-south")>=0;
+        proof=System.Array.IndexOf(args,"-proof")>=0;
+        benchmark=proof||System.Array.IndexOf(args,"-bench")>=0;
+        routeFilm=System.Array.IndexOf(args,"-film")>=0;
+        longDrive=southTrip=routeFilm||System.Array.IndexOf(args,"-south")>=0;
         linkTest=System.Array.IndexOf(args,"-link")>=0;
         survey=System.Array.IndexOf(args,"-site")>=0;
         recordCast=System.Array.IndexOf(args,"-recordCast")>=0;
@@ -43,6 +46,7 @@ public partial class District {
         Debug.Log($"ROUTE clearance check {crowd.Count} agents, {contacts} conflicts");
     }
     void Checkpoint(string name){
+        if(routeFilm){stage++;return;}
         Debug.Log($"ROUTE {name} time {clock:F1} foot {foot} car {car} heading {yaw:F1} driving {driving} cafe {Inside}");
         ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
         stage++;delay=4;skipSamples=3;
@@ -61,6 +65,11 @@ public partial class District {
     float[] distance0;
     int orbitFrames;
     void RunTest(){
+        if(benchmark){ProfileDistrict();return;}
+        if(routeFilm && delay<=0){
+            if(stage>=12){Debug.Log("ROUTE PASS – drive & café");Application.Quit();return;}
+            ScreenCapture.CaptureScreenshot(Path.Combine(folder,$"route{filmFrame++:D4}.png"));
+        }
         if(walkingTest){WalkCheck();return;}
         if(linkTest){LinkTest();return;}
         if(survey){SiteFrames();return;}
@@ -73,7 +82,7 @@ public partial class District {
             return;
         }
         if(delay-->0)return;
-        int steps=18;
+        int steps=routeFilm?3:18;
         if(realtime){
             if(skipSamples>0)skipSamples--;else if(clock>2 && stage<=11)intervals.Add(Time.unscaledDeltaTime*1000);
             accumulator+=Min(.09f,Time.unscaledDeltaTime);

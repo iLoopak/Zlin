@@ -30,15 +30,15 @@ public partial class District {
         var setup=cam.GetUniversalAdditionalCameraData();
         setup.renderPostProcessing=true;setup.antialiasing=AntialiasingMode.FastApproximateAntialiasing;
         var volume=new GameObject("Dusk").AddComponent<Volume>();volume.isGlobal=true;
-        var bloom=volume.profile.Add<Bloom>();bloom.intensity.Override(.18f);bloom.threshold.Override(1.02f);bloom.scatter.Override(.59f);
-        var vignette=volume.profile.Add<Vignette>();vignette.intensity.Override(.25f);vignette.smoothness.Override(.54f);
+        var bloom=volume.profile.Add<Bloom>();bloom.intensity.Override(.122f);bloom.threshold.Override(1.02f);bloom.scatter.Override(.59f);
+        var vignette=volume.profile.Add<Vignette>();vignette.intensity.Override(.171f);vignette.smoothness.Override(.54f);
         var tone=volume.profile.Add<Tonemapping>();tone.mode.Override(TonemappingMode.Neutral);
         if(Showroom())return;
-        Survey();Streets();Prace();town.Drape(Grade);pools.Drape(Grade);
+        Survey();Streets();Prace();StreetCraft();InfillLighting();town.Drape(Grade);pools.Drape(Grade);
         town.Finish("Street furniture");pools.Finish("Patches of light",null,true);
 
-        pools=new Forms();Cafe();
-        hero=Dress(Look.Courier,ochre,0);human=hero.root;auto=Vehicle(3,colors[3]);
+        pools=new Forms();Cafe();FinishLight();
+        hero=Dress(Look.Courier,ochre,0);human=hero.root;auto=Vehicle(3,colors[3],true);
         int[] traffic={1,4,0,3,2,5,0};
         int j=0,k=0;
         foreach(var a in crowd){
@@ -48,14 +48,13 @@ public partial class District {
                 a.half=a.articulated?9:6;a.width=1.32f;
             }else{
                 int style=traffic[j++%traffic.Length];
-                a.model=Vehicle(style,j>6||style==3?alternate[style]:colors[style]);
+                a.model=Vehicle(style,j>6||style==3?alternate[style]:colors[style],true);
                 a.half=profiles[style].l+.05f;a.width=profiles[style].w+.06f;
             }
         }
     }
     void Draw(float dt){
-        human.gameObject.SetActive(!driving);
-        if(!driving)StepPose(hero,foot,facing,dt);else hero.ready=false;
+        Board(dt);
         PlaceCar(auto,car,F(yaw));
         foreach(var a in crowd){
             if(a.person)StepPose(a.walker,a.p,Angle(a.d),dt);
@@ -63,7 +62,8 @@ public partial class District {
             else PlaceCar(a.model,a.p,a.d);
         }
         foreach(var guest in indoors)AtCafe(guest);
-        Follow(dt);
+        foreach(var pair in axles)pair.Roll();
+        Headlamps();Follow(dt);
         var dir=F(yaw);Shader.SetGlobalVector("_Car",new Vector4(car.x,car.y,dir.x,dir.y));
     }
 }

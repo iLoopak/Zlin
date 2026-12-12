@@ -21,10 +21,11 @@ public partial class District {
     };
     static readonly int[] colors={0xd78d2a,0x487398,0x617461,0xc5291d,0xdedacc,0x8e3937};
     static readonly int[] alternate={0x8da9bf,0x722f41,0x9b9790,0x416066,0x355774,0xc9a059};
-    void Axle(Forms b,float w,float z,float r,int trim,int spokes){
+    void Axle(Forms b,float w,float z,float r,int trim,int spokes,bool arch=true,bool archOnly=false){
         foreach(int s in new[]{-1,1}){
             void Disc(float x0,float x1,float radius,int color)=>b.Rod(new(s*(w+x0),r,z),new(s*(w+x1),r,z),radius,color,0,24);
-            Disc(-.23f,.006f,r*1.092f,0x0d111a);
+            if(!archOnly){
+            Disc(-.23f,.006f,r*.998f,0x0d111a);
             Disc(-.194f,.029f,r,0x1d1d23);
             Disc(.029f,.038f,r*.67f,silver);
             Disc(.038f,.04f,r*.568f,0x2d3138);
@@ -34,11 +35,16 @@ public partial class District {
                 b.Rod(hub,hub+new Vector3(0,Sin(a),Cos(a))*r*.595f,r*.078f,0xd2cfc8,0,5,.65f);
             }
             Disc(.04f,.068f,r*.29f,spokes==10?0x75797c:silver);
+            }
+            if(!arch)continue;
             Vector3 Edge(float a)=>new(s*(w+.006f),r+Sin(a)*r*1.13f,z+Cos(a)*r*1.13f);
             for(int i=0;i<14;i++)b.Rod(Edge(PI*i/14),Edge(PI*(i+1)/14),r*.075f,trim,0,6);
         }
     }
-    Transform Vehicle(int style,int paint){
+    Transform Vehicle(int style,int paint,bool moving=false){
+        if(!moving&&parkedModels.TryGetValue((style,paint),out var source)){
+            var copy=Instantiate(source);copy.SetPositionAndRotation(Vector3.zero,Quaternion.identity);return copy;
+        }
         Body f=profiles[style];float w=f.w,l=f.l,y=f.belt,h=f.height,q=f.corner;
         bool van=style==4,old=style==5,suv=style==3,wagon=style==2;
         float rw=w*(van?.95f:old?.86f:suv?.795f:.776f),sw=w*.948f;
@@ -65,7 +71,7 @@ public partial class District {
             b.Box(0,.425f,end*l,w*1.51f,.156f,.094f,bumper,0,0,0,.958f);
             b.Box(0,.462f,end*(l+.052f),.47f,.113f,.018f,0xe3e1cf);
             b.Box(-.216f,.463f,end*(l+.063f),.037f,.111f,.014f,0x2454a0);
-            s.Spot(0,.039f,end*(l+.61f),3.7f,3.8f,end>0?0xffdc98:0xff3118,.14f);
+            if(moving)s.Spot(0,.039f,end*(l+.61f),3.7f,3.8f,end>0?0xffdc98:0xff3118,.14f);
         }
         b.Box(0,.649f,l-.012f,.789f,.183f,.076f,black);
         for(int j=0;j<3;j++)b.Box(0,.589f+j*.059f,l+.029f,.758f,.014f,.012f,old?iron:silver);
@@ -88,8 +94,8 @@ public partial class District {
             b.Rod(new((w-q*.84f)*side,y-.049f,l-.158f),new(sw*.69f*side,y+.024f,f.cowl),.015f,paint);
             b.Rod(new(sw*.704f*side,y+.035f,f.cowl-.007f),new(sw*.053f*side,y+.041f,f.cowl),.017f,rubber);
             float lampX=(w-q*.68f)*side;
-            b.Orb(lampX,.715f,l-.085f,.206f,old?.103f:.079f,.102f,0xffefcb,0,3.2f);
-            b.Orb(lampX,van?1:.752f,-l+.061f,.147f,van?.36f:wagon?.173f:.095f,.089f,0xff220f,0,3);
+            b.Orb(lampX,.715f,l-.085f,.206f,old?.103f:.079f,.102f,0xffefcb,0,moving?3.2f:0);
+            b.Orb(lampX,van?1:.752f,-l+.061f,.147f,van?.36f:wagon?.173f:.095f,.089f,0xff220f,0,moving?3:.02f);
             if(wagon||suv){
                 float x=(rw-.101f)*side;
                 b.Rod(new(x,h-.04f,f.tail+.086f),new(x,h+.052f,f.tail+.284f),.041f,black);
@@ -97,9 +103,34 @@ public partial class District {
                 b.Rod(new(x,h+.052f,f.brow-.31f),new(x,h-.048f,f.brow-.101f),.04f,black);
             }
         }
+        if(!van){
+            b.Rod(new(-rw*.88f,h-.076f,f.tail-.052f),new(rw*.88f,h-.076f,f.tail-.052f),.048f,black);
+            b.Rod(new(-sw*.81f,y+.023f,f.back+.05f),new(sw*.81f,y+.023f,f.back+.05f),.041f,black);
+            for(int j=1;j<=4;j++){
+                float u=j*.183f;
+                float z=Lerp(f.back,f.tail,u)-.014f,rw2=Lerp(sw,rw,u)*.81f;
+                b.Rod(new(-rw2,Lerp(y,h-.1f,u),z),new(rw2,Lerp(y,h-.1f,u),z),.007f,0x654b3f);
+            }
+            b.Box(0,y-.197f,-l,.763f,.213f,.042f,trim);
+            b.Box(0,y-.197f,-l-.03f,.51f,.124f,.023f,0xebebe3);
+            b.Box(0,.334f,-l,2*(w-q),.152f,.136f,rubber);
+            b.Box(0,h-.117f,f.tail-.067f,.49f,.054f,.034f,0xb5210a,0,moving?.46f:0);
+        }
         if(suv)b.Box(0,h+.006f,-.42f,1.062f,.016f,.886f,glass,13);
         if(!van && !old)b.Rod(new(0,h-.014f,f.tail+.273f),new(0,h+.148f,f.tail+.141f),.049f,black,0,8,.21f);
-        Axle(b,w,f.front,f.r,trim,style+5);Axle(b,w,f.rear,f.r,trim,style+5);
-        var t=b.Finish(f.name);s.Finish("Contact",t,true);return t;
+        if(van&&paint==alternate[4]){
+            for(int j=-1;j<=1;j++)b.Box(0,h+.062f,-.44f+j*1.24f,1.87f,.095f,.12f,iron);
+            for(int j=0;j<2;j++)b.Box(-.71f+j*.52f,h+.161f,-.49f,.081f,.094f,3.29f,silver);
+            for(int j=-4;j<=4;j++)b.Box(-.45f,h+.148f,-.49f+j*.357f,.48f,.05f,.064f,silver);
+        }
+        if(wagon&&paint==colors[2]){
+            b.Loft(0x333943,12,(h+.08f,.32f,-1.65f,.38f,.17f),(h+.23f,.39f,-1.61f,.41f,.25f),(h+.39f,.32f,-1.44f,.13f,.26f));
+            foreach(float at in new[]{-1.39f,-.11f})b.Box(0,h+.062f,at,1.32f,.06f,.087f,iron);
+        }
+        foreach(float at in new[]{f.front,f.rear})Axle(b,w,at,f.r,trim,style+5,true,moving);
+        var t=b.Finish(f.name);s.Finish("Contact",t,true);
+        if(moving)foreach(float at in new[]{f.front,f.rear})Rolling(t,w,at,f.r,trim,style+5);
+        else parkedModels[(style,paint)]=t;
+        return t;
     }
 }

@@ -124,6 +124,15 @@ sealed class Forms {
         }
     }
     // A soft ellipse serves as contact shadow, light pool or halo.
+    // Lamp quads expand in view space in Pools. UV magnitude encodes radius in metres.
+    public void Halo(Vector3 center,float radius,int color){
+        int n=pos.Count;
+        for(int i=0;i<4;i++){
+            pos.Add(center);norm.Add(Vector3.up);colors.Add(Ink(color,173));
+            props.Add(new Vector2(i<2?-radius:radius,i==1||i==2?radius:-radius));
+        }
+        indices.Add(n);indices.Add(n+1);indices.Add(n+2);indices.Add(n);indices.Add(n+2);indices.Add(n+3);
+    }
     public void Spot(float x,float y,float z,float w,float l,int color,float amount,bool vertical=false){
         int n=pos.Count;
         for(int i=0;i<4;i++){

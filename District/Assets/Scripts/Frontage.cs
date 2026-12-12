@@ -15,14 +15,17 @@ public partial class District {
             }
             b.Box(x,3.129f,z+.096f*dir,width+.044f,.054f,.117f,brass,8);
         }
+        var glassPanels=new Forms();
         foreach(float x in new[]{13.83f,17.5f,21.17f}){
             Awning(x,-8.836f,3.424f,17,1);
-            b.Box(x,1.67f,-8.835f,3.248f,2.103f,.072f,0xffa253,Window,1.35f);
+            glassPanels.Box(x,1.67f,-8.835f,3.409f,2.103f,.026f,0xffffff);
+            foreach(float edge in new[]{-1.636f,1.636f})b.Box(x+edge,1.67f,-8.814f,.086f,2.109f,.14f,teal);
             b.Box(x,.614f,-8.777f,3.34f,.134f,.237f,concrete,Stone);
             b.Box(x,2.017f,-8.775f,3.24f,.071f,.066f,teal);
             for(int j=-1;j<2;j++)b.Box(x+j*.853f,1.69f,-8.769f,.065f,2.049f,.073f,teal);
             pools.Spot(x,.149f,-8.618f,5.78f,3.218f,0xffb54c,.29f);
         }
+        glassPanels.Finish("Výloha",cafeGroup,false,false).GetComponent<Renderer>().sharedMaterial=new Material(Resources.Load<Shader>("Glazing"));
         b.Box(11,3.247f,-8.795f,3.786f,.661f,.141f,teal);
         Letter("R A N N Í",11,3.26f,-8.7f,.448f).rotation=Quaternion.Euler(0,180,0);
         foreach(int sign in new[]{-1,1}){

@@ -41,6 +41,28 @@ public partial class District {
             float pitch=front?6.15f:len/bays,offset=(len-bays*pitch)/2;
             int levels=store?9:market?2:hall?3:tower?16:atlas?5:id==55729303?11:id==55729298||id==741216199||id==55729307?3:deck?4:Max(1,RoundToInt((top-Grade(a.x,a.y))/3.7f));
             float storey=store?4.22f:market?5.4f:hall?4.03f:tower?3.96f:atlas?3.55f:(top-Grade((a.x+end.x)/2,(a.y+end.y)/2)-.45f)/levels;
+            // Edge flashings, pilaster returns, service pipes and splash courses follow each real wall.
+            if(len>4.5f){
+
+                for(int bay=0;bay<bays;bay++){
+                    float along=offset+pitch*(bay+.5f);
+                    V point=a+t*along;
+                    float floor=Grade(point.x,point.y);
+                    Panel(along,floor+.21f,.048f,pitch,.52f,.18f,0x72695f,Stone);
+                    Panel(along,floor+.5f,.088f,pitch,.082f,.27f,0xb6aaa0);
+                    if(bay%4==0&&!tower){
+                        float pipe=along-pitch*.5f+.31f;
+                        Panel(pipe,(top+floor)/2,.196f,.132f,top-floor,.139f,0x6a6360);
+                        Panel(pipe,floor+.51f,.192f,.183f,1.02f,.224f,iron);
+                        Panel(pipe,top-.47f,.21f,.31f,.58f,.29f,0x867c73);
+                    }
+                    if(!deck&&!tower&&bay%3==1&&south){
+                        Panel(along,top+.33f,-1.69f,2.12f,.62f,1.44f,0x6a7074);
+                        Panel(along,top+.66f,-1.69f,2.23f,.096f,1.56f,silver);
+                        for(int j=-3;j<=3;j++)Panel(along+j*.24f,top+.72f,-1.69f,.14f,.041f,1.17f,iron);
+                    }
+                }
+            }
             if(store||market){
                 bool main=store?len>72&&t.x>0:len>32&&t.x<0;
                 for(int i=0;i<bays;i++){
@@ -90,6 +112,16 @@ public partial class District {
                         Panel(x,y,.019f,w,h,.067f,light?0xffbe71:deck?0x303342:0x668299,Window,light?R(.34f,1.08f):.036f);
                         Panel(x,y-h/2,.12f,w+.04f,.103f,.31f,concrete);
                         if(deck)continue;
+                        if(j>=levels-2){
+                            Panel(x,y+h/2,.095f,w,.11f,.26f,0x8c8173);
+                            Panel(x,y-h/2+.11f,.124f,w,.12f,.188f,0x554f4a);
+                            foreach(int edge in new[]{-1,1})Panel(x+edge*(w*.5f-.092f),y,.087f,.184f,h,.24f,0x605955);
+                            if(light){
+                                V lamp=a+x*t+n*.53f;
+                                Dab(lamp,j==levels-1?5.7f:4.2f,1,j==levels-1?.46f:.19f);
+                                Panel(x,y+h*.32f,.074f,w*.83f,.073f,.041f,0xffd48c,0,1.62f);
+                            }
+                        }
                         for(int k=-1;k<=1;k+=2)Panel(x+k*w/6,y,.11f,.098f,h,.113f,concrete);
                         Panel(x,y+h*.195f,.105f,w,.081f,.094f,concrete);
                         if(tower)Panel(x,y-h*.19f,.091f,w,.058f,.086f,silver);
@@ -208,6 +240,13 @@ public partial class District {
         b.Box(x,y+3.68f,z-depth/2,6.88f,.16f,depth,0x89a1a5,Metal);
         for(int i=-3;i<=3;i++)b.Box(x+i*1.11f,y+3.58f,z-depth/2,.085f,.29f,depth,silver);
         for(int i=1;i<=6;i++)b.Box(x,y+3.61f,z-i*depth/6,6.82f,.29f,.08f,concrete);
+        Dab(new(x,z-depth*.62f),7,1);
+        b.Box(x,y+3.83f,z-depth,7.03f,.32f,.14f,iron);
+        b.Box(x,y+3.56f,z-depth+.08f,6.91f,.062f,.17f,lit,0,1.9f);
+        for(int i=-2;i<=2;i++){
+            b.Box(x+i*1.22f,y+3.826f,z-depth*.5f,.096f,.143f,depth,silver);
+            b.Box(x+i*1.22f,y+1.26f,z-.503f,.058f,.79f,.083f,0xd1a262,Metal);
+        }
         if(!landmark)return;
         foreach(float side in new[]{-1,1}){
             b.Rod(new(x+3.24f*side,y,z-6.7f),new(x+3.24f*side,y+3.66f,z-6.7f),.108f,silver);

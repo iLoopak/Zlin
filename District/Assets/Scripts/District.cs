@@ -116,7 +116,7 @@ public partial class District : MonoBehaviour
         if(!driving){
             if(!NearCar)return;
             if(!rode){drivingIntro=clock+6;rode=true;}
-            driving=true;velocity=V.zero;stride=0;
+            BeginDoor(foot);driving=true;velocity=V.zero;stride=0;
         }else{
             if(Abs(speed)>1.3f){Warn("Nejdřív zabrzdi");return;}
             V d=F(yaw);
@@ -126,7 +126,7 @@ public partial class District : MonoBehaviour
                 if(!CanWalk(p,.44f))continue;
                 if(Solid(V.Lerp(car,p,.68f),.34f))continue;
                 if(Slot(p)&&Mouth(p))continue;
-                foot=p;facing=Angle(p-car);driving=false;speed=steer=0;return;
+                BeginDoor(p);foot=p;facing=Angle(p-car);driving=false;speed=steer=0;return;
             }
             Warn("U dveří není místo");
         }
@@ -216,6 +216,8 @@ public partial class District : MonoBehaviour
         var k=Keyboard.current;
         if(k!=null&&k.escapeKey.wasPressedThisFrame)Application.Quit();
         if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
+        if(k!=null&&k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
+        if(k!=null&&k.f9Key.wasPressedThisFrame)hideHud=!hideHud;
         if(showroom){Catalogue();return;}
         if(testing){RunTest();return;}
         if(k==null)return;
