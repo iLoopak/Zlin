@@ -2,7 +2,7 @@
 
 Hratelný výřez Zlína od Atlasu a budovy 21 přes Desátou k náměstí Práce, Tržnici a Obchodnímu domu. Unity 6000.3.29f1, URP 17.3.0, macOS Apple Silicon.
 
-[Měření a omezení](Checks/Visuals/README.md) · [Podklady ke galerii](Checks/Visuals/index.html)
+[Příběh a postavy](Narrative/README.md) · [Detaily města z Blenderu](Data/CornerKit/README.md) · [Kontrola ve hře](Checks/Visuals/Atlas.md) · [Starší měření](Checks/Visuals/README.md)
 
 Zdrojová verze neobsahuje všechny novější snímky a videa. Původní záznamy zůstaly na Macu; jde o kontroly samostatných větví, nikoli o důkaz ověření této integrace.
 
@@ -17,6 +17,7 @@ Pouliční osvětlení se zapíná podle výšky slunce. Ve hře je 55 nižšíc
 | WASD pohyb podle obrazovky | W plyn, S brzdění a zpátečka |
 | Shift běh | A / D zatáčení, mezerník ruční brzda |
 | E nastoupit, vzít rozvoz u pultu, předat balík | E vystoupit po zastavení |
+| F u pultu: příběh Ranní | M městský plán |
 | P pauza a hlasitost zvuku | P pauza a hlasitost zvuku |
 | Esc ukončit (v pauze ji zavře) | Esc ukončit |
 
@@ -26,11 +27,19 @@ Hra začíná po dešti za soumraku, čas a přeháňky se mění. Rychlou zkou�
 
 Od kavárny jdi doleva a dolů k červenému crossoveru. Vyjeď ze stání, zatoč vlevo do uličky mezi auty a na jejím konci doprava k třídě Tomáše Bati. Po třídě jeď doprava směrem k Atlasu. Další pravé odbočení vede zpátky na parkoviště. Bílá šipka je hráč, zlatý bod kavárna a červený bod auto. Vstup do Ranní je otevřený, projdi mezi dveřmi. Pokud není místo na vystoupení, popojeď.
 
+## Bílý kůň • první epizoda Ranní
+
+Vejdi do kavárny Ranní a u pultu stiskni **F**. V 5:46 máš první úkol: donést tátovi kafe k trolejbusu číslo 6. Pokud ti ujede, zkus další zastávku nebo mu po chvíli čekání zavolej přes **F**. Pak tě čeká objednávka pro Dvacátou. Když s kávou poběžíš nebo prudce zabrzdíš, může se rozlít. Přijdeš ale jen o část spropitného.
+
+**E** obsluhuje rozhovory a předání. **F** ti umožní přečíst recept v kavárně nebo prozkoumat tabuli u stavby. **Mezerník** přeskočí rozhovor, ale neudělá rozhodnutí za tebe. Obálku můžeš vzít (**1**) nebo odmítnout (**2**). **Backspace** vrátí hru do volné jízdy. Uložení po ukončení hry zatím není k dispozici. Pokračování [Odvoz](Narrative/08-Script-Odvoz.md) i [další kapitoly](Narrative/03-Chapters.md) jsou zatím scénáře, ne hratelné mise.
+
+**E místo F u pultu** spustí samostatný Poslední rozvoz. Začínáš ve volné hře a ani jednu z misí nemusíš přijmout.
+
 ## Poslední rozvoz • mise, Pozornost a zvuk
 
 **Mise** — v Ranní dojdi k pultu a stiskni E. Barista ti dá balík pro vrátného budovy 12 na J. A. Bati. Nasedni do jednoho ze dvou služebních aut Ranní se světelnou cedulí na střeše, tyrkysově na mapce. Kompakt je hbitý a ostře zatáčí. Kombi je stabilnější, pomaleji zrychluje a víc se klouže. Na J. A. Bati zaparkuj na volném místě přímo před vchodem do budovy 12, vystup a dones balík vrátnému ve dveřích. Cíl ukazuje značka nad scénou a mapka. Když je mimo obraz, ukazuje k němu šipka na okraji.
 
-Čas je jen bonus, mise kvůli němu nikdy neskončí. Výsledek hodnotí zvlášť čas doručení a stav vozu. Pod 48 s jsou tři hvězdy, pod 75 s dvě. Stav vozu se ukáže vpravo dole po nárazu nebo poškození. Když auto skončí na odpis, dones balík pěšky. Na výsledkové obrazovce R spustí rozvoz znovu od pultu s opravenými auty, E vrátí volnou jízdu. Před misí i po ní se dá volně chodit a jezdit. Mise jde zrušit nebo začít znovu v pauze.
+Čas je jen bonus, mise kvůli němu nikdy neskončí. Výsledek hodnotí zvlášť čas doručení a stav vozu. Do 48 s včetně jsou tři hvězdy, do 75 s dvě. Stav vozu se ukáže vpravo dole po nárazu nebo poškození. Když auto skončí na odpis, dones balík pěšky. Na výsledkové obrazovce R spustí rozvoz znovu od pultu s opravenými auty, E vrátí volnou jízdu. Před misí i po ní se dá volně chodit a jezdit. Mise jde zrušit nebo začít znovu v pauze.
 
 **Pozornost** — smyšlené dvoustupňové měřítko vlevo nahoře. Roste při bezohledných nárazech do provozu, chodců a s menší vahou do zaparkovaných aut. Na prvním stupni si tě někdo všimne. Na druhém přijede v běžném provozu nejbližší ulicí hlídka, projede kolem a jednou krátce houkne. Pronásledování, zbraně ani zatýkání ve hře nejsou. Klidná jízda pod 45 km/h nebo chůze měřítko po 12 a 8 sekundách sníží. Hlídka pak odjede z mapy.
 
@@ -64,11 +73,12 @@ Hráče poznáš podle okrové bundy, složené kapuce a brašny přes rameno. �
 - Otevři v Unity složku District a scénu [Zlin.unity](District/Assets/Scenes/Zlin.unity). Město vzniká při spuštění ze skriptů v [Assets/Scripts](District/Assets/Scripts). Samostatný build spustíš přímo z Finderu.
 - Se zdejším editorem a Unity CLI vytvoří nový build `./build.command`. Při zavřeném editoru trvá sestavení obvykle déle než spuštění hry.
 - `./check.command avenue 1440 833` nebo `./check.command compact 1024 640` spouští kontrolní jízdu ve skutečném desktopovém buildu. Výstupy patří do složky Checks s názvem běhu. Čtvrtý argument `-fast` zapíná zrychlenou simulaci. Běžné spuštění přes Hrat.command žádný test nespouští.
+- `./mission.command ranni 1440 833 -storyCheck` projde úvod přes linku 6 až po volbu u MODULu, vrátí se k pultu a zkusí zahájit běžný rozvoz. Hledej `RANNI PASS`. Spusť samostatně `./mission.command rozvoz 1440 833` pro kontrolu obou vozů, opakování a hlídky. Samostatná zkouška rozhodnutí bez Unity: `dotnet run --project Tools/StoryLab`.
 - `./check.command catalogue 1440 833 -fleet` vykreslí samostatnou kontrolní plochu v Unity. Slouží pouze k porovnání modelů za neutrálního světla. Ve městě jsou všechna tato vozidla použita přímo.
 
 ## Vozidla a výtvarné úpravy
 
-Pět aut projíždí po hlavním tahu a dalších pět po J. A. Bati a Trávníku. Šest typů karoserií se střídá také na parkovištích. U kavárny je k řízení červený crossover. Po třídě Tomáše Bati jedou také pevný 26Tr a kloubový 27Tr se samostatně vedenými sběrači. [Fotografické předlohy, modely a licence](References.md) jsou u projektu.
+Pět aut projíždí po hlavním tahu a dalších pět po J. A. Bati a Trávníku. Šest typů karoserií se střídá také na parkovištích. U kavárny se dá řídit červený crossover, menší vůz Ranní a služební kombi. Po třídě Tomáše Bati jedou také pevný 26Tr a kloubový 27Tr se samostatně vedenými sběrači. [Fotografické předlohy, modely a licence](References.md) jsou u projektu.
 
 Zasunuté okenní pásy, vystupující ostění, římsy a markýzy jsou součástí 3D geometrie. Při přiblížení k Ranní se odkryje celý její strop. U vysokých uzavřených budov se pohled shora narovná. Mokrý asfalt používá prostorovou masku vody a směrové odlesky. Simulace nepočítá zrcadlový obraz celé scény.
 

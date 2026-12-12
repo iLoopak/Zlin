@@ -1,8 +1,10 @@
 # Zlín · kontrola výtvarných úprav
 
-[Porovnávací galerie](index.html) · [Jízda a návrat do Ranní](jizda.mp4) · [Naměřené hodnoty](mereni.txt) · [Jednotlivé snímky v ms](profil.csv) · [Průběh tras](trasy.txt)
+[Porovnávací galerie na Macu](index.html) · [Naměřené hodnoty](mereni.txt) · [Jednotlivé snímky v ms](profil.csv) · [Průběh tras](trasy.txt)
 
-V kořeni projektu spusť [Hrat.command](../../Hrat.command). Hra používá lokální aplikaci `Build/Zlin-Rain.app`. Z nově stažených zdrojů ji sestaví `./build.command`. Galerie funguje i bez přístupu k síti, stačí otevřít index.html ve webovém prohlížeči.
+V kořeni projektu spusť [Hrat.command](../../Hrat.command). Hra používá lokální aplikaci `Build/Zlin-Rain.app`. Z nově stažených zdrojů ji sestaví `./build.command`. Galerie `index.html` a video `jizda.mp4` potřebují původní místní média z Macu. Zdrojový balíček obsahuje stránku a textová měření, nikoli novější záběry.
+
+Tyto výsledky jsou historické. Po spojení větví se změnil i provoz, zvuk a kamera. Pro nové porovnání použij [postup ke kontrolním jízdám](Atlas.md).
 
 ## Co se porovnávalo
 
