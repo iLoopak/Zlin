@@ -135,7 +135,7 @@ public partial class District {
     bool NightGoodbye=>nightCar!=null&&nightCar!=nightCars[FareIndex];
     void FinishNightTalk(){
         if(odvoz.Talking)return;
-        if(!odvoz.Active){EndNight(null);return;}
+        if(!odvoz.Active){EndNight(odvoz.Settled?"Další stopa · Barumka na náměstí Míru (B)":null);return;}
         if(!NightGoodbye)return;
         ClearNightCar();
         if(QueueNightCar())NightTime(odvoz.Rider==Fare.Barina?23+38.0/60:3+2.0/60);

@@ -8,5 +8,6 @@
   <ItemGroup>
     <Compile Include="../../District/Assets/Scripts/Ranni.cs" Link="Ranni.cs" />
     <Compile Include="../../District/Assets/Scripts/Odvoz.cs" Link="Odvoz.cs" />
+    <Compile Include="../../District/Assets/Scripts/Barumka.cs" Link="Barumka.cs" />
   </ItemGroup>
 </Project>

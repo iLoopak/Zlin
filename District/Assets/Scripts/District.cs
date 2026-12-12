@@ -108,14 +108,14 @@ public partial class District : MonoBehaviour
         return false;
     }
     bool Occupied(V p,float r,Agent skip=null){
-        foreach(var a in crowd)if(a!=skip){
+        foreach(var a in crowd)if(a!=skip&&(!RallyActive||!rallyHidden.Contains(a))){
             if(a.person ? D(a.p,p)<r+.31f : HitsCar(p,r,a.p,a.d,a.half,a.width))return true;
         }
         if(porterOn&&D(porterAt,p)<r+.31f)return true;
         return false;
     }
     bool CanWalk(V p,float r=.32f){
-        if(!PassageClear(p,r))return false;
+        if(!PassageClear(p,r)||RallyActive&&RallyBlocked(p,r))return false;
         if(below&&Slot(p)&&!Mouth(p))return true;
         return !Solid(p,r)&&!HitsRide(p,r)&&!Occupied(p,r);
     }
@@ -153,7 +153,21 @@ public partial class District : MonoBehaviour
         return true;
     }
     struct Controls {public V axes; public bool shift,brake,use;}
+    void MoveOnFoot(Controls c,float pace){
+        velocity=TowerElevated&&tower.lift.Busy?V.zero:V.MoveTowards(velocity,c.axes.normalized*pace,Step*32);
+        V start=foot;
+        var dx=new V(velocity.x*Step,0);var dz=new V(0,velocity.y*Step);
+        if(HeroCanWalk(foot+dx))foot+=dx;
+        if(HeroCanWalk(foot+dz))foot+=dz;
+        if(!TowerElevated){
+            DepartmentStep();
+            if(!DepartmentRaised)below=Slot(foot)&&(below||Mouth(foot));
+        }
+        if(velocity.sqrMagnitude>.02f)facing=MoveTowardsAngle(facing,Angle(velocity),Step*720);
+        stride+=D(start,foot)*4.3f;
+    }
     void Sim(Controls c){
+        if(RallyActive){RallyStep(c);return;}
         if(StoryTalking){OpeningStep();return;}
         clock+=Step;
         TickTower();
@@ -164,20 +178,7 @@ public partial class District : MonoBehaviour
             c=new Controls{brake=true};
         input=c;
         if(driving)DriveStep(ride,c);
-        else{
-            float pace=carrying?carrySpeed:c.shift?6.4f:3.35f;
-            velocity=TowerElevated&&tower.lift.Busy?V.zero:V.MoveTowards(velocity,c.axes.normalized*pace,Step*32);
-            V start=foot;
-            var dx=new V(velocity.x*Step,0);var dz=new V(0,velocity.y*Step);
-            if(HeroCanWalk(foot+dx))foot+=dx;
-            if(HeroCanWalk(foot+dz))foot+=dz;
-            if(!TowerElevated){
-                DepartmentStep();
-                if(!DepartmentRaised)below=Slot(foot)&&(below||Mouth(foot));
-            }
-            if(velocity.sqrMagnitude>.02f)facing=MoveTowardsAngle(facing,Angle(velocity),Step*720);
-            stride+=D(start,foot)*4.3f;
-        }
+        else MoveOnFoot(c,carrying?carrySpeed:c.shift?6.4f:3.35f);
         foreach(var a in crowd){
             a.motion=V.zero;
             if(a.bus&&Stop(a))continue;
@@ -292,12 +293,13 @@ public partial class District : MonoBehaviour
         if(!testing&&TowerInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
         if(!testing&&DispatchInput(k,mouse))return;
         if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
-        if(k!=null&&!paused&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
+        if(k!=null&&!paused&&!RallyActive&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
         if(k!=null&&k.f9Key.wasPressedThisFrame)hideHud=!hideHud;
         if(testing){RunTest();return;}
         if(k==null)return;
-        if(OdvozInput(k)||(!odvoz.Active&&RanniInput(k))){CloseGallery();PassportStep();Draw(0);Mix(Time.unscaledDeltaTime);return;}
-        if(!TowerElevated&&!DepartmentRaised)PassportInput(k);
+        if(!TowerElevated&&!DepartmentRaised&&RallyInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(!RallyActive&&(OdvozInput(k)||(!odvoz.Active&&RanniInput(k)))){CloseGallery();PassportStep();Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(!RallyActive&&!TowerElevated&&!DepartmentRaised)PassportInput(k);
         bool results=job==Job.Results;
         if(results){
             if(k.rKey.wasPressedThisFrame||k.enterKey.wasPressedThisFrame){BeginJob(true);return;}

@@ -35,7 +35,7 @@ public partial class District {
     }
     void OnGUI(){
         if(driveYard){YardHud();return;}
-        if((hideHud&&desk==DeskPage.Play&&!StoryTalking&&job!=Job.Results)||Event.current.type!=EventType.Repaint||cam==null||!chart)return;
+        if((hideHud&&desk==DeskPage.Play&&!StoryTalking&&!RallyActive&&job!=Job.Results)||Event.current.type!=EventType.Repaint||cam==null||!chart)return;
         textStyle??=new GUIStyle(GUI.skin.label){padding=new RectOffset(0,0,0,0)};
         float scale=HudScale;
         GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
@@ -47,6 +47,7 @@ public partial class District {
             OpeningHud(w,h);
             GUI.matrix=Matrix4x4.identity;return;
         }
+        if(RallyActive){RallyHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         if(odvoz.Talking&&!paused){OdvozHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         if(ranni.Talking&&!paused){RanniHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         string place=TowerElevated?(tower.lift.Busy?"Výtah · Jednadvacítka":TowerStopNames[tower.lift.Floor]):
@@ -102,6 +103,7 @@ public partial class District {
                 Hint(pos.x-100,pos.y-80,"F","Příběh · Ranní",200);
                 Hint(pos.x-100,pos.y-48,"E","Vzít poslední rozvoz",200);
             }
+            else if(RallyCanStart)Hint(pos.x-121,pos.y-48,"B","Příběh · Barumka",242);
             else if(AtDoorway)Hint(pos.x-74,pos.y-48,"E","Předat balík",148);
             else if(!odvoz.Active&&NearCar&&!(AtRanniGoal&&ranni.DoorsOpen)){
                 var r=NearRide();

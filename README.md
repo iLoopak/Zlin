@@ -50,6 +50,15 @@ V cíli zastav a zaparkuj (**E**). Rysku Vlastina sedadla vrátíš přes **F**,
 
 **G** během jízdy nebo po havárii opakuje jen aktuální jízdu. **Backspace** ukončí směnu, **E** na závěrečném účtu vrátí volnou jízdu. [Delší verze Odvozu](Narrative/08-Script-Odvoz.md) a [další kapitoly](Narrative/03-Chapters.md) popisují i místa a scény, které na současné mapě nejsou.
 
+## Bílý kůň • Barumka
+
+Ve volné jízdě vystup na náměstí Míru, najdi program u stánku a stiskni **B**. Na velkém plánu (**M**) je stánek označený. Pro okamžité zkoušení spusť po sestavení `open -n Build/Zlin-Rain.app --args -barumka` a zmáčkni **B**. Odvoz není podmínkou; přečtený Patrikův program přidá úvodní repliku.
+
+**E** vezme oranžový mikrofon. Můžeš jej odnést davem k přednímu stanovišti nebo obejít stánky k zadnímu stolu. **F** u Žanky umožní krátkou dobrovolnou výměnu před předáním. U pultu stiskni **E** pro dvě fiktivní ukázkové jízdy za zavřeným oplocením. Potom porovnej **1** vysílání a **2** odposlech. Obě stopy mají titulky. **E** otevře rozhodnutí, zda Patrikovi zavolat nebo napsat. **Backspace** kdykoli ukončí vzpomínku. Po dohrání i ukončení se vrátíš do stejného místa a času; nevzniká nový save ani záznam závodu.
+
+Vše se odehrává v živém centru, ale trať, program na hřišti, účastníci i Rádio Dřevnice jsou fikce. Hraješ z pohledu diváka, ne závodníka. [Hratelný výřez a širší scénář](Narrative/09-Barumka.md).
+
+
 **E u pultu** spustí samostatný Poslední rozvoz. Nová hra začíná ve volné jízdě a žádnou z misí nemusíš přijmout.
 
 ## Poslední rozvoz • mise, Pozornost a zvuk

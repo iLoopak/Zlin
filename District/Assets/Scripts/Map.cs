@@ -91,7 +91,8 @@ public partial class District {
         }
         Point(new(521.8f,131),amber,"Tisk",-37,5);
         Point(new(477,202),paper,"Zámek",-62,-23);
-        Point(new(764,178),amber,"nám. Míru",-40,-15);
+        Point(new(764,178),paper,"nám. Míru",-40,-15);
+        Point(rallyEntry,amber,"B · Barumka",-99,0);
         Point(new(446,-100),paper,compact?"KC":"Kongresové centrum",-17,-12);
         if(!compact){
             Point(new(876,-41),paper,"Divadlo",-78,-11);

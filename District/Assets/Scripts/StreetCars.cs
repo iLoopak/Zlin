@@ -23,7 +23,7 @@ public partial class District {
     Ride offer;
     float offerUntil;
     const float confirmWindow=2.5f;
-    bool TakeoversAllowed=>!driving&&!below&&!Inside&&!paused&&!atlasOpen&&job==Job.None&&!ranni.Active&&!odvoz.Active;
+    bool TakeoversAllowed=>!RallyActive&&!driving&&!below&&!Inside&&!paused&&!atlasOpen&&job==Job.None&&!ranni.Active&&!odvoz.Active;
 
     // The parking routine just emitted one rectangular wall or three overlapping
     // rectangles for an oblique space. Keep the exact originals for rollback.

@@ -21,7 +21,7 @@ public partial class District {
     }
     readonly Gallery gallery=new();
     bool GalleryAllowed=>!driving&&!below&&!Inside&&!paused&&!atlasOpen
-        &&job==Job.None&&!ranni.Active&&!odvoz.Active&&!ranni.Talking&&Level==0&&patrol==null&&clock-doorStart>.48f;
+        &&job==Job.None&&!RallyActive&&!ranni.Active&&!odvoz.Active&&!ranni.Talking&&Level==0&&patrol==null&&clock-doorStart>.48f;
 
     // The thin query uses the exact same rotated hull, round poles, parcel
     // edges, vehicles and walkers as driving. It never calls Impact.

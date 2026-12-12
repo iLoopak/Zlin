@@ -72,5 +72,6 @@ static class Program
         Check(!s.Talking && !s.Active && !s.Completed, "cancel mid-conversation");
         Console.WriteLine($"RANNI LOGIC PASS: {runs} runs, {checks} checks");
         OdvozLab.Run();
+        BarumkaLab.Run();
     }
 }

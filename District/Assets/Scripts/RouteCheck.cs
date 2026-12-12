@@ -34,7 +34,8 @@ public partial class District {
         record=System.Array.IndexOf(args,"-record")>=0;
         storyCheck=System.Array.IndexOf(args,"-storyCheck")>=0;
         odvozCheck=System.Array.IndexOf(args,"-odvozCheck")>=0;
-        missionTest=storyCheck||odvozCheck||driveMapMode||record||System.Array.IndexOf(args,"-mission")>=0;
+        rallyCheck=System.Array.IndexOf(args,"-barumkaCheck")>=0;
+        missionTest=rallyCheck||storyCheck||odvozCheck||driveMapMode||record||System.Array.IndexOf(args,"-mission")>=0;
         contactCheck=System.Array.IndexOf(args,"-contactCheck")>=0;
         galleryCheck=System.Array.IndexOf(args,"-sidearmCheck")>=0;
         ConfigureShellCheck(args);

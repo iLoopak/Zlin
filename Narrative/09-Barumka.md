@@ -1,6 +1,19 @@
 # 1.3a · NAHLAS AŽ PO MOSTĚ
 
-**Volitelná vzpomínka v Zásilce. Návrh pro budoucí centrum, ne hotová trať.** Hratelný Odvoz už obsahuje její první stopu. Při další cestě přes náměstí Míru bude hráč vědět, za kterým oknem bude v prosinci stát Patrik.
+**Volitelná vzpomínka. První výřez je hratelný na současném náměstí Míru; celý den níže zůstává scénářem.**
+
+## Hratelný výřez
+
+**B** u programu na náměstí Míru otevře vzpomínku i bez dokončeného Odvozu. Odvoz dodává známý řádek na rubu programu. Místo najdeš v městském plánu. Se sestavenou hrou lze použít `open -n Build/Zlin-Rain.app --args -barumka`, potom **B**.
+
+1. Zvedni mikrofon u Ranní. Kratší přístup u zábrany vede podél skupinek diváků. Za řadou stánků je delší, volnější cesta ke zvukařce. Jeden příjemce mluví o větru ve vysílání, druhý ukáže rozdíl mezi vysíláním a odposlechem.
+2. Stiskni **E** u zábrany a sleduj dva odlišené vozy v uzavřené výstavní uličce. Vítr pohne pruhem látky, ve veřejné stopě chybí po průjezdu hlas. **1 / 2** přepíná kanály, jejich přepisy ukazují, co slyšeli návštěvníci a co řekl Patrik.
+3. Je na tobě, zda Patrikovi zavoláš a uslyšíš jeho další odpověď, nebo mu napíšeš a dostaneš rub fotografie. Až dohraješ, **E** vrátí živé náměstí a stejný čas. **Backspace** nebo odchod z plochy vrací i rozdělanou vzpomínku.
+4. **F** u Žanky před předáním mikrofonu spustí dobrovolnou krátkou výměnu s gestem. Nemá vliv na Patrikovu linku, výsledek Odvozu ani odměnu.
+
+Nejde o skutečnou trať ani rekonstrukci konkrétního závodu. První výřez slučuje stanoviště, zásilku a krátké ukázkové průjezdy do jednoho prostoru; nedoplňuje časovku, živé mezinárodní pole, celý dav, úplný tanec ani hlasový dabing. Odpověď se zatím drží jen v paměti jedné spuštěné hry.
+
+Následuje plný návrh, v němž vzpomínka patří do Zásilky a Vojta ji poprvé pustí v garáži na Svazích.
 
 ## Vstup · garáž na Svazích, 29. října 2026
 
@@ -82,7 +95,7 @@ Tahle malá pravda patří jim dvěma. Nenahrazuje Patrikovu veřejnou výpově�
 - **Jedna uzavřená trasa pro NPC, dva průjezdy a volitelný třetí, dvě bezpečné divácké kapsy.** Vojta neřídí v aktivní zkoušce. Soutěžní fyzika, celý víkend a kompletní startovní pole nejsou podmínkou. Krátká časovka u stánku může být až další krok.
 - **Checkpointy:** před vykládkou, u rádia a v garáži. Při pozdním příchodu je objednávka pro další směnu. Při ztrátě rozhovoru v davu lze pustit vzkaz doma. Žádné duplikování peněz ani inventáře z října.
 - **Kontinuita:** volba v srpnu nikdy nepřepíše říjnové pozvání na [kafe se Žankou](10-Pesky.md). Kdo nevstoupí do vzpomínky, nepřijde o jediný důkaz ve věci MODULu. V prosinci se na místě podpisovky potkají sousedé mířící na zastupitelstvo.
-- **Dnešní stav:** jen program a výměna tří replik u Patrikova auta v Odvozu. Centrum, závod, dav, simulátor a nahrávka ještě nejsou hratelné.
+- **Dnešní stav:** program v Odvozu a popsaný mikrofonový výřez na náměstí fungují, garážová návaznost, simulátor, hlas a celé závodní odpoledne jsou další práce.
 
 ## Kde končí skutečný Zlín
 

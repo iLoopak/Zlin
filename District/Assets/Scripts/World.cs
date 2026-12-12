@@ -49,7 +49,7 @@ public partial class District {
         var tone=volume.profile.Add<Tonemapping>();tone.mode.Override(TonemappingMode.Neutral);
         if(driveYard){BuildYard();return;}
         if(Showroom())return;
-        Survey();Streets();Prace();StreetCraft();InfillLighting();NorthernStreets();town.Drape(Grade);pools.Drape(Grade);
+        Survey();Streets();Prace();StreetCraft();InfillLighting();NorthernStreets();RallyBoard();town.Drape(Grade);pools.Drape(Grade);
         town.Finish("Street furniture");pools.Finish("Patches of light",null,true);
 
         pools=new Forms();Cafe();FinishLight();
@@ -77,6 +77,7 @@ public partial class District {
             else PlaceCar(a.model,a.p,a.d);
         }
         foreach(var guest in indoors)AtCafe(guest);
+        RallyDraw(dt);
         foreach(var pair in axles)pair.Roll();
         DrawMission(dt);DrawPatrol();
         Headlamps();Follow(dt);

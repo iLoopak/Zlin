@@ -18,7 +18,7 @@ A Zlín courier and former rally driver sees his trolleybus-driver father arrest
 | 8 | [08-Script-Odvoz.md](08-Script-Odvoz.md) | **Script (Czech):** three clients, three cars and one seat adjustment that gives a lie away. Mission 1.2; the playable route stays inside the Svit block. |
 | 6 | [06-Script-Nocni-sluzebni.md](06-Script-Nocni-sluzebni.md) | **Script (Czech):** the pivotal scene *NOČNÍ SLUŽEBNÍ*, where the father's lie breaks inside an empty night trolleybus |
 | 7 | [07-World-Map-Mechanics.md](07-World-Map-Mechanics.md) | Map expansion plan by district, mechanics roadmap, combat and tone rules, notes for the weather and audio teams, real-versus-fictional guardrails, open questions |
-| 9 | [09-Barumka.md](09-Barumka.md) | **Mission treatment (Czech):** a summer rally flashback with a private recording, one missing line and the crowd in front of city hall. Planned. |
+| 9 | [09-Barumka.md](09-Barumka.md) | **Mission treatment (Czech):** a summer rally flashback with a private recording, one missing line and the crowd in front of city hall. Microphone/track comparison slice playable. |
 | 10 | [10-Pesky.md](10-Pesky.md) | **Relationship arc (Czech):** Žanka and Vojta, as friends or on a second try. The invitation and reply are playable, later scenes are planned. |
 | 11 | [11-Mission-Playbook.md](11-Mission-Playbook.md) | **Gameplay matrix (Czech):** what you do first, the switch halfway through, consequence, recovery and reusable systems for each mission. Includes the camera handoff rules. |
 
@@ -67,3 +67,7 @@ The campaign is designed for the whole of Zlín, not for today's map. The Svit b
 - **Ending.** Patrik, Dagmar's son and Vojta's co-driver, testifies against her at the council microphone and goes to prison. The forgiven debts come back, the father's included. Vojta drives on alone, reading his friend's pace notes aloud.
 
 All people, companies and wrongdoing are fictional. Real Zlín places are used as locations only. See [the guardrails](07-World-Map-Mechanics.md#guardrails).
+
+### 1.3a Barumka
+
+**B** by the programme stand on náměstí Míru starts the playable flashback. A short demo of the real centre is accessible with `-barumka`. Bring the orange microphone to one of two stations on the pedestrian side, see two fictional exhibition cars and compare the PA to the private monitor. The response is optional in the wider story. Backspace aborts without a save; completing or leaving the memory restores your live plaza. The longer programme remains in the [mission treatment](09-Barumka.md). [State](../District/Assets/Scripts/Barumka.cs) · [integration](../District/Assets/Scripts/BarumkaPlay.cs) · [street test](../District/Assets/Scripts/BarumkaCheck.cs) · [branch tests](../Tools/StoryLab/BarumkaLab.cs).
