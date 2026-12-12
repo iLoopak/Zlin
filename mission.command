@@ -1,9 +1,18 @@
 #!/bin/zsh
-# Scripted play-test of „Poslední rozvoz“ in the desktop build. ./mission.command [name] [width] [height] [-realtime|-record]
+# ./mission.command [name] [width] [height] [-storyCheck|-realtime|-record] [additional player options]
 set -eu
 cd "${0:A:h}"
 out="$PWD/Checks/${1:-mission}"
 mkdir -p "$out"
-./Build/Zlin-Rain.app/Contents/MacOS/Zlin -streetTest "$out" -mission -screen-fullscreen 0 -screen-width "${2:-1280}" -screen-height "${3:-720}" ${4:-} -logFile "$out/player.log" || true
-grep -E "^(CHECK|MISSION|ATTENTION|PATROL|AUDIO|RECORD)" "$out/player.log" | grep -v "^ATTENTION +" || true
-grep -q "MISSION PASS" "$out/player.log"
+expected=MISSION
+for arg in "${@:4}"; do
+    if [[ "$arg" == -storyCheck ]]; then expected=RANNI; fi
+done
+# A missing or crashed build must never reuse the previous run's PASS marker.
+log="$out/player.log"
+: > "$log"
+rc=0
+./Build/Zlin-Rain.app/Contents/MacOS/Zlin -streetTest "$out" -mission -screen-fullscreen 0 -screen-width "${2:-1280}" -screen-height "${3:-720}" "${@:4}" -logFile "$log" || rc=$?
+grep -E "^(CHECK|MISSION|RANNI|ATTENTION|PATROL|AUDIO|RECORD)" "$log" | grep -v "^ATTENTION +" || true
+if (( rc != 0 )); then exit "$rc"; fi
+grep -q "^$expected PASS" "$log"
