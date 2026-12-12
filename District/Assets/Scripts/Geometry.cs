@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using static UnityEngine.Mathf;
 
 // Collect geometry by district lot or articulated part, keeping transforms only where needed.
-sealed class Forms {
+sealed partial class Forms {
     readonly List<Vector3> pos=new(),norm=new();
     readonly List<int> indices=new();
     readonly List<Color32> colors=new();

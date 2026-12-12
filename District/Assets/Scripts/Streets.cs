@@ -44,6 +44,7 @@ public partial class District {
             }
         }
         foreach(var q in new V[]{new(-90.1f,16.7f),new(105.4f,95),new(103.2f,-13.7f),new(120,-12),new(137,-12)}){
+            if(q.x<0?atlasKit:districtKit)continue; // Painted on the surveyed crossing meshes.
             bool across=q.x>102&&q.y<0&&q.x<110;
             for(int j=-4;j<=4;j++){
                 V a=across?V.up:V.right,b=across?V.right:V.up;

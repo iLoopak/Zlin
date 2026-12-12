@@ -33,6 +33,7 @@ public partial class District {
         return inside;
     }
     void Survey(){
+        LoadCornerKits();
         using var f=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Site").bytes));
         V[] Read(){
             V[] pts=new V[f.ReadInt32()];

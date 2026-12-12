@@ -30,15 +30,20 @@ public partial class District {
                 V c=a+along*t+n*inset;
                 b.Box(c.x,y,c.y,width,height,depth,col,kind,glow,angle);
             }
-            Panel(len/2,(top-9)/2,-.18f,len+.03f,top+9,.36f,cladding,pale?0:Brick);
-            Panel(len/2,top+.26f,-.08f,len+.09f,.64f,.28f,concrete,Stone);
-            Panel(len/2,top+.61f,-.08f,len+.23f,.09f,.39f,silver,Metal);
-            Panel(len/2,top-.24f,0,len+.19f,.32f,.48f,concrete);
             bool south=t.x<-.96f,front=tower&&south&&len>70;
             bool stair=tower&&a.y>76&&end.y>76;
             bool narrow=tower&&Abs(t.y)>.9f;
             int bays=front?13:Max(1,RoundToInt(len/(deck?5:6.15f)));
             float pitch=front?6.15f:len/bays,offset=(len-bays*pitch)/2;
+            // This edge runs east to west. Four western bays, including their
+            // parapet, come from Blender. Keep a recessed backing behind the glass.
+            int drawn=atlasKit&&atlas&&south&&bays==13?9:bays;
+            float span=drawn<bays?drawn*pitch:len;
+            if(drawn<bays)Panel((span+len)*.5f,(top-9)/2,-.68f,len-span+.03f,top+9,.36f,cladding,Brick);
+            Panel(span/2,(top-9)/2,-.18f,span+.03f,top+9,.36f,cladding,pale?0:Brick);
+            Panel(span/2,top+.26f,-.08f,span+.09f,.64f,.28f,concrete,Stone);
+            Panel(span/2,top+.61f,-.08f,span+.23f,.09f,.39f,silver,Metal);
+            Panel(span/2,top-.24f,0,span+.19f,.32f,.48f,concrete);
             int levels=store?9:market?2:hall?3:tower?16:atlas?5:id==55729303?11:id==55729298||id==741216199||id==55729307?3:deck?4:Max(1,RoundToInt((top-Grade(a.x,a.y))/3.7f));
             float storey=store?4.22f:market?5.4f:hall?4.03f:tower?3.96f:atlas?3.55f:(top-Grade((a.x+end.x)/2,(a.y+end.y)/2)-.45f)/levels;
             // Edge flashings, pilaster returns, service pipes and splash courses follow each real wall.
@@ -101,7 +106,7 @@ public partial class District {
                 a=end;continue;
             }
             if(len>2){
-                for(int i=0;i<=bays;i++)Panel(offset+i*pitch,top*.5f-3,.048f,tower?.56f:.38f,top+6,.31f,concrete);
+                for(int i=0;i<=drawn;i++)Panel(offset+i*pitch,top*.5f-3,.048f,tower?.56f:.38f,top+6,.31f,concrete);
                 for(int i=0;i<bays;i++){
                     if(front&&(i==0||i==12)||stair&&i!=0&&i!=bays-1||narrow&&len>15&&i>0&&i<bays-1)continue;
                     float x=offset+(i+.5f)*pitch,w=pitch-(tower?.62f:.42f);
@@ -109,7 +114,9 @@ public partial class District {
                         if(front&&i==6&&j>=14)continue;
                         float y=top-(j+.48f)*storey,h=storey*(deck?.47f:tower?.625f:.61f);
                         bool light=!deck&&Random.value<(j>levels-3?.51f:.19f);
-                        Panel(x,y,.019f,w,h,.067f,light?0xffbe71:deck?0x303342:0x668299,Window,light?R(.34f,1.08f):.036f);
+                        float glow=light?R(.34f,1.08f):.036f;
+                        if(i>=drawn)continue; // Preserve the deterministic RNG stream outside this corner.
+                        Panel(x,y,.019f,w,h,.067f,light?0xffbe71:deck?0x303342:0x668299,Window,glow);
                         Panel(x,y-h/2,.12f,w+.04f,.103f,.31f,concrete);
                         if(deck)continue;
                         if(j>=levels-2){
