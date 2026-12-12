@@ -6,7 +6,7 @@ using V=UnityEngine.Vector2;
 // generated Unity mesh. Feed accepted contact samples directly to separate
 // the visual contract from lamp/pedestrian/physics changes in other checks.
 public partial class District {
-    void CheckBodyWear(){
+    void CheckBodyWear(bool parking=false){
         enabled=false;
         var r=ride;
         var skin=r.model.GetComponent<MeshFilter>();
@@ -83,6 +83,7 @@ public partial class District {
         YardReset();
         Expect(skin.sharedMesh==clean&&r.wear==null&&PlayerLamps().x==0&&PlayerLamps().y==0,"reset repairs all marks and beams on this car only");
         Destroy(other.model.gameObject);
+        if(parking)CheckParkedWear();
         if(failures==0)Debug.Log("BODY WEAR PASS");else Debug.LogError($"BODY WEAR FAIL {failures}");
         Application.Quit(failures==0?0:2);
     }

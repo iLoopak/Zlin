@@ -42,19 +42,27 @@ public partial class District {
             for(int i=0;i<14;i++)b.Rod(Edge(PI*i/14),Edge(PI*(i+1)/14),r*.075f,trim,0,6);
         }
     }
-    Transform Vehicle(int style,int paint,bool moving=false,bool damageable=false){
-        if(!moving&&parkedModels.TryGetValue((style,paint),out var source)){
-            var copy=Instantiate(source);copy.SetPositionAndRotation(Vector3.zero,Quaternion.identity);return copy;
+    Transform Vehicle(int style,int paint,bool moving=false,bool damageable=false,Transform parkedBodySource=null){
+        if(!moving&&!damageable&&parkedModels.TryGetValue((style,paint),out var source)){
+            var copy=Instantiate(source);
+            // The authored template may itself be a parked car that was hit
+            // or taken. Clone its untouched mesh, not its temporary visibility.
+            copy.GetComponent<MeshRenderer>().enabled=true;
+            copy.gameObject.SetActive(true);
+            copy.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
+            return copy;
         }
         Body f=profiles[style];float w=f.w,l=f.l,y=f.belt,h=f.height,q=f.corner;
         bool van=style==4,old=style==5,suv=style==3,wagon=style==2;
         float rw=w*(van?.95f:old?.86f:suv?.795f:.776f),sw=w*.948f;
         int trim=suv||van||old?black:paint;
-        var b=new Forms();var s=new Forms();
+        // An individual damaged parking shell reuses the original contact shadow.
+        // Keep it a sibling, never a child of a shared prefab source we might clone.
+        var b=new Forms();Forms s=parkedBodySource?null:new Forms();
         int[] lamps=damageable?new int[8]:null;
         int panelDetail=damageable?8:0;
-        s.Spot(0,.042f,0,w*3.94f,l*3.24f,0x0b0913,.99f);
-        foreach(float at in new[]{f.rear,f.front})s.Spot(0,.039f,at,4.82f*w,1.944f,0x0b0810,.87f);
+        s?.Spot(0,.042f,0,w*3.94f,l*3.24f,0x0b0913,.99f);
+        foreach(float at in new[]{f.rear,f.front})s?.Spot(0,.039f,at,4.82f*w,1.944f,0x0b0810,.87f);
         float sill=suv?.263f:.17f;
         b.LoftStrip(black,0,panelDetail,(sill,w-.122f,-l+.148f,l-.148f,q),(sill+.095f,w,-l+.026f,l-.026f,q),(.419f,w,-l,l,q));
         b.LoftStrip(paint,12,panelDetail,(.35f,w*.973f,-l+.016f,l-.017f,q),(.454f,w,-l,l,q),(.66f,w,-l+.012f,l-.019f,q),
@@ -74,7 +82,7 @@ public partial class District {
             b.Box(0,.425f,end*l,w*1.51f,.156f,.094f,bumper,0,0,0,.958f);
             b.Box(0,.462f,end*(l+.052f),.47f,.113f,.018f,0xe3e1cf);
             b.Box(-.216f,.463f,end*(l+.063f),.037f,.111f,.014f,0x2454a0);
-            if(moving&&!damageable)s.Spot(0,.039f,end*(l+.61f),3.7f,3.8f,end>0?0xffdc98:0xff3118,.14f);
+            if(moving&&!damageable)s?.Spot(0,.039f,end*(l+.61f),3.7f,3.8f,end>0?0xffdc98:0xff3118,.14f);
         }
         b.Box(0,.649f,l-.012f,.789f,.183f,.076f,black);
         for(int j=0;j<3;j++)b.Box(0,.589f+j*.059f,l+.029f,.758f,.014f,.012f,old?iron:silver);
@@ -137,10 +145,15 @@ public partial class District {
             foreach(float at in new[]{-1.39f,-.11f})b.Box(0,h+.062f,at,1.32f,.06f,.087f,iron);
         }
         foreach(float at in new[]{f.front,f.rear})Axle(b,w,at,f.r,trim,style+5,true,moving);
-        var t=b.Finish(f.name,readable:damageable);s.Finish("Contact",t,true);
+        var t=b.Finish(f.name,parkedBodySource?parkedBodySource.parent:null,readable:damageable);
+        if(parkedBodySource){
+            t.SetLocalPositionAndRotation(parkedBodySource.localPosition,parkedBodySource.localRotation);
+            t.localScale=parkedBodySource.localScale;
+        }
+        s?.Finish("Contact",t,true);
         if(damageable)t.gameObject.AddComponent<CarWearMesh>().Configure(lamps,w,l,y);
         if(moving)foreach(float at in new[]{f.front,f.rear})Rolling(t,w,at,f.r,trim,style+5);
-        else parkedModels[(style,paint)]=t;
+        else if(!damageable&&!parkedBodySource)parkedModels[(style,paint)]=t;
         return t;
     }
 }

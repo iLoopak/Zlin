@@ -195,7 +195,7 @@ public partial class District {
         ReleaseRideContacts(r);
         r.p=r.home;r.yaw=r.homeYaw;r.vel=V.zero;r.steer=0;r.health=100;r.jolt=r.pitch=r.roll=r.accel=r.yawRate=r.puffClock=0;r.hitAt=-99;
         ClearBodyWear(r);
-        foreach(var puff in r.puffs)puff.gameObject.SetActive(false);
+        if(r.smoke)foreach(var puff in r.puffs)puff.gameObject.SetActive(false);
     }
 
     // Body roll, squat and jolts, plus smoke when the car is badly hurt.

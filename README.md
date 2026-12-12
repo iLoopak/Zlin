@@ -108,7 +108,7 @@ V ulicích se řízení po uvolnění a při změně směru rychleji vrací ke s
 
 Slabší ťuknutí na autě nezanechá stopu, významný náraz otře lak a silnější promáčkne zasažený plech nebo nárazník. Po silném nárazu do rohu zhasne konkrétní světlo; ostatní světla a stopa kolize zůstanou beze změny. Už existující ukazatel stavu a kouř pořád vycházejí ze stavu auta. Plechy se nezmění v novou překážku ani se nezmenší kolizní obrys.
 
-Stopy patří konkrétnímu autu i po vystoupení. Na dosud nepřevzatých zaparkovaných autech se projeví až po jejich převzetí. Zmizí při jeho opravě nebo nové směně; zkušební dvůr opraví vůz při **R**. Opakované poškození se projeví jen v místě dalšího nárazu. `./drive.command -bodyWearCheck` ověří práh oděrky, promáčknutí, oddělená světla, vlastní stav auta a návrat čisté karoserie.
+Stopy patří konkrétnímu autu i po vystoupení. Na zaparkovaném autě jsou vidět hned a zůstanou i po převzetí. Oprava nebo nová směna je smaže; zkušební dvůr opraví vůz při **R**. Opakované poškození se projeví jen v místě dalšího nárazu. `./drive.command -bodyWearCheck` ověří práh oděrky, promáčknutí, oddělená světla, vlastní stav auta a návrat čisté karoserie. `./drive.command -parkedWearCheck` navíc projde skutečný náraz dvou vozů, opakování rozvozu a čisté převzetí dřív poškozeného vozu.
 
 ## Kudy na náměstí
 

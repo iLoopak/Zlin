@@ -24,9 +24,28 @@ public partial class District {
     }
 
     void PaintBodyWear(Ride r){
-        if(r.wear!=null&&r.model&&r.model.TryGetComponent(out CarWearMesh mesh))mesh.Paint(r.wear.body);
+        if(r.wear==null)return;
+        if(r.bay is {taken:false} bay&&bay.scenery){
+            if(!bay.damagedBody)
+                bay.damagedBody=Vehicle(r.style,r.paint,damageable:true,parkedBodySource:bay.scenery);
+            if(bay.damagedBody.TryGetComponent(out CarWearMesh shell)){
+                shell.Paint(r.wear.body);
+                bay.scenery.GetComponent<MeshRenderer>().enabled=false;
+            }
+        }else if(r.model&&r.model.TryGetComponent(out CarWearMesh mesh))mesh.Paint(r.wear.body);
+    }
+    void DropParkedDamageView(CivilianBay bay){
+        if(bay==null||!bay.damagedBody)return;
+        var body=bay.damagedBody;
+        bay.damagedBody=null;
+        // Hide immediately even though Unity destroys the instance at frame end.
+        body.gameObject.SetActive(false);
+        body.SetParent(null,false);
+        Destroy(body.gameObject);
+        if(bay.scenery)bay.scenery.GetComponent<MeshRenderer>().enabled=true;
     }
     void ClearBodyWear(Ride r){
+        DropParkedDamageView(r.bay);
         if(r.wear==null)return;
         r.wear=null;
         if(r.model&&r.model.TryGetComponent(out CarWearMesh mesh))mesh.Restore();

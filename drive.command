@@ -6,12 +6,12 @@ if [[ ! -x "$game" ]]; then
     print >&2 "Nejdřív vytvoř macOS build: ./build.command"
     exit 2
 fi
-if [[ "${1:-}" == -driveFeelCheck || "${1:-}" == -bodyWearCheck ]]; then
+if [[ "${1:-}" == -driveFeelCheck || "${1:-}" == -bodyWearCheck || "${1:-}" == -parkedWearCheck ]]; then
     flag="$1"
     shift
     out="$PWD/Checks/drive-feel"
     prefix="DRIVE FEEL"
-    if [[ "$flag" == -bodyWearCheck ]]; then
+    if [[ "$flag" == -bodyWearCheck || "$flag" == -parkedWearCheck ]]; then
         out="$PWD/Checks/body-wear"
         prefix="BODY WEAR"
     fi

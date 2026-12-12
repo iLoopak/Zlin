@@ -7,7 +7,7 @@ public partial class District {
     // Opt in only at authored civilian parking rows. Neither active traffic, buses,
     // scenery on roofs, patrols nor mission vehicles ever enter this registry.
     sealed class CivilianBay {
-        public Transform scenery;
+        public Transform scenery,damagedBody;
         public Rect[] footprint;
         public bool taken;
     }
@@ -85,14 +85,14 @@ public partial class District {
         }
         // Keep the parked mesh as a template; only claimed cars need a dynamic
         // wheel rig / smoke. Reuse that rig across restarts without adding axles.
-        if(!r.model){
-            r.model=Vehicle(r.style,r.paint,true,damageable:true);Smoke(r);
-            PaintBodyWear(r); // carry the parking-bay strike into the newly driven model
-        }
+        if(!r.model){r.model=Vehicle(r.style,r.paint,true,damageable:true);Smoke(r);}
         PlaceCar(r.model,r.p,F(r.yaw));
+        bay.taken=true;
+        PaintBodyWear(r);
+        DropParkedDamageView(bay);
         bay.scenery.gameObject.SetActive(false);
         r.model.gameObject.SetActive(true);
-        rides.Add(r);bay.taken=true;
+        rides.Add(r);
         Reckless(alarmAt);
         Warn("Krádež auta · "+r.label);
         Note($"STREETCAR taken {r.label} at {r.p}");
@@ -105,7 +105,12 @@ public partial class District {
         offer=null;
         foreach(var r in streetCars){
             var bay=r.bay;
-            if(!bay.taken)continue;
+            if(!bay.taken){
+                // A waiting car can already have received the other half of a
+                // collision. Its home pose/hull need no removal or registration.
+                if(r.health<100||r.jolt>0||r.wear!=null||bay.damagedBody)Repair(r);
+                continue;
+            }
             rides.Remove(r);Repair(r);
             r.model.gameObject.SetActive(false);
             if(r.door)r.door.gameObject.SetActive(false);
