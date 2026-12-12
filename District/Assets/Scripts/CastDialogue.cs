@@ -52,7 +52,7 @@ public partial class District {
         // change of speaker or a cut to a document. On tiny viewports text wins.
         float width=Min(720,w-54),inset=w>=926?152:0,top=h-182;
         float panel=(w-width-inset)/2,left=panel+inset;
-        Fill(new(panel,top,width+inset,152),Ink(0x0b161b,249));
+        DispatchCard(new(panel,top,width+inset,152),special?teal:amber);
         if(inset>0)CastInset(panel,top,inset,SpeakerFace(speaker));
         Fill(new(left,top,5,152),special?teal:amber);
         Caption(new(left+22,top+11,width-44,22),speaker,14,amber,true,TextAnchor.MiddleLeft);

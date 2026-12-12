@@ -31,8 +31,7 @@ public partial class District {
             return;
         }
         float x=w*.5f-238;
-        Fill(new(x,18,476,62),dark);
-        Fill(new(x,18,4,62),amber);
+        DispatchCard(new(x,18,476,62),amber);
         Type(new(x+14,21,330,20),"BÍLÝ KŮŇ   /   RANNÍ",13,amber,true);
         Type(new(x+14,42,349,30),RanniObjective(),16,paper,true);
         Type(new(x+316,21,145,20),"Backspace   ukončit",11,dim,false,TextAnchor.MiddleRight);

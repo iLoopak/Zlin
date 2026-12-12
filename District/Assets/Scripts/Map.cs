@@ -55,10 +55,9 @@ public partial class District {
         V At(V p){var v=Chart(p);return new(x+(v.x-left)*ratio,y+height-(v.y-bottom)*ratio);}
         if(full){
             Fill(new(0,0,w,h),Ink(0x071018,197));
-            Fill(new(x-4,y-50,width+8,height+92),dark);
-            Fill(new(x-4,y-50,6,46),amber);
-            Caption(new(x+14,y-50,width-22,46),"ZLÍN    /    Městský plán",22,paper,true,TextAnchor.MiddleLeft);
-            Caption(new(x+5,y-50,width-20,46),"M     Zavřít",15,amber,true,TextAnchor.MiddleRight);
+            DispatchCard(new(x-4,y-50,width+8,height+92),amber);
+            Ledger(new(x+14,y-50,width-22,46),"PLÁN MĚSTA  /  ZLÍN",17,paper);
+            Caption(new(x+5,y-50,width-20,46),"Esc / M  Zavřít",15,amber,true,TextAnchor.MiddleRight);
         }
         Fill(new(x-2,y-2,width+4,height+4),dark);
         GUI.DrawTextureWithTexCoords(new(x,y,width,height),chart,new(left/mapW,bottom/mapH,span/mapW,height/ratio/mapH));
@@ -151,7 +150,11 @@ public partial class District {
         Icon(disc,new(x+width-20,y+20),32,dark);
         Icon(arrow,new(x+width-20,y+20),22,amber,21.801f);
         if(full)Caption(new(x+width-63,y+9,24,24),"S",13,paper,true);
-        if(!full)Fill(new(x-2,y+height+2,width+4,22),dark);
+        if(!full){
+            DispatchCard(new(x-2,y-22,width+4,22),deskBrass);
+            Ledger(new(x+8,y-22,width-16,22),"PLÁN ULICE     /     M",11,amber);
+            Fill(new(x-2,y+height+2,width+4,22),dark);
+        }
         Caption(new(x,y+height+2,full?290:width,full?35:22),"© OpenStreetMap contributors · ČÚZK",full?13:11,paper);
     }
 }

@@ -105,7 +105,7 @@ public partial class District {
         cam.transform.position=P(focus,.4f+(below?LowLevel(Target.x,Target.y):Grade(focus.x,focus.y)))-cam.transform.forward*boom;
         // Short, decaying shake on impacts. Scaled with the boom so it reads at any zoom.
         shake=MoveTowards(shake,0,dt*1.9f);
-        if(shake>0){
+        if(shake>0&&!reduceShake){
             float s=shake*shake*boom*.006f;
             cam.transform.position+=cam.transform.right*(PerlinNoise(clock*31,.3f)-.5f)*s+cam.transform.up*(PerlinNoise(.7f,clock*29)-.5f)*s;
         }

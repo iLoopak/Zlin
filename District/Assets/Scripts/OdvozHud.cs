@@ -52,7 +52,7 @@ public partial class District {
 
         string who=odvoz.Rider switch {Fare.Vlasta=>"VLASTA",Fare.Barina=>"BAŘINA",_=>"PATRIK"};
         float x=w*.5f-262;
-        Fill(new(x,18,524,62),dark);Fill(new(x,18,4,62),amber);
+        DispatchCard(new(x,18,524,62),amber);
         Type(new(x+14,21,286,20),$"ODVOZ    /    0{FareIndex+1}     {who}",13,amber,true);
         Type(new(x+14,42,389,30),OdvozPrompt(),16,paper,true);
         string help=odvoz.Goal is Night.Road or Night.Keys?"G  opakovat     Backspace  konec":"Backspace  konec";

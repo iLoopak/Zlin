@@ -18,8 +18,17 @@ Pouliční osvětlení se zapíná podle výšky slunce. Ve hře je 55 nižšíc
 | Shift běh | A / D zatáčení, mezerník ruční brzda |
 | E nastoupit, vzít rozvoz u pultu, předat balík | E vystoupit po zastavení |
 | F u pultu: Ranní · G: Odvoz | M městský plán |
-| P pauza a hlasitost zvuku | P pauza a hlasitost zvuku |
-| Esc ukončit (v pauze ji zavře) | Esc ukončit |
+| P / Esc pauza a nastavení | P / Esc pauza a nastavení |
+| Esc zpět v menu nebo na mapě | Esc zpět v menu nebo na mapě |
+
+## Noční dispečink
+Po spuštění stiskni libovolnou klávesu nebo klikni. Menu u živého pohledu na Jednadvacítku ovládáš myší, šipkami, W/S nebo tabulátorem; Enter potvrdí a Esc se vrací. **P / Esc** zastaví rozehranou hru, **Pokračovat ve hře** ji pustí. Z hlavního menu **Pokračovat** otevírá nejnovější platný záznam, **Načíst hru** nabízí všechny tři. **Nastavení** má čtyři nezávislé hlasitosti, režim okna/celé plochy, chvění kamery a přehled ovládání. Volby se ukládají lokálně; režim okna se uplatní v samostatné aplikaci.
+
+**Uložení** je ruční. V pauze vyber **Uložit hru**, stojíš-li venku na volném místě, pěšky, bez rozpracované mise, okruhu, terčů nebo policejní pozornosti. Zapisuje se poloha, natočení, hodina dne a dohraný výsledek Ranní včetně rozhodnutí o obálce a nalezených stop. Nezapisují se vozidla, počasí, rozehrané rozhovory, časy misí ani pohyb provozu. Razítka a osobní rekordy pasu zůstávají uložené zvlášť. Načtení z pauzy po potvrzení otevře čistou scénu. Když uložené místo blokuje terén nebo provoz, objevíš se u Ranní; soubor se tím nezmění.
+
+Záznamy jsou v uživatelské složce perzistence Unity pod `Dispecink/smena-{1,2,3}.zls`. Obsah je verzovaný, omezený a kontrolovaný otiskem. Nelze načíst poškozený nebo nekompatibilní slot, ostatní fungují dál. Každé přepsání vyžaduje potvrzení, zachovává přesné původní bajty v samostatném `.bak` a zapisuje atomicky. Nová hra ani odchod do menu sloty nemažou.
+
+`./check.command dispecink 1440 833 -fast -shellCheck` projde studený start, výběr, nastavení, pauzu, uložení, poškozený slot a skutečné načtení scény. Zaznamená snímky rozhraní v běžném okně a vypíše `SHELL PASS`; interní test má vlastní adresář a nemění skutečná uložení ani nastavení. Batch bez okna zachytí jen kameru. `dotnet run --project Tools/DispatchLab` ověří formát, bezpečné přepsání a příběhovou paměť bez Unity.
 
 **Kamera** — drž pravé tlačítko a táhni myší vodorovně, případně drž šipku vlevo nebo vpravo. Kolečko mění přiblížení. R plynule vrátí původní úhel i vzdálenost. Pěší pohyb se otáčí s pohledem, řízení auta zůstává vztažené k vozu. Při přiblížení se kamera sklopí blíž k ulici. Mapka drží orientaci čtvrti, zlatá šipka v pravém horním rohu ukazuje zeměpisný sever. **M** otevře městský plán, **H** přepíná nápovědu a **F9** skryje nebo ukáže celé rozhraní. Při prohlížení mapy provoz pokračuje.
 
@@ -31,7 +40,7 @@ Od kavárny jdi doleva a dolů k červenému crossoveru. Vyjeď ze stání, zato
 
 Vejdi do kavárny Ranní a u pultu stiskni **F**. Sedm a půl sekundy dlouhý úvod přeskočíš mezerníkem nebo **E**, první zpráva počká. V 5:46 máš první úkol: donést tátovi kafe k trolejbusu číslo 6. Pokud ti ujede, zkus další zastávku nebo mu po chvíli čekání zavolej přes **F**. Pak tě čeká objednávka pro Dvacátou. Když s kávou poběžíš nebo prudce zabrzdíš, může se rozlít. Přijdeš ale jen o část spropitného.
 
-**E** obsluhuje rozhovory a předání. **F** ti umožní přečíst recept v kavárně nebo prozkoumat tabuli u stavby. **Mezerník** přeskočí rozhovor, ale neudělá rozhodnutí za tebe. Obálku můžeš vzít (**1**) nebo odmítnout (**2**). **Backspace** vrátí hru do volné jízdy. Uložení po ukončení hry zatím není k dispozici.
+**E** obsluhuje rozhovory a předání. **F** ti umožní přečíst recept v kavárně nebo prozkoumat tabuli u stavby. **Mezerník** přeskočí rozhovor, ale neudělá rozhodnutí za tebe. Obálku můžeš vzít (**1**) nebo odmítnout (**2**). **Backspace** vrátí hru do volné jízdy. Rozhraní uloží dohraný výsledek Ranní až v ručním uložení ve volné jízdě; samotný rozhovor ani rozehranou epizodu neukládá.
 
 ## Bílý kůň • druhá epizoda Odvoz
 
@@ -41,7 +50,7 @@ V cíli zastav a zaparkuj (**E**). Rysku Vlastina sedadla vrátíš přes **F**,
 
 **G** během jízdy nebo po havárii opakuje jen aktuální jízdu. **Backspace** ukončí směnu, **E** na závěrečném účtu vrátí volnou jízdu. [Delší verze Odvozu](Narrative/08-Script-Odvoz.md) a [další kapitoly](Narrative/03-Chapters.md) popisují i místa a scény, které na současné mapě nejsou.
 
-**E u pultu** spustí samostatný Poslední rozvoz. Začínáš ve volné hře a žádnou z misí nemusíš přijmout.
+**E u pultu** spustí samostatný Poslední rozvoz. Nová hra začíná ve volné jízdě a žádnou z misí nemusíš přijmout.
 
 ## Poslední rozvoz • mise, Pozornost a zvuk
 
@@ -107,7 +116,7 @@ Zasunuté okenní pásy, vystupující ostění, římsy a markýzy jsou součá
 
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. [Zdroj, souřadnice, hranice výřezu a úpravy](Data/README.md), [původní XML](Data/Zlin.osm.gz) a [doplněk pro náměstí Práce](Data/Prace.osm.gz). Hlavní vzdálenosti jsou v metrech 1:1, osy jsou pootočené podle areálu. © ČÚZK, Ortofoto ČR a výškopis, CC BY 4.0. [Podrobné podklady a výjimky](Data/Survey/Prace.md). Podnik Ranní a jeho vstup jsou smyšlené. Značení ani provoz neodpovídají reálným předpisům.
 
-Výtvarným podkladem je dodaný koncept. Modely, animace, materiály a syntetické zvuky vznikají lokálně z kódu. Hra používá vestavěné písmo a vykreslování Unity. Prototyp má pevné trasy, arkádové řízení a stylizované odlesky. Provoz před překážkou čeká, neplánuje objížďku. Řídit lze červený crossover a dvě služební auta Ranní. Přístupná je jen kavárna, k vrátnému budovy 12 se dojde jen ke dveřím.
+Výtvarným podkladem je dodaný koncept. Modely, animace, materiály a syntetické zvuky vznikají lokálně z kódu. Rozhraní Unity používá písma Barlow Condensed, IBM Plex Sans a DM Mono (SIL OFL 1.1; původ a licence jsou ve složce [Dispecink](District/Assets/Resources/Dispecink/)). Prototyp má pevné trasy, arkádové řízení a stylizované odlesky. Provoz před překážkou čeká, neplánuje objížďku. Řídit lze červený crossover a dvě služební auta Ranní. Přístupná je jen kavárna, k vrátnému budovy 12 se dojde jen ke dveřím.
 
 ### Technické poznámky
 

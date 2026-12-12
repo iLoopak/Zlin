@@ -267,19 +267,19 @@ public partial class District : MonoBehaviour
         BuildPassport();
         if(!testing||missionTest)InitSound();else cam.gameObject.AddComponent<AudioListener>();
         Draw(1);
+        PrepareDispatch();
     }
     void Update(){
+        if(showroom){Catalogue();return;}
         if(testing&&Application.isBatchMode){RunTest();return;}
         var k=Keyboard.current;
-        if(k!=null&&k.escapeKey.wasPressedThisFrame){if(paused){Pause(false);return;}Application.Quit();}
+        var mouse=Mouse.current;
+        if(!testing&&DispatchInput(k,mouse))return;
         if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
         if(k!=null&&!paused&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
         if(k!=null&&k.f9Key.wasPressedThisFrame)hideHud=!hideHud;
-        if(showroom){Catalogue();return;}
         if(testing){RunTest();return;}
         if(k==null)return;
-        if(k.pKey.wasPressedThisFrame)Pause(!paused);
-        if(paused){Menu(k);Mix(Time.unscaledDeltaTime);return;}
         if(OdvozInput(k)||(!odvoz.Active&&RanniInput(k))){CloseGallery();PassportStep();Draw(0);Mix(Time.unscaledDeltaTime);return;}
         PassportInput(k);
         bool results=job==Job.Results;
@@ -290,7 +290,6 @@ public partial class District : MonoBehaviour
         var c=new Controls{axes=new((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0)),brake=k.spaceKey.isPressed,shift=k.shiftKey.isPressed};
         if(results)c=new Controls{brake=true};
         float dt=Min(Time.deltaTime,.09f);
-        var mouse=Mouse.current;
         float turn=((k.rightArrowKey.isPressed?1:0)-(k.leftArrowKey.isPressed?1:0))*dt*94;
         if(mouse!=null && mouse.rightButton.isPressed)turn+=mouse.delta.ReadValue().x*.24f;
         if(!InOpening)Orbit(turn,mouse==null?0:mouse.scroll.ReadValue().y,!results&&k.rKey.wasPressedThisFrame);

@@ -41,7 +41,6 @@ public partial class District {
 
     void InitSound(){
         soundOn=true;
-        for(int i=0;i<4;i++)bus[i]=PlayerPrefs.GetFloat("zvuk."+i,busDefault[i]);
         ears=new GameObject("Posluchač").transform;
         ears.gameObject.AddComponent<AudioListener>();
         guard=ears.gameObject.AddComponent<MixGuard>();

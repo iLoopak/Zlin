@@ -61,6 +61,16 @@ namespace Zlin.Story
             Say("ŽANKA", "Doktor nejezdí v noci dvanáct hodin po Zlíně. Dva.");
         }
 
+        // The dispatch journal only restores completed choices, never an unfinished scene.
+        internal void RestoreCheckpoint(bool completed, bool? envelope, bool recipe, bool board)
+        {
+            Cancel();
+            Completed = completed;
+            TookEnvelope = completed ? envelope : null;
+            ReadRecipe = completed && recipe;
+            ReadBoard = completed && board;
+        }
+
         public void Cancel()
         {
             pages.Clear();
