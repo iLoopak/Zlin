@@ -38,6 +38,10 @@ public partial class District {
     }
     void StudioFrame(){
         void Frame(Vector3 point,Vector3 offset,string name){
+            // Keep the outside shoulders in frame at 8:3 and narrower ratios.
+            float fit=Max(1,8f/(3*cam.aspect));
+            if(name=="principals"||name=="principals-back")offset*=1.14f*fit;
+            if(name=="lineup"||name=="back")offset*=1.04f*fit;
             cam.transform.position=point+offset;cam.transform.LookAt(point);
             CaptureFrame(Path.Combine(folder,name+".png"));
         }

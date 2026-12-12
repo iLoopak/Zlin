@@ -161,16 +161,16 @@ public partial class District {
                 float Brow(float u)=>118+7*Sin(u*PI*.95f)-1.84f*u+(s>0?.5f:-1)+.84f*Sin(u*9);
                 b.CastGrid(Skin,44,7,(i,j)=>{
                     float t=i/44f,v=j/7f;
-                    float x=s*(9+51*t),y=Brow(t)+(v-.48f)*(9+4*Sin(t*PI))*(1-.69f*t)+.96f*Grain(i,j);
-                    return On(x,y,.23f+2.2f*Sin(v*PI));
+                    float x=s*(9+51*t),y=Brow(t)+(v-.48f)*(9+4*Sin(t*PI))*(1-.69f*t)+.43f*Grain(i,j);
+                    return On(x,y,.81f+1.6f*Sin(v*PI));
                 },(i,j)=>{
                     if(s<0&&Abs(i-21-j*.39f)<1.02f)return 0xc98d68;
-                    int c=CastMix(0x2d201b,0x83573d,.37f+.32f*Grain(i,j)+.44f*InverseLerp(6,0,i));
+                    int c=CastMix(0x2d201b,0x83573d,.39f+.18f*Grain(i,j)+.44f*InverseLerp(6,0,i));
                     return j==7||j==0?CastMix(c,0x915736,.57f):c;
                 },false,s<0);
                 for(int k=0;k<4;k++){
                     float y=109+k*2;
-                    b.Stroke(0x83503a,Skin,.47f,.3f,On(46*s,y,.21f),
+                    b.Stroke(0x915b43,Skin,.54f,.43f,On(46*s,y,.21f),
                         On(52*s,y-.8f,1.7f),On(58*s,y-4+k*1.9f,.04f));
                 }
                 // Visible nostril opening, tapered into the wing.
@@ -182,7 +182,7 @@ public partial class District {
                 float y=138+i*5;
                 b.CastGrid(Skin,42,1,(k,j)=>{
                     float u=k/21f-1,x=u*(34+7*i);
-                    return On(x,y+.53f*Sin((x+i*4)*.32f)+j*.49f+.0017f*x*x,.15f);
+                    return On(x,y+.53f*Sin((x+i*4)*.32f)+j*.65f+.0017f*x*x,.45f);
                 },(k,j)=>CastMix(0xc78b66,0x965837,Sin(PI*k/42)*.74f));
             }
             b.CastGrid(Skin,55,3,(i,j)=>{
@@ -263,7 +263,7 @@ public partial class District {
                         var left=Vector3.Lerp(p,q,t);var right=Vector3.Lerp(q,r,t);
                         center=Vector3.Lerp(left,right,t);
                         var dir=(right-left).normalized;
-                        float size=.36f*(1-t)+.014f+.81f*Sin(PI*Pow(t,.78f));
+                        float size=.42f*(1-t)+.096f+.785f*Sin(PI*Pow(t,.88f));
                         u=Vector3.Cross(dir,normal).normalized;
                         v=Vector3.Cross(dir,u)*(size*height);
                         u*=width*size;
@@ -311,12 +311,12 @@ public partial class District {
                 Vector3 a=new(-31+19*q,162+k*25,67-102*k);
                 Vector3 c=new(-31+26*k+17*p,202+48*k-23*k*k+q*15,117-109*k);
                 Vector3 d=new(5+64*k+23*p,178+65*k+q*20,101-102*k);
-                Vector3 e=new(16+62*k+23*p,151+32*k+17*q,97-116*k);
+                Vector3 e=new(16+62*k+23*p,156+32*k+15*q,94-116*k);
                 if(k<.34f){d.z+=k*75;e.z+=k*67;}
                 int colour=CastMix(0x5b3928,0xc7844c,.38f+.25f*p);
                 Lock(a,c,d,e,new(0,1,1),8+4*q,6+p*3,colour,12);
                 Vector3 shift=new(5*q,5+4*p,4+7*k);
-                Lock(a+shift*.2f,c+shift,d+shift,e+shift*.55f,new(0,1,1),1.1f,.77f,
+                Lock(a+shift*.2f,c+shift,d+shift,Vector3.Lerp(d,e,.72f)+shift*.55f,new(0,1,1),1.39f,1.12f,
                     CastMix(colour,0xdfb07b,.47f),11);
             }
             for(int i=0;i<21;i++){
@@ -324,10 +324,10 @@ public partial class District {
                 var a=new Vector3(-36+17*l,169+18*k,66-19*k);
                 var c=new Vector3(-18+36*k,186+25*q+37*k,110-29*k);
                 var d=new Vector3(-6+52*k,175+21*q+30*k,109-28*k);
-                var e=new Vector3(8+65*k+15*l,149+14*k+17*q,103-54*k*k);
+                var e=new Vector3(8+65*k+12*l,154+14*k+11*q,99-57*k*k);
                 int tone=CastMix(0x5d3520,0xcc965c,.54f+.4f*q);
-                Lock(a,c,d,e,new(0,1,1),2.1f+2*q,1.4f+.7f*q,tone,11);
-                Lock(a,c+Vector3.up*6,d+Vector3.up*5,e+Vector3.up*(3*l),new(0,1,1),.76f,.51f,0xbb804a);
+                Lock(a,c,d,e,new(0,1,1),2.3f+1.1f*q,1.5f+.45f*q,tone,11);
+                if(i%3==0)Lock(a,c+Vector3.up*6,d+Vector3.up*5,e+Vector3.up*5,new(0,1,1),1.31f,.92f,0xa37243);
             }
             for(int i=0;i<24;i++){
                 float q=Grain(i,7),k=i/23f;

@@ -36,16 +36,18 @@ public partial class District {
             (new(85,615,-113),new(224,547,-112)),
             (new(67,569,-215),new(203,478,-180)),
             (new(35,470,-228),new(172,389,-198)),
-            (new(12,382,-224),new(112,322,-192)),
-            (new(-43,242,-219),new(11,222,-212))
+            (new(12,382,-206),new(112,322,-182)),
+            (new(-43,224,-196),new(11,205,-189))
         };
         Vector3 Pad(float u,float row,float lift){
             int i=Min(FloorToInt(row),pad.Length-2);
+            // Keep the hip anchor fixed; only narrow the padded section.
+            u=Lerp(u,.5f,.22f*InverseLerp(1,3,row));
             var p=Vector3.Lerp(pad[i].a,pad[i].b,u);
             var next=Vector3.Lerp(pad[i+1].a,pad[i+1].b,u);
             var v=Vector3.Lerp(p,next,row-i);
             var outward=Vector3.Cross(pad[i].b-pad[i].a,next-p).normalized;
-            return v+outward*(lift+Sin(PI*u)*7);
+            return v+outward*(lift+Sin(PI*u)*5);
         }
         b.CastGrid(Cloth,20,88,(i,j)=>Pad(i*.05f,j/8f,j%5==0?-1.1f:1.55f),
             (i,j)=>i<2||i>18||j<24?webbing:j%5==0?0x132229:CastMix(canvas,0x3e4c4a,.19f*Sin(i*15+j)));
@@ -54,7 +56,7 @@ public partial class District {
                 (i,j)=>j%3==0?0x192327:0x726655);
         foreach(float u in new[]{.02f,.98f})for(int j=0;j<pad.Length-1;j++){
             Vector3 a=Pad(u,j,-3),c=Pad(u,j+1,-3);
-            b.Rod(a*.001f,c*.001f,.008f,webbing,0,6);
+            b.Rod(a*.001f,c*.001f,.006f,webbing,0,6);
         }
         // "Vracák": one rally hairpin in unbleached cloth, legible from either side.
         foreach(int sign in new[]{-1,1}){
@@ -66,12 +68,14 @@ public partial class District {
         }
         // Continue round the left flank into the front of the bag.
         b.Piece(webbing,Cloth,new(-163,118,92),new(-139,86,118),new(-194,112,55),new(-179,79,71),
-            new(-198,121,-37),new(-189,79,-31),new(-167,149,-137),new(-160,100,-152));
-        b.Loft(canvas,Cloth,(-.049f,.151f,-.219f,-.113f,.045f),(-.012f,.181f,-.253f,-.105f,.056f),
-            (.164f,.179f,-.255f,-.1f,.051f),(.223f,.157f,-.229f,-.114f,.049f));
-        b.Box(0,.122f,-.254f,.273f,.119f,.023f,0x344c51,Cloth);
-        b.Box(.034f,.096f,-.268f,.043f,.088f,.013f,0x8e532e,Leather);
-        b.Box(.034f,.113f,-.277f,.049f,.03f,.008f,0xc39560,Metal);
+            new(-198,121,-37),new(-189,79,-31),new(-145,152,-105),new(-140,110,-123),
+            new(-127,156,-161),new(-131,115,-157));
+        // A compact document pouch, tucked against the small of his back.
+        b.Loft(canvas,Cloth,(.006f,.117f,-.2f,-.118f,.035f),(.035f,.142f,-.226f,-.116f,.044f),
+            (.172f,.14f,-.227f,-.111f,.04f),(.219f,.123f,-.206f,-.118f,.038f));
+        b.Box(0,.141f,-.226f,.214f,.093f,.018f,0x344c51,Cloth);
+        b.Box(.027f,.12f,-.238f,.034f,.069f,.011f,0x8e532e,Leather);
+        b.Box(.027f,.134f,-.245f,.039f,.024f,.006f,0xc39560,Metal);
     }
 
     static void Wardrobe(Forms b,Figure f,int colour){

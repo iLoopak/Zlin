@@ -68,8 +68,22 @@ public partial class District {
         // Ribbed undershirt around the cutaway neckline. No bright neck cylinder.
         b.Loft(0x242529,Cloth,(.531f,.103f,-.068f,.128f,.089f),(.563f,.087f,-.059f,.111f,.08f),
             (.573f,.076f,-.068f,.098f,.074f));
-        b.Loft(0xb27b58,Skin,(.537f,.072f,-.056f,.092f,.066f),(.578f,.064f,-.048f,.094f,.061f),
-            (.627f,.061f,-.039f,.089f,.057f),(.682f,.057f,-.035f,.09f,.052f));
+        // Soft neck planes carrying the jaw shadow into the collar. The two
+        // oblique ridges converge at the sternum, behind the ribbed undershirt.
+        float Tendon(float x,float z,float t)=>
+            Pow(Clamp01(1-Abs(Abs(x)-(.28f+.58f*t))*4.3f),2)*Max(0,z);
+        b.CastGrid(Skin,48,20,(i,j)=>{
+            float a=i*PI/24,t=j*.05f,x=Sin(a),z=Cos(a);
+            float slope=1-Pow(1-t,3);
+            float relief=Tendon(x,z,t)*5+3*Max(0,z)*Cos(5*a)*Sin(PI*t);
+            return new(x*(73-16*slope+relief),537+147*t,19+7*t+z*(74-11*slope+relief));
+        },(i,j)=>{
+            float a=i*PI/24,t=j*.05f,x=Sin(a),z=Cos(a);
+            float shade=InverseLerp(.25f,.73f,t+.093f*z);
+            float grain=Sin(73*i+27*j+5*Sin(4*i+j))*.044f;
+            float tone=.55f+.18f*z+.12f*Tendon(x,z,t)+.065f*Sin(6*a+t*3)+grain;
+            return CastMix(0x56372d,0xc88963,tone-.47f*shade);
+        },true);
         // Hood hangs in a deep fold across the shoulder blades.
         Vector3 Hood(float a,float t,float lift){
             float x=Sin(a),z=Cos(a),u=Sin(PI*t);
