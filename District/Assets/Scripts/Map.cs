@@ -71,7 +71,24 @@ public partial class District {
         GUI.DrawTexture(new(22,bottom-mapH*ratio,width,mapH*ratio),chart);
         var tower=At(new(46,52));Caption(new(tower.x-12,tower.y-9,24,18),"21",11,paper,true);
         Icon(disc,At(new(-8,40)),8,amber);
-        if(!driving)Icon(disc,At(car),8,Ink(0xff6047));
+        float pulse=.5f+.5f*Sin(clock*5);
+        if(job==Job.None)Icon(disc,At(new(-8,40)),8+pulse*7,Ink(0xffbd60,(byte)(120*(1-pulse))));
+        foreach(var r in rides){
+            if(driving&&r==ride)continue;
+            Color32 col=r.mission?Ink(0x5fd0c4):Ink(0xff6047);
+            if(!r.Alive)col=Ink(0x6e767e);
+            if(job==Job.Active&&carrying&&jobRide==null&&r.mission&&r.Alive)Icon(disc,At(r.p),9+pulse*6,Ink(0x5fd0c4,(byte)(150*(1-pulse))));
+            Icon(disc,At(r.p),7,Ink(0x0c1721));Icon(disc,At(r.p),5.5f,col);
+        }
+        if(job==Job.Active||job==Job.Results&&porterOn){
+            var goal=At(doorway);
+            Icon(disc,goal,12+pulse*8,Ink(0xffbd60,(byte)(170*(1-pulse))));
+            Icon(disc,goal,10,Ink(0x0c1721));Icon(disc,goal,7,amber);
+        }
+        if(patrol!=null){
+            bool blink=FloorToInt(clock*4)%2==0&&!patrol.leaving;
+            Icon(disc,At(patrol.p),8,Ink(0x0c1721));Icon(disc,At(patrol.p),6,blink?Ink(0xff5a3c):Ink(0x3fd2e0));
+        }
         var p=At(Target);float angle=driving?yaw:facing;
         Icon(arrow,p,23,Ink(0x0c1721),angle);Icon(arrow,p,17,paper,angle);
         Caption(new(22,bottom+1,width,20),"© OpenStreetMap contributors · ČÚZK",10,paper);

@@ -38,7 +38,7 @@ public partial class District {
         town.Finish("Street furniture");pools.Finish("Patches of light",null,true);
 
         pools=new Forms();Cafe();
-        hero=Dress(Look.Courier,ochre,0);human=hero.root;auto=Vehicle(3,colors[3]);
+        hero=Dress(Look.Courier,ochre,0);human=hero.root;Fleet();
         int[] traffic={1,4,0,3,2,5,0};
         int j=0,k=0;
         foreach(var a in crowd){
@@ -56,13 +56,14 @@ public partial class District {
     void Draw(float dt){
         human.gameObject.SetActive(!driving);
         if(!driving)StepPose(hero,foot,facing,dt);else hero.ready=false;
-        PlaceCar(auto,car,F(yaw));
+        foreach(var r in rides)PlaceRide(r,dt);
         foreach(var a in crowd){
             if(a.person)StepPose(a.walker,a.p,Angle(a.d),dt);
             else if(a.bus)a.rig.Place(a.p);
             else PlaceCar(a.model,a.p,a.d);
         }
         foreach(var guest in indoors)AtCafe(guest);
+        DrawMission(dt);DrawPatrol();
         Follow(dt);
         var dir=F(yaw);Shader.SetGlobalVector("_Car",new Vector4(car.x,car.y,dir.x,dir.y));
     }

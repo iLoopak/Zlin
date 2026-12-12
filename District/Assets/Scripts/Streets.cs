@@ -25,6 +25,7 @@ public partial class District {
         var m=Vehicle(style,flip?alternate[style]:colors[style]);
         PlaceCar(m,new(x,z),flip?V.down:V.up);
         Block(x,z,profiles[style].w*2+.08f,profiles[style].l*2+.12f);
+        parked.Add(walls[^1]);
     }
     void Streets(){
         for(int x=-142;x<221;x++){

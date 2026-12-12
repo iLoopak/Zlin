@@ -5,13 +5,28 @@
 | Na nohou | V autě |
 | --- | --- |
 | WASD pohyb podle obrazovky | W plyn, S brzdění a zpátečka |
-| Shift běh | A / D zatáčení, mezerník brzda |
-| E nastoupit k červenému autu | E vystoupit po zastavení |
-| Esc ukončit | Esc ukončit |
+| Shift běh | A / D zatáčení, mezerník ruční brzda |
+| E nastoupit, vzít rozvoz u pultu, předat balík | E vystoupit po zastavení |
+| P pauza a hlasitost zvuku | P pauza a hlasitost zvuku |
+| Esc ukončit (v pauze ji zavře) | Esc ukončit |
 
 **Kamera** — drž pravé tlačítko a táhni myší vodorovně, případně drž šipku vlevo nebo vpravo. Kolečko mění přiblížení. R plynule vrátí původní úhel i vzdálenost. Pěší pohyb se otáčí s pohledem, řízení auta zůstává vztažené k vozu. Mapka drží původní orientaci čtvrti. H přepíná nápovědu, která se na začátku ukáže na pár sekund.
 
 Od kavárny jdi doleva a dolů k červenému crossoveru. Vyjeď ze stání, zatoč vlevo do uličky mezi auty a na jejím konci doprava k třídě Tomáše Bati. Po třídě jeď doprava směrem k Atlasu. Další pravé odbočení vede zpátky na parkoviště. Bílá šipka je hráč, zlatý bod kavárna a červený bod auto. Vstup do Ranní je otevřený, projdi mezi dveřmi. Pokud není místo na vystoupení, popojeď.
+
+## Poslední rozvoz • mise, Pozornost a zvuk
+
+**Mise** — v Ranní dojdi k pultu a stiskni E. Barista ti dá balík pro vrátného budovy 12 na J. A. Bati. Nasedni do jednoho ze dvou služebních aut Ranní se světelnou cedulí na střeše, tyrkysově na mapce. Kompakt je hbitý a ostře zatáčí. Kombi je stabilnější, pomaleji zrychluje a víc se klouže. Na J. A. Bati zaparkuj na volném místě přímo před vchodem do budovy 12, vystup a dones balík vrátnému ve dveřích. Cíl ukazuje značka nad scénou a mapka. Když je mimo obraz, ukazuje k němu šipka na okraji.
+
+Čas je jen bonus, mise kvůli němu nikdy neskončí. Výsledek hodnotí zvlášť čas doručení a stav vozu. Pod 48 s jsou tři hvězdy, pod 75 s dvě. Stav vozu se ukáže vpravo dole po nárazu nebo poškození. Když auto skončí na odpis, dones balík pěšky. Na výsledkové obrazovce R spustí rozvoz znovu od pultu s opravenými auty, E vrátí volnou jízdu. Před misí i po ní se dá volně chodit a jezdit. Mise jde zrušit nebo začít znovu v pauze.
+
+**Pozornost** — smyšlené dvoustupňové měřítko vlevo nahoře. Roste při bezohledných nárazech do provozu, chodců a s menší vahou do zaparkovaných aut. Na prvním stupni si tě někdo všimne. Na druhém přijede v běžném provozu nejbližší ulicí hlídka, projede kolem a jednou krátce houkne. Pronásledování, zbraně ani zatýkání ve hře nejsou. Klidná jízda pod 45 km/h nebo chůze měřítko po 12 a 8 sekundách sníží. Hlídka pak odjede z mapy.
+
+**Řízení** — kompakt, kombi a crossover mají vlastní nastavení akcelerace, přilnavosti, ruční brzdy, citlivosti řízení, odolnosti a motoru. Hodnoty jsou v inspektoru komponenty District pod nadpisem Řízení. Lze je měnit i za běhu v editoru. Nárazy počítají relativní rychlost vůči jedoucím autům a odráží vůz podle normály kontaktu. Doprovází je zvuk, chvění kamery a poškození. Pod 45 % stavu se z kapoty kouří.
+
+**Zvuk** — všechny zvuky i hudba se syntetizují při startu na pozadí z kódu ve složce [Audio](District/Assets/Scripts/Audio). Nejsou to nahrávky ani vzorky. [Seznam vrstev, postup, licence a co nahradit](Audio.md). Rádio hraje jen v autě a při nástupu i výstupu se plynule zesílí a ztiší. Znělka mise ho ztiší. Mezi ulicí a kavárnou přechází hluk ulice do tlumeného pozadí místnosti. V pauze jsou samostatné posuvníky Celkem, Hudba, Efekty a Prostředí. Nastavení se ukládá.
+
+[Kontrola mise](Checks/Mission) · `./mission.command mission` přehraje v buildu celou misi třikrát. Druhý průchod jede kompaktem, třetí končí rozbitým kombi a doručením pěšky. Pak test vyzkouší volnou jízdu, Pozornost a hlídku. Vypíše MISSION PASS. Třetí argument `-record` uloží snímky a zvuk pro video.
 
 ## Aktualizovaný blok a cesta k centru
 
@@ -52,7 +67,7 @@ Zkontroloval jsem záběry z obou rozlišení, provoz a rozmístění dveří a 
 
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. [Zdroj, souřadnice, hranice výřezu a úpravy](Data/README.md) a [původní XML](Data/Zlin.osm.gz). Hlavní vzdálenosti jsou v metrech 1:1, osy jsou pootočené podle areálu. © ČÚZK, Ortofoto ČR a výškopis, CC BY 4.0. [Podrobné podklady a výjimky](Data/Survey/README.md). Podnik Ranní a jeho vstup jsou smyšlené. Značení ani provoz neodpovídají reálným předpisům.
 
-Výtvarným podkladem je dodaný koncept. Modely, animace, materiály a syntetické zvuky vznikají lokálně z kódu. Hra používá vestavěné písmo a vykreslování Unity. Prototyp má pevné trasy, arkádové řízení a stylizované odlesky. Provoz před překážkou čeká, neplánuje objížďku. Řídit lze jen označený červený vůz. Přístupná je jen kavárna.
+Výtvarným podkladem je dodaný koncept. Modely, animace, materiály a syntetické zvuky vznikají lokálně z kódu. Hra používá vestavěné písmo a vykreslování Unity. Prototyp má pevné trasy, arkádové řízení a stylizované odlesky. Provoz před překážkou čeká, neplánuje objížďku. Řídit lze červený crossover a dvě služební auta Ranní. Přístupná je jen kavárna, k vrátnému budovy 12 se dojde jen ke dveřím.
 
 ### Technické poznámky
 

@@ -45,8 +45,8 @@ public partial class District {
         }
         bool show=legend||(!rode&&clock<7)||driving&&clock<drivingIntro;
         if(show){
-            string info=driving?"W / S   Plyn a zpátečka     A / D   Řízení     Mezerník   Brzda":"WASD   Chůze     Shift   Běh";
-            float len=driving?422:213;
+            string info=driving?"W / S   Plyn a brzda     A / D   Řízení     Mezerník   Ruční brzda":"WASD   Chůze     Shift   Běh     P   Pauza a zvuk";
+            float len=driving?452:330;
             Fill(new(w-22-len,22,len,30),dark);Caption(new(w-22-len,22,len,30),info,14,paper);
         }
         if(show){
@@ -54,14 +54,25 @@ public partial class District {
             Caption(new(w-405,55,383,26),"Pravé tlačítko / ← →   Otočit     Kolečko   Zoom     R   Vrátit",13,paper);
         }
         Type(new(w-185,show?84:22,162,20),"H   Ovládání",13,paper,true,TextAnchor.MiddleRight);
+        MissionHud(w,h,scale);
         if(warned>clock){
-            Fill(new(w/2-106,h-73,212,31),dark);Caption(new(w/2-106,h-73,212,31),warning,14,amber,true);
-        }else if(driving&&Abs(speed)<=1.3f)Hint(w/2-57,h-74,"E","Vystoupit",114);
-        if(!driving){
+            float len=Max(212,warning.Length*8.2f+30);
+            Fill(new(w/2-len/2,h-73,len,31),dark);Caption(new(w/2-len/2,h-73,len,31),warning,14,amber,true);
+        }else if(driving&&Abs(speed)<=1.3f&&job!=Job.Results)Hint(w/2-57,h-74,"E","Vystoupit",114);
+        if(!driving&&job!=Job.Results){
             var p=cam.WorldToScreenPoint(Ground(foot,2.38f));
             var pos=new V(p.x/scale,h-p.y/scale-5);
             Icon(arrow,pos,16,dark,180);Icon(arrow,pos,12,amber,180);
-            if(NearCar)Hint(pos.x-60,pos.y-48,"E","Nastoupit",120);
+            if(AtCounter)Hint(pos.x-100,pos.y-48,"E","Vzít poslední rozvoz",200);
+            else if(AtDoorway)Hint(pos.x-74,pos.y-48,"E","Předat balík",148);
+            else if(NearCar){
+                var r=NearRide();
+                Hint(pos.x-80,pos.y-48,"E",Refuse(r)!=null?"Jen auto Ranní":r.Alive?"Nastoupit":"Nastoupit · na odpis",160);
+            }
+        }
+        if(job==Job.None&&!driving&&clock>3&&clock<15&&!rode){
+            Fill(new(w/2-230,h-118,460,30),dark);
+            Caption(new(w/2-230,h-118,460,30),"Kavárna Ranní hledá řidiče na poslední rozvoz. Zastav se u pultu.",13,paper,true);
         }
         GUI.matrix=Matrix4x4.identity;
     }
