@@ -19,8 +19,8 @@ float4 _AtmoHaze;               // rgb distance haze, a amount
 float4 _AtmoSky;                // rgb sky tint in wet reflections, a glass reflection scale
 float4 _AtmoLights;             // x street lamps, y windows, z vehicle lights, w entrances; 0 off, 1 on
 float4 _AtmoWeather;            // x rain intensity, y wetness, z rain animation time (s), w haze start (m)
-float4 _AtmoShelterMin[4];      // xyz lower corner of a covered room
-float4 _AtmoShelterMax[4];      // xyz upper corner; y rises while the room's roof is cut away
+float4 _AtmoShelterMin[32];     // xyz lower local corner before yaw, w = sin(yaw)
+float4 _AtmoShelterMax[32];     // xyz upper local corner before yaw, w = cos(yaw)
 float  _AtmoShelterCount;
 
 #if defined(ZLIN_ATMOSPHERE)
@@ -48,11 +48,14 @@ float AtmoHash(float2 p)
 float AtmoShelter(float3 w)
 {
     float inside = 0;
-    [unroll] for (int s = 0; s < 4; s++)
+    [loop] for (int s = 0; s < min((int)_AtmoShelterCount, 32); s++)
     {
-        float3 d = min(w - _AtmoShelterMin[s].xyz, _AtmoShelterMax[s].xyz - w);
+        float4 lo = _AtmoShelterMin[s], hi = _AtmoShelterMax[s];
+        float3 q = w - (lo.xyz + hi.xyz) * .5;
+        q.xz = float2(hi.w*q.x - lo.w*q.z, lo.w*q.x + hi.w*q.z);
+        float3 d = (hi.xyz - lo.xyz) * .5 - abs(q);
         float e = min(d.x, min(d.y, d.z));
-        inside = max(inside, saturate(e * 20 + .5) * step((float)s, _AtmoShelterCount - .5));
+        inside = max(inside, saturate(e * 20 + .5));
     }
     return inside;
 }

@@ -13,8 +13,9 @@ namespace Zlin.Atmosphere
     public class Shelter
     {
         public string name = "Room";
-        [Tooltip("World-space lower corner, including walls")] public Vector3 min;
-        [Tooltip("World-space upper corner, at the top of the roof")] public Vector3 max;
+        [Tooltip("Lower corner before yaw is applied about the box centre")] public Vector3 min;
+        [Tooltip("Upper corner before yaw is applied about the box centre")] public Vector3 max;
+        [Tooltip("World yaw about the centre, in degrees")] public float yaw;
         [Tooltip("GameObject name of a renderer whose material _Opacity cuts the roof away (optional)")] public string roofObject;
 
         [NonSerialized] Renderer roof;
@@ -52,14 +53,20 @@ namespace Zlin.Atmosphere
         public bool Contains(Vector3 p)
         {
             var top = EffectiveMax;
-            return p.x > min.x && p.y > min.y && p.z > min.z && p.x < top.x && p.y < top.y && p.z < top.z;
+            var delta = p - (min + top) * .5f;
+            var half = (top - min) * .5f;
+            var angle = yaw * Mathf.Deg2Rad;
+            float c = Mathf.Cos(angle), s = Mathf.Sin(angle);
+            return Mathf.Abs(delta.x * c - delta.z * s) < half.x
+                && Mathf.Abs(delta.y) < half.y
+                && Mathf.Abs(delta.x * s + delta.z * c) < half.z;
         }
     }
 
     /// <summary>Global shader properties of the atmosphere hooks (Atmosphere/Shaders/AtmosphereHooks.hlsl).</summary>
     static class AtmosphereShader
     {
-        public const int MaxShelters = 4;
+        public const int MaxShelters = 32; // AtmoShelter in AtmosphereHooks.hlsl
         const string Keyword = "ZLIN_ATMOSPHERE";
         static readonly int Ambient = Shader.PropertyToID("_AtmoAmbient"),
             Key = Shader.PropertyToID("_AtmoKey"), Haze = Shader.PropertyToID("_AtmoHaze"), Sky = Shader.PropertyToID("_AtmoSky"),
@@ -68,18 +75,35 @@ namespace Zlin.Atmosphere
             ShelterCount = Shader.PropertyToID("_AtmoShelterCount");
 
         static readonly Vector4[] mins = new Vector4[MaxShelters], maxs = new Vector4[MaxShelters];
+        static readonly Plane[] frustum = new Plane[6];
 
         static Vector4 V(Vector3 v, float w) => new(v.x, v.y, v.z, w);
 
-        public static void Push(in AtmosphereLook look, float rainTime, IReadOnlyList<Shelter> shelters)
+        public static void Push(in AtmosphereLook look, float rainTime, IReadOnlyList<Shelter> shelters, Camera camera)
         {
             int count = 0;
+            bool clipToView = camera != null && shelters != null && shelters.Count > 4;
+            if (clipToView) GeometryUtility.CalculateFrustumPlanes(camera, frustum);
             if (shelters != null)
                 for (int i = 0; i < shelters.Count && count < MaxShelters; i++)
                 {
-                    if (shelters[i] == null) continue;
-                    mins[count] = shelters[i].min;
-                    maxs[count] = shelters[i].EffectiveMax;
+                    var shelter = shelters[i];
+                    if (shelter == null) continue;
+                    var min = shelter.min;
+                    var max = shelter.EffectiveMax;
+                    float a = shelter.yaw * Mathf.Deg2Rad;
+                    float sn = Mathf.Sin(a), cs = Mathf.Cos(a);
+                    if (clipToView)
+                    {
+                        // Cull away distant stops without dropping the new
+                        // room or changing shelter behaviour near a camera edge.
+                        var d = max - min;
+                        var size = new Vector3(Mathf.Abs(cs)*d.x + Mathf.Abs(sn)*d.z, d.y,
+                            Mathf.Abs(sn)*d.x + Mathf.Abs(cs)*d.z);
+                        if (!GeometryUtility.TestPlanesAABB(frustum, new Bounds((min+max)*.5f, size+Vector3.one*.16f))) continue;
+                    }
+                    mins[count] = V(min, sn);
+                    maxs[count] = V(max, cs);
                     count++;
                 }
             for (int i = count; i < MaxShelters; i++) mins[i] = maxs[i] = Vector4.zero;

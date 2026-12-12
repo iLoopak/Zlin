@@ -222,7 +222,7 @@ namespace Zlin.Atmosphere
                 keyLight.shadowStrength = look.shadowStrength;
             }
             if (boundCamera != null) boundCamera.backgroundColor = look.background;
-            AtmosphereShader.Push(look, rainTime, shelters);
+            AtmosphereShader.Push(look, rainTime, shelters, boundCamera);
             if (rainField == null && look.rain > 0) rainField = RainField.Create(transform);
             if (rainField != null) rainField.Apply(boundCamera, look, rain, rainTime);
             Atmosphere.Publish(State);
