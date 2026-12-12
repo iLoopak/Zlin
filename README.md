@@ -36,6 +36,12 @@ Hra začíná po dešti za soumraku, čas a přeháňky se mění. Rychlou zkou�
 
 Od kavárny jdi doleva a dolů k červenému crossoveru. Vyjeď ze stání, zatoč vlevo do uličky mezi auty a na jejím konci doprava k třídě Tomáše Bati. Po třídě jeď doprava směrem k Atlasu. Další pravé odbočení vede zpátky na parkoviště. Bílá šipka je hráč, zlatý bod kavárna a červený bod auto. Vstup do Ranní je otevřený, projdi mezi dveřmi. Pokud není místo na vystoupení, popojeď.
 
+## Bílý kůň • kam za příběhem?
+
+Ve volné jízdě otevři **M**. Karta **Stopy příběhu** ukáže, kde rozehrát další kapitolu a kterou klávesu stisknout na místě. Šipky **↑ / ↓** projdou všech pět míst. **Enter** označí vybranou stopu a zavře mapu; stejným postupem ji odebereš. **Esc** nebo **M** zavře plán bez změny značky. Značka tě jen směruje, nic nespouští. Kapitoly můžeš hrát v libovolném pořadí. Navigace se při spuštění aktivity uvolní a neukládá se.
+
+`./mission.command guide 1440 833 -storyGuideCheck` ověří kartu, skutečné vstupy do všech pěti kapitol a uvolnění ovládání. `GUIDE PASS` značí úspěch. Pro ověření bez okna přidej `-batchmode` (bez `-nographics`); rozhraní se zachytí jen v okenním běhu.
+
 ## Bílý kůň • první epizoda Ranní
 
 Vejdi do kavárny Ranní a u pultu stiskni **F**. Sedm a půl sekundy dlouhý úvod přeskočíš mezerníkem nebo **E**, první zpráva počká. V 5:46 máš první úkol: donést tátovi kafe k trolejbusu číslo 6. Pokud ti ujede, zkus další zastávku nebo mu po chvíli čekání zavolej přes **F**. Pak tě čeká objednávka pro Dvacátou. Když s kávou poběžíš nebo prudce zabrzdíš, může se rozlít. Přijdeš ale jen o část spropitného.

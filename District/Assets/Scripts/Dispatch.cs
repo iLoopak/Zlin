@@ -353,7 +353,7 @@ public partial class District {
         bool escape=k!=null&&k.escapeKey.wasPressedThisFrame;
         bool pause=k!=null&&k.pKey.wasPressedThisFrame;
         if(desk==DeskPage.Play){
-            if(escape&&atlasOpen){atlasOpen=false;return true;}
+            if(escape&&DismissCityPlan())return true;
             if((pause||escape)&&!(pause&&atmosphere&&atmosphere.PanelOpen)){
                 PauseShift();return true;
             }

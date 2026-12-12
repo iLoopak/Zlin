@@ -45,6 +45,7 @@ public partial class District {
     void Finish(){
         Debug.Log($"AUDIO {guard?.Report()}");
         if(record){recording=false;WriteWav(Path.Combine(folder,"clip.wav"));}
+        if(StoryGuideCheck)Debug.Log(failures==0?"GUIDE PASS":$"GUIDE FAIL {failures}");
         if(archiveCheck)Debug.Log(failures==0?"MYCKA PASS":$"MYCKA FAIL {failures}");
         if(serviceCheck)Debug.Log(failures==0?"NOCNI PASS":$"NOCNI FAIL {failures}");
         if(rallyCheck)Debug.Log(failures==0?"BARUMKA PASS":$"BARUMKA FAIL {failures}");
@@ -121,6 +122,10 @@ public partial class District {
         foreach(var c in DriveTo(new V(153.03f,89),2,.7f,15))yield return c;
     }
     IEnumerable<Controls> Script(){
+        if(StoryGuideCheck){
+            foreach(var c in StoryGuideScript())yield return c;
+            yield break;
+        }
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-carCheck")>=0){
             foreach(var c in StreetCarScript())yield return c;
             yield break;

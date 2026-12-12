@@ -306,13 +306,18 @@ public partial class District : MonoBehaviour
         if(testing&&Application.isBatchMode){RunTest();return;}
         var k=Keyboard.current;
         var mouse=Mouse.current;
+        if(!testing)RefreshStoryGuide();
         if(!testing&&TowerInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
         if(!testing&&DispatchInput(k,mouse))return;
         if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
-        if(k!=null&&!paused&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
+        if(k!=null&&!paused&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame){
+            atlasOpen=!atlasOpen;
+            if(atlasOpen)PrepareStoryGuide();
+        }
         if(k!=null&&k.f9Key.wasPressedThisFrame)hideHud=!hideHud;
         if(testing){RunTest();return;}
         if(k==null)return;
+        if(StoryGuideInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
         if(!TowerElevated&&!DepartmentRaised&&(ArchiveInput(k)||!ArchiveActive&&(ServiceInput(k)||!ServiceActive&&RallyInput(k)))){Draw(0);Mix(Time.unscaledDeltaTime);return;}
         if(!ArchiveActive&&!ServiceActive&&!RallyActive&&(OdvozInput(k)||(!odvoz.Active&&RanniInput(k)))){CloseGallery();PassportStep();Draw(0);Mix(Time.unscaledDeltaTime);return;}
         if(!ArchiveActive&&!ServiceActive&&!RallyActive&&!TowerElevated&&!DepartmentRaised)PassportInput(k);

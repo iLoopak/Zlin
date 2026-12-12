@@ -48,6 +48,9 @@ public partial class District {
         float width=full?Min(w-114,(h-148)*mapW/mapH):208;
         float height=full?width*mapH/mapW:139;
         float x=full?(w-width)/2:23,y=full?(h-height)/2+6:h-height-47;
+        float sidebar=full&&StoryGuideLayout(w,h)?Min(286,w*.33f):0;
+        var area=StoryGuideMapRect(w,new Rect(x,y,width,height),sidebar);
+        x=area.x;y=area.y;width=area.width;height=area.height;
         V focus=Chart(Target);
         float span=full?mapW:driving?469:337;
         float ratio=width/span;
@@ -163,7 +166,12 @@ public partial class District {
             Caption(new(x+18,y+height-44,(compact?400:100)*ratio,22),compact?"200 m":"50 m",14,paper,true);
             if(width>535)Caption(new(x,y+height+6,width,28),"Zlín   /   centrum a Jižní Svahy",14,paper,true,TextAnchor.MiddleRight);
         }
-        if(full||PassActive)PassportMap(At,new Rect(x,y,width,height),full);
+        if(full||PassActive)PassportMap(At,area,full);
+        if(sidebar>0||!full&&StoryGuidePinned){
+            V story=At(full?StoryAnchor(storyStop):StoryStreetGoal(storyPin));
+            if(Visible(story))StorySeal(story,full?19:13);
+            if(full)StoryGuideCard(new Rect(area.xMax+26,y,sidebar,214));
+        }
         V pos=At(Target);float angle=driving?yaw:facing;
         Icon(arrow,pos,full?34:27,dark,angle);Icon(arrow,pos,full?25:20,paper,angle);
         Icon(disc,new(x+width-20,y+20),32,dark);
@@ -171,8 +179,12 @@ public partial class District {
         if(full)Caption(new(x+width-63,y+9,24,24),"S",13,paper,true);
         if(!full){
             DispatchCard(new(x-2,y-22,width+4,22),deskBrass);
-            Ledger(new(x+8,y-22,width-16,22),"PLÁN ULICE     /     M",11,amber);
+            if(StoryGuidePinned){
+                Ledger(new(x+8,y-22,width-39,22),"STOPA  /  "+storyStops[storyPin].Name,11,storyInk);
+                DispatchKey(new(x+width-24,y-19,18,16),"M",storyInk);
+            }else Ledger(new(x+8,y-22,width-16,22),StoryGuideVisible?"PLÁN A PŘÍBĚH    /    M":"PLÁN ULICE    /    M",11,amber);
             Fill(new(x-2,y+height+2,width+4,22),dark);
+            StoryGuideTrail(w,h);
         }
         Caption(new(x,y+height+2,full?290:width,full?35:22),"© OpenStreetMap contributors · ČÚZK",full?13:11,paper);
     }
