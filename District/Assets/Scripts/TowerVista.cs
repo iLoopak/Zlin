@@ -13,6 +13,28 @@ public partial class District {
     float vistaStreetClip;
     bool vistaOn,vistaAttempt;
     const float TerraceClip=440;
+    List<(Vector3 a,Vector3 b,Vector3 c)> vistaTestFaces;
+
+    bool VistaGapInCamera(){
+        if(vistaTestFaces==null)return false;
+        // Exact player camera used for 05b, not an approximation or an
+        // intersection against the unrendered height array.
+        Ray ray=cam.ViewportPointToRay(new Vector3(.59f,.85f,0));
+        foreach(var f in vistaTestFaces){
+            Vector3 a=f.b-f.a,b=f.c-f.a,h=Vector3.Cross(ray.direction,b);
+            float det=Vector3.Dot(a,h);
+            if(det<.00001f)continue; // top-facing triangles only
+            Vector3 s=ray.origin-f.a,q=Vector3.Cross(s,a);
+            float u=Vector3.Dot(s,h)/det,v=Vector3.Dot(ray.direction,q)/det;
+            float t=Vector3.Dot(b,q)/det;
+            if(u<0||v<0||u+v>1||t<=0||t>TerraceClip)continue;
+            var p=ray.GetPoint(t);
+            Debug.Log($"TOWER south viewport (0.59, 0.85) intersects fill at {p}, t={t:F1} m");
+            return p.x>-144&&p.x<60&&p.z>-176&&p.z< -40;
+        }
+        Debug.LogError($"TOWER missing terrain at south viewport; camera={cam.transform.position}, ray={ray.direction}");
+        return false;
+    }
 
     void TowerVista(){
         // Only the occupied roof level uses the longer view. The extra LOD
@@ -34,12 +56,12 @@ public partial class District {
     }
 
     sealed class VistaTile {
-        public int x,z,w,h;
+        public int x,z,w,h,step;
         public float[] elevation;
         public byte[] landCover;
-        public bool Contains(V p)=>p.x>=x&&p.y>=z&&p.x<=x+8*(w-1)&&p.y<=z+8*(h-1);
+        public bool Contains(V p)=>p.x>=x&&p.y>=z&&p.x<=x+step*(w-1)&&p.y<=z+step*(h-1);
         public float At(V p){
-            float s=(p.x-x)*.125f,t=(p.y-z)*.125f;
+            float s=(p.x-x)/step,t=(p.y-z)/step;
             int ix=Min(w-2,(int)s),iz=Min(h-2,(int)t),i=ix+iz*w;
             float a=elevation[i],b=elevation[i+1],c=elevation[i+w],d=elevation[i+w+1];
             s-=ix;t-=iz;
@@ -55,13 +77,15 @@ public partial class District {
         var houses=new List<(V[] ring,float rise,int shade)>();
         try{
             using var f=new BinaryReader(new MemoryStream(asset.bytes,false));
-            if(f.ReadUInt32()!=0x3156545a || f.ReadByte()!=2)throw new InvalidDataException("Expected 2 ZTV1 tiles");
-            for(int i=0;i<2;i++){
-                int x=f.ReadInt16(),z=f.ReadInt16(),r=f.ReadInt16(),b=f.ReadInt16();
-                if(x>=r||z>=b||r-x>800||b-z>1100||(r-x)%8!=0||(b-z)%8!=0)
+            if(f.ReadUInt32()!=0x3256545a || f.ReadByte()!=3)throw new InvalidDataException("Expected 3 ZTV2 tiles");
+            for(int i=0;i<3;i++){
+                int x=f.ReadInt16(),z=f.ReadInt16(),r=f.ReadInt16(),b=f.ReadInt16(),step=f.ReadByte();
+                if(x>=r||z>=b||r-x>800||b-z>1100||step!=(i==2?4:8)||(r-x)%step!=0||(b-z)%step!=0)
                     throw new InvalidDataException("Invalid vista bounds");
-                int w=(r-x)/8+1,h=(b-z)/8+1;
-                var tile=new VistaTile{x=x,z=z,w=w,h=h,elevation=new float[w*h]};
+                if(i==2&&(x!=-144||z!=-176||r!=60||b!=-40))
+                    throw new InvalidDataException("Vista overlap with authored streets");
+                int w=(r-x)/step+1,h=(b-z)/step+1;
+                var tile=new VistaTile{x=x,z=z,w=w,h=h,step=step,elevation=new float[w*h]};
                 for(int j=0;j<w*h;j++)tile.elevation[j]=f.ReadInt16()*.01f;
                 tile.landCover=f.ReadBytes((w-1)*(h-1));
                 if(tile.landCover.Length!=(w-1)*(h-1) || System.Array.Exists(tile.landCover,n=>n>=vistaCover.Length))
@@ -69,7 +93,7 @@ public partial class District {
                 tiles.Add(tile);
             }
             int count=f.ReadUInt16();
-            if(count>164)throw new InvalidDataException("Vista building budget");
+            if(count>172)throw new InvalidDataException("Vista building budget");
             for(int i=0;i<count;i++){
                 int n=f.ReadByte();float height=f.ReadUInt16()*.01f;int shade=f.ReadByte();
                 if(n<3||shade>2||height<2.1f||height>18)throw new InvalidDataException("Invalid vista shell");
@@ -93,28 +117,38 @@ public partial class District {
             if(!meshes.TryGetValue(key,out var b))meshes[key]=b=new Forms();
             return b;
         }
+        var gap=tiles[2];
+        float Stitch(float x,float z){
+            V p=new(x,z);
+            return (gap.Contains(p)?gap.At(p):Grade(x,z))+.1f;
+        }
         foreach(var tile in tiles){
-            Vector3 On(int x,int z)=>new(tile.x+8*x,tile.elevation[x+z*tile.w]+.1f,tile.z+8*z);
-            // Retain every original four-metre edge vertex at joins. All
-            // interior vista cells use the cheaper eight-metre mesh.
-            bool streetWest=tile.x==-144;
+            Vector3 On(int x,int z)=>new(tile.x+tile.step*x,tile.elevation[x+z*tile.w]+.1f,tile.z+tile.step*z);
+            // Join 8 m outer strips to the original 4 m terrain and the
+            // new 4 m inner fill. Place the midpoint in the SAME geometry
+            // so the rear strip does not leave T-junction cracks.
+            bool west=tile==tiles[0],south=tile==tiles[1];
             for(int z=0;z<tile.h-1;z++)
             for(int x=0;x<tile.w-1;x++){
                 var a=On(x,z);var b=On(x,z+1);var c=On(x+1,z);var d=On(x+1,z+1);
                 var mesh=Chunk(new(a.x,a.z));
                 int cover=vistaCover[tile.landCover[x+z*(tile.w-1)]];
                 // T joints meet at the existing terrain's exact edge grade.
-                if(!streetWest&&x==tile.w-2&&c.z>=-176){
-                    var e=new Vector3(c.x,Grade(c.x,c.z+4)+.1f,c.z+4);
+                if(west&&x==tile.w-2&&c.z>=-176){
+                    var e=new Vector3(c.x,Stitch(c.x,c.z+4),c.z+4);
                     mesh.Triangle(a,b,c,cover,Grass);
                     mesh.Triangle(b,d,e,cover,Grass);mesh.Triangle(b,e,c,cover,Grass);
-                }else if(streetWest&&z==tile.h-2){
-                    var e=new Vector3(b.x+4,Grade(b.x+4,b.z)+.1f,b.z);
+                }else if(south&&z==tile.h-2){
+                    var e=new Vector3(b.x+4,Stitch(b.x+4,b.z),b.z);
                     mesh.Triangle(a,b,e,cover,Grass);mesh.Triangle(a,e,c,cover,Grass);
                     mesh.Triangle(e,d,c,cover,Grass);
                 }else{
                     mesh.Triangle(a,b,c,cover,Grass);
                     mesh.Triangle(b,d,c,cover,Grass);
+                    if(tile==gap&&towerCheck){
+                        vistaTestFaces??=new();
+                        vistaTestFaces.Add((a,b,c));vistaTestFaces.Add((b,d,c));
+                    }
                 }
             }
         }

@@ -97,6 +97,8 @@ public partial class District {
         pendingTowerShot="05-terasa";yield return default;
         Orbit(180,0,false);
         foreach(var c in Idle(.74f))yield return c;
+        if(!System.Array.Exists(System.Environment.GetCommandLineArgs(),arg=>arg=="-vistaBaseline"))
+            Expect(VistaGapInCamera(),"same south-facing terrace camera covers the previously missing ground");
         pendingTowerShot="05b-terasa-jih";yield return default;
         Orbit(0,0,true);
         Expect((vistaRoot&&vistaOn&&cam.farClipPlane>410) ||
