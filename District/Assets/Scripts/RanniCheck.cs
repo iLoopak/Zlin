@@ -13,6 +13,40 @@ public partial class District {
         foreach(var c in WalkPath(false,new V(-7.7f,38),new V(-7.7f,43.6f),new V(-12.6f,44.1f),counter))yield return c;
         Expect(RanniExtra()&&ranni.Talking&&job==Job.None,"counter: start story without taking parcel");
         if(!ranni.Talking)yield break;
+        // The film uses the dialogue pause, not the service clock. A skip never
+        // advances the first page or turns a buffered E into a parcel pickup.
+        var start=foot;
+        string first=ranni.Current.text;
+        Expect(InOpening&&receipt.gameObject.activeSelf,"opening owns HUD, counter and inserted receipt");
+        foreach(var c in Idle(.21f))yield return c;
+        float pauseAt=dawnTime;
+        paused=true;
+        OpeningStep();
+        paused=false;
+        Expect(dawnTime==pauseAt,"pause holds the frame");
+        EndOpening(false);
+        yield return default;
+        Expect(!InOpening&&!receipt.gameObject.activeSelf&&ranni.Talking&&ranni.Current.text==first,
+            "skip restores dialogue without losing the first message");
+        EndOpening(true);
+        Expect(!ranni.Active&&!StoryTalking&&!interact&&AtCounter,"after skip: cancel back to the counter");
+        Expect(RanniExtra()&&InOpening,"intro replay");
+        foreach(var c in Idle(.24f))yield return c;
+        EndOpening(true);
+        yield return default;
+        Expect(!InOpening&&!receipt.gameObject.activeSelf&&!StoryTalking&&AtCounter&&job==Job.None,
+            "cancel inside intro releases HUD and controls");
+        Expect(RanniExtra()&&InOpening,"restart after cancellation");
+        float at=clock;
+        for(int i=0;i<750&&InOpening;i++){
+            if(i==90)Snap("r00a-kavarna");
+            if(i==264)Snap("r00b-ucet");
+            if(i==512)Snap("r00c-zanka");
+            yield return new Controls{use=true,axes=V.right};
+        }
+        Expect(!InOpening&&!receipt.gameObject.activeSelf&&ranni.Talking&&ranni.Current.text==first,
+            "natural end restores first dialogue");
+        Expect(clock==at&&foot==start&&ranni.Waiting==0&&job==Job.None,"no time, movement or route lost to the intro");
         Snap("r00-ranni");yield return default;
         ranni.Skip();
         foreach(var c in Press())yield return c;

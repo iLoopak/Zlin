@@ -107,6 +107,7 @@ public partial class District {
             float s=shake*shake*boom*.006f;
             cam.transform.position+=cam.transform.right*(PerlinNoise(clock*31,.3f)-.5f)*s+cam.transform.up*(PerlinNoise(.7f,clock*29)-.5f)*s;
         }
+        OpeningCamera();
         Ears();
     }
     // Snap the view to the player after a retry instead of panning across the district.

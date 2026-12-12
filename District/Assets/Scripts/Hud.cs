@@ -26,6 +26,11 @@ public partial class District {
         float scale=Clamp(Min(Screen.width/1250f,Screen.height/760f),.48f,2.1f);
         GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
         float w=Screen.width/scale,h=Screen.height/scale;
+        if(InOpening){
+            OpeningHud(w,h);
+            if(paused)PauseMenu(w,h);
+            GUI.matrix=Matrix4x4.identity;return;
+        }
         if(odvoz.Talking&&!paused){OdvozHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         if(ranni.Talking&&!paused){RanniHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         string place=Inside?"Kavárna Ranní":Target.y<14?(Target.x>129?"Štefánikova":Target.x>118&&Target.y<0?"Březnická":"třída Tomáše Bati"):Target.x>101&&Target.x<110&&Target.y>88?"Dvacátá":Abs(Target.y-84)<10?"J. A. Bati":Target.y>99?"Areál Svit":Target.x>0?"Baťův mrakodrap":"Areál Svit";

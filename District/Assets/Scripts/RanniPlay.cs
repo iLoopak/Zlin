@@ -33,6 +33,7 @@ public partial class District {
         lineSix=crowd.Find(a=>a.bus&&a.articulated);
         bool late=lineSix!=null&&lineSix.p.x<stops[0]&&lineSix.p.x>=stops[1];
         ranni.Start(late);
+        StartOpening();
         // Opt-in story dawn only. Don't force rain or override a manual weather setting.
         var sky=Zlin.Atmosphere.AtmosphereDirector.Active;
         if(sky)sky.SetTime(5+46.0/60);
@@ -87,7 +88,10 @@ public partial class District {
     bool RanniInput(Keyboard k){
         if(atlasOpen)return false;
         if(ranni.Active&&k.backspaceKey.wasPressedThisFrame){
-            ReleaseSix();ranni.Cancel();Warn("Ranní · volná jízda");
+            EndOpening(true);
+        }else if(InOpening){
+            if(!k.spaceKey.wasPressedThisFrame&&!k.eKey.wasPressedThisFrame&&!k.enterKey.wasPressedThisFrame)return false;
+            EndOpening(false);
         }else if(ranni.Choosing){
             bool yes=k.digit1Key.wasPressedThisFrame,no=k.digit2Key.wasPressedThisFrame;
             if(yes!=no)ranni.Answer(yes);

@@ -29,7 +29,7 @@ Od kavárny jdi doleva a dolů k červenému crossoveru. Vyjeď ze stání, zato
 
 ## Bílý kůň • první epizoda Ranní
 
-Vejdi do kavárny Ranní a u pultu stiskni **F**. V 5:46 máš první úkol: donést tátovi kafe k trolejbusu číslo 6. Pokud ti ujede, zkus další zastávku nebo mu po chvíli čekání zavolej přes **F**. Pak tě čeká objednávka pro Dvacátou. Když s kávou poběžíš nebo prudce zabrzdíš, může se rozlít. Přijdeš ale jen o část spropitného.
+Vejdi do kavárny Ranní a u pultu stiskni **F**. Sedm a půl sekundy dlouhý úvod přeskočíš mezerníkem nebo **E**, první zpráva počká. V 5:46 máš první úkol: donést tátovi kafe k trolejbusu číslo 6. Pokud ti ujede, zkus další zastávku nebo mu po chvíli čekání zavolej přes **F**. Pak tě čeká objednávka pro Dvacátou. Když s kávou poběžíš nebo prudce zabrzdíš, může se rozlít. Přijdeš ale jen o část spropitného.
 
 **E** obsluhuje rozhovory a předání. **F** ti umožní přečíst recept v kavárně nebo prozkoumat tabuli u stavby. **Mezerník** přeskočí rozhovor, ale neudělá rozhodnutí za tebe. Obálku můžeš vzít (**1**) nebo odmítnout (**2**). **Backspace** vrátí hru do volné jízdy. Uložení po ukončení hry zatím není k dispozici.
 

@@ -149,7 +149,7 @@ public partial class District : MonoBehaviour
     }
     struct Controls {public V axes; public bool shift,brake,use;}
     void Sim(Controls c){
-        if(StoryTalking)return;
+        if(StoryTalking){OpeningStep();return;}
         clock+=Step;
         CheckCarOffer();
         if(c.use)Use();
@@ -287,7 +287,7 @@ public partial class District : MonoBehaviour
         var mouse=Mouse.current;
         float turn=((k.rightArrowKey.isPressed?1:0)-(k.leftArrowKey.isPressed?1:0))*dt*94;
         if(mouse!=null && mouse.rightButton.isPressed)turn+=mouse.delta.ReadValue().x*.24f;
-        Orbit(turn,mouse==null?0:mouse.scroll.ReadValue().y,!results&&k.rKey.wasPressedThisFrame);
+        if(!InOpening)Orbit(turn,mouse==null?0:mouse.scroll.ReadValue().y,!results&&k.rKey.wasPressedThisFrame);
         if(!driving)c.axes=Relative(c.axes);
         accumulator+=dt;
         while(accumulator>=Step){c.use=interact;interact=false;Sim(c);accumulator-=Step;}
