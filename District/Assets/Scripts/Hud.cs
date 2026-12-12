@@ -72,7 +72,7 @@ public partial class District {
         if(warned>clock){
             float len=Max(212,warning.Length*8.2f+30);
             Fill(new(w/2-len/2,h-73,len,31),dark);Caption(new(w/2-len/2,h-73,len,31),warning,14,amber,true);
-        }else if(driving&&!odvoz.Active&&Abs(speed)<=1.3f&&job!=Job.Results)Hint(w/2-57,h-74,"E","Vystoupit",114);
+        }else if(driving&&!odvoz.Active&&ride.vel.sqrMagnitude<=1.3f*1.3f&&job!=Job.Results)Hint(w/2-57,h-74,"E","Vystoupit",114);
         if(!driving&&job!=Job.Results){
             var p=cam.WorldToScreenPoint(below?P(foot,LowLevel(foot.x,foot.y)+2.38f):Ground(foot,2.38f));
             var pos=new V(p.x/scale,h-p.y/scale-5);
