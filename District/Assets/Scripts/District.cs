@@ -267,6 +267,7 @@ public partial class District : MonoBehaviour
         Draw(1);
     }
     void Update(){
+        if(testing&&Application.isBatchMode){RunTest();return;}
         var k=Keyboard.current;
         if(k!=null&&k.escapeKey.wasPressedThisFrame){if(paused){Pause(false);return;}Application.Quit();}
         if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
