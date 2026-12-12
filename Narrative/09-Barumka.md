@@ -44,6 +44,16 @@ U druhé zatáčky vysloví Patrik stejné číslo dvakrát. Poprvé v tempu, po
 
 Za soumraku se otevře značená pěší cesta k divácké zóně. Hráč najde podle oranžového návleku na mikrofonu kluka od rádia a předá mu druhá sluchátka. U zábrany je vidět nájezd pod lampami, rozsvícená okna, světla aut na mokrém skle stánku a děti na ramenou. Lidé se před každým průjezdem otočí po zvuku dřív, než je vidět první světlo. Po projetí motor na okamžik stáhne ostatní zvuky. Pak se vrátí hovor přesně uprostřed věty.
 
+**Volitelně · poslední refrén.** Žanka už zavřela stánek, nabídka pro pekařky je schovaná pod kasou. Na večer má petrolejovou bundu a dřevěnou tužku od kasy zapíchnutou do měděných kadeří. Najde Vojtu na pěší straně zábran a nabídne mu ruku. „Půjdeš? Já vedu.“
+
+**Jeden refrén / Zůstat u světel.** Když doprovodnou hudbu na pár vteřin překryjí motory, Žanka mu vyklepává rytmus do dlaně. Vojta se nadechne k počítání. Žanka ho otočí dřív.
+
+**ŽANKA:** Na asfaltu ti to jde líp.
+
+**VOJTA:** Protože se na mě nikdo takhle nedívá.
+
+Po refrénu se hráč sám vrací k rádiu. Žádný test rytmu, romantická odměna ani zmeškaná stopa. Tanec v srpnu neodpovídá za hráče na říjnové pozvání.
+
 **Hráč** vybírá mezi dvěma značenými diváckými stanovišti, nevejde na trať. U hrazení vidí průjezdy a pohyby Patrikových rukou, u pultu rádia se naučí přepnout do sluchátek mezi ruchy a blízkým mikrofonem. Obojí je možné i s titulky: ikona reproduktoru odliší vysílaný zvuk od odposlechu. Hlasitost motorů se kvůli úkolu nikdy nemusí zvýšit.
 
 Po prvním průjezdu se technik ptá, kdy zase přidat hlasitost mikrofonu pro vysílání. Patrik mu napíše na program: **„Nahlas až po mostě.“** Při dalším průjezdu začne mluvit příliš brzy. Vysílaný zvuk obsahuje jen motor. Blízká stopa se na Patrikovo přání nahrává zvlášť jako vzkaz pro Vojtu. V srpnu ji ještě neodešle.

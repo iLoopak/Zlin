@@ -37,8 +37,13 @@ internal static class OdvozLab
             runs++;
             s.Start(); s.Skip(); s.Next(); s.Board(); s.Start();
             Check(s.Invitation && s.Paid == 0 && !s.Settled && !s.CoffeeTogether.HasValue, "skip stops at invitation");
-            s.Reply(date); s.Reply(!date); s.Skip();
+            s.Reply(date); s.Reply(!date);
+            string invitation = Read(s);
             Check(s.Goal == Night.Meet && s.CoffeeTogether == date, "date or friends, exactly once");
+            Check(invitation.Contains("jestli se takhle díváš") == date &&
+                invitation.Contains("můžeš dívat taky") == date &&
+                invitation.Contains("platíš každopádně ty") == !date,
+                "flirt only after accepting; friends still have the coffee");
             s.Meet(); s.Board(); s.Adjust();
             Check(s.Goal == Night.Board && !s.CanDrive, "finish the conversation first");
             s.Skip(); s.Board(); s.Adjust(); s.Drive(5, 50, false, 40);

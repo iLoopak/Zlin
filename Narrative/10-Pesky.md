@@ -15,11 +15,19 @@
 | **1** „Jako rande?“ | „No. Na rozvoz bych ti dala adresu.“ | „V pět u hodin. A Vojto? Přijď pěšky.“ |
 | **2** „Jako kamarádi, jo?“ | „Jo. A platíš každopádně ty.“ | „Pět u hodin. Beru i ostatní z Ranní. Dobrou.“ |
 
+Když hráč zvolí rande, Vojta už se neotáčí k odchodu.
+
+**VOJTA:** Já si celou dobu říkal, jestli se takhle díváš na každého.
+
+**ŽANKA:** Na každého ne. A teď už se můžeš dívat taky.
+
 Tyhle řádky už patří do [hratelné směny](../District/Assets/Scripts/Odvoz.cs). Přeskočení dialogu nechá otázku otevřenou. V dnešním prototypu rozhodnutí přežije opakování jízdy, ne vypnutí hry. Do budoucí kampaně zapisovat až dokončenou směnu. Hráč nevybírá, co k němu cítí Žanka.
 
 ## 28. října · V pět u hodin
 
 **Rande.** Vojta přijde pěšky. Hodiny jdou o sedm minut dopředu. Žanka si odjakživa schválně domlouvá srazy pod nimi. Při cestě si hráč vybere, jestli zvedne telefon se zakázkou. Může ji předat kolegovi, nechat zvonit, anebo se Žanky zeptat, jestli na něj počká. Když se otočí a odejde bez slova, Žanka po něm neběží. Vezme si kávu s sebou a v příští scéně bude chtít slyšet, co se stalo.
+
+Pokud se spolu v [srpnu na Barumce](09-Barumka.md#3--noční-městská-zkouška) dali do tance, Žanka cestou poklepe Vojtovi dvě doby do dlaně. „Teď už nás nic nepřehluší.“ Vojta: „Tím líp.“ Srpnový moment není podmínkou rande.
 
 Na lavičce si oba sednou na stejný konec. Vojta si zase stoupne. Žanka posune kabelku a volné místo nechá otevřené. Hráč si sám sedne, nebo navrhne, že se raději projdou.
 

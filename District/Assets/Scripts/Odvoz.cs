@@ -240,7 +240,13 @@ namespace Zlin.Story
             {
                 CoffeeTogether = first;
                 Say("VOJTA", first ? "Jako rande?" : "Jako kamarádi, jo?");
-                Say("ŽANKA", first ? "No. Na rozvoz bych ti dala adresu." : "Jo. A platíš každopádně ty.");
+                if (first)
+                {
+                    Say("ŽANKA", "No. Na rozvoz bych ti dala adresu.");
+                    Say("VOJTA", "Já si celou dobu říkal, jestli se takhle díváš na každého.");
+                    Say("ŽANKA", "Na každého ne. A teď už se můžeš dívat taky.");
+                }
+                else Say("ŽANKA", "Jo. A platíš každopádně ty.");
                 return;
             }
             Introduced = first;
