@@ -107,7 +107,7 @@ public partial class District {
         if(!shiftOpen)CityWindow(r,w,h,scale);
         else if(desk!=DeskPage.Loading)PauseTicket(r,w,h);
         var shadow=r;shadow.x+=7;shadow.y+=8;
-        GUI.color=Ink(0x091718,208).linear;GUI.DrawTexture(shadow,dispatchPaper);GUI.color=Color.white;
+        GUI.color=((Color)Ink(0x091718,208)).linear;GUI.DrawTexture(shadow,dispatchPaper);GUI.color=Color.white;
         GUI.DrawTexture(r,dispatchPaper);
         FrameLine(new(r.x+16,r.y+16,r.width-32,r.height-32),deskLine);
 
