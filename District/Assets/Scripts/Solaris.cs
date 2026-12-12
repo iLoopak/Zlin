@@ -51,6 +51,18 @@ public partial class District {
                     for(int i=0;i<count;i++){
                         float center=start+(i+.5f)*size;
                         b.Box(x,1.946f,center,.022f,1.235f,size-.072f,pane,13);
+                        if((i+number)%3!=0){
+                            float u=x*1.01f;
+                            float passenger=center+Sin(center*4)*size*.187f;
+                            float eye=1.89f+.11f*Sin(center*13);
+                            b.Box(u,1.54f,passenger-.117f,.018f,.48f,.147f,0x262b30);
+                            b.Orb(u,eye-.338f,passenger,.023f,.231f,.184f,i%2==0?0x453531:0x303743);
+                            b.Orb(u,eye,passenger+.024f,.021f,.118f,.098f,0x94684b);
+                            b.Orb(u,eye+.064f,passenger,.027f,.088f,.106f,0x302521);
+                            b.Box(u,eye-.163f,passenger,.018f,.089f,.108f,0x553f35);
+                            b.Box(u,2.46f,center,.021f,.043f,size*.82f,lit,0,.81f);
+                            b.Box(u,1.971f,center+.294f,.019f,1.02f,.041f,0xc0a067);
+                        }
                         b.Box(x*1.011f,2.252f,center,.019f,.044f,size-.056f,rubber);
                         b.Box(x,1.014f,center-size*.5f,.014f,.467f,.016f,0xa06c29);
                         b.Box(x,.431f,center,.023f,.067f,.144f,0xff9835,0,.68f);
@@ -75,8 +87,8 @@ public partial class District {
                 b.Box(side*1.278f,.751f,mid,.011f,.023f,span-.49f,0x3c4651);
             }
             if(!rear){
-                Axle(b,1.276f,z-2.79f,.488f,black,10);
-                Axle(b,1.276f,z-8.68f,.493f,black,10);
+                Axle(b,1.276f,z-2.79f,.488f,black,10,true,true);
+                Axle(b,1.276f,z-8.68f,.493f,black,10,true,true);
                 // Solaris windshield and asymmetric low edge below the driver's sightline.
                 b.Loft(rubber,0,(1.107f,1.185f,z-.46f,z+.081f,.201f),(2.837f,1.206f,z-.42f,z+.057f,.195f),(3.012f,1.129f,z-.39f,z+.009f,.18f));
                 b.Box(0,1.785f,z+.091f,2.195f,1.293f,.028f,pane,13);
@@ -116,7 +128,7 @@ public partial class District {
                 b.Box(0,3.493f,z-5.323f,1.58f,.093f,1.506f,0xd7d1bb);
 
             }
-            if(rear)Axle(b,1.276f,a+3.26f,.492f,black,10);
+            if(rear)Axle(b,1.276f,a+3.26f,.492f,black,10,true,true);
             if(tail){
                 b.Box(0,1.957f,a-.012f,2.172f,1.178f,.035f,pane,13);
                 for(int i=0;i<6;i++)b.Box(0,.831f+i*.054f,a-.014f,1.503f,.024f,.031f,0x634726);
@@ -132,6 +144,8 @@ public partial class District {
                 }
             }
             var part=b.Finish(rear?"Zadní článek":articulated?"27Tr • 451":"26Tr • 272");
+            if(rear)Rolling(part,1.276f,a+3.26f,.492f,black,10);
+            else {Rolling(part,1.276f,z-2.79f,.488f,black,10);Rolling(part,1.276f,z-8.68f,.493f,black,10);}
             shadow.Finish("Contact",part,true);
             if(!rear){
                 void Display(string text,float y,float size,float offset,Color32 col){

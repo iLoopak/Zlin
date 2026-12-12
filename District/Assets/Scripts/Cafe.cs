@@ -17,6 +17,33 @@ public partial class District {
             var b=new Forms();
             b.Box(x,2.34f,z,w,10.36f,l,0xac573b,Brick);
             b.Box(x,7.61f,z,w+.14f,.22f,l+.16f,0x60616e,Roof);
+            for(int side=-1;side<=1;side+=2){
+                float edge=x+side*w*.5f;
+                b.Box(edge,7.84f,z,.18f,.31f,l,concrete,Stone);
+                b.Box(x,7.83f,z+side*l*.5f,w,.235f,.16f,iron);
+                if(w>3){
+                    for(int j=-2;j<=2;j++){
+                        float u=z+j*3.1f;
+                        b.Box(edge,5.19f,u,.13f,2.73f,2.69f,j==1?0xf9bd79:0x507384,Window,j==1?.68f:0);
+                        b.Box(edge,3.8f,u,.36f,.15f,2.88f,concrete);
+                        b.Box(edge,5.33f,u,.24f,.13f,2.75f,silver);
+                        b.Box(edge,5.04f,u+1.56f,.31f,5.65f,.29f,concrete);
+                        b.Box(x+j*3.47f,5.11f,z+side*l*.5f,3.06f,2.69f,.139f,0x628591,Window,.094f);
+                    }
+                }
+            }
+            if(w>3){
+                for(int j=0;j<3;j++){
+                    float u=x-6+j*2.7f;
+                    b.Box(u,8.17f,z+2,2.22f,.79f,3.96f,0x98958e);
+                    foreach(float v in new[]{z+1,z+3}){
+                        b.Rod(new(u,8.56f,v),new(u,8.71f,v),.841f,iron,0,16);
+                        for(int k=-3;k<=3;k++)b.Box(u+k*.188f,8.72f,v,.063f,.027f,1.34f,silver);
+                    }
+                }
+                b.Box(x-3.27f,8.02f,z-1.42f,9,.47f,.64f,0x747676);
+                for(int j=0;j<4;j++)b.Box(x+4,7.946f,z-5+j*3,3.4f,.42f,2.66f,0x748f97,Metal,0,0,.81f);
+            }
             b.Finish("227337152 • closed");
         }
         Wing(-11.82f,56.99f,18.64f,16.22f);
@@ -33,11 +60,15 @@ public partial class District {
             b.Box(x,.28f,z,w+.05f,.4f,l+.05f,concrete,Stone);
         }
         Wall(8,-13.5f,.28f,9);Wall(23,-13.5f,.28f,9);
-        Wall(9,-9,2,.28f);Wall(17.5f,-9,11,.28f);Wall(15.5f,-18,15,.28f);
+        Wall(9,-9,2,.28f);Block(17.5f,-9,11,.28f);
+        b.Box(17.5f,.355f,-9,11,.54f,.28f,0x964027,Brick);
+        b.Box(17.5f,2.978f,-9,11,.673f,.28f,0x964027,Brick);
+        b.Box(17.5f,3.26f,-9,11,.18f,.39f,walnut);
+        Wall(15.5f,-18,15,.28f);
         b.Box(15.5f,.091f,-13.5f,15,.1f,9,0xf6c48e,Tile);
         b.Box(8.15f,1.76f,-13.5f,.045f,2.95f,8.74f,cream);
         b.Box(22.84f,1.76f,-13.5f,.045f,2.95f,8.74f,cream);
-        b.Box(17.46f,1.66f,-9.16f,10.72f,3.05f,.048f,cream);
+
         foreach(float x in new[]{8,10,12,15.67f,19.33f,23}){
             b.Box(x,1.73f,-9,.26f,3.26f,.39f,concrete);
             b.Box(x,1.73f,-18,.26f,3.26f,.39f,concrete);
@@ -52,7 +83,9 @@ public partial class District {
         b.Box(11,3.29f,-9.17f,3.94f,.61f,.22f,0x452a24);
         Letter("K A V Á R N A",11,3.29f,-9.3f,.412f);
         pools.Spot(11,.181f,-8.45f,5,5,0xffac48,.51f);
-        b.Box(17.2f,1.44f,-9.54f,7.88f,2.49f,.65f,walnut,Wood);
+        b.Box(17.2f,.537f,-9.54f,7.88f,.78f,.65f,walnut,Wood);
+        for(int j=0;j<=4;j++)b.Box(13.31f+j*1.94f,1.74f,-9.9f,.081f,1.78f,.31f,walnut,Wood);
+        b.Box(17.2f,2.66f,-9.71f,7.86f,.084f,.16f,0xffcb76,0,2.18f);
         for(int i=0;i<4;i++){
             b.Box(17.2f,.96f+i*.53f,-9.93f,7.88f,.1f,.36f,oak,Wood);
             for(int j=0;j<20;j++){
@@ -163,6 +196,37 @@ public partial class District {
         top.Box(15.5f,4.28f,-13.5f,15.07f,1.84f,9.04f,0xad4f34,Brick);
         top.Box(15.5f,5.23f,-13.5f,15.17f,.19f,9.23f,0x656571,Roof);
         for(int i=0;i<6;i++)top.Box(9.27f+i*2.49f,4.28f,-8.93f,2.03f,1.17f,.14f,0x63849b);
+        // The entire lantern, flashing and masonry fade as one assembly.
+        top.Box(15.5f,5.4f,-8.984f,15.23f,.242f,.28f,0xb6aba3);
+        for(int i=0;i<6;i++){
+            float x=9.27f+i*2.49f;
+            top.Box(x,3.678f,-8.804f,2.16f,.127f,.27f,concrete);
+            top.Box(x,4.52f,-8.837f,2.09f,.055f,.127f,0x86867a);
+            for(int j=-1;j<=1;j++)top.Box(x+j*.59f,4.28f,-8.838f,.062f,1.16f,.12f,0xa7a39a);
+        }
+        for(int j=-3;j<=3;j++)top.Box(15.5f+j*2.49f,4.27f,-8.864f,.21f,1.915f,.21f,concrete);
+        for(int j=0;j<3;j++){
+            float x=10.4f+j*4.97f;
+            top.Box(x,5.46f,-14.53f,3.76f,.26f,3.24f,iron);
+            top.Box(x,5.67f,-14.53f,3.56f,.33f,3.01f,0x678090,0,0,0,.94f);
+            for(int k=-2;k<=2;k++)top.Box(x+k*.828f,5.854f,-14.53f,.084f,.11f,3.07f,silver);
+            top.Box(x,5.862f,-14.53f,3.57f,.102f,.083f,silver);
+        }
+        // Oak panelling, banquette lighting, mirrors and a striped border to the encaustic floor.
+        for(int j=0;j<5;j++){
+            float x=9.5f+j*3;
+            b.Box(x,1.63f,-17.82f,2.79f,2.61f,.16f,walnut,Wood);
+            b.Box(x,1.984f,-17.692f,2.53f,1.66f,.11f,0x29544b);
+            b.Box(x,1.93f,-17.608f,1.21f,1.32f,.074f,0xc0894e);
+            b.Box(x,1.93f,-17.56f,1.11f,1.24f,.05f,cream);
+            for(int k=-2;k<=2;k++)b.Box(x+k*.184f,1.89f,-17.52f,.136f,.43f+.125f*((j+k+3)%4),.044f,k%2==0?0xaa4221:0x244a41);
+            b.Box(x,1.01f,-17.67f,2.86f,.102f,.34f,oak,Wood);
+            b.Box(x,2.91f,-17.62f,2.4f,.061f,.09f,lit,0,2.3f);
+        }
+        foreach(float z in new[]{-17.35f,-9.54f})b.Box(15.5f,.145f,z,14,.01f,.145f,walnut);
+        foreach(float x in new[]{8.57f,22.43f})b.Box(x,.145f,-13.45f,.13f,.012f,7.92f,walnut);
+        b.Box(11,.152f,-9.82f,1.73f,.02f,1.39f,0x21413b,Cloth);
+        for(int j=-3;j<=3;j++)b.Box(11,.166f,-9.82f+j*.166f,1.49f,.011f,.027f,0x956435);
         roofMesh=top.Finish("Removable roof",cafeGroup,false,false).GetComponent<Renderer>();
         roofMesh.sharedMaterial=roof;
         Frontage(b);

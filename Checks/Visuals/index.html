@@ -1,0 +1,67 @@
+<!doctype html><html lang="cs"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zlín • Od Atlasu na náměstí Práce</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0d191e;color:#f6ebd9;max-width:1280px;padding:4vw 3vw;font:16px/1.5 system-ui,sans-serif}
+header{border-left:6px solid #da5137;padding:0 20px;margin:0 0 30px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,47px);letter-spacing:-.04em}h2{font-size:24px;margin-top:45px}
+p,small,figcaption{color:#c3ccc9}a{color:#ffc977}nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+button{color:#f6ebd9;background:#21343c;border:none;padding:.68em 1em;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:#10232b;background:#ffca76}button:hover{box-shadow:inset 0 -2px #db5e38}
+img,video{width:100%;display:block}figure{padding:0;margin:0}video{margin:18px 0;max-height:80vh;background:#0a1014}
+#scene{position:relative;overflow:hidden;--cut:43%}#scene img+img{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#scene:after{content:'';position:absolute;inset:0 auto 0 var(--cut);width:2px;background:#ffcd7d;pointer-events:none}
+#scene b{position:absolute;top:11%;padding:5px 13px;background:#09191ef0;font-size:13px}
+#scene b:first-of-type{left:0}#scene b:last-of-type{right:0}input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+#scene:focus-within{outline:2px solid #ffca76}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,405px),1fr));gap:22px;margin-top:15px}
+figcaption{margin-top:7px}footer{margin-top:55px;border-top:1px solid #495455;padding-top:20px}
+</style>
+<header><small>Z L Í N　 /　 UNITY URP　 /　 macOS</small>
+<h1>Od Atlasu na náměstí Práce</h1>
+<p>Archiv výtvarných úprav. Obrázky a video jsou v místní pracovní kopii na Macu, nikoli ve zdrojovém balíčku. <a href="Atlas.md">Jak pořídit nové záběry</a></p>
+</header>
+<section id="lampy"><h2>Pouliční osvětlení</h2>
+<p>Sestavení po doplnění lamp. Výložníky nad vozovkou, svítidla na trolejových sloupech a nižší lampy pro pěší.</p>
+<div class="grid" id="lamps"></div></section>
+<h2>Předchozí výtvarná úprava</h2>
+<p>Následující porovnání, video a měření pocházejí z verze před doplněním lamp.</p>
+<p>Stejné místo, počasí, čas simulace a původní úhel kamery. Táhněte svislou čárou v obrázku nebo použijte šipky.</p>
+<nav id="views" aria-label="Místo"></nav>
+<div id="scene"><img id="after" alt="Po úpravách"><img id="before" alt="Před úpravami">
+<b>PŘED</b><b>PO</b><input type="range" min="0" max="100" value="43" aria-label="Procento původního obrazu"></div>
+<figcaption>1280 × 720　 /　 mokrý soumrak　 /　 <a id="raw1">Původní PNG</a>　 <a id="raw2">Nové PNG</a></figcaption>
+<h2>Jízda a návrat do Ranní</h2>
+<p>Z výchozí pozice přes Březnickou k Atlasu, zaparkování a návštěva kavárny. Souvislá zkouška v herním čase bez zvuku.</p>
+<video controls preload="metadata" playsinline poster="dusk/Prechod.png" src="jizda.mp4"></video>
+<h2>Herní kamera</h2><p>Nový pohled venku a uvnitř, včetně přiblížení kolečkem a otáčení myší.</p>
+<section class="grid" id="gallery"></section>
+<h2>Světlo během dne</h2><p>Pro srovnání deště a sucha použijte stejnou kameru u Atlasu.</p>
+<section class="grid" id="light"></section>
+<h2>Orientace</h2><section class="grid" id="hud"></section>
+<footer>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ČÚZK · <a href="README.md">Zkoušky a měření</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+const labels={Svit:'Svit',Atlas:'Atlas a trolejbus',Doprava:'Budova 21',Tovarna:'J. A. Bati',Prace:'Náměstí Práce',Obchod:'Obchodní dům',Kavarna:'Kavárna'};
+for(const [id,title] of Object.entries(labels)){
+ const b=document.createElement('button');b.textContent=title;el('views').append(b);
+ b.onclick=()=>{
+  for(const child of el('views').children)child.setAttribute('aria-pressed',String(child===b));
+  el('raw1').href=el('before').src='before/'+id+'.png';
+  el('raw2').href=el('after').src='after/'+id+'.png';
+ };
+}
+el('views').children[1].click();
+el('scene').querySelector('input').oninput=e=>el('scene').style.setProperty('--cut',e.target.value+'%');
+function show(section,items){
+ for(const [path,title] of items){
+  const fig=document.createElement('figure');
+  fig.innerHTML='<a href="'+path+'.png"><img loading="lazy" src="'+path+'.png" alt="'+title+'"></a><figcaption>'+title+'</figcaption>';
+  el(section).append(fig);
+ }
+}
+show('lamps',[['lamps/Atlas-day','U Atlasu v poledne'],['lamps/Atlas','Stejný přechod ve 23 hodin'],['lamps/Svit','Před kavárnou Ranní'],['lamps/Prace','Náměstí Práce'],['lamps/Tovarna','J. A. Bati'],['lamps/Breznicka','Březnická']]);
+show('gallery',[['dusk/Svit','Pěší kamera u Ranní'],['dusk/Svit-close','Výloha z chodníku'],['dusk/Prechod','Třída Tomáše Bati'],['dusk/Trznice','Tržnice'],['dusk/Tovarna','Tovární blok'],['dusk/Zastavka','Pod přístřeškem'],['motion/kultura','Jízda u Domu kultury'],['motion/run','Běh'],['motion/threshold','Průchod otevřenými dveřmi'],['dusk/Kavarna','Kavárna po odkrytí střechy']]);
+show('light',[['day/Atlas','Poledne u Atlasu'],['night/Atlas','Déšť u Atlasu'],['day/Prace','Náměstí ve dne'],['night/Prace','Náměstí v dešti'],['night/walk3','J. A. Bati v noci'],['night/walk8','Podchod v dešti'],['night/destination','Před Obchodním domem'],['night/Kavarna','Uvnitř během deště'],['night/Prechod','U přechodu'],['night/Trznice','Tržnice večer']]);
+show('hud',[['dusk/Plan','M · Městský plán'],['dusk/Help','H · Ovládání']]);
+</script></html>

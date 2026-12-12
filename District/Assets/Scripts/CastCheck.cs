@@ -34,6 +34,6 @@ public partial class District {
             }
         }
         if(recordCast)name=n.ToString("D4");
-        if(name!=null)ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
+        if(name!=null)CaptureFrame(Path.Combine(folder,name+".png"));
     }
 }

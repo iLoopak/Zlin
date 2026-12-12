@@ -12,10 +12,12 @@ public partial class District {
         r.sharedMaterial=letters;if(placing)t.transform.SetParent(cafeGroup,false);return t.transform;
     }
     void Tree(float x,float z,float size){
+        trees.Add(new(x,size,z));
+        Dab(new(x,z),4.4f*size,0,.75f);
         Block(x,z,.44f,.44f);
         town.Rod(new(x,.05f,z),new(x,3.8f*size,z),.2f*size,0x493227,0,9,.48f);
         pools.Spot(x,.154f,z,5*size,4*size,0x150f14,.59f);
-        int[] leaves={0xc34a13,0xe7860e,0x746e21,0x305733,0xb18615};
+        int[] leaves={0x52632d,0xaf6825,0x475825,0x26432a,0x70742c};
         int col=leaves[Random.Range(0,leaves.Length)];
         for(int j=0;j<12;j++){
             float dx=Sin(j*2.39f)*R(.35f,1.39f),dz=Cos(j*2.39f)*R(.35f,1.39f);
@@ -31,6 +33,18 @@ public partial class District {
             plants.Orb(xx,yy,zz,.288f*size,.28f*size,.31f*size,col,Leaf,shine*.36f,5,4,.26f);
             plants.LeafCluster(new(xx,yy,zz),col,size,shine+.12f);
         }
+        var keep=Random.state;
+        for(int i=0;i<24;i++){
+            float a=i*2.39996f,v=R(-.88f,1),r=Sqrt(1-v*v)*size*R(1.7f,2.52f);
+            var tip=new Vector3(x+Cos(a)*r,size*(4.56f+v*2.38f),z+Sin(a)*r);
+            var fork=new Vector3(x,size*2.11f,z);
+            plants.Rod(fork,tip,.059f*size,0x382f25,0,5,.164f);
+            for(int j=0;j<7;j++){
+                var q=tip+Random.insideUnitSphere*size*.61f;
+                plants.LeafCluster(q,j%3==0?0x46592a:col,size*R(.65f,1.43f),R(.014f,.19f));
+            }
+        }
+        Random.state=keep;
         plants.Finish("Autumn crown").position=Vector3.up*Grade(x,z);
         plants=new Forms();
         for(int i=0;i<48;i++)

@@ -33,6 +33,7 @@ public partial class District {
         return inside;
     }
     void Survey(){
+        LoadCornerKits();
         using var f=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Site").bytes));
         V[] Read(){
             V[] pts=new V[f.ReadInt32()];
@@ -49,22 +50,29 @@ public partial class District {
             Building(id,h,ring,tris);
         }
         var ground=new Forms();
-        foreach(var layer in new[]{(0xab9f90,Stone),(0x47495a,Road),(0xd6ac91,Stone),(0xb6aca8,Stone),(0x666677,Road),(0x637439,Grass)}){
+        foreach(var layer in new[]{(0xab9f90,Stone),(0x494850,Road),(0xd6ac91,Stone),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
             var v=Read();
             for(int i=0;i<v.Length;i+=3)ground.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
         }
         var curb=Read();
+        for(int i=0;i<curb.Length;i+=2)Trace(curb[i],curb[i+1],.94f,2);
         for(int i=0;i<curb.Length;i+=2)Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
         foreach(var p in Read())Tree(p.x,p.y,R(.63f,1.02f));
         foreach(var p in Read())Bench(p.x,p.y);
-        foreach(var p in Read())Lamp(p.x,p.y);
+        foreach(var p in Read()){
+            bool north=Abs(p.y-BusZ(p.x))<Abs(p.y-EastZ(p.x));
+            float adjacent=north?BusZ(p.x):EastZ(p.x);
+            RoadLamp(p,p.y>adjacent?V.down:V.up,2.46f);
+        }
         foreach(var p in Read()){
             town.Rod(P(p),P(p,7.2f),.135f,iron,0,10,.64f);
             Block(p.x,p.y,.24f,.24f);
+            if(p.x>155||p.x<90)RoadLamp(p,p.y>EastZ(p.x)?V.down:V.up,2.56f,true);
             float x=p.x+(p.x<120?4:-3);
             town.Rod(P(p,6.3f),new(x,5.25f,BusZ(x)+2),.024f,iron);
         }
         chartBytes=f.ReadBytes(mapW*mapH*4);
+        Margins(curb);
         ground.Finish("ČÚZK • DMR 5G / OSM • Svit",null,false,false);
     }
 }

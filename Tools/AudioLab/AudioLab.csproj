@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Offline lab for the procedural audio forge (namespace Zvuk).
+       Compiles the game's synthesis sources directly, renders every clip to WAV and checks levels / loop seams.
+       Usage: dotnet run -c Release (then: double dash, outDir, optional name filter) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Optimize>true</Optimize>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../District/Assets/Scripts/Audio/*.cs" Link="Forge/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

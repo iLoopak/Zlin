@@ -5,19 +5,13 @@ using V=UnityEngine.Vector2;
 public partial class District {
     const int iron=0x323441,lit=0xffce76,concrete=0xdfd5c5;
     float R(float lo,float hi)=>Random.Range(lo,hi);
-    void Lamp(float x,float z){
-        Block(x,z,.29f,.29f);
-        town.Rod(new(x,.04f,z),new(x,4.48f,z),.087f,iron,0,8,.64f);
-        town.Rod(new(x,.04f,z),new(x,.72f,z),.15f,iron);
-        town.Rod(new(x,4.4f,z),new(x,4.86f,z),.143f,lit,4,8,1.38f);
-        town.Rod(new(x,4.86f,z),new(x,5.03f,z),.279f,black,0,8,.24f);
-        pools.Spot(x,4.66f,z-.12f,2.9f,2.9f,0xffac49,.31f,true);
-        pools.Spot(x,.151f,z,8,7.3f,0xffad48,.135f);
-
-    }
     void Stripe(V a,V b,float w,int color=0xdedbc9,float y=.128f,float h=.018f){
         V p=(a+b)*.5f;
-        town.Box(p.x,y,p.y,w,h,D(a,b),color,Paint,0,Angle(b-a));
+        int pieces=Max(1,CeilToInt(D(a,b)/1.44f));
+        for(int j=0;j<pieces;j++){
+            p=V.Lerp(a,b,(j+.5f)/pieces);
+            town.Box(p.x,y,p.y,w,h,D(a,b)/pieces+.002f,color,Paint,0,Angle(b-a));
+        }
     }
     static float BusZ(float x)=>Street(x)+4.96f+Clamp(x-91,0,33)*.029f-2.95f*Ramp(180,219,x);
     static float EastZ(float x)=>x<128?Street(x)-4.5f:x<224?4.8f-.03f*(x-128):x<252?Lerp(1.92f,2.1f,(x-224)/28):x<282?Lerp(2.1f,-2.1f,(x-252)/30):x<303?Lerp(-2.1f,-6,(x-282)/21):x<324?Lerp(-6,-11.3f,(x-303)/21):-11.3f-.318f*(x-324);
@@ -25,6 +19,7 @@ public partial class District {
         var m=Vehicle(style,flip?alternate[style]:colors[style]);
         PlaceCar(m,new(x,z),flip?V.down:V.up);
         Block(x,z,profiles[style].w*2+.08f,profiles[style].l*2+.12f);
+        parked.Add(walls[^1]);
     }
     void Streets(){
         for(int x=-142;x<221;x++){
@@ -49,6 +44,7 @@ public partial class District {
             }
         }
         foreach(var q in new V[]{new(-90.1f,16.7f),new(105.4f,95),new(103.2f,-13.7f),new(120,-12),new(137,-12)}){
+            if(q.x<0?atlasKit:districtKit)continue; // Painted on the surveyed crossing meshes.
             bool across=q.x>102&&q.y<0&&q.x<110;
             for(int j=-4;j<=4;j++){
                 V a=across?V.up:V.right,b=across?V.right:V.up;
@@ -59,10 +55,7 @@ public partial class District {
             float x=p.x;
             float south=x>105?x>180?-4.6f:-8.5f:Street(x)-(x<0?8:14.8f);
             foreach(float z in new[]{p.y,south}){
-                town.Rod(new(x,.04f,z),new(x,7.8f,z),.12f,iron,0,10,.63f);Block(x,z,.24f,.24f);
-                float dz=z>Street(x)?-2:2;
-                town.Rod(new(x,7.1f,z),new(x,7.64f,z+dz),.065f,iron);
-                town.Box(x,7.64f,z+dz,.36f,.15f,1.14f,lit,0,2);
+                RoadLamp(new(x,z),z>Street(x)?V.down:V.up);
             }
             town.Rod(new(x,5.25f,south),new(x,5.25f,p.y),.024f,iron);
         }
@@ -78,6 +71,7 @@ public partial class District {
         foreach(var q in new V[]{new(112,19.5f),new(109,-7),new(140,10.3f),new(118,-13.6f),new(139.9f,-12.1f)}){
             town.Rod(P(q),P(q,4.87f),.084f,iron);Block(q.x,q.y,.22f,.22f);
             town.Box(q.x,4.26f,q.y,.43f,1.27f,.32f,black);
+            if(!referenceDistrict)SignalHead(q);
             for(int j=0;j<3;j++){
                 float h=4.66f-j*.4f;
                 bool lit=q.y< -10?j==0:j==2;

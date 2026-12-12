@@ -9,11 +9,14 @@ Build/
 *.log
 .DS_Store
 __pycache__/
+Tools/AudioLab/bin/
+Tools/AudioLab/obj/
 *.pyc
 /*.docx
 /Checks/*
 !/Checks/Extension/
 !/Checks/Survey/
+!/Checks/Mission/
 !/Checks/survey-before/
 !/Checks/survey-after/
 !/Checks/survey-route/
@@ -24,3 +27,5 @@ __pycache__/
 !/Checks/survey-route/09-cafe.png
 District/Assets/TutorialInfo*
 District/Assets/Readme.asset*
+
+!/Checks/Visuals/

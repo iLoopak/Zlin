@@ -61,7 +61,14 @@ public partial class District {
                 Lerp(-reach,reach,SmoothStep(0,1,swing))-.073f*Sin(2*PI*swing);
             float lift=arc*(.126f+run*.173f)*walk;
             float pitch=arc*(18+22*run)*Cos(PI*swing)*walk;
-            Plant(f,i,pelvis,Lerp(side*.046f,footZ,walk),lift,pitch);
+            float z=Lerp(side*.046f,footZ,walk);
+            V ahead=F(heading);
+            V shoe=position+(ahead*z+Right(ahead)*side*.117f*f.build)*f.scale;
+            float Floor(V pt)=>below&&f==hero?LowLevel(pt.x,pt.y)+.11f:Footing(pt);
+            float slope=Clamp((Floor(shoe)-f.root.position.y)/f.scale,-.1f,.1f);
+            float incline=Atan2(Floor(shoe-.138f*ahead)-Floor(shoe+.138f*ahead),.276f)*Rad2Deg;
+            Plant(f,i,pelvis,z,lift+slope,pitch+incline*(1-arc));
+            var shade=f.shade[i].localPosition;shade.y=.018f+slope;f.shade[i].localPosition=shade;
             float pump=side*Sin(beat+.093f*Sin(f.seed))*(20+run*19)*walk;
             float ease=(1-walk)*(i==0?4+Sin(f.seed)*3:1.5f);
             f.sleeve[i].localRotation=Quaternion.Euler(9+pump+run*9+side*rest*1.8f+ease,side*-6,side*(8+run*4));

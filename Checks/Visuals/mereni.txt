@@ -1,0 +1,38 @@
+measure-before
+ROUTE clearance check 72 agents, 0 conflicts
+DEVICE Mac14,2 Apple M2 Metal 1280x720 sync=0 fps=60
+PROFILE Svit mean=16.67 median=16.67 p95=16.67 allocated=93.3 reserved=175.4
+PROFILE Atlas mean=16.67 median=16.67 p95=16.67 allocated=93.3 reserved=175.4
+PROFILE Doprava mean=16.67 median=16.67 p95=16.67 allocated=93.3 reserved=175.4
+PROFILE Tovarna mean=16.67 median=16.67 p95=16.67 allocated=93.4 reserved=175.4
+PROFILE Prace mean=16.74 median=16.67 p95=16.67 allocated=93.4 reserved=175.4
+PROFILE Obchod mean=16.73 median=16.67 p95=17.04 allocated=93.5 reserved=175.4
+PROFILE Kavarna mean=16.67 median=16.67 p95=16.67 allocated=93.5 reserved=175.4
+ROUTE PASS – visual benchmark
+Mean 16.687 median 16.667 p95 16.668 max 31.389 ms
+
+measure-after
+ROUTE clearance check 72 agents, 0 conflicts
+DEVICE Mac14,2 Apple M2 Metal 1280x720 sync=0 fps=60
+PROFILE Svit mean=16.73 median=16.67 p95=17.06 allocated=93.6 reserved=194.8
+PROFILE Atlas mean=16.67 median=16.67 p95=16.67 allocated=93.7 reserved=196.8
+PROFILE Doprava mean=16.67 median=16.67 p95=16.68 allocated=93.7 reserved=196.8
+PROFILE Tovarna mean=16.67 median=16.67 p95=16.69 allocated=93.7 reserved=196.8
+PROFILE Prace mean=16.74 median=16.67 p95=16.68 allocated=93.7 reserved=196.8
+PROFILE Obchod mean=16.67 median=16.67 p95=16.67 allocated=93.7 reserved=196.8
+PROFILE Kavarna mean=16.74 median=16.67 p95=16.94 allocated=93.7 reserved=196.8
+ROUTE PASS – visual benchmark
+Mean 16.697 median 16.667 p95 16.705 max 32.191 ms
+
+measure-night
+ROUTE clearance check 72 agents, 0 conflicts
+DEVICE Mac14,2 Apple M2 Metal 1280x720 sync=0 fps=60
+PROFILE Svit mean=16.87 median=16.69 p95=17.56 allocated=94.7 reserved=194.8
+PROFILE Atlas mean=16.87 median=16.69 p95=17.57 allocated=94.8 reserved=196.8
+PROFILE Doprava mean=16.81 median=16.67 p95=17.53 allocated=94.8 reserved=196.8
+PROFILE Tovarna mean=16.77 median=16.67 p95=17.23 allocated=94.8 reserved=196.8
+PROFILE Prace mean=16.81 median=16.67 p95=17.10 allocated=94.8 reserved=196.8
+PROFILE Obchod mean=16.74 median=16.67 p95=17.02 allocated=94.8 reserved=196.8
+PROFILE Kavarna mean=16.67 median=16.67 p95=16.73 allocated=94.8 reserved=196.8
+ROUTE PASS – visual benchmark
+Mean 16.789 median 16.667 p95 17.316 max 30.834 ms
