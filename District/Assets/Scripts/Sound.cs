@@ -173,7 +173,8 @@ public partial class District {
 
     void Ears(){
         if(!ears)return;
-        ears.SetPositionAndRotation(below?P(foot,LowLevel(foot.x,foot.y)+1.65f):Ground(Target,driving?1.1f:1.65f),Quaternion.Euler(0,bearing,0));
+        ears.SetPositionAndRotation(TowerElevated?P(foot,HeroFooting(foot)+1.54f):
+            below?P(foot,LowLevel(foot.x,foot.y)+1.65f):Ground(Target,driving?1.1f:1.65f),Quaternion.Euler(0,bearing,0));
     }
 
     void Mix(float dt){

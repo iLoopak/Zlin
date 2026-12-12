@@ -248,6 +248,7 @@ public partial class District {
         &&!HitsRide(point,SafeRadius)&&!Occupied(point,SafeRadius)&&PassageClear(point,SafeRadius);
     string SaveRestriction(){
         if(driving)return "Nejdřív vystup z auta";
+        if(TowerElevated)return "Ulož až venku po návratu z výtahu";
         if(ranni.Active||odvoz.Active||job!=Job.None||StoryTalking)return "Dokonči nebo ukonči rozehranou misi";
         if(PassActive||gallery.active)return "Dokonči nebo zavři rozehranou aktivitu";
         if(Level>0||WaitingForPatrol||patrol!=null)return "Počkej, až opadne pozornost";

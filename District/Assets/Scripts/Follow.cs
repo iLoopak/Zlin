@@ -78,6 +78,7 @@ public partial class District {
         roof.SetFloat("_Opacity",SmoothStep(0,1,opacity));
         float signedDepth=Min(Min(Target.y-39.85f,48.85f-Target.y),Min(Target.x+19.7f,-4.7f-Target.x));
         signedDepth=Max(Max(signedDepth,PrintDepth(Target)),LandmarkView(dt));
+        TowerVisuals();
         interior=Lerp(interior,!driving?Ramp(-1.7f,2.1f,signedDepth):0,blend);
         vehicle=Lerp(vehicle,driving?1:0,blend);
         V motion=driving?ride.vel:velocity;
@@ -96,7 +97,8 @@ public partial class District {
             float tree=TreeClearance(Target,view,Lerp(streetTilt,54,vehicle));
             needed=Max(needed,.68f*tree);
         }
-        if(below||arch)needed=1;
+        if(TowerSky)needed=0;
+        else if(below||arch)needed=1;
         overhead=Lerp(overhead,needed,1-Exp(-dt*(needed>overhead?8:4)));
         float baseTilt=Lerp(Lerp(matched?49:streetTilt,68,interior),matched?61:54,vehicle);
         tilt=Lerp(baseTilt,88,overhead);
@@ -106,7 +108,8 @@ public partial class District {
         Shader.SetGlobalFloat("_Lift",boom-zoom);
         cam.fieldOfView=2*Atan(Tan(19*Deg2Rad)*zoom/boom)*Rad2Deg;
         float eye=below?LowLevel(Target.x,Target.y):Grade(focus.x,focus.y);
-        if(viewedRoom!=null)eye=Lerp(eye,viewedRoom.Surface(Target)-.1f,interior);
+        if(TowerElevated)eye=HeroFooting(Target)-.1f;
+        else if(viewedRoom!=null)eye=Lerp(eye,viewedRoom.Surface(Target)-.1f,interior);
         cam.transform.position=P(focus,.4f+eye)-cam.transform.forward*boom;
         // Short, decaying shake on impacts. Scaled with the boom so it reads at any zoom.
         shake=MoveTowards(shake,0,dt*1.9f);

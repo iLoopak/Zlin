@@ -16,6 +16,7 @@ public partial class District {
         float low=100,high=-100,left=300,right=-300;
         foreach(V v in ring){left=Min(left,v.x);right=Max(right,v.x);low=Min(low,v.y);high=Max(high,v.y);}
         int firstObstacle=blocks.Count;
+        Renderer canopyRoof=null;
         var entranceSigns=market&&entrance!=null?new System.Collections.Generic.List<Transform>(2):null;
         if(tower){
             Obstacle(45.5f,49.3f,81,19,68);Obstacle(42.4f,68,25.3f,18.7f,72);
@@ -252,7 +253,11 @@ public partial class District {
                 float x=15+i*9.52f;
                 b.Rod(new(x,64,42),new(x,67.5f,42),.34f,concrete);
             }
-            b.Box(45.5f,67.55f,42.66f,67.7f,.28f,5.08f,concrete);
+            if(entrance!=null){
+                var soffit=new Forms();
+                soffit.Box(45.5f,67.55f,42.66f,67.7f,.28f,5.08f,concrete);
+                canopyRoof=soffit.Finish("Jednadvacítka · střešní markýza").GetComponent<Renderer>();
+            }else b.Box(45.5f,67.55f,42.66f,67.7f,.28f,5.08f,concrete);
             b.Box(8.55f,33,64.7f,5.98f,66,.66f,0x567c8d,Window,.15f);
             for(int i=0;i<6;i++)b.Box(5.58f+i*1.18f,33,65.08f,.1f,66,.12f,silver);
             for(int i=0;i<17;i++)b.Box(8.55f,i*3.96f,65.08f,6,.12f,.15f,silver);
@@ -287,7 +292,11 @@ public partial class District {
         }
         if(entrance!=null)LandmarkEntry(b,entrance);
         var exterior=b.Finish("Svit • OSM "+id);
-        if(entrance!=null)FitLandmarkRoom(entrance,exterior,firstObstacle,entranceSigns);
+        if(entrance!=null){
+            entrance.soffit=canopyRoof;
+            FitLandmarkRoom(entrance,exterior,firstObstacle,entranceSigns);
+            if(tower)PrepareTower(entrance,ring);
+        }
     }
     void Portal(Forms b,float x,float z,float y,bool landmark,bool enter=false){
         if(enter){

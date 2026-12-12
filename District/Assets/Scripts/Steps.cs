@@ -10,6 +10,7 @@ public partial class District {
         float cafe=Min(Min(p.x+19.7f,-4.7f-p.x),Min(p.y-39.5f,48.85f-p.y));
         return Grade(p.x,p.y)+Lerp(.104f,.146f,Ramp(-.45f,.13f,cafe));
     }
+    float PoseFloor(Figure f,V p)=>f!=hero?Footing(p):below?LowLevel(p.x,p.y)+.11f:HeroFooting(p);
 
     // Per-foot contact lives only in the pose. Never correct the character
     // root, its heading or the phase shared with the footstep sounds.
@@ -57,7 +58,7 @@ public partial class District {
         shoe.z=z+.085f*s+pivot*(1-c);
         shoe.across=x-(side*.095f*f.build+hip);
         V sole=position+(ahead*z+right*x)*f.scale;
-        float Floor(V pt)=>below&&f==hero?LowLevel(pt.x,pt.y)+.11f:Footing(pt);
+        float Floor(V pt)=>PoseFloor(f,pt);
         shoe.slope=Clamp((Floor(sole)-ground)/f.scale,-.1f,.1f);
         float incline=Atan2(Floor(sole-.138f*ahead)-Floor(sole+.138f*ahead),.276f)*Rad2Deg;
         shoe.lift=rise+shoe.slope;
@@ -98,7 +99,7 @@ public partial class District {
         float delta=first?0:DeltaAngle(f.heading,heading);
         if(first){f.pace=f.weight=f.turn=f.lean=0;travel=0;}
         f.previous=position;f.heading=heading;
-        float ground=below&&f==hero?LowLevel(position.x,position.y)+.11f:Footing(position);
+        float ground=PoseFloor(f,position);
         f.root.SetPositionAndRotation(P(position,ground),Quaternion.Euler(0,heading,0));
         float rate=travel/dt,prior=f.pace;
         f.pace=Lerp(f.pace,rate,1-Exp(-dt*17));

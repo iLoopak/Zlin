@@ -29,7 +29,7 @@ public partial class District {
         public V[] parcel;
         public V stamp;
         public int firstObstacle,lastObstacle;
-        public Renderer hull,plinth;
+        public Renderer hull,plinth,soffit;
         public Transform group;
         public List<Transform> hullSigns;
         public Material fade;
@@ -282,27 +282,31 @@ public partial class District {
             if(!atmosphere.shelters.Contains(room.cover))atmosphere.shelters.Add(room.cover);
             if(room.entryCover!=null&&!atmosphere.shelters.Contains(room.entryCover))atmosphere.shelters.Add(room.entryCover);
         }
+        if(tower!=null&&!atmosphere.shelters.Contains(tower.archiveCover))atmosphere.shelters.Add(tower.archiveCover);
     }
     float LandmarkView(float dt){
         viewedRoom=null;float depth=-90;
         foreach(var room in landmarkRooms){
             var local=room.Local(Target);
-            bool near=room.Nearby(local);
+            bool raised=room.museum&&TowerElevated;
+            bool near=room.Nearby(local)&&(!raised||tower.lift.Height<tower.lift.Level(0)+.72f);
             if(room.group.gameObject.activeSelf!=near)room.group.gameObject.SetActive(near);
-            float amount=!driving&&!below&&room.Reveal(local)?1:0;
+            float amount=(raised?!TowerSky:!driving&&!below&&room.Reveal(local))?1:0;
             room.open=MoveTowards(room.open,amount,dt*(amount>room.open?4.6f:3.3f));
             bool section=room.open>.002f;
             if(section!=room.section){
                 room.section=section;room.hull.sharedMaterial=section?room.fade:solid;
                 room.hull.shadowCastingMode=section?ShadowCastingMode.Off:ShadowCastingMode.On;
-                room.plinth.enabled=section;
             }
+            if(room.plinth.enabled!=(section&&!raised))room.plinth.enabled=section&&!raised;
             if(section)room.fade.SetFloat("_Opacity",1-SmoothStep(0,1,room.open));
             room.hull.enabled=room.open<.999f;
+            // Only the overhead terrace canopy is cut over the visitor.
+            if(room.soffit)room.soffit.enabled=!TowerSky&&room.open<.49f;
             if(room.hullSigns!=null)foreach(var sign in room.hullSigns)
                 if(sign&&sign.gameObject.activeSelf!=(room.open<.57f))sign.gameObject.SetActive(room.open<.57f);
             if(!driving&&!below&&amount>0){
-                depth=Max(depth,room.ViewDepth(Target));viewedRoom=room;
+                depth=Max(depth,raised?3.2f:room.ViewDepth(Target));viewedRoom=room;
             }
         }
         return depth;

@@ -48,7 +48,7 @@ public partial class District {
         }
         if(odvoz.Talking&&!paused){OdvozHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         if(ranni.Talking&&!paused){RanniHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
-        string place=PlaceLabel(Target,Inside,below);
+        string place=TowerElevated?(tower.lift.Busy?"Výtah · Jednadvacítka":TowerStopNames[tower.lift.Floor]):PlaceLabel(Target,Inside,below);
         float border=Target.y>328&&Target.y<552?float.PositiveInfinity:ZoneEdge(Target);
         if(job!=Job.Active&&!ranni.Active&&!odvoz.Active&&border<(driving?20:8))Type(new(w/2-120,33,240,26),"Hranice mapy · "+CeilToInt(border)+" m",16,amber,true,TextAnchor.MiddleCenter);
         if(atlasOpen&&!paused&&job!=Job.Results){Map(w,h);GUI.matrix=Matrix4x4.identity;return;}
@@ -93,10 +93,13 @@ public partial class District {
             Fill(new(w/2-len/2,h-73,len,31),dark);Caption(new(w/2-len/2,h-73,len,31),warning,14,amber,true);
         }else if(driving&&!odvoz.Active&&ride.vel.sqrMagnitude<=1.3f*1.3f&&job!=Job.Results)Hint(w/2-57,h-74,"E","Vystoupit",114);
         if(!driving&&job!=Job.Results){
-            var p=cam.WorldToScreenPoint(below?P(foot,LowLevel(foot.x,foot.y)+2.38f):P(foot,Footing(foot)+2.27f));
+            var p=cam.WorldToScreenPoint(below?P(foot,LowLevel(foot.x,foot.y)+2.38f):P(foot,HeroFooting(foot)+2.27f));
             var pos=new V(p.x/scale,h-p.y/scale-5);
             Icon(arrow,pos,16,dark,180);Icon(arrow,pos,12,amber,180);
-            if(AtCounter&&!ranni.Active&&!odvoz.Active){
+            if(TowerCanChoose&&towerCard==0)Hint(pos.x-78,pos.y-48,"E","Vybrat patro",156);
+            else if(AtTowerExhibit&&towerCard==0)Hint(pos.x-96,pos.y-48,"E",tower.lift.Floor==1?"Prohlédnout výkres":"Rozhlédnout se",192);
+            else if(TowerElevated){}
+            else if(AtCounter&&!ranni.Active&&!odvoz.Active){
                 Hint(pos.x-100,pos.y-112,"G","Příběh · Odvoz",200);
                 Hint(pos.x-100,pos.y-80,"F","Příběh · Ranní",200);
                 Hint(pos.x-100,pos.y-48,"E","Vzít poslední rozvoz",200);
@@ -118,10 +121,11 @@ public partial class District {
             Caption(new(w/2-230,h-118,460,30),"U pultu:    F   Ranní    /    G   Odvoz    /    E   Poslední rozvoz",13,paper,true);
         }
         if(gallery.active&&!paused)GalleryHud(w,h,scale);
-        PassportHud(w,h,scale);
+        if(!TowerElevated)PassportHud(w,h,scale);
         RanniHud(w,h,scale);
         OdvozHud(w,h,scale);
         MissionHud(w,h,scale);
+        TowerHud(w,h);
         GUI.matrix=Matrix4x4.identity;
     }
 }
