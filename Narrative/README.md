@@ -71,3 +71,7 @@ All people, companies and wrongdoing are fictional. Real Zlín places are used a
 ### 1.3a Barumka
 
 **B** by the programme stand on náměstí Míru starts the playable flashback. A short demo of the real centre is accessible with `-barumka`. Bring the orange microphone to one of two stations on the pedestrian side, see two fictional exhibition cars and compare the PA to the private monitor. The response is optional in the wider story. Backspace aborts without a save; completing or leaving the memory restores your live plaza. The longer programme remains in the [mission treatment](09-Barumka.md). [State](../District/Assets/Scripts/Barumka.cs) · [integration](../District/Assets/Scripts/BarumkaPlay.cs) · [street test](../District/Assets/Scripts/BarumkaCheck.cs) · [branch tests](../Tools/StoryLab/BarumkaLab.cs).
+
+### 3.4 Noční služební
+
+**N** at the line 6 shelter by Building 21 starts the night service; `-nocni` puts a demo player beside the stop. Board the moving 27Tr, walk to the rear bench for the copy and return to the cab. The same stage supports a rhythm cue (E) or an assisted confirmation (F), not a real maintenance procedure. After arriving at Atlas, exit by the door and choose a documented handover. On abort you return to your original stop. This is a late preview with a short recap, not the complete third chapter. [Full treatment](06-Script-Nocni-sluzebni.md) · [state](../District/Assets/Scripts/Nocni.cs) · [street test](../District/Assets/Scripts/NocniCheck.cs).

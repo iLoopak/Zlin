@@ -23,7 +23,7 @@ public partial class District {
     // Return the highest hip that can still reach this ankle. Both legs are
     // solved against the same pelvis, including on the café ramp.
     float TargetSole(ref Sole shoe,Figure f,int side,V position,V ahead,float ground,
-                     float cycle,float stance,float run,float hip,bool reset){
+                     float cycle,float stance,float run,float hip,bool reset,float deck){
         float u=Repeat(f.phase+(side<0?0:.5f),1);
         float contact=Clamp01(u/stance);
         float swing=Clamp01((u-stance)/(1-stance));
@@ -58,7 +58,7 @@ public partial class District {
         shoe.z=z+.085f*s+pivot*(1-c);
         shoe.across=x-(side*.095f*f.build+hip);
         V sole=position+(ahead*z+right*x)*f.scale;
-        float Floor(V pt)=>PoseFloor(f,pt);
+        float Floor(V pt)=>PoseFloor(f,pt)+deck;
         shoe.slope=Clamp((Floor(sole)-ground)/f.scale,-.1f,.1f);
         float incline=Atan2(Floor(sole-.138f*ahead)-Floor(sole+.138f*ahead),.276f)*Rad2Deg;
         shoe.lift=rise+shoe.slope;
@@ -91,15 +91,15 @@ public partial class District {
         f.shade[i].localPosition=new(ankle.x,.016f,ankle.z);
         f.shade[i].localScale=Vector3.one*Lerp(1,.17f,Ramp(.01f,.23f,lift));
     }
-    void StepPose(Figure f,V position,float heading,float dt){
+    void StepPose(Figure f,V position,float heading,float dt,float localTravel=-1,float deck=0){
         if(dt<=0)return;
-        float travel=D(f.previous,position)/f.scale;
+        float travel=(localTravel>=0?localTravel:D(f.previous,position))/f.scale;
         bool first=!f.ready||travel>1.3f;
         f.ready=true;
         float delta=first?0:DeltaAngle(f.heading,heading);
         if(first){f.pace=f.weight=f.turn=f.lean=0;travel=0;}
         f.previous=position;f.heading=heading;
-        float ground=PoseFloor(f,position);
+        float ground=PoseFloor(f,position)+deck;
         f.root.SetPositionAndRotation(P(position,ground),Quaternion.Euler(0,heading,0));
         float rate=travel/dt,prior=f.pace;
         f.pace=Lerp(f.pace,rate,1-Exp(-dt*17));
@@ -118,9 +118,9 @@ public partial class District {
         float rest=Sin(t)*(1-walk);
         float hip=(-.023f*Cos(beat)+.013f*f.turn)*walk;
         V ahead=F(heading);
-        bool reset=first||Abs(delta)>32||dt>.12f;
-        float left=TargetSole(ref f.left,f,-1,position,ahead,ground,cycle,stance,run,hip,reset);
-        float right=TargetSole(ref f.right,f,1,position,ahead,ground,cycle,stance,run,hip,reset);
+        bool reset=first||Abs(delta)>32||dt>.12f||localTravel>=0;
+        float left=TargetSole(ref f.left,f,-1,position,ahead,ground,cycle,stance,run,hip,reset,deck);
+        float right=TargetSole(ref f.right,f,1,position,ahead,ground,cycle,stance,run,hip,reset,deck);
         pelvis=Clamp(Min(left,right),pelvis-.064f,pelvis);
         f.chest.localPosition=new(hip+.008f*rest,pelvis+.004f*Sin(t),0);
         f.chest.localRotation=Quaternion.Euler(2+walk*(4+9*run)+.72f*rest+4*f.lean,-sway*(6+4*run)+f.turn*9,1.9f*sway-5*f.turn);

@@ -33,7 +33,7 @@ public partial class District {
     bool passDrove;
     float passStart,stampAt=-10;
     string stampLine,stampDetail;
-    bool PassportAllowed=>job==Job.None&&!RallyActive&&!ranni.Active&&!odvoz.Active&&!StoryTalking&&!gallery.active&&!ranni.Talking;
+    bool PassportAllowed=>job==Job.None&&!ServiceActive&&!RallyActive&&!ranni.Active&&!odvoz.Active&&!StoryTalking&&!gallery.active&&!ranni.Talking;
     bool PassActive=>circuit!=null;
     bool CanStamp=>PassportAllowed&&!driving&&!below&&!paused&&!atlasOpen;
 

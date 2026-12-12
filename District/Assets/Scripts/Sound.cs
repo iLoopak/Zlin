@@ -269,11 +269,11 @@ public partial class District {
         if(!driving&&hero.pace>.35f){
             bool contact=ph<lastPhase&&lastPhase-ph>.5f||lastPhase<.5f&&ph>=.5f;
             if(contact){
-                bool tile=Inside;
+                bool tile=Inside||ServiceAboard;
                 bool run=hero.pace>4.2f;
                 string clip=Variant(tile?"step.tile":"step.wet",6);
                 float gain=(tile?.5f:.55f)*(run?1.25f:carrying?.95f:.85f);
-                Shot(clip,gain,below?P(foot,LowLevel(foot.x,foot.y)+.05f):Ground(foot,.05f),.35f,2,Random.Range(.95f,1.05f)*(carrying?.96f:1)*(run?1.04f:1),2,18);
+                Shot(clip,gain,below?P(foot,LowLevel(foot.x,foot.y)+.05f):Ground(foot,ServiceAboard?serviceDeck+.05f:.05f),.35f,2,Random.Range(.95f,1.05f)*(carrying?.96f:1)*(run?1.04f:1),2,18);
             }
         }
         lastPhase=ph;

@@ -107,6 +107,7 @@ public partial class District {
         else if(below||arch)needed=1;
         overhead=Lerp(overhead,needed,1-Exp(-dt*(needed>overhead?8:4)));
         float baseTilt=Lerp(Lerp(matched?49:streetTilt,68,interior),matched?61:54,vehicle);
+        if(ServiceAboard)baseTilt=Max(61,baseTilt);
         tilt=Lerp(baseTilt,88,overhead);
         bearing=view;
         cam.transform.rotation=Quaternion.Euler(tilt,bearing,0);

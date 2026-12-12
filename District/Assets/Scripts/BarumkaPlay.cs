@@ -35,7 +35,7 @@ public partial class District {
     bool rallyPalmStarted;
     readonly System.Collections.Generic.List<Agent> rallyHidden=new();
 
-    bool RallyCanStart=>!RallyActive&&!ranni.Active&&!odvoz.Active&&!StoryTalking&&!paused&&!atlasOpen&&
+    bool RallyCanStart=>!ServiceActive&&!RallyActive&&!ranni.Active&&!odvoz.Active&&!StoryTalking&&!paused&&!atlasOpen&&
         !driving&&!below&&!Inside&&!PassActive&&!gallery.active&&job==Job.None&&Level==0&&patrol==null&&!WaitingForPatrol&&
         AtRally(rallyEntry,3.1f);
     bool AtRally(V p,float distance=1.8f)=>D(foot,p)<=distance;
@@ -97,7 +97,7 @@ public partial class District {
         foot=rallyHome;facing=rallyFacing;stride=rallyStride;velocity=V.zero;
         interact=atlasOpen=false;
         SnapView();
-        Warn(finish?"Barumka · vzpomínka dokončena":"Barumka · zpátky na náměstí");
+        Warn(finish?"Další příběh · Noční služební (N), zastávka u 21":"Barumka · zpátky na náměstí");
         Note(finish?$"BARUMKA reply {rally.LastReply}":"BARUMKA returned early");
     }
 

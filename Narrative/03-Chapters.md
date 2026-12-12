@@ -186,10 +186,10 @@ A MODUL clean-up crew arrives with pistols, and this is the game's first firearm
 
 ### 3.4 NOČNÍ SLUŽEBNÍ — the night service run ([full script](06-Script-Nocni-sluzebni.md))
 
-01:38. The overhead lines are under repair and Jindra is test-driving an empty trolleybus through the closure. Vojta flags it down at the same stop as the opening and rides at the front, in the seat he had as a boy. Jindra's lie breaks on a detail (Šťastný's height), and the reason for it comes out. The poles come off the wires and father and son rehang them together in the rain. Jindra agrees to testify. Then the MODUL phone buzzes: *"Pozdravuj tátu. Ať se nenachladí. D."* Vojta throws the phone into the Dřevnice and leaves the MODUL car outside Atlas with the keys in it.
+01:38. The overhead lines are under repair and Jindra is test-driving an empty trolleybus through the closure. Vojta flags it down at the same stop as the opening and rides at the front, in the seat he had as a boy. Jindra's lie breaks on a detail (Šťastný's height), and the reason for it comes out. The lights drop and father and son have to confirm two fictional signals together. Jindra agrees to testify. Then the MODUL phone buzzes: *"Pozdravuj tátu. Ať se nenachladí. D."* At Atlas Vojta stops using the MODUL gear and chooses whether to get a receipt from the desk or document its handover with Iva. The phone and the copy remain potential evidence.
 
-- **Plays:** a playable conversation in a moving vehicle (walk the aisle, sit, stand at the cab) · pole-rehooking interaction · ditching tracked gear.
-- **Build:** `SLICE` (avenue, the stop by 21, Atlas), `MECHANIC · free movement inside a moving vehicle`, `MECHANIC · trolleybus poles`, **`MECHANIC · tracked items`**. From now on anything Dagmar gave the player is flagged and must be ditched or swapped.
+- **Plays:** a playable conversation in a moving vehicle (walk the aisle, sit, stand at the cab) · recoverable two-signal interaction · documented gear handover. **The compact slice is playable.**
+- **Build:** `SLICE` (avenue, the stop by 21, Atlas), `MECHANIC · free movement inside a moving vehicle`, `MECHANIC · fictional signal confirmation`, **`MECHANIC · asset handover`**. Vojta stops using the company gear; later campaign consequences remain planned.
 
 **The lie, and why it holds up.** Jindra lied for three reasons:
 1. To shield Vojta from Klimeš's threat, since his guarantor signature and the MODUL car make him an accomplice on paper.

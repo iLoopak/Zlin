@@ -111,7 +111,7 @@ public partial class District : MonoBehaviour
         return false;
     }
     bool Occupied(V p,float r,Agent skip=null,bool belowStreet=false){
-        foreach(var a in crowd)if(a!=skip&&(!RallyActive||!rallyHidden.Contains(a))&&(!a.person||Abs(a.p.x-p.x)<r+.36f&&Abs(a.p.y-p.y)<r+.36f)){
+        foreach(var a in crowd)if(a!=skip&&(!RallyActive||!rallyHidden.Contains(a))&&(!ServiceActive||!serviceHidden.Contains(a))&&(!a.person||Abs(a.p.x-p.x)<r+.36f&&Abs(a.p.y-p.y)<r+.36f)){
             bool hits=a.person?PedestrianBody(a,a.p).Meets(p,r,out _):HitsTraffic(p,r,a);
             if(hits&&Abs(Footing(a.p)-(belowStreet&&Slot(p)?LowLevel(p.x,p.y)+.11f:Footing(p)))<1.29f)return true;
         }
@@ -119,7 +119,7 @@ public partial class District : MonoBehaviour
         return false;
     }
     bool CanWalk(V p,float r=.32f){
-        if(!PassageClear(p,r)||RallyActive&&RallyBlocked(p,r))return false;
+        if(!PassageClear(p,r)||RallyActive&&RallyBlocked(p,r)||ServiceActive&&ServicePropBlocks(p,r))return false;
         if(below&&Slot(p)&&!Mouth(p))return true;
         return !Solid(p,r)&&!HitsRide(p,r)&&!Occupied(p,r,belowStreet:below);
     }
@@ -171,6 +171,7 @@ public partial class District : MonoBehaviour
         stride+=D(start,foot)*4.3f;
     }
     void Sim(Controls c){
+        if(ServiceActive){ServiceStep(c);return;}
         if(RallyActive){RallyStep(c);return;}
         if(StoryTalking){OpeningStep();return;}
         clock+=Step;
@@ -298,13 +299,13 @@ public partial class District : MonoBehaviour
         if(!testing&&TowerInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
         if(!testing&&DispatchInput(k,mouse))return;
         if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
-        if(k!=null&&!paused&&!RallyActive&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
+        if(k!=null&&!paused&&!ServiceActive&&!RallyActive&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
         if(k!=null&&k.f9Key.wasPressedThisFrame)hideHud=!hideHud;
         if(testing){RunTest();return;}
         if(k==null)return;
-        if(!TowerElevated&&!DepartmentRaised&&RallyInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
-        if(!RallyActive&&(OdvozInput(k)||(!odvoz.Active&&RanniInput(k)))){CloseGallery();PassportStep();Draw(0);Mix(Time.unscaledDeltaTime);return;}
-        if(!RallyActive&&!TowerElevated&&!DepartmentRaised)PassportInput(k);
+        if(!TowerElevated&&!DepartmentRaised&&(ServiceInput(k)||!ServiceActive&&RallyInput(k))){Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(!ServiceActive&&!RallyActive&&(OdvozInput(k)||(!odvoz.Active&&RanniInput(k)))){CloseGallery();PassportStep();Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(!ServiceActive&&!RallyActive&&!TowerElevated&&!DepartmentRaised)PassportInput(k);
         bool results=job==Job.Results;
         if(results){
             if(k.rKey.wasPressedThisFrame||k.enterKey.wasPressedThisFrame){BeginJob(true);return;}

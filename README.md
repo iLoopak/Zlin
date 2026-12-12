@@ -58,10 +58,15 @@ Ve volné jízdě vystup na náměstí Míru, najdi program u stánku a stiskni 
 
 Vše se odehrává v živém centru, ale trať, program na hřišti, účastníci i Rádio Dřevnice jsou fikce. Hraješ z pohledu diváka, ne závodníka. [Hratelný výřez a širší scénář](Narrative/09-Barumka.md).
 
+## Bílý kůň • Noční služební
 
-**E u pultu** spustí samostatný Poslední rozvoz. Nová hra začíná ve volné jízdě a žádnou z misí nemusíš přijmout.
+Stiskni **N** u zastávky linky 6 u Jednadvacítky. Pro rychlý nástup po sestavení lze použít `open -n Build/Zlin-Rain.app --args -nocni` a pak **N**. Je to výřez pozdější kapitoly, ne podmínka předchozích epizod. Dohraná Barumka doplní úvod podle toho, jak jsi reagoval na Patrikův vzkaz.
+
+Nastup (**E**), projdi jedoucím trolejbusem pro desky a vrať se uličkou ke kabině. Zvol, zda se zeptáš na Šťastného výšku nebo ukážeš fotku. Až vůz zastaví, potvrď u panelu **E** v barevném poli nebo svěř celý test Jindrovi (**F**). Nejde o skutečný postup obsluhy trolejbusu. U Atlasu vystup předními dveřmi, dojdi k předávacímu místu a zvol, jak chceš předat služební věci. Po dohrání pokračuješ pěšky u Atlasu. **Backspace** vrátí stejnou zastávku, odkud jsi vyjel. Žádné skutečné uložení se v rozehrané misi nemění.
 
 ## Poslední rozvoz • mise, Pozornost a zvuk
+
+Nová hra začíná ve volné jízdě. Žádnou z misí nemusíš přijmout.
 
 **Mise** — v Ranní dojdi k pultu a stiskni E. Barista ti dá balík pro vrátného budovy 12 na J. A. Bati. Nasedni do jednoho ze dvou služebních aut Ranní se světelnou cedulí na střeše, tyrkysově na mapce. Kompakt je hbitý a ostře zatáčí. Kombi je stabilnější, pomaleji zrychluje a víc se klouže. Na J. A. Bati zaparkuj na volném místě přímo před vchodem do budovy 12, vystup a dones balík vrátnému ve dveřích. Cíl ukazuje značka nad scénou a mapka. Když je mimo obraz, ukazuje k němu šipka na okraji.
 

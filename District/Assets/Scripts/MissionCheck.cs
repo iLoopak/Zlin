@@ -29,7 +29,7 @@ public partial class District {
         if(driveMapMode){DriveMap();return;}
         if(script==null){
             if(soundOn&&bakeDone<bakeTotal&&Time.realtimeSinceStartup-bakeStarted<40){Draw(1/60f);Mix(1/60f);return;}
-            script=(rallyCheck?RallyScript():odvozCheck?OdvozScript():storyCheck?RanniScript():Script()).GetEnumerator();scriptStarted=Time.realtimeSinceStartup;
+            script=(serviceCheck?ServiceScript():rallyCheck?RallyScript():odvozCheck?OdvozScript():storyCheck?RanniScript():Script()).GetEnumerator();scriptStarted=Time.realtimeSinceStartup;
             if(record)StartCoroutine(Recorder());
         }
         int steps=record?3:realtime?Max(1,RoundToInt(Min(.09f,Time.unscaledDeltaTime)/Step)):8;
@@ -45,6 +45,7 @@ public partial class District {
     void Finish(){
         Debug.Log($"AUDIO {guard?.Report()}");
         if(record){recording=false;WriteWav(Path.Combine(folder,"clip.wav"));}
+        if(serviceCheck)Debug.Log(failures==0?"NOCNI PASS":$"NOCNI FAIL {failures}");
         if(rallyCheck)Debug.Log(failures==0?"BARUMKA PASS":$"BARUMKA FAIL {failures}");
         if(odvozCheck)Debug.Log(failures==0?"ODVOZ PASS":$"ODVOZ FAIL {failures}");
         if(storyCheck)Debug.Log(failures==0?"RANNI PASS":$"RANNI FAIL {failures}");

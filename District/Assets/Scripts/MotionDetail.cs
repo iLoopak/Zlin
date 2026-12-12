@@ -69,13 +69,16 @@ public partial class District {
         carDoor.gameObject.SetActive(true);
     }
     void Board(float dt){
-        float u=Clamp01((clock-doorStart)/.48f);
+        float u=ServiceActive?1:Clamp01((clock-doorStart)/.48f);
         if(carDoor&&carDoor.gameObject.activeSelf){
             carDoor.localRotation=Quaternion.Euler(0,-doorSide*49*Sin(PI*u),0);
             if(u>=1)carDoor.gameObject.SetActive(false);
         }
         human.gameObject.SetActive(!driving||u<.66f);
-        if(!driving)StepPose(hero,foot,facing,dt);
+        if(ServiceAboard){
+            StepPose(hero,foot,facing,dt,serviceWalk,serviceDeck);
+            if(dt>0)serviceWalk=0;
+        }else if(!driving)StepPose(hero,foot,facing,dt);
         if(u<1){
             float sit=driving?Ramp(.02f,.72f,u):1-Ramp(0,.65f,u);
             V seat=car+Right(F(yaw))*doorSide*.43f+F(yaw)*.16f;

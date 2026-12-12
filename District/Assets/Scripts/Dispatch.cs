@@ -46,7 +46,9 @@ public partial class District {
             shiftStore=new ShiftStore(Path.Combine(Application.persistentDataPath,"Dispecink"));
         }else PrepareShellProof();
         var entry=launch;launch=null;
-        if(!testing&&entry==null&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-barumka")>=0&&CheckpointReachable(rallyEntry)){
+        if(!testing&&entry==null&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-nocni")>=0&&CheckpointReachable(ServiceEntry)){
+            foot=ServiceEntry;facing=185;SnapView();OpenShift(false,default);
+        }else if(!testing&&entry==null&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-barumka")>=0&&CheckpointReachable(rallyEntry)){
             foot=rallyEntry;facing=70;SnapView();OpenShift(false,default);
         }else if(entry is { title:false }){
             OpenShift(entry.load, entry.checkpoint);
@@ -252,7 +254,7 @@ public partial class District {
         if(driving)return "Nejdřív vystup z auta";
         if(TowerElevated)return "Ulož až venku po návratu z výtahu";
         if(DepartmentRaised)return "Ulož až venku po návratu z ochozu";
-        if(ranni.Active||odvoz.Active||RallyActive||job!=Job.None||StoryTalking)return "Dokonči nebo ukonči rozehranou misi";
+        if(ranni.Active||odvoz.Active||RallyActive||ServiceActive||job!=Job.None||StoryTalking)return "Dokonči nebo ukonči rozehranou misi";
         if(PassActive||gallery.active)return "Dokonči nebo zavři rozehranou aktivitu";
         if(Level>0||WaitingForPatrol||patrol!=null)return "Počkej, až opadne pozornost";
         if(below||Inside||!CheckpointReachable(foot))return "Najdi volné místo venku";

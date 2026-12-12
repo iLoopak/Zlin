@@ -39,7 +39,7 @@ public partial class District {
         }
     }
     Material cabGlass;
-    BusRig Solaris(bool articulated,bool hill=false){
+    BusRig Solaris(bool articulated,bool hill=false,string serviceLabel=null){
         var rig=new BusRig();
         int number=articulated?451:hill?273:272;
         // Two independent frames share the kingpin. Body centre is the route sample.
@@ -250,7 +250,7 @@ public partial class District {
                     sign.SetParent(part,false);sign.localRotation=Quaternion.Euler(0,180,0);
                     sign.GetComponent<TextMesh>().color=col;
                 }
-                Display(hill?"9   STŘEDOVÁ":articulated?"6   KOCANDA":"55  OTROKOVICE",2.69f,.159f,.12f,Ink(0xffdb65));
+                Display(serviceLabel??(hill?"9   STŘEDOVÁ":articulated?"6   KOCANDA":"55  OTROKOVICE"),2.69f,.159f,.12f,Ink(0xffdb65));
                 Display(number.ToString(),.873f,.159f,.057f,Ink(0x282731));
             }
             if(tail)for(int j=0;j<2;j++){

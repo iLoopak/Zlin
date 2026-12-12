@@ -73,5 +73,6 @@ static class Program
         Console.WriteLine($"RANNI LOGIC PASS: {runs} runs, {checks} checks");
         OdvozLab.Run();
         BarumkaLab.Run();
+        NocniLab.Run();
     }
 }
