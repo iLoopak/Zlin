@@ -39,7 +39,11 @@ public partial class District {
             // parapet, come from Blender. Keep a recessed backing behind the glass.
             int drawn=atlasKit&&atlas&&south&&bays==13?9:bays;
             float span=drawn<bays?drawn*pitch:len;
-            if(drawn<bays)Panel((span+len)*.5f,(top-9)/2,-.68f,len-span+.03f,top+9,.36f,cladding,Brick);
+            if(drawn<bays){
+                Panel((span+len)*.5f,(top-9)/2,-.68f,len-span+.03f,top+9,.36f,cladding,Brick);
+                // The three occupied shop windows baked into the Atlas frontage.
+                foreach(float x in new[]{-106.72f,-94.31f,-88.10f})Dab(new(x,44.37f),5.7f,1,.46f);
+            }
             Panel(span/2,(top-9)/2,-.18f,span+.03f,top+9,.36f,cladding,pale?0:Brick);
             Panel(span/2,top+.26f,-.08f,span+.09f,.64f,.28f,concrete,Stone);
             Panel(span/2,top+.61f,-.08f,span+.23f,.09f,.39f,silver,Metal);
@@ -49,7 +53,7 @@ public partial class District {
             // Edge flashings, pilaster returns, service pipes and splash courses follow each real wall.
             if(len>4.5f){
 
-                for(int bay=0;bay<bays;bay++){
+                for(int bay=0;bay<drawn;bay++){
                     float along=offset+pitch*(bay+.5f);
                     V point=a+t*along;
                     float floor=Grade(point.x,point.y);
@@ -70,6 +74,7 @@ public partial class District {
             }
             if(store||market){
                 bool main=store?len>72&&t.x>0:len>32&&t.x<0;
+                float cx=store?len*.517f:len*.56f;
                 for(int i=0;i<bays;i++){
                     float x=(i+.5f)*pitch,w=pitch-.55f;
                     if(w<.5f)continue;
@@ -83,11 +88,17 @@ public partial class District {
                         Panel(x,y+h/2,.116f,w,.092f,.16f,iron);
                         for(int k=0;k<=5;k++)Panel(x+(k/5f-.5f)*w,y,.12f,.081f,h,.13f,iron);
                         if(shop)Panel(x,y+.67f,.121f,w,.074f,.131f,iron);
+                        if(!referenceDistrict&&main&&j==levels-1&&Abs(x-cx)>8){
+                            V center=a+x*t;
+                            float floor=Max(y-h*.5f,Grade(center.x,center.y)+.11f);
+                            new StreetBay(b,center,t,angle).Shop(market,i,floor,y+h*.5f,warm);
+                            if(warm)Dab(center+n*.58f,5.25f,1,.41f);
+                        }
                     }
                 }
                 if(main){
-                    float baseY=store?5.7f:3.1f;
-                    float cx=store?len*.517f:len*.56f;
+                    V door=a+cx*t;
+                    float baseY=referenceDistrict?(store?5.7f:3.1f):Grade(door.x,door.y)+.1f;
                     Panel(cx,baseY+2,.26f,7,4.2f,.34f,0xffb452,Window,1.37f);
                     Panel(cx,baseY+4.14f,1.93f,10,.21f,4.1f,0x697d82,Metal);
                     for(int j=-3;j<=3;j++){
@@ -120,6 +131,10 @@ public partial class District {
                         Panel(x,y-h/2,.12f,w+.04f,.103f,.31f,concrete);
                         if(deck)continue;
                         if(j>=levels-2){
+                            if(!referenceDistrict&&!pale&&(!front||Abs(i-6)>1)){
+                                int key=id%97+i*37+j*19;
+                                new StreetBay(b,a+x*t,t,angle).Office(key,y,w,h);
+                            }
                             Panel(x,y+h/2,.095f,w,.11f,.26f,0x8c8173);
                             Panel(x,y-h/2+.11f,.124f,w,.12f,.188f,0x554f4a);
                             foreach(int edge in new[]{-1,1})Panel(x+edge*(w*.5f-.092f),y,.087f,.184f,h,.24f,0x605955);

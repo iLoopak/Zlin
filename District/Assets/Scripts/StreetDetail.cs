@@ -84,6 +84,7 @@ public partial class District {
             }
         }
         foreach(var p in new V[]{new(-90.1f,16.7f),new(105.4f,95),new(120,-12),new(137,-12)}){
+            if(p.x<0?atlasKit:districtKit)continue; // tactile strips follow the authored curb returns
             for(int s=-1;s<=1;s+=2){
                 V q=p+V.right*(s*3.86f);
                 town.Box(q.x,.143f,q.y,.62f,.029f,2.98f,0xbc8062,Stone);

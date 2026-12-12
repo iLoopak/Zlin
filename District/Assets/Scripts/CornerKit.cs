@@ -45,7 +45,7 @@ sealed partial class Forms {
             byte kind=f.ReadByte();float glow=f.ReadSingle();
             // Language-level finite tests also reject NaN without a Unity API dependency.
             if(!(p.sqrMagnitude<1000000f&&normal.sqrMagnitude>.8f&&normal.sqrMagnitude<1.2f
-                 &&kind<=17&&glow>=0&&glow<=16))
+                 &&kind<=18&&glow>=0&&glow<=16))
                 throw new InvalidDataException($"Bad vertex {i}");
             vertices[i]=new KitVertex{point=p,normal=normal,ink=ink,properties=new(kind,glow)};
         }
@@ -79,9 +79,13 @@ sealed partial class Forms {
 }
 
 public partial class District {
-    bool atlasKit,districtKit;
+    bool atlasKit,districtKit,referenceDistrict;
     void LoadCornerKits(){
-        atlasKit=Forms.LoadKit("CornerKit");
-        districtKit=Forms.LoadKit("DistrictKit");
+        var args=System.Environment.GetCommandLineArgs();
+        bool check=System.Array.IndexOf(args,"-streetTest")>=0;
+        referenceDistrict=check&&System.Array.IndexOf(args,"-referenceDistrict")>=0;
+        atlasKit=!referenceDistrict&&Forms.LoadKit("CornerKit");
+        districtKit=!referenceDistrict&&Forms.LoadKit("DistrictKit");
+        if(check)Debug.Log($"DISTRICT reference={referenceDistrict} Atlas={atlasKit} district={districtKit}");
     }
 }

@@ -71,6 +71,7 @@ public partial class District {
         foreach(var q in new V[]{new(112,19.5f),new(109,-7),new(140,10.3f),new(118,-13.6f),new(139.9f,-12.1f)}){
             town.Rod(P(q),P(q,4.87f),.084f,iron);Block(q.x,q.y,.22f,.22f);
             town.Box(q.x,4.26f,q.y,.43f,1.27f,.32f,black);
+            if(!referenceDistrict)SignalHead(q);
             for(int j=0;j<3;j++){
                 float h=4.66f-j*.4f;
                 bool lit=q.y< -10?j==0:j==2;
