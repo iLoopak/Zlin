@@ -115,32 +115,12 @@ public partial class District {
 
     // Kinds: 1 building or street furniture, 2 parked car, 3 traffic, 4 person, 5 another drivable car, 6 café.
     int Blocked(Ride self,V p,float heading,out Agent who){
-        who=null;V d=F(heading);
-        for(int i=-1;i<=1;i++){
-            V q=p+d*(i*1.23f);
-            if((Slot(q,1.1f)&&Mouth(q))||(Abs(q.x-204.5f)<3&&q.y>60&&q.y<76))return 1;
-            if(Hits(q,1.1f,cafeRoom))return 6;
-            if(Solid(q,1.04f)){foreach(var b in parked)if(Hits(q,1.04f,b))return 2;return 1;}
-            foreach(var a in crowd)if(a.person?D(a.p,q)<1.35f:HitsCar(q,1.04f,a.p,a.d,a.half,a.width)){who=a;return a.person?4:3;}
-            if(porterOn&&D(porterAt,q)<1.35f)return 4;
-            if(HitsRide(q,1.04f,self))return 5;
-        }
-        return 0;
+        var hit=ContactAt(self,p,heading);
+        who=hit.agent;
+        return hit.kind;
     }
     bool Free(Ride self,V p,float heading)=>Blocked(self,p,heading,out _)==0;
     bool CanDrive(V p,float heading)=>Free(ride,p,heading);
-    V ContactNormal(Ride self,V p,float heading){
-        V d=F(heading),sum=V.zero;
-        for(int i=-1;i<=1;i++){
-            V q=p+d*(i*1.23f);
-            for(int k=0;k<12;k++){
-                V dir=F(k*30),s=q+dir*1.18f;
-                if(Hits(s,.1f,cafeRoom)||Solid(s,.1f)||Occupied(s,.1f)||HitsRide(s,.1f,self))sum-=dir;
-            }
-        }
-        return sum.sqrMagnitude>1e-4f?sum.normalized:V.zero;
-    }
-
     void DriveStep(Ride r,Controls c){
         var h=r.h;
         float gas=r.Alive?c.axes.y:0;bool hand=c.brake;
@@ -170,29 +150,7 @@ public partial class District {
         if(hand)vel=V.MoveTowards(vel,V.zero,h.handbrake*Step);
         if(vel.sqrMagnitude<1e-4f)vel=V.zero;
         r.yawRate=turn;r.accel=Lerp(r.accel,(fs-was)/Step,.2f);
-        V p=r.p+vel*Step;
-        int kind=Blocked(r,p,next,out Agent who);
-        if(kind==0){r.p=p;r.yaw=next;r.vel=vel;return;}
-        V n=ContactNormal(r,p,next);
-        if(n==V.zero)n=mag>.01f?-vel/mag:V.zero;
-        // Traffic moves: judge and bounce on the closing speed, not the car's own speed.
-        V other=who!=null?who.d*who.moved:V.zero;
-        V rel=vel-other;
-        float into=V.Dot(rel,n),impact=Max(0,-into);
-        if(kind==4){rel-=into*n;rel*=.25f;}
-        else if(into<0){
-            rel-=(1+h.restitution)*into*n;
-            V along=rel-V.Dot(rel,n)*n;
-            rel=V.Dot(rel,n)*n+along*Lerp(.94f,.55f,Clamp01(impact/9));
-        }
-        vel=rel+other;
-        V step=vel*Step;
-        if(Free(r,r.p+step,next)){r.p+=step;r.yaw=next;}
-        else if(Free(r,r.p,next))r.yaw=next;
-        else if(Free(r,r.p+step,r.yaw))r.p+=step;
-        else vel*=.4f;
-        r.vel=vel;
-        if(impact>.7f)Impact(r,impact,kind,who,r.p-n*1.6f);
+        AdvanceRide(r,vel,next);
     }
 
     void Impact(Ride r,float impact,int kind,Agent who,V at){
@@ -207,7 +165,7 @@ public partial class District {
             Warn(job!=Job.None&&parcelIn==r?"Auto je na odpis. Vystup a dones balík pěšky":"Auto je na odpis");
             Fail(r);
         }
-        if(kind==4&&Abs(speed)>1.2f){Reckless(1.4f);Warn("Pozor na chodce!");}
+        if(kind==4&&impact>1.2f){Reckless(1.4f);Warn("Pozor na chodce!");}
         else if(kind==3&&impact>2)Reckless(who==patrol?2.2f:1+impact*.06f);
         else if(kind==2&&impact>4)Reckless(.55f);
         else if(kind==5&&impact>4)Reckless(.4f);
@@ -215,6 +173,7 @@ public partial class District {
     }
 
     void Repair(Ride r){
+        if(touchingRide==r)touchingRide=null;
         r.p=r.home;r.yaw=r.homeYaw;r.vel=V.zero;r.steer=0;r.health=100;r.jolt=r.pitch=r.roll=r.accel=r.yawRate=r.puffClock=0;r.hitAt=-99;
         foreach(var puff in r.puffs)puff.gameObject.SetActive(false);
     }

@@ -34,6 +34,7 @@ public partial class District {
         record=System.Array.IndexOf(args,"-record")>=0;
         storyCheck=System.Array.IndexOf(args,"-storyCheck")>=0;
         missionTest=storyCheck||driveMapMode||record||System.Array.IndexOf(args,"-mission")>=0;
+        contactCheck=System.Array.IndexOf(args,"-contactCheck")>=0;
         ConfigureAtlasCheck(args);
         int contacts=0;
         foreach(var a in crowd){
@@ -75,6 +76,7 @@ public partial class District {
     float[] distance0;
     int orbitFrames;
     void RunTest(){
+        if(contactCheck){CheckContacts();return;}
         if(atlasRoute){AtlasFrames();return;}
         if(benchmark){ProfileDistrict();return;}
         if(routeFilm && delay<=0){

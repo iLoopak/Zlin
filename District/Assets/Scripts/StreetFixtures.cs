@@ -19,7 +19,7 @@ public partial class District {
         town.Rod(P(p,.26f),P(p,.84f),r*1.34f,graphite,0,10,.85f);
         town.Rod(P(p,.81f),P(p,.86f),r*1.23f,zinc,0,10);
         town.Rod(P(p,1.22f),P(p,1.31f),r,0xcfc7ac,0,10);
-        Block(p.x,p.y,road?.26f:.29f,road?.26f:.29f);
+        RoundBase(p,road?.165f:.145f);
     }
 
     // Warm diffused pedestrian lantern with a shallow metal cap and visible rim.

@@ -23,6 +23,8 @@ public partial class District : MonoBehaviour
     class Agent {
         public V p,d;
         public float travel,rate;
+        public V motion,detour;
+        public float waitUntil;
         public Figure walker;
         public int row;
         public bool person,bus,boulevard,articulated;
@@ -81,17 +83,21 @@ public partial class District : MonoBehaviour
         if(placing){x=3.3f-x;z=30.85f-z;}
         walls.Add(new(x-w/2,z-h/2,w,h));
     }
-    static bool Hits(V p, float r,Rect b){
+    bool Hits(V p, float r,Rect b){
         float x=Clamp(p.x,b.xMin,b.xMax)-p.x,z=Clamp(p.y,b.yMin,b.yMax)-p.y;
-        return x*x+z*z<r*r;
+        if(x*x+z*z>=r*r)return false;
+        if(!roundBases.Contains(b))return true;
+        float reach=r+b.width*.5f;
+        return (b.center-p).sqrMagnitude<reach*reach;
     }
     static bool HitsCar(V p,float r,V q,V d,float half=2.14f,float width=.94f){
         var v=p-q;
         float x=Max(0,Abs(V.Dot(v,Right(d)))-width),z=Max(0,Abs(V.Dot(v,d))-half);
         return x*x+z*z<r*r;
     }
+    static bool Outside(V p,float r)=>p.x< -124+r || p.x>334-r || p.y< -150+r || (p.x<86+r&&p.y< -22+r) || p.y>145-r;
     bool Solid(V p,float r){
-        if(p.x< -124+r || p.x>334-r || p.y< -150+r || (p.x<86+r&&p.y< -22+r) || p.y>145-r)return true;
+        if(Outside(p,r))return true;
         foreach(var ring in parcels)if(Touches(p,r,ring))return true;
         foreach(var b in walls)if(Hits(p,r,b))return true;
         return false;
@@ -158,7 +164,9 @@ public partial class District : MonoBehaviour
             stride+=D(start,foot)*4.3f;
         }
         foreach(var a in crowd){
+            a.motion=V.zero;
             if(a.bus&&Stop(a))continue;
+            if(a.person&&StepAside(a))continue;
             bool blocked=false;
             for(int i=0;i<3;i++){
                 float lead=a.person?.35f:a.half-.16f;
@@ -167,7 +175,7 @@ public partial class District : MonoBehaviour
                 if((!driving&&!below&& D(ahead,foot)<margin+.45f)||HitsRide(ahead,margin)||Occupied(ahead,margin,a)){blocked=true;break;}
             }
             float was=a.travel;
-            if(!blocked){V prev=a.p;a.travel+=a.rate*Pace(a)*Step;a.Place();if(linkTest)CheckCrossing(a,prev);}
+            if(!blocked)AdvanceAgent(a);
             a.moved=Lerp(a.moved,Abs(a.travel-was)/Step,.08f);
         }
         AttentionStep();MissionStep();

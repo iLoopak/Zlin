@@ -110,9 +110,9 @@ public partial class District {
     IEnumerable<Controls> Route(float boost){
         foreach(var c in DriveTo(new V(ride.p.x,23.2f),3.5f))yield return c;
         foreach(var w in toTwelve)foreach(var c in DriveTo(w.p,w.limit*boost))yield return c;
-        // Swing out, then nose into the empty bay in front of the entrance.
+        // Turn in before x=152.4 so even the long estate clears the next parked bumper.
         foreach(var c in DriveTo(new V(149.2f,82.6f),4.5f,1.2f))yield return c;
-        foreach(var c in DriveTo(new V(152.4f,84.3f),3,1))yield return c;
+        foreach(var c in DriveTo(new V(152f,84.3f),3,1))yield return c;
         foreach(var c in DriveTo(new V(153.03f,86.6f),2.5f,.9f))yield return c;
         foreach(var c in DriveTo(new V(153.03f,89),2,.7f,15))yield return c;
     }
