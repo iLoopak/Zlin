@@ -19,6 +19,21 @@ public partial class District {
         for(int i=1;i<s.Length;i++)if(x<=s[i].x)return Lerp(s[i-1].y,s[i].y,InverseLerp(s[i-1].x,s[i].x,x));
         return s[^1].y;
     }
+    // Spatial AA on the game camera, before IMGUI. No history to ghost
+    // across cutaways, fast trolleybus wires, camera cuts or bench jumps.
+    static void ConfigureEdgeAA(UniversalAdditionalCameraData setup){
+        var args=System.Environment.GetCommandLineArgs();
+        int i=System.Array.IndexOf(args,"-edgeAA");
+        string option=i>=0&&i+1<args.Length?args[i+1]:null;
+        bool desktop=Application.isEditor||SystemInfo.deviceType==DeviceType.Desktop;
+        bool supported=SystemInfo.graphicsShaderLevel>=35;
+        bool smaa=supported&&(option=="smaa"||desktop&&option!="fxaa");
+        if(i>=0&&option!="fxaa"&&option!="smaa")Debug.LogWarning("AA: expected -edgeAA smaa or -edgeAA fxaa; using platform default.");
+        setup.renderPostProcessing=true;
+        setup.antialiasing=smaa?AntialiasingMode.SubpixelMorphologicalAntiAliasing:AntialiasingMode.FastApproximateAntialiasing;
+        if(smaa)setup.antialiasingQuality=AntialiasingQuality.High;
+        Debug.Log($"AA camera configured: {(smaa?"SMAA High":"FXAA")} shaderLevel={SystemInfo.graphicsShaderLevel}");
+    }
     void BuildWorld(){
         Random.InitState(2106);
         solid=new Material(Resources.Load<Shader>("Dusk"));soft=new Material(Resources.Load<Shader>("Soft"));
@@ -27,8 +42,7 @@ public partial class District {
         sun.type=LightType.Directional;sun.transform.rotation=Quaternion.Euler(38,132,0);
         sun.shadows=LightShadows.Soft;sun.shadowStrength=.91f;sun.intensity=1.1f;RenderSettings.sun=sun;
         cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Ink(0x59607c);
-        var setup=cam.GetUniversalAdditionalCameraData();
-        setup.renderPostProcessing=true;setup.antialiasing=AntialiasingMode.FastApproximateAntialiasing;
+        ConfigureEdgeAA(cam.GetUniversalAdditionalCameraData());
         var volume=new GameObject("Dusk").AddComponent<Volume>();volume.isGlobal=true;
         var bloom=volume.profile.Add<Bloom>();bloom.intensity.Override(.122f);bloom.threshold.Override(1.02f);bloom.scatter.Override(.59f);
         var vignette=volume.profile.Add<Vignette>();vignette.intensity.Override(.171f);vignette.smoothness.Override(.54f);
