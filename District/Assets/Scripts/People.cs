@@ -9,6 +9,7 @@ public partial class District {
     enum Look { Courier, Trench, Hiker, Cap, Rain, Server, Guest, Jersey }
     sealed class Figure {
         public Look style;
+        public CastRole role;
         public Transform root,chest,head,umbrella;
         public readonly Transform[] thigh=new Transform[2],shin=new Transform[2],boot=new Transform[2],
             sleeve=new Transform[2],arm=new Transform[2],shade=new Transform[2];
@@ -19,9 +20,11 @@ public partial class District {
     Figure hero;
 
     // Root sits under the feet. Body parts use metres relative to their anatomical pivots.
-    Figure Dress(Look style,int fabric,int id,float height=1.81f,float build=1){
+    Figure Dress(Look style,int fabric,int id,float height=1.81f,float build=1,CastRole role=CastRole.Extra){
         bool player=style==Look.Courier;
-        var f=new Figure{style=style,scale=height/1.81f,build=build,seed=id*2.39996f,phase=Repeat(.245f+id*.38197f,1)};
+        if(player)role=CastRole.Vojta;
+        if(style==Look.Server)role=CastRole.Zanka;
+        var f=new Figure{style=style,role=role,scale=height/1.81f,build=build,seed=id*2.39996f,phase=Repeat(.245f+id*.38197f,1)};
         f.root=new GameObject(style.ToString()).transform;
         f.root.localScale=Vector3.one*f.scale;
         int skin=id%5==2?0xa56845:id%3==1?0xd3966f:0xe1aa82;

@@ -60,7 +60,7 @@ public partial class District {
         label.SetParent(desk,false);
         desk.position=Ground(modulDesk);
         Block(modulDesk.x,modulDesk.y+.41f,2.4f,1.68f);
-        godmother=Dress(Look.Trench,0xb58a5d,39,1.60f,.96f);
+        godmother=CastFigure(CastRole.Dagmar);
         godmother.root.gameObject.SetActive(false);
     }
 
