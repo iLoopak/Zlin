@@ -36,6 +36,7 @@ public partial class District {
         odvozCheck=System.Array.IndexOf(args,"-odvozCheck")>=0;
         missionTest=storyCheck||odvozCheck||driveMapMode||record||System.Array.IndexOf(args,"-mission")>=0;
         contactCheck=System.Array.IndexOf(args,"-contactCheck")>=0;
+        galleryCheck=System.Array.IndexOf(args,"-sidearmCheck")>=0;
         ConfigureAtlasCheck(args);
         northTest=System.Array.IndexOf(args,"-north")>=0;
         int contacts=0;
@@ -79,6 +80,7 @@ public partial class District {
     int orbitFrames;
     void RunTest(){
         if(contactCheck){CheckContacts();return;}
+        if(galleryCheck){CheckGallery();return;}
         if(northTest){NorthFrames();return;}
         if(atlasRoute){AtlasFrames();return;}
         if(benchmark){ProfileDistrict();return;}

@@ -59,7 +59,11 @@ public partial class District {
         if(legend){
             string[] keys={"W A S D",driving?"Mezerník":"Shift","E","Pravá myš","Kolečko","R","M","P","Esc"};
             string[] actions={driving?"Jízda a řízení":"Chůze",driving?"Ruční brzda":"Běh",driving?"Vystoupit":"Nastoupit","Otáčení kamery","Přiblížení","Srovnat kameru","Městský plán","Pauza a zvuk","Ukončit hru"};
-            Fill(new(w-308,58,286,317),dark);
+            Fill(new(w-308,58,286,GalleryAllowed?350:317),dark);
+            if(GalleryAllowed){
+                Caption(new(w-294,363,91,32),"K",15,amber,true,TextAnchor.MiddleLeft);
+                Caption(new(w-185,363,157,32),"Světelné terče",15,paper,false,TextAnchor.MiddleLeft);
+            }
             for(int j=0;j<keys.Length;j++){
                 float top=66+33*j;
                 Caption(new(w-294,top,91,32),keys[j],15,amber,true,TextAnchor.MiddleLeft);
@@ -94,10 +98,11 @@ public partial class District {
                 if(offer==next)Fill(new(pos.x-94,pos.y-21,188*Clamp01((offerUntil-clock)/confirmWindow),2),alarm);
             }
         }
-        if(job==Job.None&&!ranni.Active&&!odvoz.Active&&!driving&&!AtCounter&&clock>3&&clock<15&&!rode){
+        if(!gallery.active&&job==Job.None&&!ranni.Active&&!odvoz.Active&&!driving&&!AtCounter&&clock>3&&clock<15&&!rode){
             Fill(new(w/2-230,h-118,460,30),dark);
             Caption(new(w/2-230,h-118,460,30),"U pultu:    F   Ranní    /    G   Odvoz    /    E   Poslední rozvoz",13,paper,true);
         }
+        if(gallery.active&&!paused)GalleryHud(w,h,scale);
         RanniHud(w,h,scale);
         OdvozHud(w,h,scale);
         MissionHud(w,h,scale);

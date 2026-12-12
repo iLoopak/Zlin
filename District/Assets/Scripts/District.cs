@@ -275,7 +275,7 @@ public partial class District : MonoBehaviour
         if(k==null)return;
         if(k.pKey.wasPressedThisFrame)Pause(!paused);
         if(paused){Menu(k);Mix(Time.unscaledDeltaTime);return;}
-        if(OdvozInput(k)||(!odvoz.Active&&RanniInput(k))){Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(OdvozInput(k)||(!odvoz.Active&&RanniInput(k))){CloseGallery();Draw(0);Mix(Time.unscaledDeltaTime);return;}
         bool results=job==Job.Results;
         if(results){
             if(k.rKey.wasPressedThisFrame||k.enterKey.wasPressedThisFrame){BeginJob(true);return;}
@@ -291,6 +291,6 @@ public partial class District : MonoBehaviour
         if(!driving)c.axes=Relative(c.axes);
         accumulator+=dt;
         while(accumulator>=Step){c.use=interact;interact=false;Sim(c);accumulator-=Step;}
-        Draw(dt);Mix(dt);
+        Draw(dt);GalleryFrame(k,mouse);Mix(dt);
     }
 }

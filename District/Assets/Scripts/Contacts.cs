@@ -89,8 +89,12 @@ public partial class District {
     static Footprint TrafficShape(Agent a)=>new(a.p,a.d,a.half,a.width);
     static bool DriveLimit(V q)=>Outside(q,0)||(Slot(q)&&Mouth(q))||(Abs(q.x-204.5f)<3&&q.y>60&&q.y<76);
 
-    Contact ContactAt(Ride self,V p,float heading,float margin=0){
-        var box=new Footprint(p,F(heading),self.half+margin,self.width+margin);
+    Contact ContactAt(Ride self,V p,float heading,float margin=0)=>
+        ContactFor(self,new Footprint(p,F(heading),self.half+margin,self.width+margin));
+
+    // Read-only footprint query. A null owner excludes no vehicle.
+    Contact ContactFor(Ride self,Footprint box){
+        V p=box.p;
         for(int i=0;i<4;i++){
             V corner=box.d*((i&1)==0?box.half:-box.half)+box.side*(i<2?box.width:-box.width);
             if(DriveLimit(p+corner))return new(1,-corner.normalized);
