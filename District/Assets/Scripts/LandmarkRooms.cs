@@ -180,13 +180,13 @@ public partial class District {
                 float a=Lerp(-s.half,s.half,i/24f),c=Lerp(-s.half,s.half,(i+1)/24f);
                 // Split the vestibule at the same two lines as collision.
                 if(front<=RoomThroat&&(a>=RoomDoorHalf||c<=-RoomDoorHalf))continue;
-                int ink=s.museum?0x717e6e:0xcbc8bb;
+                int ink=s.museum?0x717e6e:0xb8b3a5;
                 SectionFloor(b,s,Max(z,RoomThroat),front,a,c,ink);
                 if(z<RoomThroat)SectionFloor(b,s,z,Min(front,RoomThroat),Max(a,-RoomDoorHalf),Min(c,RoomDoorHalf),ink);
             }
         }
-        int wallsInk=s.museum?0xbba78c:0xe9dbc6;
-        int baseInk=s.museum?0x343e38:0x5e7972;
+        int wallsInk=s.museum?0xbba78c:s.store?0xe0be93:0xe9dbc6;
+        int baseInk=s.museum?0x343e38:s.store?0x405e56:0x5e7972;
         void SectionWall(float x,float z,float w,float l,float top){
             float topY=s.deck+top;
             // The terrain falls more than 2 m under the 21 deck. Continue

@@ -13,4 +13,6 @@ Look for six observations (entrance, ground, stair, central atrium, reverse gall
 
 Floor selection applies only to a walking player in this venue. Lower floor uses the existing parcel/ramp; raised paths use local collision and stop at the guardrail and stair well. The full-height surveyed exterior stays in place except while cut for play. Street-grade movement, the pedestrian/traffic network, saves outside, and the external silhouette are unchanged.
 
+Matched dressing check: compare `02-obchodni-hala` and `04-ochoz-nad-halou` at 1440 × 810. The former should show a warmer service island and enamel inlay separate from three different shop displays. The latter should show the contrast band, copper rail-side trim, planted troughs and information plaque without obscuring the actor by the atrium. Dressing uses the same geometry/material batches as the venue and no added realtime lights, physics shapes or interaction.
+
 Preflight: .NET math stub checked real footprint and height samples from `Site.bytes`, exact local floor/parcel math and doorway, the actual route enumerator with a fixture controller, both store entrances to the gallery, and return. This is not a Unity render or a traffic verification. The commands above are the native proof.

@@ -89,7 +89,7 @@ public partial class District {
             RoomSolid(s,x,z,.521f,.54f);
         }
         foreach(float x in new[]{-7.5f,7.5f})foreach(float z in new[]{5.45f,10.25f})Pillar(x,z);
-        ground.Box(0,y+.016f,7.40f,11.67f,.016f,5.45f,0x899f90,0,.22f);
+        ground.Box(0,y+.016f,7.40f,11.67f,.016f,5.45f,0x58766d,Stone,.14f);
         for(int i=-4;i<=4;i++){
             float x=i*1.14f;
             ground.Box(x,y+.032f,7.40f,.042f,.013f,5.38f,0xcdc0a3,0,.26f);
@@ -121,8 +121,6 @@ public partial class District {
             RoomSolid(s,x,14.53f,5.75f,.822f);
             spots.Spot(x,y+.02f,13.43f,6.73f,3.65f,0xffd19b,.22f);
         }
-        ground.Box(-13.8f,y+2.66f,7.39f,3.71f,.153f,1.12f,teal,Metal,.25f);
-        ground.Box(-13.8f,y+2.582f,7.39f,3.4f,.058f,.726f,0xffd5a5,0,1.36f);
         DepartmentWindows(glasses,y);
 
         float run=(MallStairHigh-MallStairLow)/MallTreads;
@@ -141,6 +139,7 @@ public partial class District {
             ground.Rod(new(x,y+.372f,MallStairLow),new(x,y+MallRise+.372f,MallStairHigh),.026f,alloy,.22f,7);
         }
         RoomLetter(s,MallStairX,y+2.503f,MallStairLow-.048f,"GALERIE  /  2. PODLAŽÍ",.247f);
+        DressDepartmentGround(ground,spots,y);
         BuildDepartmentMezzanine(y+MallRise);
     }
 
@@ -165,19 +164,21 @@ public partial class District {
         var parent=new GameObject("Obchodní dům · galerie a ochoz").transform;parent.SetParent(s.group,false);
         department.upper=parent;
         var upper=new Forms();var warm=new Forms();
-        const int metal=0x4b6061,oak=0xb48f69,stone=0xe0d5bf;
+        const int metal=0x405c5c,oak=0xac734c,stone=0xbeb9a3;
         float[] xs={-16.02f,MallVoid.xMin,MallVoid.xMax,MallShaft.xMin,MallShaft.xMax,16.02f};
         float[] zs={1.08f,MallVoid.yMin,MallStairLow,MallVoid.yMax,MallStairHigh,15.14f};
         for(int i=1;i<xs.Length;i++)for(int j=1;j<zs.Length;j++){
             V mid=new((xs[i]+xs[i-1])*.5f,(zs[j]+zs[j-1])*.5f);
             if(MallVoid.Contains(mid)||MallShaft.Contains(mid))continue;
-            upper.Box(mid.x,y-.118f,mid.y,xs[i]-xs[i-1],.239f,zs[j]-zs[j-1],stone,0,.21f);
+            upper.Box(mid.x,y-.118f,mid.y,xs[i]-xs[i-1],.239f,zs[j]-zs[j-1],stone,Stone,.13f);
         }
         department.mezzanine.Block(MallVoid.center.x,MallVoid.center.y,MallVoid.width+.111f,MallVoid.height+.105f);
         department.mezzanine.Block(MallShaft.center.x,MallShaft.center.y,MallShaft.width+.09f,MallShaft.height);
         void Guard(float ax,float az,float bx,float bz){
             upper.Rod(new(ax,y+.976f,az),new(bx,y+.976f,bz),.046f,oak,.26f,8);
             upper.Rod(new(ax,y+.427f,az),new(bx,y+.427f,bz),.026f,metal,.21f,7);
+            // Thin, continuous green edge highlights the cut at gameplay zoom.
+            upper.Rod(new(ax,y+.124f,az),new(bx,y+.124f,bz),.034f,metal,.18f,6);
             int n=Max(1,CeilToInt(D(new V(ax,az),new V(bx,bz))/1.18f));
             for(int i=0;i<=n;i++){
                 float t=i/(float)n,x=Lerp(ax,bx,t),z=Lerp(az,bz,t);
@@ -209,9 +210,9 @@ public partial class District {
         // the wider east landing without crossing the stairs or the atrium.
         Counter(upper,8.48f,y,2.26f,4.27f,.87f,0x4b7370);
         department.mezzanine.Block(8.48f,2.26f,4.42f,1.02f);
-        upper.Box(8.48f,y+1.67f,1.62f,4.42f,3.34f,.192f,0x6a8076,Wood,.25f);
-        upper.Box(8.48f,y+2.69f,1.735f,4.34f,.462f,.071f,0x4d635e,Metal,.25f);
-        var frontMark=Letter("PAPÍR  /  DESIGN",8.48f,y+2.69f,1.805f,.278f);
+        upper.Box(8.48f,y+1.55f,1.875f,4.32f,2.38f,.152f,0x5e7d72,Wood,.25f);
+        upper.Box(8.48f,y+2.69f,1.968f,4.30f,.462f,.071f,0x355652,Metal,.25f);
+        var frontMark=Letter("PAPÍR  /  DESIGN",8.48f,y+2.69f,2.012f,.300f);
         frontMark.SetParent(parent,false);frontMark.localRotation=Quaternion.Euler(0,180,0);
         for(int i=0;i<8;i++){
             float x=8.48f+(i-3.5f)*.438f;
@@ -236,10 +237,11 @@ public partial class District {
         department.mezzanine.Block(7.46f,14.84f,3.69f,.394f);
         for(int i=0;i<5;i++){
             float x=-11.68f+i*5.81f;
-            upper.Box(x,y+2.867f,12.27f,2.59f,.143f,.299f,metal,Metal,.22f);
-            upper.Box(x,y+2.783f,12.27f,2.46f,.056f,.262f,0xffe6c0,0,1.33f);
+            upper.Box(x,y+.424f,15.011f,2.59f,.228f,.103f,metal,Metal,.22f);
+            upper.Box(x,y+.291f,14.979f,2.46f,.036f,.097f,0xffd097,0,1.1f);
             warm.Spot(x,y+.025f,11.81f,5.32f,3.6f,0xffd19a,.21f);
         }
+        DressDepartmentGallery(upper,warm,parent,y);
         upper.Finish("Obchodní dům · druhé obchodní podlaží",parent);
         warm.Finish("Obchodní dům · světlo galerie",parent,true);
         parent.gameObject.SetActive(false);
