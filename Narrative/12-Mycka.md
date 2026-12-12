@@ -12,4 +12,6 @@ V každé větvi se Noční služební otevře jinou vzpomínkou na předání. 
 
 ## Ověření
 
-Po sestavení spusť `open -n Build/Zlin-Rain.app --args -mycka` a u boxu **Y**. Kontrola `./mission.command mycka 1440 833 -myckaCheck` rozehraje obě větve, omyl i pomoc při srovnání, přerušení a návrat, zkontroluje rozdílnou repliku v Noční a zapíše `MYCKA PASS`. Snímky `w00-entry`, `w10-rubbing`, `w20-wash`, `w40-curtain` a `w30-first-reader` kontrolují čitelnost, nikoli délku ručního průchodu. `Tools/StoryLab` ověřuje celý model voleb i všech devět kombinací listu a posunu.
+Po sestavení spusť `open -n Build/Zlin-Rain.app --args -mycka` a u boxu **Y**. Kamera je hned nad průchodem, i když ještě nestihla vyhnout okolním budovám. Zachová směr ovládání a po vstupu nebo ukončení během půl sekundy naváže na běžný pohled.
+
+Kontrola `./mission.command mycka 1440 833 -myckaCheck` ověří první snímek po spuštění a stisku **Y**, přístup pěšky, otočení kamery a návrat do běžného pohledu. Vojta i dveře musejí být v záběru a pohled na ně nesmí protínat zaměřené budovy 14 a 15. Test rozehraje také obě větve, omyl i pomoc při srovnání, přerušení a návrat, zkontroluje rozdílnou repliku v Noční a zapíše `MYCKA PASS`. Snímky `w00-entry`, `w01-walk-in`, `w10-rubbing`, `w20-wash`, `w40-curtain` a `w30-first-reader` kontrolují čitelnost, nikoli délku ručního průchodu. `Tools/StoryLab` ověřuje celý model voleb i všech devět kombinací listu a posunu.

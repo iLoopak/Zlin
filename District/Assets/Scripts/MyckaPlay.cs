@@ -22,7 +22,7 @@ public partial class District {
         new(174.21f,260.61f,2.36f,.81f),new(178.02f,263.76f,3.05f,1.05f),
         new(181.95f,261.86f,1.21f,1.82f)
     };
-    float archiveLook,archivePulse,archiveOldHeading,archiveOldStride;
+    float archiveLook,archivePulse,archiveOldHeading,archiveOldStride,archiveEntryView;
     V archiveOldSpot,archiveVelocity;
     double archiveOldHour;
     bool archiveOldPause;
@@ -57,12 +57,37 @@ public partial class District {
     };
     bool ArchiveNear=>D(foot,ArchiveGoal)<1.9f;
 
+    void ArriveAtArchiveDemo(){
+        foot=archiveEntry;facing=94;SnapView();
+        archiveEntryView=1;
+    }
+
+    void ArchiveEntryCamera(float dt,float streetLift){
+        if(archiveEntryView<=0)return;
+        // The plaza is between the tall 14 and 15 slabs. Regular Follow
+        // eases its roof clearance, so a fresh jump at low pitch starts
+        // inside a façade. Frame the doorway above the gap on that draw.
+        // Keep the player's normal orbit heading and movement axes.
+        if(!ArchiveActive||archive.Stage!=WashBeat.Door)
+            archiveEntryView=MoveTowards(archiveEntryView,0,dt*2);
+        if(archiveEntryView<=0)return;
+        float weight=SmoothStep(0,1,archiveEntryView);
+        var aim=Ground(V.Lerp(foot,new V(169.1f,255.6f),.51f),.69f);
+        var rotation=Quaternion.Euler(71,bearing,0);
+        float reach=Clamp(27*magnification,22,32);
+        var eye=aim-rotation*Vector3.forward*reach;
+        cam.transform.SetPositionAndRotation(Vector3.Lerp(cam.transform.position,eye,weight),
+            Quaternion.Slerp(cam.transform.rotation,rotation,weight));
+        cam.fieldOfView=Lerp(cam.fieldOfView,38,weight);
+        Shader.SetGlobalFloat("_Lift",Lerp(streetLift,0,weight));
+    }
+
     bool StartArchive(){
         if(!ArchiveCanStart)return false;
         if(!ArchiveSiteReady()){Warn("U servisního boxu není volno.");return false;}
         if(!archive.Begin(rally.LastReply))return false;
         archiveOldSpot=foot;archiveOldHeading=facing;archiveOldStride=stride;
-        archiveLook=archivePulse=0;
+        archiveLook=archivePulse=0;archiveEntryView=1;
         archiveVelocity=velocity=V.zero;interact=atlasOpen=false;offer=null;
         archiveSky=AtmosphereDirector.Active;
         if(archiveSky){
@@ -92,6 +117,9 @@ public partial class District {
         archiveVelocity=velocity=V.zero;interact=atlasOpen=false;
         if(hero!=null)hero.ready=false;
         SnapView();
+        // The restore is also a positional snap. Shelter its first frame,
+        // then let the usual roaming camera take over again.
+        archiveEntryView=1;
         Warn(finish?"Další příběh · Noční služební (N), zastávka u 21":"Myčka · zpátky na Svitu");
         Note(finish?$"MYCKA first shown to {archive.LastRecipient}":"MYCKA returned early");
     }

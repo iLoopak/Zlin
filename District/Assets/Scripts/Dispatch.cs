@@ -47,7 +47,7 @@ public partial class District {
         }else PrepareShellProof();
         var entry=launch;launch=null;
         if(!testing&&entry==null&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-mycka")>=0&&CheckpointReachable(archiveEntry)){
-            foot=archiveEntry;facing=94;SnapView();OpenShift(false,default);
+            ArriveAtArchiveDemo();OpenShift(false,default);
         }else if(!testing&&entry==null&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-nocni")>=0&&CheckpointReachable(ServiceEntry)){
             foot=ServiceEntry;facing=185;SnapView();OpenShift(false,default);
         }else if(!testing&&entry==null&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-barumka")>=0&&CheckpointReachable(rallyEntry)){
