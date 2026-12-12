@@ -95,6 +95,13 @@ public partial class District {
         Expect(AtTowerExhibit&&TowerSky&&!s.cover.Contains(P(foot,HeroFooting(foot)+1))&&
             !tower.archiveCover.Contains(P(foot,HeroFooting(foot)+1)),"terrace viewing pad is reachable and exposed to rain");
         pendingTowerShot="05-terasa";yield return default;
+        Orbit(180,0,false);
+        foreach(var c in Idle(.74f))yield return c;
+        pendingTowerShot="05b-terasa-jih";yield return default;
+        Orbit(0,0,true);
+        Expect((vistaRoot&&vistaOn&&cam.farClipPlane>410) ||
+            System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-vistaBaseline")>=0,
+            "terrace alone opens the measured far view");
         yield return new Controls{use=true};
         Expect(towerCard==3,"distinct terrace orientation interaction");towerCard=0;
 
@@ -105,6 +112,7 @@ public partial class District {
         foreach(var c in TowerWalkLocal(turn,new V(0,-5)))yield return c;
         foreach(var c in Idle(.79f))yield return c;
         Expect(!TowerElevated&&!InLandmarkRoom&&s.open<.02f&&s.hull.enabled&&SaveRestriction()==null,"back outdoors with street movement and saving restored");
+        Expect(!vistaOn && cam.farClipPlane<175,"road once again uses the original far clip");
         pendingTowerShot="06-zpet-na-ulici";yield return default;
     }
 

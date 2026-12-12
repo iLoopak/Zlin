@@ -80,6 +80,7 @@ public partial class District {
         signedDepth=Max(Max(signedDepth,PrintDepth(Target)),LandmarkView(dt));
         TowerVisuals();
         DepartmentVisuals();
+        TowerVista();
         interior=Lerp(interior,!driving?Ramp(-1.7f,2.1f,signedDepth):0,blend);
         vehicle=Lerp(vehicle,driving?1:0,blend);
         V motion=driving?ride.vel:velocity;
