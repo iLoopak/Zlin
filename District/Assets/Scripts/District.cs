@@ -110,7 +110,7 @@ public partial class District : MonoBehaviour
     }
     void Warn(string s){warning=s; warned=clock+(s.Length>24?2.6f:1.6f);}
     void Use(){
-        if(MissionUse())return;
+        if(RanniUse()||MissionUse())return;
         if(!driving){
             var r=NearRide();
             if(r==null)return;
@@ -140,9 +140,11 @@ public partial class District : MonoBehaviour
     }
     struct Controls {public V axes; public bool shift,brake,use;}
     void Sim(Controls c){
+        if(ranni.Talking)return;
         input=c;
         clock+=Step;
         if(c.use)Use();
+        if(ranni.Talking)return;
         if(driving)DriveStep(ride,c);
         else{
             float pace=carrying?carrySpeed:c.shift?6.4f:3.35f;
@@ -169,6 +171,7 @@ public partial class District : MonoBehaviour
             a.moved=Lerp(a.moved,Abs(a.travel-was)/Step,.08f);
         }
         AttentionStep();MissionStep();
+        if(ranni.Active)RanniStep(c);
     }
     // Trolleybuses dwell at two kerbside stops: doors open, chime, doors close, pull away.
     static readonly float[] stops={47.5f,-44};
@@ -250,13 +253,14 @@ public partial class District : MonoBehaviour
         var k=Keyboard.current;
         if(k!=null&&k.escapeKey.wasPressedThisFrame){if(paused){Pause(false);return;}Application.Quit();}
         if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
-        if(k!=null&&!paused&&job!=Job.Results&&k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
+        if(k!=null&&!paused&&!ranni.Talking&&job!=Job.Results&&k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
         if(k!=null&&k.f9Key.wasPressedThisFrame)hideHud=!hideHud;
         if(showroom){Catalogue();return;}
         if(testing){RunTest();return;}
         if(k==null)return;
         if(k.pKey.wasPressedThisFrame)Pause(!paused);
         if(paused){Menu(k);Mix(Time.unscaledDeltaTime);return;}
+        if(RanniInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
         bool results=job==Job.Results;
         if(results){
             if(k.rKey.wasPressedThisFrame||k.enterKey.wasPressedThisFrame){BeginJob(true);return;}

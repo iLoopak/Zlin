@@ -31,7 +31,8 @@ public partial class District {
         checkCast=recordCast||System.Array.IndexOf(args,"-castCheck")>=0;
         driveMapMode=System.Array.IndexOf(args,"-driveMap")>=0;
         record=System.Array.IndexOf(args,"-record")>=0;
-        missionTest=driveMapMode||record||System.Array.IndexOf(args,"-mission")>=0;
+        storyCheck=System.Array.IndexOf(args,"-storyCheck")>=0;
+        missionTest=storyCheck||driveMapMode||record||System.Array.IndexOf(args,"-mission")>=0;
         ConfigureAtlasCheck(args);
         int contacts=0;
         foreach(var a in crowd){

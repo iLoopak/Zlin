@@ -36,6 +36,7 @@ public partial class District {
         porter=Dress(Look.Cap,0x2b3a52,41,1.79f,1.02f);
         porter.root.gameObject.SetActive(false);
         porterAt=doorway;porterFacing=180;
+        BuildRanni();
     }
     bool AtCounter=>!driving&&job==Job.None&&Inside&&D(foot,counter)<1.25f;
     bool AtDoorway=>!driving&&job==Job.Active&&carrying&&D(foot,porterAt)<1.8f;
@@ -127,21 +128,22 @@ public partial class District {
         if(porterOn){
             if(job==Job.Active&&!driving&&D(foot,porterAt)<9)porterFacing=MoveTowardsAngle(porterFacing,Angle(foot-porterAt),dt*240);
             StepPose(porter,porterAt,porterFacing,dt);
-            if(porterHolds)Hold(porter);
+            if(porterHolds)Hold(porter,box);
         }
         bool shown=job!=Job.None&&(carrying||porterHolds&&porterOn);
         box.gameObject.SetActive(shown);
-        if(carrying&&!driving)Hold(hero);
+        if(carrying&&!driving)Hold(hero,box);
+        DrawRanni(dt);
     }
     // Both forearms forward under the box. The box rides on the chest frame.
-    void Hold(Figure f){
+    void Hold(Figure f,Transform package){
         for(int i=0;i<2;i++){
             int side=i==0?-1:1;
             f.sleeve[i].localRotation=Quaternion.Euler(-24,side*-8,side*13);
             f.arm[i].localRotation=Quaternion.Euler(-74,side*6,-side*30);
         }
         if(f.umbrella)f.umbrella.gameObject.SetActive(false);
-        box.SetPositionAndRotation(f.chest.TransformPoint(0,.19f,.31f),f.root.rotation);
-        box.localScale=Vector3.one;
+        package.SetPositionAndRotation(f.chest.TransformPoint(0,.19f,.31f),f.root.rotation);
+        package.localScale=Vector3.one;
     }
 }

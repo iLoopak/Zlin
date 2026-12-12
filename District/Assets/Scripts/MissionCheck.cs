@@ -34,7 +34,7 @@ public partial class District {
         if(driveMapMode){DriveMap();return;}
         if(script==null){
             if(soundOn&&bakeDone<bakeTotal&&Time.realtimeSinceStartup-bakeStarted<40){Draw(1/60f);Mix(1/60f);return;}
-            script=Script().GetEnumerator();scriptStarted=Time.realtimeSinceStartup;
+            script=(storyCheck?RanniScript():Script()).GetEnumerator();scriptStarted=Time.realtimeSinceStartup;
             if(record)StartCoroutine(Recorder());
         }
         int steps=record?3:realtime?Max(1,RoundToInt(Min(.09f,Time.unscaledDeltaTime)/Step)):8;
@@ -50,6 +50,7 @@ public partial class District {
     void Finish(){
         Debug.Log($"AUDIO {guard?.Report()}");
         if(record){recording=false;WriteWav(Path.Combine(folder,"clip.wav"));}
+        if(storyCheck)Debug.Log(failures==0?"RANNI PASS":$"RANNI FAIL {failures}");
         Debug.Log(failures==0?"MISSION PASS":$"MISSION FAIL {failures}");
         Debug.Log($"MISSION script took {Time.realtimeSinceStartup-scriptStarted:F0}s real, {clock:F0}s game");
         Application.Quit(failures==0?0:2);
