@@ -13,8 +13,9 @@ After building locally in Unity:
 ```sh
 ./check.command impact 1280 720 -fast -impactCheck -batchmode
 ./check.command impact-frames 1280 720 -fast -impactCheck -impactFrames -batchmode
+./check.command impact-actors 1280 720 -fast -impactCheck -impactActorFrames -batchmode
 ```
 
-The check uses an isolated scene component for deterministic fixtures, actual city lamp data for the real light atlas check, and (optional second command) the same URP camera before a calibrated contact, with the lamp down, and after restoration. Results are in the selected `Checks/` directory. Add `-contactOverlay` in normal play to inspect the low debris/character envelopes as they change.
+The check uses an isolated scene component for deterministic fixtures, actual city lamp data for the real light atlas check, and (optional second command) the same URP camera before a calibrated contact, with the lamp down, and after restoration. The actor option adds a matched-camera walk / brief stumble / recovery sequence on an actual ambient route and a front-quarter pairing using the same car and lens angle before and after a resolved collar impact. It is not a clean/after proof of dents on builds without the separate body-wear patch. The body is repositioned at the exact same parked pose after the simulated contact so the mark, not a camera or angle change, is what differs. The two capture flags may also be combined. Results are in the selected `Checks/` directory. Add `-contactOverlay` in normal play to inspect the low debris/character envelopes as they change.
 
 Logic verification includes slow/strong impacts, corner-target deduplication and another genuine rapid contact, a near-miss and a confined pedestrian, bounded recovery without overlap or hit tally, original authored lamp fixtures, rearm/reset, neighboring light preservation, and byte-equivalent restored atlas pixels. A CPU test of these pixels does not replace checking Metal/URP look and the rig animation in the real player.

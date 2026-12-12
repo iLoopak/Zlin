@@ -8,6 +8,7 @@ using V=UnityEngine.Vector2;
 public partial class District {
     bool impactCheck;
     void CheckImpact(){
+        if(actorImpactFrame!=0){ActorImpactFrames();return;}
         if(impactProofStage!=0){ImpactFrames();return;}
         var road=FindAuthoredLamp(new(5.65f,10.04f));
         var pavement=FindAuthoredLamp(new(-18.53f,32.19f));
@@ -20,6 +21,7 @@ public partial class District {
         failures+=d.failures;
         Destroy(fixture);
         if(failures==0&&impactProof&&road!=null){StartImpactFrames(road);return;}
+        if(failures==0&&impactActorProof){StartActorImpactFrames();return;}
         FinishImpactCheck();
     }
     void FinishImpactCheck(){

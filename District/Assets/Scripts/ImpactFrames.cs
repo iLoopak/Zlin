@@ -37,7 +37,10 @@ public partial class District {
                 name="02-lampa-po.png";
                 break;
             case 3:ResetStreetLamps();name="03-lampa-obnovena.png";break;
-            default:FinishImpactCheck();return;
+            default:
+                impactProofStage=0;
+                if(failures==0&&impactActorProof){StartActorImpactFrames();return;}
+                FinishImpactCheck();return;
         }
         Draw(Step);
         cam.orthographic=true;cam.orthographicSize=7.6f;

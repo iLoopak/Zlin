@@ -39,6 +39,7 @@ public partial class District {
         archiveCheck=System.Array.IndexOf(args,"-myckaCheck")>=0;
         missionTest=archiveCheck||serviceCheck||rallyCheck||storyCheck||odvozCheck||driveMapMode||record||System.Array.IndexOf(args,"-mission")>=0;
         impactCheck=System.Array.IndexOf(args,"-impactCheck")>=0;
+        impactActorProof=impactCheck&&System.Array.IndexOf(args,"-impactActorFrames")>=0;
         impactProof=impactCheck&&System.Array.IndexOf(args,"-impactFrames")>=0;
         contactCheck=System.Array.IndexOf(args,"-contactCheck")>=0;
         galleryCheck=System.Array.IndexOf(args,"-sidearmCheck")>=0;
