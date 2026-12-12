@@ -60,16 +60,19 @@ def render(site, out):
     k = (1-.63)/.72
     tilt = 25 + 19*k*k*(3-2*k)
 
-    def shot(name, x, y, pitch=tilt, zoom=25.9, lift=0):
+    def frame(name, point, pitch, zoom, lift, azimuth):
         boom = zoom+lift
         cam.data.lens = 12/tan(radians(19))*boom/zoom
-        a,b = radians(pitch),radians(13)
+        a,b = radians(pitch),radians(azimuth)
         camera_forward = Vector((sin(b)*cos(a),cos(b)*cos(a),-sin(a)))
-        point = Vector((x-.76,y+2.62,site.grade(x-.76,y+2.62)+.4))
         cam.location = point-boom*camera_forward
         cam.rotation_euler = (radians(90)-a,0,-b)
         scene.render.filepath = str(out/(name+'.png'))
         bpy.ops.render.render(write_still=True)
+
+    def shot(name, x, y, pitch=tilt, zoom=25.9, lift=0):
+        point = Vector((x-.76,y+2.62,site.grade(x-.76,y+2.62)+.4))
+        frame(name,point,pitch,zoom,lift,13)
 
     # Follow.cs, stable on foot, zero motion/rotation, no dynamic tree adjustment.
     shot('01-atlas',-98,33)
@@ -80,3 +83,7 @@ def render(site, out):
     shot('05-breznicka',129,-12)
     shot('06-atlas-bench',-98,33,49,38.1)
     shot('07-atlas-foot',-98,41)
+
+    # Additional close inspection of all four bays, NOT the gameplay camera.
+    scene.cycles.samples = 24
+    frame('08-atlas-blender-geometry', Vector((-97.1,45.12,8.75)), 16, 31.7, 0, 19)

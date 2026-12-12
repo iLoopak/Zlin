@@ -21,9 +21,17 @@ def check(site, name, crossings, roofs):
     assert len(data) == 12+32*n+4*k
     vertices = list(iter_unpack('<ffffffBBBBf', data[12:12+32*n]))
     seen, seen_roofs, panes = set(), set(), set()
+    # Limit the in-surface test to triangles near each approach. The cycleway
+    # at (103.2, -13.7) belongs to the paved-path layer, not the motorway.
+    lanes = {}
+    for u,v in crossings:
+        g = site.ground[3 if (u,v)==(103.2,-13.7) else 1]
+        lanes[u,v] = [g[i:i+3] for i in range(0,len(g),3)
+                      if abs(g[i][0]-u) < 17 and abs(g[i][1]-v) < 12]
     for x, y, z, nx, ny, nz, r, g, b, kind, glow in vertices:
         assert all(map(isfinite,(x,y,z,nx,ny,nz,glow)))
-        assert -124 <= x <= 340 and -150 <= z <= 145 and -5 <= y <= 67
+        assert -124 <= x <= 334 and -150 <= z <= 145 and -5 <= y <= 67
+        assert z >= -22 or x >= 86
         assert abs(hypot(nx,ny,nz)-1) < .001
         assert kind in (0,2,3,4,8,11) and 0 <= glow <= 1
         # The visual mesh must not cut through the sloping road.
@@ -33,6 +41,7 @@ def check(site, name, crossings, roofs):
             assert .105 < lift < .141 and ny > .70, (x,z,lift,ny)
             if kind == PAINT:
                 assert abs(lift-.121) < .00001
+                assert any(contains(tri,x,z) for tri in lanes[near[0]]), (x,z)
                 seen.add(near[0])
         elif name == 'CornerKit' and z < 46:
             assert -110.1 < x < -84.99 and 44.4 < z < 45.6
@@ -53,6 +62,9 @@ def check(site, name, crossings, roofs):
         indices.update((i,j,l))
         a,b,c = vertices[i],vertices[j],vertices[l]
         assert a[3:] == b[3:] == c[3:], 'mixed normals/materials'
+        if a[9] == PAINT:
+            x,y,z = ((a[q]+b[q]+c[q])/3 for q in range(3))
+            assert abs(y-site.grade(x,z)-.121) < .00001
         u,v,w = (b[q]-a[q] for q in range(3))
         p,q,r = (c[t]-a[t] for t in range(3))
         normal = (v*r-w*q,w*p-u*r,u*q-v*p)
