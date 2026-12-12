@@ -1,6 +1,6 @@
 # BÍLÝ KŮŇ — campaign story bible
 
-Narrative documentation for the Zlín open-world project. This is a story bible, not game code. Nothing in `District/`, `Data/`, `Checks/` or the shared settings was changed.
+Narrative documentation for the Zlín open-world project. The scripts describe the campaign, not a feature list for the current build. Only the short cut of **1.1 RANNÍ** is implemented.
 
 > **Ve Zlíně se všichni známe. Proto nikdo nic neví.**
 
@@ -14,15 +14,26 @@ A Zlín courier and former rally driver sees his trolleybus-driver father arrest
 | 2 | [02-Synopsis.md](02-Synopsis.md) | Full-spoiler synopsis with the ending; how the conspiracy works; who gains, who helps, who's caught; clue ledger; calendar |
 | 3 | [03-Chapters.md](03-Chapters.md) | Five chapters and an epilogue: goals, how each plays, 3–4 signature missions each, reversals, what carries over, build labels, verb map |
 | 4 | [04-Cast.md](04-Cast.md) | Eight principal characters and the minor cast; who owes whom; a voice-direction card with three Czech audition lines for each principal |
-| 5 | [05-Script-Ranni.md](05-Script-Ranni.md) | **Script (Czech):** the opening mission *RANNÍ*, playable in the current slice |
+| 5 | [05-Script-Ranni.md](05-Script-Ranni.md) | **Script (Czech):** the full-length opening mission *RANNÍ*. See below for the shorter playable cut. |
+| 8 | [08-Script-Odvoz.md](08-Script-Odvoz.md) | **Script (Czech):** three clients, three cars and one seat adjustment that gives a lie away. Mission 1.2, not yet implemented. |
 | 6 | [06-Script-Nocni-sluzebni.md](06-Script-Nocni-sluzebni.md) | **Script (Czech):** the pivotal scene *NOČNÍ SLUŽEBNÍ*, where the father's lie breaks inside an empty night trolleybus |
 | 7 | [07-World-Map-Mechanics.md](07-World-Map-Mechanics.md) | Map expansion plan by district, mechanics roadmap, combat and tone rules, notes for the weather and audio teams, real-versus-fictional guardrails, open questions |
 
 The scripts and audition lines are in Czech. The rest is in English so it can go to an international team and to voice casting; translation on request.
 
+## What plays today
+
+At the Ranní counter, **F** starts the episode and jumps the sky to 05:46. **E** still starts the separate *Poslední rozvoz* job. Neither starts automatically. In conversation **E** advances one line, **Space** skips to the next decision or objective, and **1 / 2** take or refuse the envelope. **Backspace** leaves the episode. Progress is per run, not a campaign save.
+
+1. Meet Dad at the front door of the real in-game articulated line 6. The open door waits forty seconds. If it leaves, follow it to the next simulated stop (westbound, not the future Březnická routing in the full script). If delayed, use **F** at the stop to leave him a message. Missing both stops or stalled traffic moves the story on; hear his reply at the counter.
+2. At the café, **F** reads Marie's recipe, **E** takes the order. The order travels with Vojta on foot or in any available car. Sprinting, hard braking, sliding and impacts cost coffee. Less than half left cuts the tip from 360 to 180 Kč, never the scene.
+3. At the outdoor MODUL desk on Dvacátá, **F** inspects the board. **E** hands over the order. The choice changes the exchange both here and back at Ranní. The job ends in free roam.
+
+This cut uses subtitles, handheld props, a stand-in figure at the desk and the existing street simulation. The cold open in the car, full site interior, additional named cast models, voice acting, wallet and phone UI remain in the longer design. [Episode state](../District/Assets/Scripts/Ranni.cs) · [integration](../District/Assets/Scripts/RanniPlay.cs) · [street test](../District/Assets/Scripts/RanniCheck.cs) · [branch tests](../Tools/StoryLab/Program.cs).
+
 ## Build labels used throughout
 
-- **`SLICE`** — playable in the current Svit block around Building 21.
+- **`SLICE`** — fits the current Svit block around Building 21. This describes geography, not implementation status.
 - **`DISTRICT · name`** — needs a later map area.
 - **`MECHANIC · name`** — needs a new gameplay system.
 

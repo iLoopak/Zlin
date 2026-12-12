@@ -48,7 +48,9 @@ public partial class District {
     // still reaches a vehicle, but can never start a second job in the café.
     bool RanniUse(){
         if(!ranni.Active)return false;
-        if(ranni.Talking)return true;
+        // While the city map owns M, don't enter a dialogue under it. A dialogue
+        // owns E and blocks M, so the two overlays must never open together.
+        if(atlasOpen||ranni.Talking)return true;
         if(!AtRanniGoal)return AtCounter;
         switch(ranni.Goal){
             case Leg.Coffee:

@@ -22,6 +22,10 @@ public partial class District {
         for(float t=0;t<45&&!ranni.DoorsOpen;t+=Step)yield return default;
         Expect(AtRanniGoal&&ranni.DoorsOpen,"door of the real line 6 at Building 21");
         if(!ranni.DoorsOpen)yield break;
+        atlasOpen=true;
+        foreach(var c in Press())yield return c;
+        Expect(!ranni.Talking&&ranni.Goal==Leg.Coffee,"open map cannot trap a hand-off dialogue");
+        atlasOpen=false;
         Snap("r01-six");yield return default;
         foreach(var c in Press())yield return c;
         Expect(ranni.Coffee==Handoff.FirstStop&&ranni.Talking,"handed over coffee at first stop");

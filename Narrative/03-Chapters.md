@@ -10,7 +10,7 @@ Each chapter lists its dramatic job, the player's goal, how it plays, 3–4 sign
 | `DISTRICT · name` | Needs a later map area. The map plan is in [07-World-Map-Mechanics.md](07-World-Map-Mechanics.md#map). |
 | `MECHANIC · name` | Needs a gameplay system the slice doesn't have yet. |
 
-**Baseline, needed everywhere and not repeated below:** mission objectives, subtitled dialogue, a phone (calls, texts, map pins), named NPCs, cutscene/scene control and a save point at Ranní. The slice has none of these yet.
+**Baseline, needed everywhere and not repeated below:** mission objectives, subtitled dialogue, a phone (calls, texts, map pins), named NPCs, cutscene/scene control and a save point at Ranní. See [the playable cut](README.md#what-plays-today) for the subset already implemented.
 
 ---
 
@@ -32,10 +32,10 @@ Each chapter lists its dramatic job, the player's goal, how it plays, 3–4 sign
 
 - **Plays:** walk · timed intercept · fragile-cargo driving · talk · examine.
 - **Where:** Ranní, the stop by 21, the avenue, Dvacátá.
-- **Build:** `SLICE` — needs `MECHANIC · spill meter`, `MECHANIC · trolleybus dwell at stops`, `MECHANIC · examine prompt`, plus a small new set (the site container).
+- **Build:** `SLICE` — short playable cut with a spill meter, trolleybus dwell, two optional clues and an outdoor desk standing in for the site container.
 - **Plants:** Marie's recipe card on the café wall. The whiteboard *1) R. 2) Domov 3) Svahy 4) ZM 17/12*. Kristýna signing for Dagmar. Patrik's 600 CZK handed over in a MODUL envelope. Everything Vojta drives is in Jindra's name.
 
-### 1.2 ODVOZ — a night of driver service
+### 1.2 ODVOZ — a night of driver service ([full script](08-Script-Odvoz.md))
 
 Tuesday night, three clients, three cars, three ways of seeing Zlín.
 
@@ -45,7 +45,7 @@ Tuesday night, three clients, three cars, three ways of seeing Zlín.
 
 - **Plays:** drive other people's cars, each with its own handling · keep the passenger comfortable (a smooth ride means a bigger tip and no vomiting) · in-car conversation · lose a tail.
 - **Where:** the centre (náměstí Práce), the road to Štípa, the villa quarter.
-- **Build:** `DISTRICT · centrum`, `DISTRICT · villa quarter`, `MECHANIC · drive any client car`, `MECHANIC · passenger comfort`, `MECHANIC · in-car dialogue`, `MECHANIC · tail evasion`.
+- **Build:** náměstí Práce exists; still needs `DISTRICT · Štípa road`, `DISTRICT · villa quarter`, `MECHANIC · drive any client car`, `MECHANIC · passenger comfort`, `MECHANIC · in-car dialogue`, `MECHANIC · tail evasion`.
 - **Plants:** the network's language ("ten Zapletal", "půjde to samo"); REVA's pressure on Patrik; Vojta's reflex to take the blame; the gate pillar that pays off in 5.2.
 
 ### 1.3 ZÁSILKA — the birthday parcel
