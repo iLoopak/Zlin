@@ -23,7 +23,7 @@ public partial class District {
     Ride offer;
     float offerUntil;
     const float confirmWindow=2.5f;
-    bool TakeoversAllowed=>!ServiceActive&&!RallyActive&&!driving&&!below&&!Inside&&!paused&&!atlasOpen&&job==Job.None&&!ranni.Active&&!odvoz.Active;
+    bool TakeoversAllowed=>!ArchiveActive&&!ServiceActive&&!RallyActive&&!driving&&!below&&!Inside&&!paused&&!atlasOpen&&job==Job.None&&!ranni.Active&&!odvoz.Active;
 
     // Replace the former visual parking proxy with a broad AABB that is
     // never a solid on its own. Both parked and claimed cars use BodyShape.

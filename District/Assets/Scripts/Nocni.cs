@@ -36,7 +36,7 @@ namespace Zlin.Story
 
         void Say(string who, string text) => pages.Enqueue(new Page(who, text));
 
-        public bool Begin(Barumka.Answer rally)
+        public bool Begin(Barumka.Answer rally, Mycka.Recipient firstReader = Mycka.Recipient.None)
         {
             if (Active) return false;
             Approach = Memory.None;
@@ -45,7 +45,13 @@ namespace Zlin.Story
             Pulses = Misses = 0;
             Timer = 0;
             Stage = Beat.Stop;
-            Say("24. LISTOPADU   /   01:38", "O pár týdnů později. Po noční cestě z myčky čeká Vojta na Jindrův prázdný trolejbus.");
+            Say("24. LISTOPADU   /   01:38", firstReader==Mycka.Recipient.None
+                ? "O pár týdnů později. Po noční cestě z myčky čeká Vojta na Jindrův prázdný trolejbus."
+                : "Předávací box je zavřený. Potvrzenou kopii veze Vojta Jindrovi.");
+            if(firstReader==Mycka.Recipient.Patrik)
+                Say("VOJTA", "Patrikovi sem ty desky ukázal jako první. Seděl nad nima a dlouho ani nedýchal.");
+            else if(firstReader==Mycka.Recipient.Jindra)
+                Say("JINDRA", "Jak jsi říkal do telefonu, že jich je osm… já bych byl radši, kdybys tam našel jenom jednu.");
             Say("VOJTA", "Patrik jel za matkou. U Atlasu mám auto od MODULu. Já potřebuju mluvit s tebou, tati.");
             if (rally == Barumka.Answer.Call) Say("VOJTA", "Patrik mi v tom létě konečně řekl pravdu. I ty mi ji můžeš říct.");
             if (rally == Barumka.Answer.Text) Say("VOJTA", "Patrik mi poslal jednu starou fotku. Začínám si myslet, že se na stejný věci díváme každý jinak.");

@@ -10,5 +10,6 @@
     <Compile Include="../../District/Assets/Scripts/Odvoz.cs" Link="Odvoz.cs" />
     <Compile Include="../../District/Assets/Scripts/Barumka.cs" Link="Barumka.cs" />
     <Compile Include="../../District/Assets/Scripts/Nocni.cs" Link="Nocni.cs" />
+    <Compile Include="../../District/Assets/Scripts/Mycka.cs" Link="Mycka.cs" />
   </ItemGroup>
 </Project>

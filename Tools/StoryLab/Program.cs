@@ -74,5 +74,6 @@ static class Program
         OdvozLab.Run();
         BarumkaLab.Run();
         NocniLab.Run();
+        MyckaLab.Run();
     }
 }

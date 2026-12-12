@@ -80,6 +80,7 @@ public partial class District {
         foreach(var guest in indoors)AtCafe(guest);
         RallyDraw(dt);
         ServiceDraw(dt);
+        ArchiveDraw(dt);
         foreach(var pair in axles)pair.Roll();
         DrawMission(dt);DrawPatrol();
         Headlamps();Follow(dt);

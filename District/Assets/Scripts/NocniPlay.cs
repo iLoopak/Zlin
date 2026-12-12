@@ -24,7 +24,7 @@ public partial class District {
     readonly System.Collections.Generic.List<Agent> serviceHidden=new();
     bool ServiceActive=>nocni.Active;
     bool ServiceAboard=>nocni.Aboard;
-    bool ServiceCanStart=>!ServiceActive&&!RallyActive&&!odvoz.Active&&!ranni.Active&&!StoryTalking&&!paused&&!atlasOpen&&
+    bool ServiceCanStart=>!ArchiveActive&&!ServiceActive&&!RallyActive&&!odvoz.Active&&!ranni.Active&&!StoryTalking&&!paused&&!atlasOpen&&
         !driving&&!below&&!Inside&&!PassActive&&!gallery.active&&job==Job.None&&Level==0&&patrol==null&&!WaitingForPatrol&&
         D(foot,ServiceEntry)<2.9f;
     bool ServiceAtDesk=>nocni.Stage==NightRun.Handoff&&D(foot,ServiceDesk)<2.2f;
@@ -49,7 +49,7 @@ public partial class District {
     bool StartService(){
         if(!ServiceCanStart)return false;
         if(!ServiceSiteReady()){Warn("U zastávky není volná výluka.");return false;}
-        if(!nocni.Begin(rally.LastReply))return false;
+        if(!nocni.Begin(rally.LastReply,archive.LastRecipient))return false;
         serviceX=serviceStart;
         serviceSpeed=serviceFade=serviceWalk=0;
         serviceSignalHit=0;

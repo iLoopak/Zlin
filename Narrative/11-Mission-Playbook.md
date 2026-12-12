@@ -2,7 +2,7 @@
 
 **Spoilery.** Každý řádek začíná úkonem, ne rozhovorem s vykřičníkem nad hlavou. Čím dál v příběhu, tím častěji se hráči vrátí něco, co už umí, v jiném významu. Vrátit sedadlo do původní polohy je poprvé laskavost. Potřetí je to lež.
 
-První tabulka popisuje krátké hratelné verze. **Vše od Zásilky dál je návrh** pro budoucí mapu. V posledním sloupci je nejdřív systém, o který se dá opřít, potom **+ nová práce**. Systém navržený v jedné z budoucích misí lze znovu použít v některé pozdější.
+První tabulka popisuje rané kapitoly. [Barumka](09-Barumka.md), [Myčka](12-Mycka.md) a [Noční služební](06-Script-Nocni-sluzebni.md) mají samostatné krátké hratelné výřezy. U ostatních jsou tabulky návrhem. V posledním sloupci je nejdřív systém, o který se dá opřít, potom **+ nová práce**. Systém navržený v jedné z budoucích misí lze znovu použít v některé pozdější.
 
 ## Dnes · dva vstupy u jednoho pultu
 
@@ -38,7 +38,7 @@ První tabulka popisuje krátké hratelné verze. **Vše od Zásilky dál je ná
 |---|---|---|---|---|
 | **3.1 Plné moci.** Na Svazích zazvoň na první zvonek se skutečným jménem ze zápisníku. | Při schůzi sleduj, kdo se zvedne osobně. U jména mrtvé Marie se rozsvítí ANO. | Komu pomůžeš dorazit → konkrétní sousedé v prosincové galerii, ne počet bodů. | O jedenáct hlasů se prohraje vždy. Za každý prázdný byt zbude člověk, kterého lze později pozvat. | Seznam klientů + sousedé s pamětí, veřejné hlasování. |
 | **3.2 Výtahová kancelář.** Stiskni číslo podlaží. | Dveře se na každém patře otevřou někomu jinému. Dagmar pokračuje v nabídce a ty musíš zvolit, čí odpověď si poslechneš. | Sleduj člověka ve dveřích, nebo čísla na tabletu → jméno svědka, nebo dřívější přehled hlasů. | Pokud čísla přehlédneš, později je doplní Iva z dokumentů. Výtah se nevrací zpět pro „správnou“ volbu. | Živá kamera + pohyblivý interiér a přerušitelné nabídky. |
-| **3.3 Myčka.** Vrať se na známé místo a polož kopii knihy na prázdnou polici. | Sedí rozměr, nesedí otlak v prachu. Přiřaď nové kartičky darů k narozeninám, které už hráč zažil. | Ukaž první stránku Patrikovi, nebo otci → jiná první otázka v trolejbusu. Oba se nakonec dozvědí pravdu. | Při přerušení máš nalezené stránky v zápisníku. Opakování jen od posledního nálezu. | Předchozí kancelář + vrstva změn a párování dat. |
+| **3.3 [Myčka](12-Mycka.md).** Vrať se na známé místo a polož kopii knihy na prázdnou polici. | Sedí rozměr, nesedí otlak v prachu. Přiřaď nové kartičky darů k narozeninám, které už hráč zažil. | Ukaž první stránku Patrikovi, nebo otci → jiná první otázka v trolejbusu. Oba se nakonec dozvědí pravdu. | Při přerušení máš nalezené stránky v zápisníku. Opakování jen od posledního nálezu. | Předchozí kancelář + vrstva změn a párování dat. |
 | **3.4 [Noční služební](06-Script-Nocni-sluzebni.md).** Nastup jako cestující. Projdi prázdným vozem v jeho vlastním pohybu. | Čím blíž ke kabině sedíš, tím míň může otec uhýbat pohledem. Najednou je slyšet jen déšť. Musíte se znovu sehrát. | Zeptej se na výšku muže, nebo polož před tátu fotografii → přiznání otevře jiná vzpomínka. Vystup pěšky bez služebních věcí. | Není časový limit. Při zaváhání táta počká, rozhovor pokračuje na další zastávce. | Linka 6, poznávací detail + pohyb po voze, společná nenáročná interakce. |
 
 ## 4 · Žádné neutrální území: práce ve dvojici

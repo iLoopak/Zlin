@@ -75,3 +75,7 @@ All people, companies and wrongdoing are fictional. Real Zlín places are used a
 ### 3.4 Noční služební
 
 **N** at the line 6 shelter by Building 21 starts the night service; `-nocni` puts a demo player beside the stop. Board the moving 27Tr, walk to the rear bench for the copy and return to the cab. The same stage supports a rhythm cue (E) or an assisted confirmation (F), not a real maintenance procedure. After arriving at Atlas, exit by the door and choose a documented handover. On abort you return to your original stop. This is a late preview with a short recap, not the complete third chapter. [Full treatment](06-Script-Nocni-sluzebni.md) · [state](../District/Assets/Scripts/Nocni.cs) · [street test](../District/Assets/Scripts/NocniCheck.cs).
+
+### 3.3 Myčka
+
+**Y** at the inventory bay between buildings 14 and 15 on Svit. Carry the clean copy to the green lamp and align its missing attachment. Patrik in person and Jindra by phone are different routes, not ranked endings. The completed branch changes the opening of Noční služební during the same game session. [Playable treatment](12-Mycka.md) · [state](../District/Assets/Scripts/Mycka.cs) · [street test](../District/Assets/Scripts/MyckaCheck.cs).

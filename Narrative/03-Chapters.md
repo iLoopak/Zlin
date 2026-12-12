@@ -62,7 +62,7 @@ Dagmar asks Vojta, through Žanka, to collect "a little something" from Kristýn
 
 In the garage the player lifts a pair of repaired headphones from Mrkev's passenger seat. Cut to 14 August: take a catering delivery around a closed street, find the radio crew among spectators on náměstí Míru, choose between covering Žanka’s stall and meeting Patrik for autographs, and try the simulator with him on the notes. When the evening stage drowns out the microphone, an unsent message survives on a separate track. Back in October, Patrik has finally sent it. Listen to what he couldn't say in 2017, then call him or write back.
 
-- **Build:** future `DISTRICT · centrum` and event crowds. The small folded-programme exchange in 1.2 is playable, not a prerequisite. Fictional people and incidents only.
+- **Build:** full scenario needs `DISTRICT · centrum` and event crowds. The small folded-programme exchange in 1.2 is playable, not a prerequisite. A compact public-station cut is already playable at the square with B. Fictional people and incidents only.
 - **Echo:** the next time we stand at the town hall listening to Patrik, he has three minutes and everyone can hear him.
 
 ### 1.4 DUŠIČKY / KONEČNÁ — the candle weekend, then the terminus
@@ -170,14 +170,14 @@ A Domov donors' evening in Building 21. Dagmar takes Vojta into the moving lift 
 - **Plays:** dialogue in a moving set · covert photo.
 - **Build:** `SLICE` (Building 21) + new interior (lift office, glimpses of corridors), `MECHANIC · phone camera`.
 
-### 3.3 MYČKA — the car wash, again
+### 3.3 MYČKA — the car wash, again ([playable inventory-bay slice](12-Mycka.md))
 
-At night Vojta returns to the insolvency-sealed car wash looking for the full book. Behind the safe's false back he finds three things:
+The longer Malenovice treatment follows Vojta back to the sealed car wash. The playable slice instead takes place at an authorised temporary handover bay in Svit: match the impression from a fair copy and choose who sees the gift page first. The longer scene accounts for three discoveries:
 - REVA's credit agreements with **Stráž Svit**;
 - Šťastný's note *"Kniha — opis pro P. (dle D.) — jen Svahy + ZM"*;
 - the **gift page**: *Zapletal J. — 29. 10. — 40 000*, every year since 2019, alongside thirteen other straw directors.
 
-A MODUL clean-up crew arrives with pistols, and this is the game's first firearms fight. Vojta picks up a gun for the first time: *"Já neumím střílet." "Já taky ne. Tak aspoň nahlas."* Patrik calls enemy positions in pace-note language. In the car afterwards Vojta shows Patrik the note. Patrik genuinely didn't know: the code came from Kristýna. He gets out at the villa gate.
+In the longer planned scene, a MODUL crew arrives; there is no combat or break-in in the playable handover bay. Vojta picks up a gun for the first time: *"Já neumím střílet." "Já taky ne. Tak aspoň nahlas."* Patrik calls enemy positions in pace-note language. In the car afterwards Vojta shows Patrik the note. Patrik genuinely didn't know: the code came from Kristýna. He gets out at the villa gate.
 
 - **Plays:** search · first firearms combat with Rozpis callouts · confrontation dialogue.
 - **Build:** `DISTRICT · Malenovice`, `MECHANIC · firearms & cover`, `MECHANIC · Rozpis combat callouts`.

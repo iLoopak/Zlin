@@ -58,6 +58,10 @@ Ve volné jízdě vystup na náměstí Míru, najdi program u stánku a stiskni 
 
 Vše se odehrává v živém centru, ale trať, program na hřišti, účastníci i Rádio Dřevnice jsou fikce. Hraješ z pohledu diváka, ne závodníka. [Hratelný výřez a širší scénář](Narrative/09-Barumka.md).
 
+## Bílý kůň • Myčka
+
+**Y** u servisního boxu mezi budovami 14 a 15 na Svitu, označeného v plánu (**M**). Přímo k boxu můžeš po sestavení přejít přes `open -n Build/Zlin-Rain.app --args -mycka`. Najdi a přines čistopis pod zelenou lampu, vyber správný list (**1–3**) a přilož dvě rysky (**A/D**). **E** ověří shodu, **F** pomůže. Pak obejdi mycí dráhu a vezmi kopii u jantarového světla. Volba prvního čtenáře změní, komu a kde list předáš i první reakci v Noční služební. Obě mise zůstávají volitelné. [Výřez a kontroly](Narrative/12-Mycka.md).
+
 ## Bílý kůň • Noční služební
 
 Stiskni **N** u zastávky linky 6 u Jednadvacítky. Pro rychlý nástup po sestavení lze použít `open -n Build/Zlin-Rain.app --args -nocni` a pak **N**. Je to výřez pozdější kapitoly, ne podmínka předchozích epizod. Dohraná Barumka doplní úvod podle toho, jak jsi reagoval na Patrikův vzkaz.
@@ -126,6 +130,7 @@ Hráče poznáš podle okrové bundy, složené kapuce a brašny přes rameno. �
 - `./check.command avenue 1440 833` nebo `./check.command compact 1024 640` spouští kontrolní jízdu ve skutečném desktopovém buildu. Výstupy patří do složky Checks s názvem běhu. Čtvrtý argument `-fast` zapíná zrychlenou simulaci. Běžné spuštění přes Hrat.command žádný test nespouští.
 - `./mission.command odvoz 1440 833 -odvozCheck` projde tři noční jízdy včetně opakování, volby u pultu a návratu do volné jízdy. Hledej `ODVOZ PASS`.
 - `./mission.command ranni 1440 833 -storyCheck` projde úvod přes linku 6 až po volbu u MODULu, vrátí se k pultu a zkusí zahájit běžný rozvoz. Hledej `RANNI PASS`. Spusť samostatně `./mission.command rozvoz 1440 833` pro kontrolu obou vozů, opakování a hlídky. Samostatná zkouška rozhodnutí bez Unity: `dotnet run --project Tools/StoryLab`.
+- `./mission.command mycka 1440 833 -myckaCheck` ověří fyzické trasy, srovnání obou rysek, pomoc, první příjemce a návrat do volné jízdy. Hledej `MYCKA PASS`.
 - `./check.command catalogue 1440 833 -fleet` vykreslí samostatnou kontrolní plochu v Unity. Slouží pouze k porovnání modelů za neutrálního světla. Ve městě jsou všechna tato vozidla použita přímo.
 
 ## Vozidla a výtvarné úpravy
