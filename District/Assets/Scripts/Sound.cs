@@ -143,7 +143,7 @@ public partial class District {
             After(.85f,"engine.start."+(r.h.engine=="estate"?"estate":"compact"),.8f,CarPoint(r,0,f.l*.6f),.45f);
             engineReady=clock+1.55f;
         }else{After(.85f,"engine.fail",.7f,CarPoint(r,0,f.l*.6f),.45f);Warn("Motor nenaskočí");}
-        After(.9f,"radio.static",.22f,Vector3.zero,0,1);
+        if(!odvoz.Active)After(.9f,"radio.static",.22f,Vector3.zero,0,1);
         radioReady=clock+.95f;
     }
     void Alighted(Ride r){
@@ -200,7 +200,7 @@ public partial class District {
         Engine(dt);
         // Radio lives in the cabin: never restarted, only faded, ducked under mission cues.
         duck=MoveTowards(duck,cue.s.isPlaying?.24f:1,dt*(cue.s.isPlaying?5:.8f));
-        radioOn=MoveTowards(radioOn,driving&&clock>radioReady?1:0,dt*(driving?.85f:1.6f));
+        radioOn=MoveTowards(radioOn,driving&&!odvoz.Active&&clock>radioReady?1:0,dt*(driving?.85f:1.6f));
         radio.gain=.78f*radioOn*duck;
         Footsteps();
         foreach(var a in crowd){

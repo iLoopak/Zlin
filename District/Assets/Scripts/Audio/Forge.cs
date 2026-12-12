@@ -48,6 +48,7 @@ namespace Zvuk
             for (int i = 0; i < 4; i++) l.Add("impact.minor." + i);
             for (int i = 0; i < 4; i++) l.Add("impact.heavy." + i);
             l.Add("handbrake");
+            l.Add("seat.rail"); l.Add("seat.motor"); l.Add("seat.spring");
             l.Add("trolley.whine"); l.Add("trolley.chime"); l.Add("trolley.doors");
             l.Add("cafe.espresso");
             for (int i = 0; i < 4; i++) l.Add("cafe.clink." + i);
@@ -80,6 +81,7 @@ namespace Zvuk
                 case "engine.start.estate": return EngineStart(n, true);
                 case "engine.fail": return EngineFail(n);
                 case "handbrake": return Handbrake(n);
+                case "seat.rail": case "seat.motor": case "seat.spring": return Seat(n);
                 case "trolley.whine": return TrolleyWhine(n);
                 case "trolley.chime": return TrolleyChime(n);
                 case "trolley.doors": return TrolleyDoors(n);

@@ -80,10 +80,13 @@ public partial class District {
         Point(new(269,-109),paper,"Obchodní dům",-86,12);
         bool Visible(V t)=>t.x>=x+7&&t.x<=x+width-7&&t.y>=y+7&&t.y<=y+height-7;
         float pulse=.5f+.5f*Sin(clock*5);
-        if(ranni.Active&&Visible(At(RanniGoal))){
+        if(odvoz.Active&&Visible(At(OdvozGoal))){
+            Icon(disc,At(OdvozGoal),15+pulse*7,Ink(0xffbd60,110));
+            Point(OdvozGoal,amber,"Odvoz",-15,12);
+        }else if(ranni.Active&&Visible(At(RanniGoal))){
             Icon(disc,At(RanniGoal),15+pulse*7,Ink(0xffbd60,110));
             Point(RanniGoal,amber,"Cíl",-15,12);
-        }else if(!ranni.Active&&job==Job.None&&Visible(At(new(-8,40))))Icon(disc,At(new(-8,40)),8+pulse*7,Ink(0xffbd60,(byte)(120*(1-pulse))));
+        }else if(!ranni.Active&&!odvoz.Active&&job==Job.None&&Visible(At(new(-8,40))))Icon(disc,At(new(-8,40)),8+pulse*7,Ink(0xffbd60,(byte)(120*(1-pulse))));
         foreach(var r in rides){
             if(driving&&r==ride||!Visible(At(r.p)))continue;
             Color32 col=r.mission?Ink(0x5fd0c4):Ink(0xff6047);

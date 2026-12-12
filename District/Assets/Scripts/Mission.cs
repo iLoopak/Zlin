@@ -134,6 +134,7 @@ public partial class District {
         box.gameObject.SetActive(shown);
         if(carrying&&!driving)Hold(hero,box);
         DrawRanni(dt);
+        DrawNight(dt);
     }
     // Both forearms forward under the box. The box rides on the chest frame.
     void Hold(Figure f,Transform package){

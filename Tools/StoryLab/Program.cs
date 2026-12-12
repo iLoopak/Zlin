@@ -61,7 +61,7 @@ static class Program
             }
             Check(followup != accept && s.FinalCard, "the envelope reaches the jar either way");
             s.Next();
-            Check(!s.Active && !s.Talking, "back to free roam");
+            Check(!s.Active && !s.Talking && s.Completed, "back to free roam");
             runs++;
         }
         s.Start(true); s.Skip();
@@ -69,7 +69,8 @@ static class Program
         s.WatchBus(56, false);
         Check(s.Coffee == Handoff.Missed, "stalled traffic cannot block progression");
         s.PickUp(); s.Cancel();
-        Check(!s.Talking && !s.Active, "cancel mid-conversation");
+        Check(!s.Talking && !s.Active && !s.Completed, "cancel mid-conversation");
         Console.WriteLine($"RANNI LOGIC PASS: {runs} runs, {checks} checks");
+        OdvozLab.Run();
     }
 }

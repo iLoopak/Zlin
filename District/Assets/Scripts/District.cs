@@ -116,7 +116,7 @@ public partial class District : MonoBehaviour
     }
     void Warn(string s){warning=s; warned=clock+(s.Length>24?2.6f:1.6f);}
     void Use(){
-        if(RanniUse()||MissionUse())return;
+        if(OdvozUse()||RanniUse()||MissionUse())return;
         if(!driving){
             var r=NearRide();
             if(r==null)return;
@@ -125,32 +125,37 @@ public partial class District : MonoBehaviour
             if(!rode){drivingIntro=clock+6;rode=true;}
             ride=r;BeginDoor(foot);driving=true;velocity=V.zero;stride=0;
             BoardWith(r);Boarded(r);
-        }else{
-            if(Abs(speed)>1.3f){Warn("Nejdřív zabrzdi");return;}
-            V d=F(yaw);
-            // First free door side, as before. During a delivery the free spot nearest the doorway wins.
-            V? best=null;
-            foreach(float side in new[]{1,-1,1.35f,-1.35f,0f})
-            foreach(float offset in new[]{.25f,-.7f,1.3f,-1.5f,-3f,3f}){
-                V p=car+Right(d)*side*1.73f+d*offset;
-                if(!CanWalk(p,.44f))continue;
-                if(Solid(V.Lerp(car,p,.68f),.34f))continue;
-                if(Slot(p)&&Mouth(p))continue;
-                if(best==null||job==Job.Active&&HitsCar(p,1.4f,car,d,ride.half,ride.width)&&D(p,porterAt)<D(best.Value,porterAt))best=p;
-                if(job!=Job.Active)break;
-            }
-            if(best==null){Warn("U dveří není místo");return;}
-            BeginDoor(best.Value);foot=best.Value;facing=Angle(foot-car);driving=false;ride.vel=V.zero;ride.steer=0;
-            LeaveWith(ride);Alighted(ride);
+        }else LeaveCar();
+    }
+    bool LeaveCar(){
+        if(ride.vel.sqrMagnitude>1.3f*1.3f){Warn("Nejdřív zabrzdi");return false;}
+        V d=F(yaw);
+        // First free door side, as before. During a delivery the free spot nearest the doorway wins.
+        V? best=null;
+        float end=Max(3f,ride.half+.67f);
+        foreach(float side in new[]{1,-1,1.35f,-1.35f,0f})
+        foreach(float offset in new[]{.25f,-.7f,1.3f,-1.5f,-end,end}){
+            V p=car+Right(d)*side*1.73f+d*offset;
+            if(!CanWalk(p,.44f))continue;
+            if(Solid(V.Lerp(car,p,.68f),.34f))continue;
+            if(Slot(p)&&Mouth(p))continue;
+            if(best==null||job==Job.Active&&HitsCar(p,1.4f,car,d,ride.half,ride.width)&&D(p,porterAt)<D(best.Value,porterAt))best=p;
+            if(job!=Job.Active)break;
         }
+        if(best==null){Warn("U dveří není místo");return false;}
+        BeginDoor(best.Value);foot=best.Value;facing=Angle(foot-car);driving=false;ride.vel=V.zero;ride.steer=0;
+        LeaveWith(ride);Alighted(ride);
+        return true;
     }
     struct Controls {public V axes; public bool shift,brake,use;}
     void Sim(Controls c){
-        if(ranni.Talking)return;
-        input=c;
+        if(StoryTalking)return;
         clock+=Step;
         if(c.use)Use();
-        if(ranni.Talking)return;
+        if(StoryTalking)return;
+        if(odvoz.Active&&((driving&&!odvoz.CanDrive)||odvoz.Goal==Zlin.Story.Odvoz.Leg.Exchange))
+            c=new Controls{brake=true};
+        input=c;
         if(driving)DriveStep(ride,c);
         else{
             float pace=carrying?carrySpeed:c.shift?6.4f:3.35f;
@@ -180,6 +185,7 @@ public partial class District : MonoBehaviour
         }
         AttentionStep();MissionStep();
         if(ranni.Active)RanniStep(c);
+        if(odvoz.Active)OdvozStep(c);
     }
     // Trolleybuses dwell at two kerbside stops: doors open, chime, doors close, pull away.
     static readonly float[] stops={47.5f,-44};
@@ -261,14 +267,14 @@ public partial class District : MonoBehaviour
         var k=Keyboard.current;
         if(k!=null&&k.escapeKey.wasPressedThisFrame){if(paused){Pause(false);return;}Application.Quit();}
         if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
-        if(k!=null&&!paused&&!ranni.Talking&&job!=Job.Results&&k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
+        if(k!=null&&!paused&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
         if(k!=null&&k.f9Key.wasPressedThisFrame)hideHud=!hideHud;
         if(showroom){Catalogue();return;}
         if(testing){RunTest();return;}
         if(k==null)return;
         if(k.pKey.wasPressedThisFrame)Pause(!paused);
         if(paused){Menu(k);Mix(Time.unscaledDeltaTime);return;}
-        if(RanniInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(OdvozInput(k)||(!odvoz.Active&&RanniInput(k))){Draw(0);Mix(Time.unscaledDeltaTime);return;}
         bool results=job==Job.Results;
         if(results){
             if(k.rKey.wasPressedThisFrame||k.enterKey.wasPressedThisFrame){BeginJob(true);return;}

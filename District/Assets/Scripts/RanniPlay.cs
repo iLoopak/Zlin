@@ -29,7 +29,7 @@ public partial class District {
     };
 
     void StartRanni(){
-        if(!AtCounter||ranni.Active)return;
+        if(!AtCounter||ranni.Active||odvoz.Active)return;
         lineSix=crowd.Find(a=>a.bus&&a.articulated);
         bool late=lineSix!=null&&lineSix.p.x<stops[0]&&lineSix.p.x>=stops[1];
         ranni.Start(late);
@@ -71,7 +71,7 @@ public partial class District {
 
     bool RanniCanCall=>ranni.Goal==Leg.Coffee&&!ranni.DoorsOpen&&ranni.Waiting>=8;
     bool RanniExtra(){
-        if(ranni.Talking)return false;
+        if(odvoz.Active||ranni.Talking)return false;
         if(!ranni.Active){
             if(!AtCounter)return false;
             StartRanni();
