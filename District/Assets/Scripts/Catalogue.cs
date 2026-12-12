@@ -10,6 +10,7 @@ public partial class District {
         bool people=System.Array.IndexOf(args,"-lineup")>=0;
         if(i<0||(!people&&System.Array.IndexOf(args,"-fleet")<0))return false;
         showroom=true;folder=args[i+1];Directory.CreateDirectory(folder);
+        ConfigureCapture(args); // Studio returns from BuildWorld before BeginTest.
         Shader.SetGlobalFloat("_Studio",1);
         RenderSettings.sun.transform.rotation=Quaternion.Euler(49,141,0);
         var stageFloor=new Forms();
@@ -30,7 +31,7 @@ public partial class District {
         if(castStudio){StudioFrame();return;}
         void Frame(Vector3 point,Vector3 offset,string name){
             cam.transform.position=point+offset;cam.transform.LookAt(point);
-            ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
+            CaptureFrame(Path.Combine(folder,name+".png"));
         }
         switch(++photoFrame){
             case 12:Frame(new(0,.71f,-.41f),new(0,23.1f,-14.5f),"fleet");break;

@@ -39,7 +39,7 @@ public partial class District {
     void StudioFrame(){
         void Frame(Vector3 point,Vector3 offset,string name){
             cam.transform.position=point+offset;cam.transform.LookAt(point);
-            ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
+            CaptureFrame(Path.Combine(folder,name+".png"));
         }
         switch(++photoFrame){
             case 12:Frame(new(.21f,1.138f,0),new(0,2.77f,-12.06f),"lineup");break;
