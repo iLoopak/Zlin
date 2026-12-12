@@ -1,6 +1,6 @@
 # BÍLÝ KŮŇ — campaign story bible
 
-Narrative documentation for the Zlín open-world project. The scripts describe the campaign, not a feature list for the current build. The short cuts of **1.1 RANNÍ** and **1.2 ODVOZ** are playable.
+Narrative documentation for the Zlín open-world project. The scripts describe the campaign, not a feature list for the current build. The playable cuts of Ranní, Odvoz, Barumka, Myčka, Noční služební and Kotelna are listed below.
 
 > **Ve Zlíně se všichni známe. Proto nikdo nic neví.**
 
@@ -21,6 +21,8 @@ A Zlín courier and former rally driver sees his trolleybus-driver father arrest
 | 9 | [09-Barumka.md](09-Barumka.md) | **Mission treatment (Czech):** a summer rally flashback with a private recording, one missing line and the crowd in front of city hall. Microphone/track comparison slice playable. |
 | 10 | [10-Pesky.md](10-Pesky.md) | **Relationship arc (Czech):** Žanka and Vojta, as friends or on a second try. The invitation and reply are playable, later scenes are planned. |
 | 11 | [11-Mission-Playbook.md](11-Mission-Playbook.md) | **Gameplay matrix (Czech):** what you do first, the switch halfway through, consequence, recovery and reusable systems for each mission. Includes the camera handoff rules. |
+| 12 | [12-Mycka.md](12-Mycka.md) | **Playable cut (Czech):** inventory, contact-sheet alignment and first recipient. |
+| 13 | [13-Kotelna.md](13-Kotelna.md) | **Playable cut (Czech):** the receiving yard, moving tray and two on-foot routes. |
 
 Scripts, treatments and audition lines are in Czech. The core bible is in English.
 
@@ -79,3 +81,7 @@ All people, companies and wrongdoing are fictional. Real Zlín places are used a
 ### 3.3 Myčka
 
 **Y** at the inventory bay between buildings 14 and 15 on Svit. Carry the clean copy to the green lamp and align its missing attachment. Patrik in person and Jindra by phone are different routes, not ranked endings. The completed branch changes the opening of Noční služební during the same game session. [Playable treatment](12-Mycka.md) · [state](../District/Assets/Scripts/Mycka.cs) · [street test](../District/Assets/Scripts/MyckaCheck.cs).
+
+### 4.1 Kotelna
+
+**L** at the fictional Svit receiving yard (on the **M** plan). Catch the moving tray, hand the essential file to Iva, and select what else to carry out. The low aisle closes. A heavy box needs the wide path; the smaller load can also cross the narrow walkway. Either existing Noční handover supplies its own opener if played in the same session. [Playable treatment](13-Kotelna.md).

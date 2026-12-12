@@ -227,6 +227,7 @@ Vojta does exactly that in Ch4 and nearly loses everything, which proves Jindra 
 At dawn on 30 November the shoeboxes of original proxies ride a conveyor toward the incinerator of the old Svit boiler house. Vojta and Iva come in through the **steam tunnels under Svit**, the literal city under the city. They sneak past Stráž Svit guards, fight on the gantries over the conveyor, and grab boxes against the clock. Carrying slows Vojta down, so Iva's UV torch flags the boxes worth saving. The way out is the tunnel again, now filling as the Dřevnice rises. They save about a third, including the forgeries. Back at Ranní, on its last open day, Žanka holds the recipe card next to Marie's "signature": no curl on the M.
 
 - **Plays:** stealth · gantry combat · carry against a timer · flooding escape.
+- **Playable cut:** [Kotelna](13-Kotelna.md), an authorized receiving yard with Iva, a moving tray, two carried loads and a reroute when the lower aisle closes. Follows the existing Noční handover but does not require it.
 - **Build:** `DISTRICT · Kotelna block` (a fictional derelict boiler house east of Dvacátá that extends the slice) + tunnels, `MECHANIC · carry objects`, `MECHANIC · stealth`, `MECHANIC · rising-water hazard` (with the weather team).
 
 ### 4.2 NEUTRÁLNÍ ÚZEMÍ — win time for Iva

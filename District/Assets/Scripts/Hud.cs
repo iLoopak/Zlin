@@ -35,7 +35,7 @@ public partial class District {
     }
     void OnGUI(){
         if(driveYard){YardHud();return;}
-        if((hideHud&&desk==DeskPage.Play&&!StoryTalking&&!RallyActive&&!ServiceActive&&!ArchiveActive&&job!=Job.Results)||Event.current.type!=EventType.Repaint||cam==null||!chart)return;
+        if((hideHud&&desk==DeskPage.Play&&!StoryTalking&&!RallyActive&&!ServiceActive&&!ArchiveActive&&!KilnActive&&job!=Job.Results)||Event.current.type!=EventType.Repaint||cam==null||!chart)return;
         textStyle??=new GUIStyle(GUI.skin.label){padding=new RectOffset(0,0,0,0)};
         float scale=HudScale;
         GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
@@ -47,6 +47,7 @@ public partial class District {
             OpeningHud(w,h);
             GUI.matrix=Matrix4x4.identity;return;
         }
+        if(KilnActive){KilnHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         if(ArchiveActive){ArchiveHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         if(ServiceActive){ServiceHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         if(RallyActive){RallyHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
@@ -105,6 +106,7 @@ public partial class District {
                 Hint(pos.x-100,pos.y-80,"F","Příběh · Ranní",200);
                 Hint(pos.x-100,pos.y-48,"E","Vzít poslední rozvoz",200);
             }
+            else if(KilnCanStart)Hint(pos.x-121,pos.y-48,"L","Příběh · Kotelna",242);
             else if(ArchiveCanStart)Hint(pos.x-121,pos.y-48,"Y","Příběh · Myčka",242);
             else if(ServiceCanStart)Hint(pos.x-121,pos.y-48,"N","Příběh · Noční služební",242);
             else if(RallyCanStart)Hint(pos.x-121,pos.y-48,"B","Příběh · Barumka",242);

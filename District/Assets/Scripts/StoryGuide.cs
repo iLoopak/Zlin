@@ -17,20 +17,21 @@ public partial class District {
         new("Barumka","Náměstí Míru","Ke stánku s programem.","B"),
         new("Myčka","Svit · mezi budovami 14 a 15","Pěšky k servisnímu boxu.","Y"),
         new("Noční služební","Zastávka u Jednadvacítky","Pěšky na nástupiště.","N"),
+        new("Kotelna","Výdejní dvůr na Svitu","Pěšky k červeným sloupkům.","L"),
     };
     static readonly Color32 storyInk=Ink(0xedca83);
     int storyStop,storyPin=-1,storySeen;
 
     // These are hints, not unlocks. The actual chapter code decides whether
     // a start is possible, and all five starts can be visited out of order.
-    static V StoryAnchor(int stop)=>stop switch{2=>rallyEntry,3=>archiveEntry,4=>ServiceEntry,_=>counter};
+    static V StoryAnchor(int stop)=>stop switch{2=>rallyEntry,3=>archiveEntry,4=>ServiceEntry,5=>kilnEntry,_=>counter};
     static V StoryDoor=>new(-7.7f,39.85f);
     V StoryStreetGoal(int stop)=>stop<2&&!Inside?StoryDoor:StoryAnchor(stop);
     bool AtStoryStop(int stop)=>stop switch{
-        2=>RallyCanStart,3=>ArchiveCanStart,4=>ServiceCanStart,_=>AtCounter
+        2=>RallyCanStart,3=>ArchiveCanStart,4=>ServiceCanStart,5=>KilnCanStart,_=>AtCounter
     };
 
-    bool StoryGuideFree=>job==Job.None&&!ranni.Active&&!odvoz.Active&&!RallyActive&&!ArchiveActive&&!ServiceActive&&!StoryTalking
+    bool StoryGuideFree=>job==Job.None&&!ranni.Active&&!odvoz.Active&&!RallyActive&&!ArchiveActive&&!ServiceActive&&!KilnActive&&!StoryTalking
         &&!PassActive&&!gallery.active&&!TowerElevated&&!DepartmentRaised&&towerCard==0;
     bool StoryGuideVisible=>StoryGuideFree&&desk==DeskPage.Play&&!paused&&!hideHud&&!below&&(!atmosphere||!atmosphere.PanelOpen);
     bool StoryGuideLayout(float w,float h)=>StoryGuideVisible&&w>=760&&h>=440;
@@ -45,6 +46,7 @@ public partial class District {
         if(rally.LastReply!=Zlin.Story.Barumka.Answer.None)storySeen|=4;
         if(archive.LastRecipient!=Zlin.Story.Mycka.Recipient.None)storySeen|=8;
         if(nocni.LastHandover!=Zlin.Story.Nocni.Receipt.None)storySeen|=16;
+        if(kiln.LastLoad!=Zlin.Story.Kotelna.Cargo.None)storySeen|=32;
         // A lasting interruption, unlike briefly pausing/map closing.
         if(!StoryGuideFree)storyPin=-1;
     }

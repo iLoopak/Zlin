@@ -31,7 +31,7 @@ public partial class District {
     readonly System.Collections.Generic.List<Agent> archiveHidden=new();
     bool ArchiveActive=>archive.Active;
 
-    bool ArchiveCanStart=>!ArchiveActive&&!ServiceActive&&!RallyActive&&!odvoz.Active&&!ranni.Active&&!StoryTalking&&!paused&&!atlasOpen&&
+    bool ArchiveCanStart=>!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!odvoz.Active&&!ranni.Active&&!StoryTalking&&!paused&&!atlasOpen&&
         !driving&&!below&&!Inside&&!PassActive&&!gallery.active&&job==Job.None&&Level==0&&patrol==null&&!WaitingForPatrol&&
         D(foot,archiveEntry)<2.75f;
     bool InArchive(V p,float r=.33f){

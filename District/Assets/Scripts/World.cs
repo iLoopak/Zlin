@@ -83,6 +83,7 @@ public partial class District {
         RallyDraw(dt);
         ServiceDraw(dt);
         ArchiveDraw(dt);
+        KilnDraw(dt);
         foreach(var pair in axles)pair.Roll();
         DrawMission(dt);DrawPatrol();
         Headlamps();Follow(dt);

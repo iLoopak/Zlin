@@ -97,6 +97,7 @@ public partial class District {
         Point(new(764,178),paper,"nám. Míru",-40,-15);
         Point(rallyEntry,amber,"B · Barumka",-99,0);
         Point(archiveEntry,amber,"Y · Myčka",14,12);
+        Point(kilnEntry,amber,"L · Kotelna",-101,-27);
         Point(ServiceEntry,amber,"N · Noční služební",-37,12);
         Point(new(446,-100),paper,compact?"KC":"Kongresové centrum",-17,-12);
         if(!compact){

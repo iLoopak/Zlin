@@ -32,14 +32,14 @@ public partial class District {
         }
 
         // Open and move focus without a gameplay action or provisional pin.
-        Expect(Key(up:true)&&storyStop==4&&storyPin<0&&StoryAnchor(4)==ServiceEntry,"previous wraps to the real sixth-line stop");
-        Expect(Key(down:true)&&storyStop==0,"next wraps to Ranní from Noční");
+        Expect(Key(up:true)&&storyStop==storyStops.Length-1&&storyPin<0&&StoryAnchor(storyStop)==kilnEntry,"previous wraps to the real Kotelna start");
+        Expect(Key(down:true)&&storyStop==0,"next wraps to Ranní from Kotelna");
         for(int i=1;i<storyStops.Length;i++)
             Expect(Key(down:true)&&storyStop==i&&storyPin<0,"arrow only previews "+storyStops[i].Name);
-        Expect(Key(up:true,down:true)&&storyStop==4&&storyPin<0,"opposing arrow inputs cannot select or mark");
+        Expect(Key(up:true,down:true)&&storyStop==storyStops.Length-1&&storyPin<0,"opposing arrow inputs cannot select or mark");
         Expect(foot==home&&clock>firstClock&&desiredOrbit==firstOrbit&&job==Job.None&&!StoryTalking,
             "preview does not move Vojta or the camera, start a chapter, or stop live time");
-        Expect(Key(up:true)&&Key(up:true)&&storyStop==2&&Key(enter:true)&&!atlasOpen&&storyPin==2&&!RallyActive,
+        Expect(Key(up:true)&&Key(up:true)&&Key(up:true)&&storyStop==2&&Key(enter:true)&&!atlasOpen&&storyPin==2&&!RallyActive,
             "mark Barumka and close the map without starting it");
         Snap("g10-oznacena-stopa");yield return default;
         Open();Key(down:true);
@@ -83,11 +83,11 @@ public partial class District {
             Open();
             for(int j=0;storyStop!=i&&j<storyStops.Length;j++)Key(down:true);
             Expect(storyStop==i&&Key(enter:true)&&foot==StoryAnchor(i)&&storyPin==i,"pin never changes the arrival pose");
-            bool started=i==2?StartRally():i==3?StartArchive():StartService();
+            bool started=i==2?StartRally():i==3?StartArchive():i==4?StartService():StartKiln();
             Expect(started,"native chapter start still works for "+storyStops[i].Name);
             RefreshStoryGuide();
             Expect(!StoryGuideVisible&&storyPin<0&&!Key(down:true)&&!Key(enter:true),"chapter hides card, clears guidance and retains input");
-            if(i==2)LeaveRally(false);else if(i==3)LeaveArchive(false);else LeaveService(false);
+            if(i==2)LeaveRally(false);else if(i==3)LeaveArchive(false);else if(i==4)LeaveService(false);else LeaveKiln(false);
         }
 
         Open();Key(enter:true);

@@ -24,7 +24,7 @@ public partial class District {
     readonly System.Collections.Generic.List<Agent> serviceHidden=new();
     bool ServiceActive=>nocni.Active;
     bool ServiceAboard=>nocni.Aboard;
-    bool ServiceCanStart=>!ArchiveActive&&!ServiceActive&&!RallyActive&&!odvoz.Active&&!ranni.Active&&!StoryTalking&&!paused&&!atlasOpen&&
+    bool ServiceCanStart=>!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!odvoz.Active&&!ranni.Active&&!StoryTalking&&!paused&&!atlasOpen&&
         !driving&&!below&&!Inside&&!PassActive&&!gallery.active&&job==Job.None&&Level==0&&patrol==null&&!WaitingForPatrol&&
         D(foot,ServiceEntry)<2.9f;
     bool ServiceAtDesk=>nocni.Stage==NightRun.Handoff&&D(foot,ServiceDesk)<2.2f;
@@ -94,7 +94,7 @@ public partial class District {
         interact=atlasOpen=false;serviceFade=0;
         if(hero!=null)hero.ready=false;
         SnapView();
-        Warn(finish?"Noční služební · cesta pokračuje pěšky":"Noční služební · zpátky na zastávku");
+        Warn(finish?"Další příběh · Kotelna (L), výdejní dvůr na Svitu":"Noční služební · zpátky na zastávku");
         Note(finish?$"NOCNI handover {nocni.LastHandover}":"NOCNI returned early");
     }
 

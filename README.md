@@ -38,9 +38,9 @@ Od kavárny jdi doleva a dolů k červenému crossoveru. Vyjeď ze stání, zato
 
 ## Bílý kůň • kam za příběhem?
 
-Ve volné jízdě otevři **M**. Karta **Stopy příběhu** ukáže, kde rozehrát další kapitolu a kterou klávesu stisknout na místě. Šipky **↑ / ↓** projdou všech pět míst. **Enter** označí vybranou stopu a zavře mapu; stejným postupem ji odebereš. **Esc** nebo **M** zavře plán bez změny značky. Značka tě jen směruje, nic nespouští. Kapitoly můžeš hrát v libovolném pořadí. Navigace se při spuštění aktivity uvolní a neukládá se.
+Ve volné jízdě otevři **M**. Karta **Stopy příběhu** ukáže, kde rozehrát další kapitolu a kterou klávesu stisknout na místě. Šipky **↑ / ↓** projdou všech šest kapitol. **Enter** označí vybranou stopu a zavře mapu; stejným postupem ji odebereš. **Esc** nebo **M** zavře plán bez změny značky. Značka tě jen směruje, nic nespouští. Kapitoly můžeš hrát v libovolném pořadí. Navigace se při spuštění aktivity uvolní a neukládá se.
 
-`./mission.command guide 1440 833 -storyGuideCheck` ověří kartu, skutečné vstupy do všech pěti kapitol a uvolnění ovládání. `GUIDE PASS` značí úspěch. Pro ověření bez okna přidej `-batchmode` (bez `-nographics`); rozhraní se zachytí jen v okenním běhu.
+`./mission.command guide 1440 833 -storyGuideCheck` ověří kartu, skutečné vstupy do všech šesti kapitol a uvolnění ovládání. `GUIDE PASS` značí úspěch. Pro ověření bez okna přidej `-batchmode` (bez `-nographics`); rozhraní se zachytí jen v okenním běhu.
 
 ## Bílý kůň • první epizoda Ranní
 
@@ -73,6 +73,10 @@ Vše se odehrává v živém centru, ale trať, program na hřišti, účastníc
 Stiskni **N** u zastávky linky 6 u Jednadvacítky. Pro rychlý nástup po sestavení lze použít `open -n Build/Zlin-Rain.app --args -nocni` a pak **N**. Je to výřez pozdější kapitoly, ne podmínka předchozích epizod. Dohraná Barumka doplní úvod podle toho, jak jsi reagoval na Patrikův vzkaz.
 
 Nastup (**E**), projdi jedoucím trolejbusem pro desky a vrať se uličkou ke kabině. Zvol, zda se zeptáš na Šťastného výšku nebo ukážeš fotku. Až vůz zastaví, potvrď u panelu **E** v barevném poli nebo svěř celý test Jindrovi (**F**). Nejde o skutečný postup obsluhy trolejbusu. U Atlasu vystup předními dveřmi, dojdi k předávacímu místu a zvol, jak chceš předat služební věci. Po dohrání pokračuješ pěšky u Atlasu. **Backspace** vrátí stejnou zastávku, odkud jsi vyjel. Žádné skutečné uložení se v rozehrané misi nemění.
+
+## Bílý kůň • Kotelna
+
+**L** u výdejního dvora na Svitu, označeného v plánu (**M**). Až bílá přepravka přijede k lampě, vezmi ji a dones Ivě. Po uzavření spodní uličky rozhoduje velikost další bedny, kudy projdeš. [Výřez a kontroly](Narrative/13-Kotelna.md).
 
 ## Poslední rozvoz • mise, Pozornost a zvuk
 

@@ -75,5 +75,6 @@ static class Program
         BarumkaLab.Run();
         NocniLab.Run();
         MyckaLab.Run();
+        KotelnaLab.Run();
     }
 }

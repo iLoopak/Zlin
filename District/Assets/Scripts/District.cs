@@ -174,6 +174,7 @@ public partial class District : MonoBehaviour
         stride+=D(start,foot)*4.3f;
     }
     void Sim(Controls c){
+        if(KilnActive){KilnStep(c);return;}
         if(ArchiveActive){ArchiveStep(c);return;}
         if(ServiceActive){ServiceStep(c);return;}
         if(RallyActive){RallyStep(c);return;}
@@ -310,7 +311,7 @@ public partial class District : MonoBehaviour
         if(!testing&&TowerInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
         if(!testing&&DispatchInput(k,mouse))return;
         if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
-        if(k!=null&&!paused&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame){
+        if(k!=null&&!paused&&!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame){
             atlasOpen=!atlasOpen;
             if(atlasOpen)PrepareStoryGuide();
         }
@@ -318,9 +319,11 @@ public partial class District : MonoBehaviour
         if(testing){RunTest();return;}
         if(k==null)return;
         if(StoryGuideInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
-        if(!TowerElevated&&!DepartmentRaised&&(ArchiveInput(k)||!ArchiveActive&&(ServiceInput(k)||!ServiceActive&&RallyInput(k)))){Draw(0);Mix(Time.unscaledDeltaTime);return;}
-        if(!ArchiveActive&&!ServiceActive&&!RallyActive&&(OdvozInput(k)||(!odvoz.Active&&RanniInput(k)))){CloseGallery();PassportStep();Draw(0);Mix(Time.unscaledDeltaTime);return;}
-        if(!ArchiveActive&&!ServiceActive&&!RallyActive&&!TowerElevated&&!DepartmentRaised)PassportInput(k);
+        if(!TowerElevated&&!DepartmentRaised&&(KilnInput(k)||!KilnActive&&(ArchiveInput(k)||!ArchiveActive&&(ServiceInput(k)||!ServiceActive&&RallyInput(k))))){
+            Draw(0);Mix(Time.unscaledDeltaTime);return;
+        }
+        if(!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&(OdvozInput(k)||(!odvoz.Active&&RanniInput(k)))){CloseGallery();PassportStep();Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!TowerElevated&&!DepartmentRaised)PassportInput(k);
         bool results=job==Job.Results;
         if(results){
             if(k.rKey.wasPressedThisFrame||k.enterKey.wasPressedThisFrame){BeginJob(true);return;}
@@ -331,7 +334,7 @@ public partial class District : MonoBehaviour
         float dt=Min(Time.deltaTime,.09f);
         float turn=((k.rightArrowKey.isPressed?1:0)-(k.leftArrowKey.isPressed?1:0))*dt*94;
         if(mouse!=null && mouse.rightButton.isPressed)turn+=mouse.delta.ReadValue().x*.24f;
-        if(!InOpening&&!archive.Comparing)Orbit(turn,mouse==null?0:mouse.scroll.ReadValue().y,!results&&k.rKey.wasPressedThisFrame);
+        if(!InOpening&&!kiln.Intro&&!archive.Comparing)Orbit(turn,mouse==null?0:mouse.scroll.ReadValue().y,!results&&k.rKey.wasPressedThisFrame);
         if(!driving)c.axes=Relative(c.axes);
         accumulator+=dt;
         while(accumulator>=Step){c.use=interact;interact=false;Sim(c);accumulator-=Step;}

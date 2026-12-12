@@ -128,6 +128,7 @@ public partial class District {
         }
         OpeningCamera();
         ArchiveEntryCamera(dt,boom-zoom);
+        KilnCamera(dt,boom-zoom);
         Ears();
     }
     // Snap the view to the player after a retry instead of panning across the district.

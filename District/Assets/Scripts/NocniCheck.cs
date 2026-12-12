@@ -99,6 +99,10 @@ public partial class District {
             Expect(!ServiceActive&&ride==original&&cars==rides.Count&&agents==crowd.Count&&
                 D(foot,ServiceDesk)<2.9f&&nocni.LastHandover==(run==1?Choice.ThroughIva:Choice.AtAtlas)&&!serviceSet.gameObject.activeSelf,
                 "finish beside Atlas and retain the evidence choice without ghost actors");
+            var followup=new Zlin.Story.Kotelna();
+            Expect(followup.Begin(nocni.LastHandover)&&followup.Reveal()&&
+                followup.Current.text.Contains(run==1?"kartu a klíče jsem sepsala":"potvrzení od vrátné"),
+                "each actual Noční handover feeds its own Kotelna opening line");
             Expect(clock>=city&&clock<city+.025f,"live shift time did not advance");
             if(run==1){foot=home;facing=185;SnapView();} // Reposition for the second complete test scenario.
         }

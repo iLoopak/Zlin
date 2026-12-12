@@ -35,7 +35,7 @@ public partial class District {
     bool rallyPalmStarted;
     readonly System.Collections.Generic.List<Agent> rallyHidden=new();
 
-    bool RallyCanStart=>!ArchiveActive&&!ServiceActive&&!RallyActive&&!ranni.Active&&!odvoz.Active&&!StoryTalking&&!paused&&!atlasOpen&&
+    bool RallyCanStart=>!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!ranni.Active&&!odvoz.Active&&!StoryTalking&&!paused&&!atlasOpen&&
         !driving&&!below&&!Inside&&!PassActive&&!gallery.active&&job==Job.None&&Level==0&&patrol==null&&!WaitingForPatrol&&
         AtRally(rallyEntry,3.1f);
     bool AtRally(V p,float distance=1.8f)=>D(foot,p)<=distance;
