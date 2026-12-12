@@ -8,10 +8,13 @@ public partial class District {
     sealed class BusRig {
         public Transform body,joint;
         public Transform[] poles=new Transform[2];
-        public void Place(V p,bool street=true){
+        public void Place(V p,bool street=true,Agent vehicle=null){
+            var line=vehicle?.hill;
+            float s=line==null?0:Repeat(vehicle.travel,line.Length);
             if(street){
-                var forward=Ground(new(p.x-4,BusZ(p.x-4)))-Ground(new(p.x+4,BusZ(p.x+4)));
-                body.SetPositionAndRotation(Ground(p),Quaternion.LookRotation(forward));
+                var forward=line!=null?HillLine.OnLane(line.At(s+3.4f))-HillLine.OnLane(line.At(s-3.4f)):
+                    Ground(new(p.x-4,BusZ(p.x-4)))-Ground(new(p.x+4,BusZ(p.x+4)));
+                body.SetPositionAndRotation(line!=null?HillLine.OnLane(p):Ground(p),Quaternion.LookRotation(forward));
             }else body.SetPositionAndRotation(P(p,.078f),Quaternion.identity);
             if(joint && street){
                 Vector3 v=joint.position;
@@ -20,16 +23,17 @@ public partial class District {
             for(int j=0;j<2;j++){
                 Transform arm=poles[j];Vector3 v=arm.position;
                 float x=v.x+5.73f;
-                Vector3 shoe=street?Ground(new(x,BusZ(x)+(j==0?-.39f:.39f)),5.1f):new(v.x,5.1f,v.z-5.73f);
+                Vector3 shoe=line!=null?HillLine.OnLane(line.At(s-8.14f)+Right(line.Direction(s-8.14f))*(j==0?-.39f:.39f),5.1f):
+                    street?Ground(new(x,BusZ(x)+(j==0?-.39f:.39f)),5.1f):new(v.x,5.1f,v.z-5.73f);
                 arm.rotation=Quaternion.LookRotation(shoe-v);
                 arm.localScale=new(1,1,(shoe-v).magnitude);
             }
         }
     }
     Material cabGlass;
-    BusRig Solaris(bool articulated){
+    BusRig Solaris(bool articulated,bool hill=false){
         var rig=new BusRig();
-        int number=articulated?451:272;
+        int number=articulated?451:hill?273:272;
         // Two independent frames share the kingpin. Body centre is the route sample.
         Transform Module(bool rear,float a,float z){
             var b=new Forms();var shadow=new Forms();
@@ -224,7 +228,7 @@ public partial class District {
                     b.Rod(new(side*.39f,3.24f,a+3.593f),new(side*.39f,3.416f,a+3.593f),.157f,black,0,16);
                 }
             }
-            var part=b.Finish(rear?"Zadní článek":articulated?"27Tr • 451":"26Tr • 272");
+            var part=b.Finish(rear?"Zadní článek":articulated?"27Tr • 451":"26Tr • "+number);
             if(!rear){
                 if(!cabGlass)cabGlass=new Material(Resources.Load<Shader>("Glazing"));
                 glazing.Finish("Skla kabiny",part,false,false).GetComponent<Renderer>().sharedMaterial=cabGlass;
@@ -238,7 +242,7 @@ public partial class District {
                     sign.SetParent(part,false);sign.localRotation=Quaternion.Euler(0,180,0);
                     sign.GetComponent<TextMesh>().color=col;
                 }
-                Display(articulated?"6   KOCANDA":"55  OTROKOVICE",2.69f,.159f,.12f,Ink(0xffdb65));
+                Display(hill?"9   STŘEDOVÁ":articulated?"6   KOCANDA":"55  OTROKOVICE",2.69f,.159f,.12f,Ink(0xffdb65));
                 Display(number.ToString(),.873f,.159f,.057f,Ink(0x282731));
             }
             if(tail)for(int j=0;j<2;j++){

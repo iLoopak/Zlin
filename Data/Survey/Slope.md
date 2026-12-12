@@ -24,3 +24,9 @@ python3 Data/Survey/check-slope.py
 ```
 
 Nezávislé čtení herního balíčku: 206 309 trojúhelníků, plocha 863 968 m² včetně pohledového okolí, přesný styk se dvěma sousedními dlaždicemi, polohy os, průjezdnost, obě strany Dřevnice a výškový profil. Zkouška bez grafiky nad reálnou simulací v .NET 8 se zástupnými Unity API: pěšky přes most 243,6 m za 72,7 s; nahoru 1 979,1 m za 217,4 s; dolů jinou vozovkou 1 999,0 m za 222,8 s; nula kontaktů. Jsou to tři samostatné starty s automatickým vstupem, ne jeden nepřerušený záznam. Nejde o měření výkonu či ověření kamery a materiálů na Macu.
+
+## Linka 9, směr Středová
+
+V rozšířené části jezdí jeden další dvanáctimetrový trolejbus. Sleduje úsek [OSM 3862529](https://www.openstreetmap.org/relation/3862529) od Osvoboditelů kolem náměstí Míru a U Zámku přes skutečný průběh Gahurovy a Okružní za Slunečnou. Dvě ulice před Gahurovou vycházejí z cest 9627826, 40430017, 9626295, 172893651; napojení na Gahurovu z cest 40430014, 451232359, 40430012, 666512923, 33888253. Poloha dveří se odvozuje od nejbližšího bodu jízdní osy u každého ze šesti označníků. Zastavení, zpoždění při blokaci, zvuk dveří a rozjezd mají stejná pravidla jako dřívější vozy. Na rozdíl od nich se devítka řídí uběhlou vzdáleností, aby po otočení v zatáčce neprohodila pořadí stanic.
+
+Model, evidenční číslo, plynulé nájezdy, odsazení jízdního pruhu a doby stání jsou herní. Není to reprodukce jízdního řádu ani úplná smyčka. Po průjezdu mimo výřez se vůz vrací na začátek mimo mapu. Oba výjezdy pokračují za hranici pohybu, bez natažení sběračů při přesunu. Kontrola `-svahy` vyžaduje všech šest zastavení během průchodu, žádnou statickou překážku na trase a kontrolu výšky vozovky po 0,4 m. V testu .NET 8 bez grafiky projel 3 073,0 m včetně nehratelných výjezdů za 414,9 s. Při automatické zpáteční jízdě je čas s přidanou linkou 223,3 s; chodník i výjezd zůstaly beze změny. Vše bez kontaktů.

@@ -4,7 +4,8 @@ using V=UnityEngine.Vector2;
 
 public partial class District {
     bool slopeTest;
-    int slopeStep;
+    int slopeStep,servedStops;
+    Agent lineNine;
     float slopeStart;
     V[] driveUp,driveDown;
     static readonly V[] deckWalk={new(393,318),new(393.2f,357.1f),new(391.7f,393.5f),
@@ -29,6 +30,23 @@ public partial class District {
         if(delay-->0)return;
         if(stage==0){
             ClimbPaths();
+            lineNine=crowd.Find(a=>a.hill!=null);
+            if(lineNine==null || lineNine.hill.stops.Length!=6){
+                Debug.LogError("SVAHY missing line 9");Application.Quit(2);return;
+            }
+            var service=lineNine.hill;
+            for(float q=0;q<service.Length;q+=.4f){
+                V p=service.At(q),dir=service.Direction(q);
+                float rise=HillLine.OnLane(service.At(q+.4f)).y-HillLine.OnLane(p).y;
+                if(Mathf.Abs(rise)>.16f){
+                    Debug.LogError($"SVAHY discontinuous trolley grade at {p}");Application.Quit(2);return;
+                }
+                if(ZoneEdge(p)<9)continue;
+                if(Solid(p+dir*5.7f,1.37f)||Solid(p-dir*5.7f,1.37f)){
+                    Debug.LogError($"SVAHY blocked trolley overhang at {p}");Application.Quit(2);return;
+                }
+            }
+            Debug.Log($"SVAHY line 9 {service.Length:F1} m including runouts");
             foreach(V[] path in new[]{driveUp,driveDown,deckWalk}){
                 bool walk=path==deckWalk;
                 float length=0;
@@ -77,6 +95,7 @@ public partial class District {
                 Debug.LogError($"SVAHY timeout {stage}/{slopeStep} foot={foot} car={car}");
                 Application.Quit(2);return;
             }
+            if(lineNine.dwell>0&&lineNine.doors==1)servedStops|=1<<lineNine.served;
             if(stage==8){
                 V aim=deckWalk[slopeStep];
                 if(D(foot,aim)<.3f && ++slopeStep==deckWalk.Length){
@@ -92,7 +111,10 @@ public partial class District {
                     Debug.Log($"SVAHY driven to {car} in {clock-slopeStart:F1} s, contacts={collisions}");
                     if(collisions!=0){Debug.LogError("SVAHY impact");Application.Quit(2);return;}
                     if(stage==10){Checkpoint("09-slunecna");return;}
-                    Debug.Log("SVAHY PASS – bridge, uphill & downhill");Application.Quit();return;
+                    if(servedStops!=63){
+                        Debug.LogError($"SVAHY missing line 9 stops: {servedStops}");Application.Quit(2);return;
+                    }
+                    Debug.Log("SVAHY PASS – bridge, uphill, downhill & six trolley stops");Application.Quit();return;
                 }
                 Sim(Drive(route[slopeStep],remaining<12?7.2f:10.4f));
             }

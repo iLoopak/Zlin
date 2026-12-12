@@ -58,7 +58,7 @@ public partial class District {
         foreach(var a in crowd){
             if(a.person)a.walker=Pedestrian(++k);
             else if(a.bus){
-                a.rig=Solaris(a.articulated);a.model=a.rig.body;
+                a.rig=Solaris(a.articulated,a.hill!=null);a.model=a.rig.body;
                 a.half=a.articulated?9:6;a.width=1.32f;
             }else{
                 int style=traffic[j++%traffic.Length];
@@ -72,7 +72,7 @@ public partial class District {
         foreach(var r in rides)PlaceRide(r,dt);
         foreach(var a in crowd){
             if(a.person)StepPose(a.walker,a.p,Angle(a.d),dt);
-            else if(a.bus)a.rig.Place(a.p);
+            else if(a.bus)a.rig.Place(a.p,true,a);
             else PlaceCar(a.model,a.p,a.d);
         }
         foreach(var guest in indoors)AtCafe(guest);

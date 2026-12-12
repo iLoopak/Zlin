@@ -151,6 +151,7 @@ public partial class District {
             }
         }
         WireAndMark(hillAxis,false);WireAndMark(hillDown,true);
+        AddHillService();
         // Northbound positions from OSM stops, rendered as yellow/blue flags.
         for(int i=0;i<hillStops.Length;i++){
             V p=hillStops[i];

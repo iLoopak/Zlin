@@ -33,7 +33,8 @@ public partial class District : MonoBehaviour
         public Transform model;
         public V[] route;
         public float length;
-        public float Span=>row==1?955:bus?1095:957;
+        public HillLine hill;
+        public float Span=>hill!=null?hill.Length:row==1?955:bus?1095:957;
         static V FactoryAxis(float u){
             if(u<=302)return new(u,Street(u,1));
             if(u<=314){
@@ -48,6 +49,7 @@ public partial class District : MonoBehaviour
         public bool patrol,leaving,chirped;
         public AudioSource voice;
         public V At(float s) {
+            if(hill!=null)return hill.At(Repeat(s,Span));
             if(bus||boulevard){
                 float x=Repeat(s,Span)-154;
                 if(row==1){
@@ -70,6 +72,7 @@ public partial class District : MonoBehaviour
         }
         public void Place(){
             p=At(travel);
+            if(hill!=null){d=hill.Direction(Repeat(travel,Span));return;}
             V next=At(travel+.38f),prev=At(travel-.38f);
             if((bus||boulevard)&&D(next,p)>50)next=p;
             if((bus||boulevard)&&D(prev,p)>50)prev=p;
@@ -191,7 +194,7 @@ public partial class District : MonoBehaviour
         if(odvoz.Active)OdvozStep(c);
         PassportStep();
     }
-    // Trolleybuses dwell at two kerbside stops: doors open, chime, doors close, pull away.
+    // Trolleybuses dwell at kerbside stops: doors open, chime, doors close, pull away.
     static readonly float[] stops={47.5f,-44};
     bool Stop(Agent a){
         if(a.dwell>0){
@@ -201,9 +204,11 @@ public partial class District : MonoBehaviour
             if(a.dwell<=0)a.since=0;
             return true;
         }
-        float x=a.p.x,next=a.At(a.travel+a.rate*Step).x;
-        for(int i=0;i<stops.Length;i++){
-            float s=stops[i];
+        float x=a.hill!=null?Repeat(a.travel,a.Span):a.p.x;
+        float next=a.hill!=null?x+a.rate*Step:a.At(a.travel+a.rate*Step).x;
+        var markers=a.hill?.stops??stops;
+        for(int i=0;i<markers.Length;i++){
+            float s=markers[i];
             if(a.served==i){if(Abs(x-s)>6)a.served=-1;continue;}
             if((x-s)*(next-s)<=0&&Abs(x-next)<1){a.dwell=7;a.doors=0;a.served=i;return true;}
         }
@@ -213,8 +218,8 @@ public partial class District : MonoBehaviour
     float Pace(Agent a){
         if(!a.bus)return 1;
         a.since+=Step;
-        float gap=99,x=a.p.x;
-        foreach(float s in stops){float d=(x-s)*Sign(-a.rate);if(d>0&&d<gap)gap=d;}
+        float gap=99,x=a.hill!=null?Repeat(a.travel,a.Span):a.p.x;
+        foreach(float s in a.hill?.stops??stops){float d=(x-s)*Sign(-a.rate);if(d>0&&d<gap)gap=d;}
         return Max(.22f,Min(Clamp01(gap/10),Clamp01(.25f+a.since/3)));
     }
     void AddRoute(float x,float z,float width,float depth,int count,bool walk,bool reverse=false){
