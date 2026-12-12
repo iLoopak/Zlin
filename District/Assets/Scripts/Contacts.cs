@@ -165,6 +165,7 @@ public partial class District {
             vel=other+impact*r.h.restitution*n+tangent*Lerp(.94f,.55f,Clamp01(impact/9));
         }
         V at=r.p-n*CarShape(r).Radius(n);
+        ReportContact(at,n);
         if(SweepRide(r,vel*((1-used)*Step),r.yaw,out _).kind!=0)vel=V.zero;
         r.vel=vel;
         if(impact>.7f&&(touchingRide!=r||!touchingFace.SameFace(hit))){

@@ -243,6 +243,7 @@ public partial class District : MonoBehaviour
         }
     }
     void Start(){
+        ConfigureContactDebug();
         Application.targetFrameRate=60;
         cam=new GameObject("Follow").AddComponent<Camera>();cam.tag="MainCamera";
         cam.nearClipPlane=.5f;cam.farClipPlane=170;

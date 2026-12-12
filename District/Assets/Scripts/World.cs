@@ -81,6 +81,7 @@ public partial class District {
         foreach(var pair in axles)pair.Roll();
         DrawMission(dt);DrawPatrol();
         Headlamps();Follow(dt);
+        if(!contactFidelity)ContactDebugView(Target,clock);
         var dir=F(yaw);Shader.SetGlobalVector("_Car",new Vector4(car.x,car.y,dir.x,dir.y));
     }
 }

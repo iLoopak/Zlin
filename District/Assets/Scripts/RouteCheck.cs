@@ -39,7 +39,7 @@ public partial class District {
         contactCheck=System.Array.IndexOf(args,"-contactCheck")>=0;
         galleryCheck=System.Array.IndexOf(args,"-sidearmCheck")>=0;
         ConfigureShellCheck(args);
-        if(shellCheck)return;
+        if(shellCheck||contactFidelity)return;
         ConfigureAtlasCheck(args);
         slopeTest=System.Array.IndexOf(args,"-svahy")>=0;
         centreTest=System.Array.IndexOf(args,"-centre")>=0;
@@ -87,6 +87,7 @@ public partial class District {
     float[] distance0;
     int orbitFrames;
     void RunTest(){
+        if(contactFidelity){ContactFidelityFrame();return;}
         if(shellCheck){CheckShell();return;}
         if(contactCheck){CheckContacts();return;}
         if(galleryCheck){CheckGallery();return;}
