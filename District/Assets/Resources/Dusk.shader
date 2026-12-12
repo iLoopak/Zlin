@@ -14,7 +14,7 @@ Shader "District/Dusk" {
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
  
  float4 _Car;
- float _Lift,_Studio;
+ float _Lift,_Studio,_Under,_Arch;
  float hash(float2 p){float3 v=frac(p.xyx*float3(.1031,.103,.0973));v+=dot(v,v.yzx+33.33);return frac((v.x+v.y)*v.z);}
  float grain(float2 p){
    float2 a=floor(p),b=frac(p);b=b*b*(3-2*b);
@@ -32,6 +32,8 @@ Shader "District/Dusk" {
  half4 frag(Out i):SV_Target {
     float3 p=i.p,n=SafeNormalize((float3)i.n);
     float2 g=p.xz;
+    if(_Under>.5 && p.z>=-11 && p.z<=32 && abs(p.x-207.36+.055*p.z)<3 && p.y>-.18)discard;
+    if(_Arch>.5 && p.z>61 && p.z<75 && abs(p.x-204.5)<2.51 && p.y>1.17)discard;
     int k=(int)round(i.info.x);
     float glow=i.info.y;
     half3 base=i.col;

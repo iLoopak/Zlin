@@ -31,10 +31,23 @@ public partial class District : MonoBehaviour
         public Transform model;
         public V[] route;
         public float length;
+        public float Span=>row==1?540:522;
+        static V FactoryAxis(float u){
+            if(u<=302)return new(u,Street(u,1));
+            if(u<=314){
+                float a=(u-302)*.1309f;
+                return new(302+8.9f*Sin(a),94.5f-8.9f*Cos(a));
+            }
+            return new(310.9f+Max(0,u-349)*.292f,94.5f+u-314);
+        }
         public V At(float s) {
             if(bus||boulevard){
-                float x=Repeat(s,388)-154;
-                return new(x,bus?BusZ(x):row==0?EastZ(x):Street(x,1)+(rate<0?1.77f:-1.77f));
+                float x=Repeat(s,Span)-154;
+                if(row==1){
+                    var tangent=(FactoryAxis(x+.4f)-FactoryAxis(x-.4f)).normalized;
+                    return FactoryAxis(x)+Right(tangent)*(rate<0?-1.77f:1.77f);
+                }
+                return new(x,bus?BusZ(x):EastZ(x));
             }
             s=Repeat(s,length);
             for(int i=1;i<route.Length;i++){
@@ -73,7 +86,7 @@ public partial class District : MonoBehaviour
         return x*x+z*z<r*r;
     }
     bool Solid(V p,float r){
-        if(p.x< -124+r || p.x>200-r || p.y< -22+r || p.y>145-r)return true;
+        if(p.x< -124+r || p.x>334-r || p.y< -150+r || (p.x<86+r&&p.y< -22+r) || p.y>145-r)return true;
         foreach(var ring in parcels)if(Touches(p,r,ring))return true;
         foreach(var b in walls)if(Hits(p,r,b))return true;
         return false;
@@ -84,16 +97,20 @@ public partial class District : MonoBehaviour
         }
         return false;
     }
-    bool CanWalk(V p,float r=.32f)=>!Solid(p,r)&&!HitsCar(p,r,car,F(yaw))&&!Occupied(p,r);
+    bool CanWalk(V p,float r=.32f){
+        if(!PassageClear(p,r))return false;
+        if(below&&Slot(p)&&!Mouth(p))return true;
+        return !Solid(p,r)&&!HitsCar(p,r,car,F(yaw))&&!Occupied(p,r);
+    }
     bool CanDrive(V p,float heading){
         V d=F(heading);
         for(int i=-1;i<=1;i++){
             V q=p+d*(i*1.23f);
-            if(Hits(q,1.1f,cafeRoom)||Solid(q,1.04f)||Occupied(q,1.04f))return false;
+            if((Slot(q,1.1f)&&Mouth(q))||(Abs(q.x-204.5f)<3&&q.y>60&&q.y<76)||Hits(q,1.1f,cafeRoom)||Solid(q,1.04f)||Occupied(q,1.04f))return false;
         }
         return true;
     }
-    bool NearCar=>HitsCar(foot,1.48f,car,F(yaw));
+    bool NearCar=>!below&&HitsCar(foot,1.48f,car,F(yaw));
     void Warn(string s){warning=s; warned=clock+1.6f;}
     void Use(){
         if(!driving){
@@ -108,6 +125,7 @@ public partial class District : MonoBehaviour
                 V p=car+Right(d)*side*1.73f+d*offset;
                 if(!CanWalk(p,.44f))continue;
                 if(Solid(V.Lerp(car,p,.68f),.34f))continue;
+                if(Slot(p)&&Mouth(p))continue;
                 foot=p;facing=Angle(p-car);driving=false;speed=steer=0;return;
             }
             Warn("U dveří není místo");
@@ -134,6 +152,7 @@ public partial class District : MonoBehaviour
             var dx=new V(velocity.x*Step,0);var dz=new V(0,velocity.y*Step);
             if(CanWalk(foot+dx))foot+=dx;
             if(CanWalk(foot+dz))foot+=dz;
+            below=Slot(foot)&&(below||Mouth(foot));
             if(velocity.sqrMagnitude>.02f)facing=MoveTowardsAngle(facing,Angle(velocity),Step*720);
             stride+=D(start,foot)*4.3f;
         }
@@ -143,9 +162,9 @@ public partial class District : MonoBehaviour
                 float lead=a.person?.35f:a.half-.16f;
                 V ahead=a.At(a.travel+(a.rate<0?-1:1)*(lead+i*(a.person?.21f:.88f)));
                 float margin=a.person?.38f:a.width+.08f;
-                if((!driving && D(ahead,foot)<margin+.45f)||HitsCar(ahead,margin,car,F(yaw))||Occupied(ahead,margin,a)){blocked=true;break;}
+                if((!driving&&!below && D(ahead,foot)<margin+.45f)||HitsCar(ahead,margin,car,F(yaw))||Occupied(ahead,margin,a)){blocked=true;break;}
             }
-            if(!blocked){a.travel+=a.rate*Step;a.Place();}
+            if(!blocked){V prev=a.p;a.travel+=a.rate*Step;a.Place();if(linkTest)CheckCrossing(a,prev);}
         }
     }
     void AddRoute(float x,float z,float width,float depth,int count,bool walk,bool reverse=false){
@@ -168,21 +187,27 @@ public partial class District : MonoBehaviour
         cam=new GameObject("Follow").AddComponent<Camera>();cam.tag="MainCamera";
         cam.gameObject.AddComponent<AudioListener>();
         cam.nearClipPlane=.5f;cam.farClipPlane=170;
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-link")>=0){foot=new(141.3f,89.3f);car=new(139.5f,89.3f);}
         focus=foot;
         AddRoute(-64,73.94f,31,1.52f,4,true);
         AddRoute(1.45f,51,1.67f,48,6,true);
         AddRoute(88.3f,48,1.62f,52,5,true,true);
         AddRoute(46,93.94f,76,.93f,6,true);
-        AddRoute(148,94.03f,68,1.02f,5,true,true);
+        AddRoute(198,94.03f,168,1.02f,12,true,true);
+        AddRoute(227,53,60,2.7f,5,true);
+        AddRoute(304.5f,116,1.54f,29,3,true);
         AddRoute(-25,12.59f,35,1.47f,5,true);
         AddRoute(-12,34,13,1.76f,3,true,true);
         AddRoute(45.4f,22.94f,4.7f,11.3f,3,true);
-        foreach(float t in new[]{60,185,268,362}){
+        AddRoute(214.4f,-39,1.22f,51,4,true);
+        AddRoute(238,-66,22,1.6f,3,true,true);
+        foreach(float t in new[]{60,185,268,362,475}){
             var through=new Agent{travel=t,rate=7.6f,boulevard=true};through.Place();crowd.Add(through);
         }
-        foreach(float t in new[]{84,211,313}){
-            var local=new Agent{travel=t,rate=t==211?-6.2f:6.4f,boulevard=true,row=1};local.Place();crowd.Add(local);
+        foreach(float t in new[]{84,211,313,391,489}){
+            var local=new Agent{travel=t,rate=t==211||t==391?-6.2f:6.4f,boulevard=true,row=1};local.Place();crowd.Add(local);
         }
+        var third=new Agent{travel=447,bus=true,rate=-6.4f};third.Place();crowd.Add(third);
         var artic=new Agent{travel=302,bus=true,articulated=true,rate=-6.4f};artic.Place();crowd.Add(artic);
         var bus=new Agent{travel=148,bus=true,rate=-6.4f};bus.Place();crowd.Add(bus);
         BuildWorld();if(showroom)return;BakeChart();BeginTest();if(!testing)InitSound();Draw(1);

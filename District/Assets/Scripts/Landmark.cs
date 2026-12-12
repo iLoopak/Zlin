@@ -10,7 +10,9 @@ public partial class District {
     void Building(int id,float top,V[] ring,V[] triangles){
         var b=new Forms();
         bool tower=id==34334173,atlas=id==55729300,deck=id==37977005;
-        int cladding=deck||id==55729281?0xa9a6a0:atlas?0xc88060:0xb8593d;
+        bool store=id==33903936,market=id==33903934,hall=id==71289004;
+        bool pale=store||market||hall||id==36994962;
+        int cladding=store?0xe3ded0:market?0xb37857:hall?0xb5907e:id==36994962?0xa9a5a1:deck||id==55729281?0xa9a6a0:atlas?0xc88060:0xb8593d;
         float low=100,high=-100,left=300,right=-300;
         foreach(V v in ring){left=Min(left,v.x);right=Max(right,v.x);low=Min(low,v.y);high=Max(high,v.y);}
         if(tower){
@@ -28,7 +30,7 @@ public partial class District {
                 V c=a+along*t+n*inset;
                 b.Box(c.x,y,c.y,width,height,depth,col,kind,glow,angle);
             }
-            Panel(len/2,(top-9)/2,-.18f,len+.03f,top+9,.36f,cladding,Brick);
+            Panel(len/2,(top-9)/2,-.18f,len+.03f,top+9,.36f,cladding,pale?0:Brick);
             Panel(len/2,top+.26f,-.08f,len+.09f,.64f,.28f,concrete,Stone);
             Panel(len/2,top+.61f,-.08f,len+.23f,.09f,.39f,silver,Metal);
             Panel(len/2,top-.24f,0,len+.19f,.32f,.48f,concrete);
@@ -37,8 +39,45 @@ public partial class District {
             bool narrow=tower&&Abs(t.y)>.9f;
             int bays=front?13:Max(1,RoundToInt(len/(deck?5:6.15f)));
             float pitch=front?6.15f:len/bays,offset=(len-bays*pitch)/2;
-            int levels=tower?16:atlas?5:id==55729303?11:id==55729298||id==741216199||id==55729307?3:deck?4:Max(1,RoundToInt((top-Grade(a.x,a.y))/3.7f));
-            float storey=tower?3.96f:atlas?3.55f:(top-Grade((a.x+end.x)/2,(a.y+end.y)/2)-.45f)/levels;
+            int levels=store?9:market?2:hall?3:tower?16:atlas?5:id==55729303?11:id==55729298||id==741216199||id==55729307?3:deck?4:Max(1,RoundToInt((top-Grade(a.x,a.y))/3.7f));
+            float storey=store?4.22f:market?5.4f:hall?4.03f:tower?3.96f:atlas?3.55f:(top-Grade((a.x+end.x)/2,(a.y+end.y)/2)-.45f)/levels;
+            if(store||market){
+                bool main=store?len>72&&t.x>0:len>32&&t.x<0;
+                for(int i=0;i<bays;i++){
+                    float x=(i+.5f)*pitch,w=pitch-.55f;
+                    if(w<.5f)continue;
+                    Panel(x-pitch*.5f,top*.5f,.035f,.43f,top,.26f,store?0xede8db:concrete);
+                    for(int j=0;j<levels;j++){
+                        bool shop=j>=levels-2;
+                        float y=top-(j+.56f)*storey,h=shop?storey*.86f:j<3?1.18f:2.16f;
+                        bool warm=Random.value<(shop?.73f:.14f);
+                        Panel(x,y,.021f,w,h,.083f,warm?0xffbe71:0x435972,Window,warm?R(.34f,.93f):.028f);
+                        Panel(x,y-h/2,.116f,w,.092f,.16f,iron);
+                        Panel(x,y+h/2,.116f,w,.092f,.16f,iron);
+                        for(int k=0;k<=5;k++)Panel(x+(k/5f-.5f)*w,y,.12f,.081f,h,.13f,iron);
+                        if(shop)Panel(x,y+.67f,.121f,w,.074f,.131f,iron);
+                    }
+                }
+                if(main){
+                    float baseY=store?5.7f:3.1f;
+                    float cx=store?len*.517f:len*.56f;
+                    Panel(cx,baseY+2,.26f,7,4.2f,.34f,0xffb452,Window,1.37f);
+                    Panel(cx,baseY+4.14f,1.93f,10,.21f,4.1f,0x697d82,Metal);
+                    for(int j=-3;j<=3;j++){
+                        Panel(cx+j,baseY+2,.49f,.096f,4.08f,.18f,iron);
+                        Panel(cx+j*1.52f,baseY+4.24f,1.99f,.09f,.17f,4.23f,concrete);
+                    }
+                    Panel(cx,baseY+5.23f,.27f,15,1.19f,.32f,0x28333b);
+                    V label=a+cx*t+n*.485f;
+                    Letter(store?"O B C H O D N Í   D Ů M":"T R Ž N I C E",label.x,baseY+5.24f,label.y,.83f).rotation=Quaternion.Euler(0,angle+180,0);
+                    if(store){
+                        V roofSign=a+len*.5f*t+n*.35f;
+                        Letter("O B C H O D N Í   D Ů M",roofSign.x,top+1.81f,roofSign.y,2.1f).rotation=Quaternion.Euler(0,angle+180,0);
+                        for(int j=-6;j<=6;j++)Panel(len*.5f+j*2.35f,top+1.16f,-.1f,.089f,2.36f,.15f,iron);
+                    }
+                }
+                a=end;continue;
+            }
             if(len>2){
                 for(int i=0;i<=bays;i++)Panel(offset+i*pitch,top*.5f-3,.048f,tower?.56f:.38f,top+6,.31f,concrete);
                 for(int i=0;i<bays;i++){
@@ -64,7 +103,49 @@ public partial class District {
             b.Box(x,y+h,z,w+.35f,.2f,l+.36f,concrete,Stone);
             for(int i=1;i<5;i++)b.Box(x,y+h*i/5,z-l/2,w*.93f,.08f,.1f,iron);
         }
-        if(tower){
+        if(store){
+            // Pitched row of skylights, stair heads and recessed plant on the south return.
+            const float turn=25.2f;
+            V t=Right(F(turn)),n=F(turn);
+            V center=new(274.3f,-112.85f);
+            for(int j=-5;j<=5;j++){
+                V c=center+t*(j*6.11f);
+                b.Box(c.x,top+.31f,c.y,5.51f,.51f,3.8f,0x87919b,Metal,0,turn);
+                b.Box(c.x,top+.64f,c.y,5.19f,.31f,3.36f,0x587583,Metal,0,turn,.91f);
+                for(int i=-2;i<=2;i++){
+                    V bar=c+t*i;
+                    b.Box(bar.x,top+.83f,bar.y,.071f,.105f,3.49f,silver,Metal,0,turn);
+                }
+            }
+            for(int j=-2;j<=2;j++){
+                V vent=center+t*(j*5)-n*15;
+                b.Box(vent.x,top+1.08f,vent.y,4.3f,2.14f,6.41f,0xa6a7a5,Metal,0,turn);
+                foreach(int i in new[]{-1,1}){
+                    V m=vent+n*(1.4f*i);
+                    b.Rod(P(m,top+2.1f),P(m,top+2.35f),1.28f,iron,0,12);
+                    b.Rod(P(m,top+2.32f),P(m,top+2.43f),.49f,silver);
+                }
+            }
+            for(int i=-5;i<=5;i++){
+                V q=center+t*(6.15f*i)+n*13.9f;
+                town.Box(q.x,.121f,q.y,.22f,.029f,8,0xcbab91,Stone,0,turn);
+            }
+        }else if(market){
+            for(int i=0;i<5;i++){
+                float x=237+i*14.1f;
+                PlantRoom(x,-43+(x-237)*.206f,top,i%2==0?7:4,6,i%2==0?2.36f:1.04f);
+            }
+        }else if(hall){
+            PlantRoom(258,116,top,29.8f,10.7f,3.79f);
+            Portal(b,258,96.32f,Grade(258,96),false);
+            float y=Grade(258,95)+4.71f;
+            b.Box(258,y,96.04f,11.06f,1.43f,.39f,0x513332);
+            Letter("D Ů M   K U L T U R Y",258,y,95.82f,.72f);
+            for(int i=0;i<9;i++){
+                float x=219.4f+3.46f*i;
+                b.Box(x,1.53f,103.53f,.28f,11.58f,1.12f,0xcac0a6,Stone);
+            }
+        }else if(tower){
             // Terrace, plant screen, end towers and the rear service core.
             b.Box(42.4f,67.5f,67.8f,13.3f,7.1f,18.45f,0xc0bcb6,Stone);
             PlantRoom(42.4f,68,71,13.6f,18.6f,.63f);

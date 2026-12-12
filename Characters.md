@@ -1,6 +1,8 @@
 # Lidé pod jednadvacítkou
 
-[Porovnání před a po](Checks/People.html) · [Pohyb ve hře](Checks/locomotion.mp4) · [Neutrální světlo](Checks/people-lineup/lineup.png) · [Záda a vybavení](Checks/people-lineup/back.png)
+Archiv předchozí verze. Cesty v Checks označují místní pracovní záznamy, v repozitáři jsou jen vybrané aktuální výstupy.
+
+Porovnání před a po (`Checks/People.html`) · Pohyb ve hře (`Checks/locomotion.mp4`) · Neutrální světlo (`Checks/people-lineup/lineup.png`) · Záda a vybavení (`Checks/people-lineup/back.png`)
 
 ## Obsazení
 
@@ -20,14 +22,14 @@ Příkazy se spouštějí v kořeni projektu. Vyžadují sestavenou macOS aplika
 
 | Příkaz | Výstup |
 |---|---|
-| `./check.command people-after 1440 833 -castCheck` | [Kontrolní snímky](Checks/people-after/) ze stejné trasy jako [původní záběry](Checks/people-before/). |
+| `./check.command people-after 1440 833 -castCheck` | Kontrolní snímky (`Checks/people-after/`) ze stejné trasy jako původní záběry (`Checks/people-before/`). |
 | `./check.command people-lineup 1440 540 -lineup` | Sestava zepředu, zezadu a dva detaily. |
-| `./check.command people-route 1440 833` | [Kontrola celého okruhu](Checks/people-route/player.log) v reálném čase včetně auta, dvou návštěv kavárny a chodníků. |
+| `./check.command people-route 1440 833` | Kontrola celého okruhu (`Checks/people-route/player.log`) v reálném čase včetně auta, dvou návštěv kavárny a chodníků. |
 | `./capture-cast.command` | Němá ukázka z herní kamery. Skript uloží 320 snímků do Checks/people-frames a pomocí místního FFmpegu je spojí do MP4 při 30 snímcích/s. Počítej s přibližně 500 MB pro pracovní snímky. |
 
 [CastCheck.cs](District/Assets/Scripts/CastCheck.cs) simuluje tři běžné kroky po 1/90 s na snímek. Na začátku používá výchozí kameru, před vstupem přiblíží na existující maximum a na ulici pohled vrátí. Nemění polohu hráče ani kolize. Při srovnání protokolů se v devíti bodech shodovaly pozice, rychlosti, směr i stav uvnitř a venku. Běžná chůze dosáhla 3,35 m/s, sprint 6,4 m/s, po zastavení 0 m/s. Na snímcích jsem prohlédl otáčení, pohyb paží a bot, sezení u stolů, obsluhu a chodce pod lampami.
 
-V desktopovém buildu 1440 × 833 prošla řízená zkouška nástupu, okruhu, parkování, výstupu, dvojího vstupu do kavárny a pěšího návratu. Všech 44 účastníků provozu urazilo alespoň pět metrů. Kontrola středů tras po 25 cm s rezervou pro šířku nenašla kontakt s pevnou překážkou. [Časy snímků](Checks/people-route/intervals-ms.txt) za první část okruhu na Apple M2 měly medián 16,67 ms a 95. percentil 17,21 ms. Přetrvávají ojedinělé záseky, tři vzorky byly delší než 25 ms a nejdelší měl 149,69 ms.
+V desktopovém buildu 1440 × 833 prošla řízená zkouška nástupu, okruhu, parkování, výstupu, dvojího vstupu do kavárny a pěšího návratu. Všech 44 účastníků provozu urazilo alespoň pět metrů. Kontrola středů tras po 25 cm s rezervou pro šířku nenašla kontakt s pevnou překážkou. Časy snímků (`Checks/people-route/intervals-ms.txt`) za první část okruhu na Apple M2 měly medián 16,67 ms a 95. percentil 17,21 ms. Přetrvávají ojedinělé záseky, tři vzorky byly delší než 25 ms a nejdelší měl 149,69 ms.
 
 ## Meze
 

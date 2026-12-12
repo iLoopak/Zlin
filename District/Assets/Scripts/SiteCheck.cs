@@ -19,7 +19,11 @@ public partial class District {
             case 16:View(new(0,37,-3),new(37,3,33),49,"square");break;
             case 20:View(new(113,28,192),new(40,29,58),38,"rear");break;
             case 25:cam.orthographic=true;cam.orthographicSize=162/cam.aspect;cam.transform.SetPositionAndRotation(new(38,135,61.5f),Quaternion.Euler(90,0,0));Save("east");break;
-            case 30:Debug.Log("ROUTE PASS – site");Application.Quit();break;
+            case 30:cam.orthographicSize=147.5f;cam.farClipPlane=630;cam.transform.position=new(105,220,-2.5f);Shader.SetGlobalFloat("_Lift",210);Save("extended");break;
+            case 35:View(new(257,37,-31),new(273,24,-110),46,"store");break;
+            case 39:View(new(213,34,41),new(253,0,96),56,"culture");break;
+            case 43:View(new(162,100,-18),new(242,0,-66),58,"south");break;
+            case 49:Debug.Log("ROUTE PASS – site");Application.Quit();break;
         }
     }
 }

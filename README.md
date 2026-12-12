@@ -1,6 +1,12 @@
 # Zlín · pod jednadvacítkou
 
-**Spuštění na Macu** — otevři [Build/Zlin-Rain.app](Build/Zlin-Rain.app). Pokud ještě běží původní Zlin.app, použij [Hrat.command](Hrat.command) pro samostatné okno nové verze. Aplikace běží lokálně bez sítě a bez Unity Hubu. Vznikla v Unity 6000.3.29f1 s URP 17.3.0 pro macOS. Podpis je lokální, aplikace není notarizovaná pro distribuci.
+Hratelný výřez Zlína od Atlasu a budovy 21 přes Desátou k náměstí Práce, Tržnici a Obchodnímu domu. Unity 6000.3.29f1, URP 17.3.0, macOS Apple Silicon.
+
+[Galerie po stažení](Checks/Extension/index.html) · [Porovnání s ortofotem](Checks/Extension/comparison.jpg) · [Přechod bývalého okraje, 6 s](Checks/Extension/crossing.mp4) · [Zdroje, přesnost a opakování testů](Data/Survey/Prace.md)
+
+![Obchodní dům v Unity](Checks/Extension/store.png)
+
+**Spuštění po stažení zdrojů** — otevři složku District v Unity, načti scénu [Zlin.unity](District/Assets/Scenes/Zlin.unity) a spusť Play. Pro samostatnou aplikaci na Macu použij v editoru District → Build Mac nebo při zavřeném editoru a nainstalovaném Unity CLI spusť `./build.command`. Poté otevři [Hrat.command](Hrat.command). Hotová aplikace v `Build/Zlin-Rain.app` běží offline. Build a lokální cache se na GitHub neukládají. Aplikace je lokálně podepsaná, bez notarizace.
 
 | Na nohou | V autě |
 | --- | --- |
@@ -13,17 +19,22 @@
 
 Od kavárny jdi doleva a dolů k červenému crossoveru. Vyjeď ze stání, zatoč vlevo do uličky mezi auty a na jejím konci doprava k třídě Tomáše Bati. Po třídě jeď doprava směrem k Atlasu. Další pravé odbočení vede zpátky na parkoviště. Bílá šipka je hráč, zlatý bod kavárna a červený bod auto. Vstup do Ranní je otevřený, projdi mezi dveřmi. Pokud není místo na vystoupení, popojeď.
 
-## Aktualizovaný blok a cesta k centru
+## Kudy na náměstí
 
-[Posuvné srovnání, ortofoto a pohledy na 21](Checks/Survey/index.html) · [Před a po](Checks/Survey/comparison.png) · [Souřadnice, zdroje, licence a odhady](Data/Survey/README.md)
+Od kavárny projdi mezerou mezi domy na J. A. Bati. Zahni doprava k Desáté. U rohu Domu kultury přejdi přes ulici a projdi otvorem budovy 1. Pokračuj rovně do podchodu. Za Tržnicí se drž po levé straně náměstí až k bílé budově s nápisem Obchodní dům. Druhá cesta vede přes přechod na Březnické. Pouze Ranní má přístupný interiér.
 
-K původním 238 × 167 metrům přibylo na východě 86 metrů. Pěšky to vezmi průchodem vedle kavárny na J. A. Bati a přes Dvacátou k budově 12. Podél hlavní třídy dojdeš k rozvětvení u Březnické. Trasa kolem mrakodrapu je pěší. Auto může projet skutečnými vjezdy na parkoviště, původní vymyšlené průjezdy zmizely.
+Původní výřez 324 × 167 m pokračuje na východ o 134 m a v části u Březnické dalších 128 m na jih. Hranice na minimapě je okrová. [Původní porovnání u budovy 21](Checks/Survey/index.html) a [popis starší verze](Data/Survey/README.md) zůstávají pro srovnání.
 
-V [macOS buildu](Build/Zlin-Rain.app) proběhl [test celé trasy](Checks/survey-route/player.log) a [zkouška postavy](Checks/survey-cast/player.log). Automat ovládá běžnou simulaci přes vstupy, bez přesouvání postavy. Ověřuje nástup, jízdu, zabrzdění, výstup, dva průchody kavárnou, pěší okruh přes J. A. Bati, Dvacátou a vyhlídku u 21, otočení kamery a návrat. Kontrola tras po 25 cm zohledňuje šířku, nemusí zachytit všechna vybočení karoserie. Všech 46 účastníků se posunulo přes 5 metrů. [Časování](Checks/survey-realtime/intervals-ms.txt) v 1280 × 720 na Apple M2 za úvodní úsek po první návrat z kavárny má medián 16,68 ms a 95. percentil 17,57 ms.
+## Kontrola v macOS aplikaci
 
-## Postavy • archiv z předchozí verze mapy
+[Záznam kontrolních bodů](Checks/Extension/results.txt) · [Jízda u Desáté](Checks/Extension/driving.png) · [Podchod](Checks/Extension/underpass.png) · [Dům kultury](Checks/Extension/culture.png)
 
-[Galerie před a po](Checks/People.html) · [Video z chůze a sprintu](Checks/locomotion.mp4) · [Postavy pod neutrálním světlem](Checks/people-lineup/lineup.png)
+- Pěší cesta od výchozí pozice k Obchodnímu domu a zpět zabrala 171,68 s simulace. Test střídá chůzi a sprint.
+- Z původního stání proběhla jízda na Březnickou za jižní hranici a zpět, parkování, výstup a dvě návštěvy kavárny. Samostatná jízda s počátečním stáním u budovy 12 ověřila oba směry na J. A. Bati přes X = 200. Stejnou hranici v obou směrech překročili chodci i vozidla.
+- Kontrola po 25 cm nenašla na 72 trasách překážku v šířce účastníka. Všech 72 se posunulo přes 5 metrů. Nejde o kontrolu všech poloh karoserie při manévrování.
+- Apple M2, okno 1280 × 720, limit 60 fps, stejná trasa od úvodu po první návrat z kavárny. Medián byl 16,67 ms před i po, 95. percentil 17,58 ms před a 16,89 ms po. Jeden běh každé verze, mimo měření studeného startu. Nejde o měření celé nové oblasti.
+
+## Postavy
 
 Hráče poznáš podle okrové bundy, složené kapuce a brašny přes rameno. Čtyři varianty chodců, obsluha a sedící hosté používají společnou kostru. [Zdrojové skripty, licence, výsledky a omezení](Characters.md) zahrnují i postup pro opakování kontroly.
 
@@ -36,21 +47,13 @@ Hráče poznáš podle okrové bundy, složené kapuce a brašny přes rameno. �
 
 ## Vozidla a výtvarné úpravy
 
-Čtyři auta projíždějí po třídě, další tři po J. A. Bati. Šest typů karoserií se střídá také na parkovištích. U kavárny je k řízení červený crossover. Po třídě Tomáše Bati jedou také pevný 26Tr a kloubový 27Tr se samostatně vedenými sběrači. [Fotografické předlohy, modely a licence](References.md) jsou u projektu.
+Pět aut projíždí po hlavním tahu a dalších pět po J. A. Bati a Trávníku. Šest typů karoserií se střídá také na parkovištích. U kavárny je k řízení červený crossover. Po třídě Tomáše Bati jedou také pevný 26Tr a kloubový 27Tr se samostatně vedenými sběrači. [Fotografické předlohy, modely a licence](References.md) jsou u projektu.
 
 Zasunuté okenní pásy, vystupující ostění, římsy a markýzy jsou součástí 3D geometrie. Při přiblížení k Ranní se odkryje celý její strop. U vysokých uzavřených budov se pohled shora narovná. Mokrý asfalt používá prostorovou masku vody a směrové odlesky. Simulace nepočítá zrcadlový obraz celé scény.
 
-## Kontrola předchozí úpravy města a vozidel
-
-[Porovnání před a po v prohlížeči](Checks/Review/index.html) • [Snímky, postup a časy snímků](Checks/Review/Verification.md)
-
-V desktopové aplikaci proběhly v reálném čase oba celé testy v okně 1440 × 833 a 1024 × 640. Skript ověřil jízdu okolo bloku, parkování, výstup, dva průchody kavárnou, přecházení ulice, pěší okruh a otáčení kamery. V obou bězích se všech 44 pohyblivých účastníků posunulo přes 5 metrů. Kontrola středu trasy s rezervou pro šířku po 25 cm nenašla střet s pevnou překážkou. Neprověřuje všechny krajní polohy zrcátek a karoserií ani libovolné způsoby zablokování provozu.
-
-Zkontroloval jsem záběry z obou rozlišení, provoz a rozmístění dveří a náprav. Při běžném spuštění přes Hrat.command jsem vyzkoušel otáčení šipkou, posun kolečkem, pohyb po otočení, R, H a vstup do kavárny. Tažení se stisknutým pravým tlačítkem nebylo možné přímo nasimulovat. Na zachycených záběrech není původní tečkovaná díra ve střeše. Jemné chvění detailů mezi jednotlivými snímky nelze vyloučit. Medián zůstal na 16,67 ms, v obou nových bězích se na začátku chůze objevil krátký zásek.
-
 ## Původ a omezení
 
-© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. [Zdroj, souřadnice, hranice výřezu a úpravy](Data/README.md) a [původní XML](Data/Zlin.osm.gz). Hlavní vzdálenosti jsou v metrech 1:1, osy jsou pootočené podle areálu. © ČÚZK, Ortofoto ČR a výškopis, CC BY 4.0. [Podrobné podklady a výjimky](Data/Survey/README.md). Podnik Ranní a jeho vstup jsou smyšlené. Značení ani provoz neodpovídají reálným předpisům.
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. [Zdroj, souřadnice, hranice výřezu a úpravy](Data/README.md), [původní XML](Data/Zlin.osm.gz) a [doplněk pro náměstí Práce](Data/Prace.osm.gz). Hlavní vzdálenosti jsou v metrech 1:1, osy jsou pootočené podle areálu. © ČÚZK, Ortofoto ČR a výškopis, CC BY 4.0. [Podrobné podklady a výjimky](Data/Survey/Prace.md). Podnik Ranní a jeho vstup jsou smyšlené. Značení ani provoz neodpovídají reálným předpisům.
 
 Výtvarným podkladem je dodaný koncept. Modely, animace, materiály a syntetické zvuky vznikají lokálně z kódu. Hra používá vestavěné písmo a vykreslování Unity. Prototyp má pevné trasy, arkádové řízení a stylizované odlesky. Provoz před překážkou čeká, neplánuje objížďku. Řídit lze jen označený červený vůz. Přístupná je jen kavárna.
 

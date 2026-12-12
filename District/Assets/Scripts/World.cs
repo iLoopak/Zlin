@@ -10,8 +10,8 @@ public partial class District {
     float overhead,zoom=40,opacity=1,tilt=51;
     Forms town=new(),pools=new(),plants=new();
     static readonly V[][] streets={
-        new V[]{new(-172,15),new(-153.2f,11.8f),new(-116.1f,5.6f),new(-105,4.3f),new(-91.5f,2.8f),new(-79.3f,1.6f),new(-59.1f,.5f),new(-30.2f,-.7f),new(.4f,.4f),new(54.2f,2.9f),new(128.1f,9.3f),new(234,26)},
-        new V[]{new(-160,87),new(-115.7f,86.2f),new(-4,85.5f),new(-2.2f,85.5f),new(9.4f,83.3f),new(105.9f,83.3f),new(207.4f,84.1f),new(246,86)},
+        new V[]{new(-172,15),new(-153.2f,11.8f),new(-116.1f,5.6f),new(-105,4.3f),new(-91.5f,2.8f),new(-79.3f,1.6f),new(-59.1f,.5f),new(-30.2f,-.7f),new(.4f,.4f),new(54.2f,2.9f),new(128.1f,9.3f),new(233.9f,26),new(284.1f,39.9f),new(318.9f,49.5f),new(375,64.1f)},
+        new V[]{new(-160,87),new(-115.7f,86.2f),new(-4,85.5f),new(-2.2f,85.5f),new(9.4f,83.3f),new(105.9f,83.3f),new(207.4f,84.1f),new(250.8f,84.1f),new(267.6f,84.7f),new(301.9f,85.6f),new(307.9f,90.1f)},
         new V[]{new(-150,136),new(5.9f,136.7f),new(82.1f,138.1f),new(105.5f,138.6f),new(154,139)}
     };
     static float Street(float x,int row=0){
@@ -34,7 +34,7 @@ public partial class District {
         var vignette=volume.profile.Add<Vignette>();vignette.intensity.Override(.25f);vignette.smoothness.Override(.54f);
         var tone=volume.profile.Add<Tonemapping>();tone.mode.Override(TonemappingMode.Neutral);
         if(Showroom())return;
-        Survey();Streets();town.Drape(Grade);pools.Drape(Grade);
+        Survey();Streets();Prace();town.Drape(Grade);pools.Drape(Grade);
         town.Finish("Street furniture");pools.Finish("Patches of light",null,true);
 
         pools=new Forms();Cafe();
@@ -47,7 +47,7 @@ public partial class District {
                 a.rig=Solaris(a.articulated);a.model=a.rig.body;
                 a.half=a.articulated?9:6;a.width=1.32f;
             }else{
-                int style=traffic[j++];
+                int style=traffic[j++%traffic.Length];
                 a.model=Vehicle(style,j>6||style==3?alternate[style]:colors[style]);
                 a.half=profiles[style].l+.05f;a.width=profiles[style].w+.06f;
             }

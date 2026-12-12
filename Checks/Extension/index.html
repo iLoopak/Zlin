@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zlín • Od Desáté k náměstí Práce</title>
+<style>
+*{box-sizing:border-box}body{max-width:1410px;margin:auto;padding:3vw;background:#0c1a28;color:#f0ece1;font:16px/1.53 -apple-system,system-ui,sans-serif}
+h1,h2{font-weight:680;line-height:1.04;letter-spacing:-.035em;margin:.4em 0}h1{font-size:clamp(34px,6vw,78px)}h2{font-size:clamp(24px,3vw,34px);margin-top:1.4em}
+header{display:flex;align-items:center;justify-content:space-between;color:#62e8c9;letter-spacing:.11em;font-size:13px;font-weight:700}
+img,video{display:block;width:100%;height:auto}p{max-width:89ch;color:#bacbda}a{color:#ffcb82}
+#stage{position:relative;cursor:ew-resize;touch-action:pan-y}#stage img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--at))}
+#stage:after{content:"";position:absolute;top:0;bottom:0;left:var(--at);width:2px;background:white}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0}
+input{flex:1;accent-color:#66ecd0}button{background:#1e3445;color:white;font:inherit;border:0;padding:9px 16px;cursor:pointer}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px}figure{margin:0}figcaption{background:#192d40;padding:12px}
+@media(max-width:720px){section{grid-template-columns:1fr}button{padding:6px}input{min-width:45px}}
+</style>
+<header><span>SVIT &nbsp; / &nbsp; ZLÍN</span><span>12. 12. 2026</span></header>
+<h1>Od Desáté k náměstí Práce</h1>
+<p>Porovnejte rozšířenou hru se skutečnou čtvrtí. Okrová čára vyznačuje bývalý okraj, tyrkysová dnešní hranici hry. Při srovnání vysokých staveb se orientujte podle přízemí. Střechy se na leteckém snímku posouvají perspektivou.</p>
+<nav><button id="real">Ortofoto</button><input id="cut" type="range" min="0" max="100" value="60" aria-label="Podíl ortofota"><button id="play">Hra</button></nav>
+<div id="stage" style="--at:60%"><img src="map.jpg" alt="Ortofoto ČÚZK"><img src="game.png" alt="Rozšířená mapa v Unity"></div>
+<p><a href="comparison.jpg">Vedle sebe</a> · <a href="extended.png">Záběr bez popisků</a> · <a href="../../Data/Survey/Prace.md">Zdroje a odchylky</a> · <a href="results.txt">Kontrolní body testů</a></p>
+<h2>Přes starou hranici</h2>
+<p>Záznam z herní kamery začíná u budovy 12 a končí u Desáté. Původní východní hranice ležela na X = 200 m. Záznam má 183 snímků při 30 fps.</p>
+<video controls muted loop playsinline preload="metadata" src="crossing.mp4"></video>
+<h2>Nová cesta centrem</h2>
+<section>
+<figure><img src="culture.png" alt="Pohled přes střechy budovy 1"><figcaption>01 &nbsp; Dům kultury a J. A. Bati</figcaption></figure>
+<figure><img src="driving.png" alt="Průjezd přes Desátou"><figcaption>02 &nbsp; Desátá za volantem</figcaption></figure>
+<figure><img src="underpass.png" alt="Postava v podchodu"><figcaption>03 &nbsp; Pěší průchod pod třídou</figcaption></figure>
+<figure><img src="store.png" alt="Bílý Obchodní dům"><figcaption>04 &nbsp; Obchodní dům</figcaption></figure>
+</section>
+<p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> / ODbL. © ČÚZK, Ortofoto ČR a výškopis / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Upravená projekce, výřez, měřítko a popisky.</p>
+<script>
+const cut=document.querySelector('#cut'),stage=document.querySelector('#stage')
+function show(n){cut.value=n;stage.style.setProperty('--at',cut.value+'%')}
+cut.oninput=()=>show(cut.value)
+document.querySelector('#real').onclick=()=>show(100)
+document.querySelector('#play').onclick=()=>show(0)
+function slide(e){const r=stage.getBoundingClientRect();show(100*(e.clientX-r.left)/r.width)}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);slide(e)}
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))slide(e)}
+stage.ondragstart=()=>false
+</script></html>

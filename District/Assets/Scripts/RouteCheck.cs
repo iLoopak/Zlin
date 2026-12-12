@@ -5,7 +5,7 @@ using V=UnityEngine.Vector2;
 public partial class District {
     bool testing; int stage,ticks,delay;
     string folder; 
-    bool realtime;
+    bool realtime,longDrive;
     int skipSamples;
     readonly System.Collections.Generic.List<float> intervals=new();
     void ReportTimings(){
@@ -19,15 +19,18 @@ public partial class District {
         var args=System.Environment.GetCommandLineArgs();int i=System.Array.IndexOf(args,"-streetTest");
         if(i<0)return;
         realtime=System.Array.IndexOf(args,"-realtime")>=0;testing=true;folder=args[i+1];Directory.CreateDirectory(folder);delay=10;
+        recordEdge=System.Array.IndexOf(args,"-recordEdge")>=0;walkingTest=recordEdge||System.Array.IndexOf(args,"-walkEast")>=0;
+        longDrive=southTrip=System.Array.IndexOf(args,"-south")>=0;
+        linkTest=System.Array.IndexOf(args,"-link")>=0;
         survey=System.Array.IndexOf(args,"-site")>=0;
         recordCast=System.Array.IndexOf(args,"-recordCast")>=0;
         checkCast=recordCast||System.Array.IndexOf(args,"-castCheck")>=0;
         int contacts=0;
         foreach(var a in crowd){
-            float span=a.bus||a.boulevard?388:a.length;
+            float span=a.bus||a.boulevard?a.Span:a.length;
             for(float q=0;q<span;q+=.25f){
                 V p=a.At(q);
-                if(p.x< -124||p.x>200)continue;
+                if(p.x< -124||p.x>334||p.y>145)continue;
                 bool hit=parcels.Exists(r=>Touches(p,a.person?.31f:a.width,r));
                 foreach(var wall in walls)if(Hits(p,a.person?.31f:a.width,wall)){hit=true;break;}
                 if(hit){
@@ -53,11 +56,13 @@ public partial class District {
         new(-7.7f,38),new(-7.7f,43.3f),new(-7.7f,36),new(-.49f,36),
         new(-.5f,78.5f),new(-.5f,92.36f),new(92,92.36f),new(110,92.36f),
         new(139.5f,92.36f),new(139.5f,77),new(86.7f,77),new(86.7f,19.3f),
-        new(45.4f,15.7f),new(45.4f,27.5f),new(45.4f,23.9f),new(-.5f,23.9f),new(-.5f,36),new(-13.4f,36)
+        new(40,15.13f),new(40,27.5f),new(40,23.9f),new(-.5f,23.9f),new(-.5f,36),new(-13.4f,36)
     };
     float[] distance0;
     int orbitFrames;
     void RunTest(){
+        if(walkingTest){WalkCheck();return;}
+        if(linkTest){LinkTest();return;}
         if(survey){SiteFrames();return;}
         if(checkCast){CastFrames();return;}
         if(stage==26 && orbitFrames<210){
@@ -75,7 +80,7 @@ public partial class District {
             steps=FloorToInt(accumulator/Step);accumulator-=steps*Step;
         }
         for(int i=0;i<steps;i++){
-            if(stage==98){Application.Quit(2);return;} if(++ticks>90*195){Debug.LogError($"ROUTE STUCK {stage} {foot} {car} {yaw}");ScreenCapture.CaptureScreenshot(Path.Combine(folder,"stuck.png"));stage=98;delay=6;return;}
+            if(stage==98){Application.Quit(2);return;} if(++ticks>90*(longDrive?262:195)){Debug.LogError($"ROUTE STUCK {stage} {foot} {car} {yaw}");ScreenCapture.CaptureScreenshot(Path.Combine(folder,"stuck.png"));stage=98;delay=6;return;}
             var c=new Controls();
             switch(stage){
                 case 0: distance0=crowd.ConvertAll(a=>a.travel).ToArray();Checkpoint("00-spawn");return;
@@ -89,6 +94,7 @@ public partial class District {
                     if(car.y<8.6f){Checkpoint("03-turn");return;}
                     c=Drive(new(-.58f,car.y-4),5);break;
                 case 4:
+                    if(southTrip){c=SouthDrive();break;}
                     if(car.x< -87.8f){Checkpoint("04-west");return;}
                     c=Drive(new(car.x-4,Street(car.x-4)+4.8f),car.x> -12||car.x< -76?5.3f:10);break;
                 case 5:

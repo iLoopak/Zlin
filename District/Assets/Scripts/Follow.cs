@@ -54,7 +54,11 @@ public partial class District {
         float z=Lerp(38.1f,22.4f,interior);
         zoom=Lerp(zoom,Lerp(z,44+Abs(speed)*.98f,vehicle)*magnification,blend);
         float view=orbit+Lerp(13,5,Max(interior,vehicle));
+        bool arch=Abs(Target.x-204.5f)<3&&Target.y>57&&Target.y<79;
+        Shader.SetGlobalFloat("_Under",below?1:0);
+        Shader.SetGlobalFloat("_Arch",arch?1:0);
         float needed=Max(Clearance(Target,view),Clearance(Target+.29f*motion,view));
+        if(below||arch)needed=1;
         overhead=Lerp(overhead,needed,1-Exp(-dt*(needed>overhead?8:4)));
         float baseTilt=Lerp(Lerp(49,68,interior),61,vehicle);
         tilt=Lerp(baseTilt,88,overhead);
@@ -63,6 +67,6 @@ public partial class District {
         float boom=zoom+overhead*55;
         Shader.SetGlobalFloat("_Lift",boom-zoom);
         cam.fieldOfView=2*Atan(Tan(19*Deg2Rad)*zoom/boom)*Rad2Deg;
-        cam.transform.position=Ground(focus,.4f)-cam.transform.forward*boom;
+        cam.transform.position=P(focus,.4f+(below?LowLevel(Target.x,Target.y):Grade(focus.x,focus.y)))-cam.transform.forward*boom;
     }
 }

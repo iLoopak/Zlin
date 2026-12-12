@@ -32,7 +32,7 @@ public partial class District {
         float delta=first?0:DeltaAngle(f.heading,heading);
         if(first){f.pace=f.weight=f.turn=0;travel=0;}
         f.previous=position;f.heading=heading;
-        f.root.SetPositionAndRotation(P(position,Footing(position)),Quaternion.Euler(0,heading,0));
+        f.root.SetPositionAndRotation(P(position,below&&f==hero?LowLevel(position.x,position.y)+.11f:Footing(position)),Quaternion.Euler(0,heading,0));
         float rate=travel/dt;
         f.pace=Lerp(f.pace,rate,1-Exp(-dt*17));
         f.turn=Lerp(f.turn,Clamp(delta/dt/360,-1,1),1-Exp(-dt*13));

@@ -1,6 +1,6 @@
 # Zlín map data
 
-**Aktuální mapa** · [Podklady a licence](Survey/README.md) · [Zdrojové souřadnice](Survey/anchors.csv) · [Porovnání](../Checks/Survey/index.html)
+**[Rozšíření k náměstí Práce](Survey/Prace.md)** · Původní verze u 21 · [Podklady a licence](Survey/README.md) · [Zdrojové souřadnice](Survey/anchors.csv) · [Porovnání](../Checks/Survey/index.html)
 
 ## Archive • original slice before the terrain update
 

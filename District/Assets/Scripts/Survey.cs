@@ -10,7 +10,7 @@ public partial class District {
     readonly List<V[]> parcels=new();
     static float Grade(float x,float z){
         if(terrain==null)return 0;
-        x=Clamp((x+144)*.25f,0,91.999f);z=Clamp((z+40)*.25f,0,50.999f);
+        x=Clamp((x+144)*.25f,0,127.999f);z=Clamp((z+176)*.25f,0,88.999f);
         int i=(int)x,j=(int)z;float u=x-i,v=z-j;
         float a=terrain[i+1,j],b=terrain[i,j+1];
         return u+v<=1?terrain[i,j]*(1-u-v)+a*u+b*v:terrain[i+1,j+1]*(u+v-1)+a*(1-v)+b*(1-u);
@@ -39,8 +39,8 @@ public partial class District {
             for(int i=0;i<pts.Length;i++)pts[i]=new(f.ReadSingle(),f.ReadSingle());
             return pts;
         }
-        terrain=new float[93,52];
-        for(int j=0;j<52;j++)for(int i=0;i<93;i++)terrain[i,j]=f.ReadSingle();
+        terrain=new float[129,90];
+        for(int j=0;j<90;j++)for(int i=0;i<129;i++)terrain[i,j]=f.ReadSingle();
         for(int count=f.ReadInt32();count>0;count--){
             int id=f.ReadInt32();float h=f.ReadSingle();
             var ring=Read();var tris=Read();
@@ -64,6 +64,7 @@ public partial class District {
             float x=p.x+(p.x<120?4:-3);
             town.Rod(P(p,6.3f),new(x,5.25f,BusZ(x)+2),.024f,iron);
         }
+        chartBytes=f.ReadBytes(mapW*mapH*4);
         ground.Finish("ČÚZK • DMR 5G / OSM • Svit",null,false,false);
     }
 }

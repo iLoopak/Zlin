@@ -28,3 +28,12 @@ if __name__=='__main__':
   if area.contains(Point(p)) and (t.get('entrance') or t.get('highway') in ['traffic_signals','crossing','bus_stop']):print(pt(p),t.get('entrance',t.get('highway')),t.get('crossing',''))
  print('ZAM:',xy(17.658390,49.2230756),xy(17.6578981,49.2239825))
  print(Transformer.from_crs(4326,3857,always_xy=True).transform(*origin))
+
+# Supplemental ways share the same transform. De-duplicate seam nodes and ways by OSM ID.
+east=ET.parse(gzip.open(base.parent/'Prace.osm.gz'))
+baseArea=box(-124,-22,200,145)
+expanded=box(-124,-22,334,145).union(box(86,-150,334,-22))
+features={int(n.get('id')):n for n in doc.findall('node')}
+features.update({int(n.get('id')):n for n in east.findall('node')})
+nodes.update({i:xy(float(n.get('lon')),float(n.get('lat'))) for i,n in features.items()})
+ways.update({int(w.get('id')):([nodes[int(n.get('ref'))] for n in w.findall('nd')],tags(w)) for w in east.findall('way')})
