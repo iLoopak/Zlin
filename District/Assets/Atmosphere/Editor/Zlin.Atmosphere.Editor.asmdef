@@ -1,0 +1,19 @@
+{
+    "name": "Zlin.Atmosphere.Editor",
+    "rootNamespace": "Zlin.Atmosphere.Editor",
+    "references": [
+        "Zlin.Atmosphere",
+        "Zlin.Atmosphere.Lab"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

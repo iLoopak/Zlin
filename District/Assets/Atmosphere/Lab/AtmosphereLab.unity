@@ -1,0 +1,541 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!29 &1
+OcclusionCullingSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_OcclusionBakeSettings:
+    smallestOccluder: 5
+    smallestHole: 0.25
+    backfaceThreshold: 100
+  m_SceneGUID: 00000000000000000000000000000000
+  m_OcclusionCullingData: {fileID: 0}
+--- !u!104 &2
+RenderSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 10
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogMode: 3
+  m_FogDensity: 0.01
+  m_LinearFogStart: 0
+  m_LinearFogEnd: 300
+  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 0
+  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_HaloStrength: 0.5
+  m_FlareStrength: 1
+  m_FlareFadeSpeed: 3
+  m_HaloTexture: {fileID: 0}
+  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
+  m_DefaultReflectionMode: 0
+  m_DefaultReflectionResolution: 128
+  m_ReflectionBounces: 1
+  m_ReflectionIntensity: 1
+  m_CustomReflection: {fileID: 0}
+  m_Sun: {fileID: 0}
+  m_UseRadianceAmbientProbe: 0
+--- !u!157 &3
+LightmapSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
+  m_GISettings:
+    serializedVersion: 2
+    m_BounceScale: 1
+    m_IndirectOutputScale: 1
+    m_AlbedoBoost: 1
+    m_EnvironmentLightingMode: 0
+    m_EnableBakedLightmaps: 1
+    m_EnableRealtimeLightmaps: 0
+  m_LightmapEditorSettings:
+    serializedVersion: 12
+    m_Resolution: 2
+    m_BakeResolution: 40
+    m_AtlasSize: 1024
+    m_AO: 0
+    m_AOMaxDistance: 1
+    m_CompAOExponent: 1
+    m_CompAOExponentDirect: 0
+    m_ExtractAmbientOcclusion: 0
+    m_Padding: 2
+    m_LightmapParameters: {fileID: 0}
+    m_LightmapsBakeMode: 1
+    m_TextureCompression: 1
+    m_ReflectionCompression: 2
+    m_MixedBakeMode: 2
+    m_BakeBackend: 2
+    m_PVRSampling: 1
+    m_PVRDirectSampleCount: 32
+    m_PVRSampleCount: 512
+    m_PVRBounces: 2
+    m_PVREnvironmentSampleCount: 256
+    m_PVREnvironmentReferencePointCount: 2048
+    m_PVRFilteringMode: 1
+    m_PVRDenoiserTypeDirect: 1
+    m_PVRDenoiserTypeIndirect: 1
+    m_PVRDenoiserTypeAO: 1
+    m_PVRFilterTypeDirect: 0
+    m_PVRFilterTypeIndirect: 0
+    m_PVRFilterTypeAO: 0
+    m_PVREnvironmentMIS: 1
+    m_PVRCulling: 1
+    m_PVRFilteringGaussRadiusDirect: 1
+    m_PVRFilteringGaussRadiusIndirect: 1
+    m_PVRFilteringGaussRadiusAO: 1
+    m_PVRFilteringAtrousPositionSigmaDirect: 0.5
+    m_PVRFilteringAtrousPositionSigmaIndirect: 2
+    m_PVRFilteringAtrousPositionSigmaAO: 1
+    m_ExportTrainingData: 0
+    m_TrainingDataDestination: TrainingData
+    m_LightProbeSampleCountMultiplier: 4
+  m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
+  m_LightingSettings: {fileID: 0}
+--- !u!196 &4
+NavMeshSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_BuildSettings:
+    serializedVersion: 3
+    agentTypeID: 0
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 45
+    agentClimb: 0.4
+    ledgeDropHeight: 0
+    maxJumpAcrossDistance: 0
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  m_NavMeshData: {fileID: 0}
+--- !u!1 &692055377
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 692055379}
+  - component: {fileID: 692055378}
+  m_Layer: 0
+  m_Name: Atmosphere lab runner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &692055378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 692055377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f39424c5c121540c8a6b188996217d54, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Zlin.Atmosphere.Lab::Zlin.Atmosphere.Lab.AtmosphereLabRunner
+--- !u!4 &692055379
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 692055377}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1062407638
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1062407640}
+  - component: {fileID: 1062407639}
+  m_Layer: 0
+  m_Name: "Zl\xEDn \u2022 district (lab)"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1062407639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1062407638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13bd7a71abece4d3cafe85893de0efad, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::District
+--- !u!4 &1062407640
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1062407638}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2101934235
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2101934238}
+  - component: {fileID: 2101934237}
+  - component: {fileID: 2101934236}
+  m_Layer: 0
+  m_Name: Atmosphere
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2101934236
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2101934235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 486d22624c12c452b989668a2b5d456b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Zlin.Atmosphere.Lab::Zlin.Atmosphere.Lab.AtmosphereListenerExample
+  log: 1
+--- !u!114 &2101934237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2101934235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e1d33c65f9454f49b74f4a9190d2cbf, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Zlin.Atmosphere::Zlin.Atmosphere.AtmosphereDirector
+  startHour: 20.095144202
+  timeScale: 30
+  paused: 0
+  startWeather: 0
+  startWetness: 1
+  weather:
+    cloudInMinutes: 10
+    rainInMinutes: 8
+    rainOutMinutes: 6
+    cloudOutMinutes: 25
+    wetUpMinutes: 14
+    dryDelayMinutes: 20
+    dryMinutesNight: 160
+    dryMinutesSun: 70
+  schedule:
+    enabled: 1
+    seed: 2106
+    showerChance: {x: 0.75, y: 0.35}
+    durationMinutes: {x: 25, y: 75}
+    quietMinutesAtStart: 90
+  solar:
+    latitude: 49.2225
+    longitude: 17.658
+    utcOffsetHours: 2
+    dayOfYear: 243
+    northYawDegrees: 21.801
+  profile:
+    evening:
+    - elevation: 30
+      ambient: {x: 0.5, y: 0.56, z: 0.68}
+      key: {x: 1.02, y: 0.95, z: 0.82}
+      haze: {x: 0.55, y: 0.62, z: 0.74}
+      hazeAmount: 0.4
+      skyTint: {x: 4.2, y: 3.3, z: 2.4}
+      skyScale: 2.4
+      background: {r: 0.64, g: 0.7, b: 0.78, a: 1}
+    - elevation: 12
+      ambient: {x: 0.47, y: 0.51, z: 0.62}
+      key: {x: 1.05, y: 0.9, z: 0.7}
+      haze: {x: 0.52, y: 0.56, z: 0.66}
+      hazeAmount: 0.42
+      skyTint: {x: 3.8, y: 2.9, z: 2.2}
+      skyScale: 2.2
+      background: {r: 0.62, g: 0.66, b: 0.74, a: 1}
+    - elevation: 4
+      ambient: {x: 0.42, y: 0.43, z: 0.56}
+      key: {x: 1.02, y: 0.7, z: 0.44}
+      haze: {x: 0.5, y: 0.44, z: 0.46}
+      hazeAmount: 0.46
+      skyTint: {x: 3, y: 2.1, z: 1.6}
+      skyScale: 1.8
+      background: {r: 0.62, g: 0.56, b: 0.58, a: 1}
+    - elevation: 0
+      ambient: {x: 0.35, y: 0.38, z: 0.56}
+      key: {x: 0.82, y: 0.5, z: 0.33}
+      haze: {x: 0.34, y: 0.3, z: 0.38}
+      hazeAmount: 0.52
+      skyTint: {x: 2, y: 1.5, z: 1.3}
+      skyScale: 1.4
+      background: {r: 0.5, g: 0.46, b: 0.54, a: 1}
+    - elevation: -2.5
+      ambient: {x: 0.3, y: 0.37, z: 0.57}
+      key: {x: 0.66, y: 0.42, z: 0.29}
+      haze: {x: 0.25, y: 0.24, z: 0.33}
+      hazeAmount: 0.55
+      skyTint: {x: 1.4, y: 1.2, z: 1.1}
+      skyScale: 1.15
+      background: {r: 0.42, g: 0.42, b: 0.52, a: 1}
+    - elevation: -5.252855
+      ambient: {x: 0.26, y: 0.357, z: 0.58}
+      key: {x: 0.53, y: 0.357, z: 0.26}
+      haze: {x: 0.19, y: 0.2, z: 0.29}
+      hazeAmount: 0.57
+      skyTint: {x: 1, y: 1, z: 1}
+      skyScale: 1
+      background: {r: 0.34901962, g: 0.3764706, b: 0.4862745, a: 1}
+    - elevation: -9
+      ambient: {x: 0.2, y: 0.27, z: 0.46}
+      key: {x: 0.3, y: 0.26, z: 0.3}
+      haze: {x: 0.13, y: 0.145, z: 0.22}
+      hazeAmount: 0.6
+      skyTint: {x: 0.75, y: 0.75, z: 0.8}
+      skyScale: 0.75
+      background: {r: 0.24, g: 0.26, b: 0.36, a: 1}
+    - elevation: -14
+      ambient: {x: 0.125, y: 0.168, z: 0.305}
+      key: {x: 0.135, y: 0.152, z: 0.235}
+      haze: {x: 0.075, y: 0.088, z: 0.145}
+      hazeAmount: 0.62
+      skyTint: {x: 0.5, y: 0.53, z: 0.6}
+      skyScale: 0.5
+      background: {r: 0.12, g: 0.14, b: 0.21, a: 1}
+    morning:
+    - elevation: 30
+      ambient: {x: 0.5, y: 0.56, z: 0.68}
+      key: {x: 1.02, y: 0.95, z: 0.82}
+      haze: {x: 0.55, y: 0.62, z: 0.74}
+      hazeAmount: 0.4
+      skyTint: {x: 4.2, y: 3.3, z: 2.4}
+      skyScale: 2.4
+      background: {r: 0.64, g: 0.7, b: 0.78, a: 1}
+    - elevation: 12
+      ambient: {x: 0.47, y: 0.51, z: 0.62}
+      key: {x: 1.05, y: 0.9, z: 0.7}
+      haze: {x: 0.52, y: 0.56, z: 0.66}
+      hazeAmount: 0.42
+      skyTint: {x: 3.8, y: 2.9, z: 2.2}
+      skyScale: 2.2
+      background: {r: 0.62, g: 0.66, b: 0.74, a: 1}
+    - elevation: 4
+      ambient: {x: 0.42, y: 0.44, z: 0.56}
+      key: {x: 1.04, y: 0.74, z: 0.5}
+      haze: {x: 0.5, y: 0.46, z: 0.5}
+      hazeAmount: 0.46
+      skyTint: {x: 3, y: 2.2, z: 1.7}
+      skyScale: 1.8
+      background: {r: 0.62, g: 0.58, b: 0.62, a: 1}
+    - elevation: 0
+      ambient: {x: 0.36, y: 0.38, z: 0.53}
+      key: {x: 0.88, y: 0.56, z: 0.4}
+      haze: {x: 0.36, y: 0.32, z: 0.38}
+      hazeAmount: 0.52
+      skyTint: {x: 2.1, y: 1.6, z: 1.35}
+      skyScale: 1.4
+      background: {r: 0.54, g: 0.48, b: 0.54, a: 1}
+    - elevation: -2.5
+      ambient: {x: 0.31, y: 0.36, z: 0.55}
+      key: {x: 0.68, y: 0.46, z: 0.38}
+      haze: {x: 0.27, y: 0.25, z: 0.33}
+      hazeAmount: 0.55
+      skyTint: {x: 1.45, y: 1.25, z: 1.15}
+      skyScale: 1.15
+      background: {r: 0.46, g: 0.43, b: 0.52, a: 1}
+    - elevation: -5.252855
+      ambient: {x: 0.27, y: 0.33, z: 0.54}
+      key: {x: 0.5, y: 0.38, z: 0.36}
+      haze: {x: 0.21, y: 0.2, z: 0.27}
+      hazeAmount: 0.57
+      skyTint: {x: 1.05, y: 1, z: 1}
+      skyScale: 1
+      background: {r: 0.38, g: 0.38, b: 0.5, a: 1}
+    - elevation: -9
+      ambient: {x: 0.2, y: 0.27, z: 0.46}
+      key: {x: 0.3, y: 0.26, z: 0.3}
+      haze: {x: 0.13, y: 0.145, z: 0.22}
+      hazeAmount: 0.6
+      skyTint: {x: 0.75, y: 0.75, z: 0.8}
+      skyScale: 0.75
+      background: {r: 0.24, g: 0.26, b: 0.36, a: 1}
+    - elevation: -14
+      ambient: {x: 0.125, y: 0.168, z: 0.305}
+      key: {x: 0.135, y: 0.152, z: 0.235}
+      haze: {x: 0.075, y: 0.088, z: 0.145}
+      hazeAmount: 0.62
+      skyTint: {x: 0.5, y: 0.53, z: 0.6}
+      skyScale: 0.5
+      background: {r: 0.12, g: 0.14, b: 0.21, a: 1}
+    keyMinimumElevation: 38
+    lampsOn: {x: 1.5, y: -3.5}
+    windowsOn: {x: 7, y: -4.5}
+    vehiclesOn: {x: 5, y: -2}
+    occupancy:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: -2
+        value: 1
+        inSlope: -0.225
+        outSlope: -0.225
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0
+        value: 0.55
+        inSlope: -0.19583333
+        outSlope: -0.19583333
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5
+        value: 0.3
+        inSlope: -0.083333336
+        outSlope: -0.083333336
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 5
+        value: 0.3
+        inSlope: 0.16666667
+        outSlope: 0.16666667
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 6.5
+        value: 0.8
+        inSlope: 0.23333333
+        outSlope: 0.23333333
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 8
+        value: 1
+        inSlope: 0.06666666
+        outSlope: 0.06666666
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 22
+        value: 1
+        inSlope: -0.1125
+        outSlope: -0.1125
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 24
+        value: 0.55
+        inSlope: -0.19583333
+        outSlope: -0.19583333
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 25.5
+        value: 0.3
+        inSlope: -0.16666667
+        outSlope: -0.16666667
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  rain:
+    drops: 7000
+    box: {x: 64, y: 16, z: 64}
+    forwardOffset: 8
+    focusHeight: 1.5
+    fallSpeed: 9.5
+    streakLength: 1.3
+    widthPixels: 1.25
+    minimumPixels: 6
+    wind: {x: 1.2, y: 0.6}
+    opacity: 0.22
+    fade: {x: 10, y: 18, z: 62, w: 88}
+    seed: 2106
+  shelters:
+  - name: "Kav\xE1rna Rann\xED"
+    min: {x: -19.84, y: 1.9, z: 39.71}
+    max: {x: -4.56, y: 7.8, z: 48.99}
+    roofObject: Removable roof
+  developerControls: 2
+--- !u!4 &2101934238
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2101934235}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 1062407640}
+  - {fileID: 2101934238}
+  - {fileID: 692055379}

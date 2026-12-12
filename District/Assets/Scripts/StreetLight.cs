@@ -46,7 +46,10 @@ public partial class District {
         var lights=new Texture2D(sx,sz,TextureFormat.RGBA32,false,true){name="Local light vectors",wrapMode=TextureWrapMode.Clamp};
         lights.SetPixels32(lampDirections);lights.Apply(false,true);lampDirections=null;
         Shader.SetGlobalTexture("_StreetDirections",lights);
-        atmosphere=gameObject.AddComponent<AtmosphereDirector>();
+        // The lab scene already owns a director. Reuse its clock and rain field.
+        atmosphere=AtmosphereDirector.Active;
+        if(!atmosphere)atmosphere=FindFirstObjectByType<AtmosphereDirector>(FindObjectsInactive.Include);
+        if(!atmosphere)atmosphere=gameObject.AddComponent<AtmosphereDirector>();
         foreach(var c in canopyList){
             float ground=Grade(c.center.x,c.center.y);
             atmosphere.shelters.Add(new Shelter{name="Zastávka",min=P(c.center-c.half,ground-2),max=P(c.center+c.half,ground+4.3f),roofObject=c.sheet.name});
