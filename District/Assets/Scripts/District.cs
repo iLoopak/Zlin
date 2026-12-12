@@ -261,6 +261,9 @@ public partial class District : MonoBehaviour
         var args=System.Environment.GetCommandLineArgs();
         if(System.Array.IndexOf(args,"-driveFeelCheck")>=0){CheckDriveFeel();return;}
         driveFeelLegacy=System.Array.IndexOf(args,"-driveFeelLegacy")>=0;
+        if(System.Array.IndexOf(args,"-bodyWearCheck")>=0){
+            driveYard=true;BuildWorld();CheckBodyWear();return;
+        }
         driveYard=System.Array.IndexOf(args,"-driveFeel")>=0;
         if(driveYard){BuildWorld();InitSound();ReadOptions();DrawYard(1);return;}
         bool startAtLink=System.Array.IndexOf(args,"-link")>=0;

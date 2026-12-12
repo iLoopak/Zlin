@@ -20,6 +20,7 @@ Shader "District/Dusk" {
     TEXTURE2D(_StreetField); SAMPLER(sampler_StreetField);
  TEXTURE2D(_StreetDirections); SAMPLER(sampler_StreetDirections);
  float4 _Beams[5];
+ float4 _PlayerLampsOut; // 1 in x/y masks the affected left/right lobe only
  float hash(float2 p){float3 v=frac(p.xyx*float3(.1031,.103,.0973));v+=dot(v,v.yzx+33.33);return frac((v.x+v.y)*v.z);}
  float grain(float2 p){
    float2 a=floor(p),b=frac(p);b=b*b*(3-2*b);
@@ -106,14 +107,16 @@ Shader "District/Dusk" {
        float beam=0;
        [unroll] for(int b=0;b<5;b++){
           float2 d=g-_Beams[b].xy,dir=_Beams[b].zw;
-          float y=dot(d,dir),x=abs(dot(d,float2(-dir.y,dir.x)));
+          float lateralSide=dot(d,float2(dir.y,-dir.x));
+          float y=dot(d,dir),x=abs(lateralSide);
           float forward=smoothstep(-.24,.4,y)*(1-smoothstep(1.0,9,y));
           float cone=saturate(1-abs(x-.69)/(.55+.26*abs(y)));
           float2 spot=d-dir*sign(dot(sideways,dir))*.04;
           float lateral=abs(dot(spot,sideways))-.64*abs(dot(towards,dir));
           float vertical=dot(spot,towards);
           float trail=exp(-lateral*lateral*12-vertical*vertical*.21)*saturate(dot(towards,dir)+.21);
-          beam+=.32*cone*cone*forward+trail*(.23+film)*(.22+ripple*ripple);
+          float intact=b==0?1-lerp(_PlayerLampsOut.x,_PlayerLampsOut.y,smoothstep(-.075,.075,lateralSide)):1;
+          beam+=intact*(.32*cone*cone*forward+trail*(.23+film)*(.22+ripple*ripple));
        }
        spec+=half3(1,.76,.49)*beam*AtmoCarBeam(damp);
        if(k==11)base*=.74+.28*smoothstep(.22,.44,fine*.4+grit*.6);

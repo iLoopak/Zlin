@@ -85,7 +85,10 @@ public partial class District {
         }
         // Keep the parked mesh as a template; only claimed cars need a dynamic
         // wheel rig / smoke. Reuse that rig across restarts without adding axles.
-        if(!r.model){r.model=Vehicle(r.style,r.paint,true);Smoke(r);}
+        if(!r.model){
+            r.model=Vehicle(r.style,r.paint,true,damageable:true);Smoke(r);
+            PaintBodyWear(r); // carry the parking-bay strike into the newly driven model
+        }
         PlaceCar(r.model,r.p,F(r.yaw));
         bay.scenery.gameObject.SetActive(false);
         r.model.gameObject.SetActive(true);

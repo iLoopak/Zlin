@@ -6,16 +6,22 @@ if [[ ! -x "$game" ]]; then
     print >&2 "Nejdřív vytvoř macOS build: ./build.command"
     exit 2
 fi
-if [[ "${1:-}" == -driveFeelCheck ]]; then
+if [[ "${1:-}" == -driveFeelCheck || "${1:-}" == -bodyWearCheck ]]; then
+    flag="$1"
     shift
     out="$PWD/Checks/drive-feel"
+    prefix="DRIVE FEEL"
+    if [[ "$flag" == -bodyWearCheck ]]; then
+        out="$PWD/Checks/body-wear"
+        prefix="BODY WEAR"
+    fi
     mkdir -p "$out"
     : > "$out/player.log"
     rc=0
-    "$game" -batchmode -nographics -driveFeelCheck -logFile "$out/player.log" "$@" || rc=$?
-    grep -E "^(DRIVE FEEL|CHECK)" "$out/player.log" || true
+    "$game" -batchmode -nographics "$flag" -logFile "$out/player.log" "$@" || rc=$?
+    grep -E "^($prefix|CHECK)" "$out/player.log" || true
     if (( rc != 0 )); then exit "$rc"; fi
-    grep -q '^DRIVE FEEL PASS$' "$out/player.log"
+    grep -q "^$prefix PASS$" "$out/player.log"
 else
     exec "$game" -driveFeel -screen-fullscreen 0 "$@"
 fi

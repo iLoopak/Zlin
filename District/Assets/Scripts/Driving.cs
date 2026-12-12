@@ -50,6 +50,7 @@ public partial class District {
         public string label; public Handling h; public int style,paint; public bool mission;
         public Transform model, sign, smoke, door;
         public CivilianBay bay;
+        public RideWear wear;
         public V p, home, vel; public float yaw, homeYaw, steer;
         public float health=100, hitAt=-99, lastImpact, jolt, pitch, roll, yawRate, accel;
         public float half=>profiles[style].l+.05f;
@@ -74,7 +75,7 @@ public partial class District {
 
     void Fleet(){
         Ride Add(string label,int style,int paint,Handling h,V p,float heading,bool mission){
-            var r=new Ride{label=label,style=style,paint=paint,h=h,p=p,home=p,yaw=heading,homeYaw=heading,mission=mission,model=Vehicle(style,paint,true)};
+            var r=new Ride{label=label,style=style,paint=paint,h=h,p=p,home=p,yaw=heading,homeYaw=heading,mission=mission,model=Vehicle(style,paint,true,damageable:true)};
             if(mission)r.sign=Livery(r);
             Smoke(r);rides.Add(r);return r;
         }
@@ -193,6 +194,7 @@ public partial class District {
     void Repair(Ride r){
         ReleaseRideContacts(r);
         r.p=r.home;r.yaw=r.homeYaw;r.vel=V.zero;r.steer=0;r.health=100;r.jolt=r.pitch=r.roll=r.accel=r.yawRate=r.puffClock=0;r.hitAt=-99;
+        ClearBodyWear(r);
         foreach(var puff in r.puffs)puff.gameObject.SetActive(false);
     }
 

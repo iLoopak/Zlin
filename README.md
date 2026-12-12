@@ -104,6 +104,12 @@ V ulicích se řízení po uvolnění a při změně směru rychleji vrací ke s
 
 `./drive.command -driveFeelLegacy` přepne na původní ovládání pro přímé porovnání. `./drive.command -driveFeelCheck` spustí automatický A/B test pevných kroků, mokra a sucha, všech branek a kolize. Test běží samostatně bez renderingu a nemaže uloženou hru.
 
+## Stopy po nárazu
+
+Slabší ťuknutí na autě nezanechá stopu, významný náraz otře lak a silnější promáčkne zasažený plech nebo nárazník. Po silném nárazu do rohu zhasne konkrétní světlo; ostatní světla a stopa kolize zůstanou beze změny. Už existující ukazatel stavu a kouř pořád vycházejí ze stavu auta. Plechy se nezmění v novou překážku ani se nezmenší kolizní obrys.
+
+Stopy patří konkrétnímu autu i po vystoupení. Na dosud nepřevzatých zaparkovaných autech se projeví až po jejich převzetí. Zmizí při jeho opravě nebo nové směně; zkušební dvůr opraví vůz při **R**. Opakované poškození se projeví jen v místě dalšího nárazu. `./drive.command -bodyWearCheck` ověří práh oděrky, promáčknutí, oddělená světla, vlastní stav auta a návrat čisté karoserie.
+
 ## Kudy na náměstí
 
 Od kavárny projdi mezerou mezi domy na J. A. Bati. Zahni doprava k Desáté. U rohu Domu kultury přejdi přes ulici a projdi otvorem budovy 1. Pokračuj rovně do podchodu. Za Tržnicí se drž po levé straně náměstí až k bílé budově s nápisem Obchodní dům. Druhá cesta vede přes přechod na Březnické. Pouze Ranní má přístupný interiér.

@@ -42,7 +42,7 @@ public partial class District {
             1=>("Bařinovo SUV",3,0x24344a,new Handling{name="SUV",brake=10,grip=50,roll=3.5f,engine="estate",enginePitch=.88f,lightDoors=false}),
             _=>("Patrikovo kombi",2,0xecdfbd,estate)
         };
-        var r=new Ride{label=label,style=style,paint=paint,h=h,model=Vehicle(style,paint,true)};
+        var r=new Ride{label=label,style=style,paint=paint,h=h,model=Vehicle(style,paint,true,damageable:true)};
         Smoke(r);
         r.model.gameObject.SetActive(false);
         r.smoke.gameObject.SetActive(false);

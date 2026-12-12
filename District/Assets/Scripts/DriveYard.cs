@@ -65,7 +65,7 @@ public partial class District {
             b.Box(yardBox.x+i*.69f,.019f,yardBox.y+3.46f,.48f,.02f,.3f,0x64bfab,0,.02f,-42);
         b.Finish("Zkušební dvůr • uzavřený okruh");
         FinishLight();
-        ride=new Ride{label="Zkušební kompakt",style=5,paint=0x9b4432,h=compact,home=yardStart,model=Vehicle(5,0x9b4432,true)};
+        ride=new Ride{label="Zkušební kompakt",style=5,paint=0x9b4432,h=compact,home=yardStart,model=Vehicle(5,0x9b4432,true,damageable:true)};
         Smoke(ride);rides.Add(ride);
         YardReset();
     }
@@ -74,6 +74,7 @@ public partial class District {
         // These are benchmark-only resets; no active mission or city car exists.
         r.p=yardStart;r.vel=V.zero;r.yaw=r.steer=r.yawRate=r.accel=r.roll=r.pitch=r.jolt=0;
         r.health=100;r.hitAt=-99;r.puffClock=0;ReleaseRideContacts(r);shake=0;
+        ClearBodyWear(r);
         if(r.smoke)foreach(var p in r.puffs)p.gameObject.SetActive(false);
         driving=true;input=default;accumulator=0;
         focus=yardStart;lead=V.zero;orbit=desiredOrbit=0;

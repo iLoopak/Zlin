@@ -44,6 +44,7 @@ public partial class District {
         }
         while(n<beams.Length)beams[n++]=new(999,999,1,0);
         Shader.SetGlobalVectorArray("_Beams",beams);
+        Shader.SetGlobalVector("_PlayerLampsOut",PlayerLamps());
     }
     Transform carDoor;
     float doorStart=-10,doorSide;
