@@ -12,50 +12,93 @@ public partial class District {
         roundBases.Add(walls[^1]);
     }
 
-    // Oriented body in survey metres. half and width are the actual half-extents,
-    // including the small bumper / wheel clearance defined beside each model.
+    // Convex body envelope, with optional clipped noses and tails. A cut
+    // of 0.59 r is tangent to the central angle of Fleet's rounded loft.
+    // Box, vehicle, walking-disc and parcel tests share the same outline.
     readonly struct Footprint {
         public readonly V p,d,side,extent;
-        public readonly float half,width;
-        public Footprint(V p,V d,float half,float width){
-            this.p=p;this.d=d;side=Right(d);this.half=half;this.width=width;
-            extent=new(Abs(d.x)*half+Abs(d.y)*width,Abs(d.y)*half+Abs(d.x)*width);
+        public readonly float half,width,nose,tail;
+        public Footprint(V p,V d,float half,float width,float nose=0,float tail=0){
+            this.p=p;this.d=d.sqrMagnitude>.8f?d:V.up;side=Right(this.d);
+            this.half=half;this.width=width;this.nose=nose;this.tail=tail;
+            extent=new(Abs(this.d.x)*half+Abs(this.d.y)*width,Abs(this.d.y)*half+Abs(this.d.x)*width);
         }
-        public float Radius(V axis)=>half*Abs(V.Dot(d,axis))+width*Abs(V.Dot(side,axis));
+        public float Radius(V axis){
+            float along=V.Dot(d,axis),across=Abs(V.Dot(side,axis));
+            return half*Abs(along)+width*across-(along>=0?nose:tail)*Min(Abs(along),across);
+        }
         public bool Near(V point,float margin)=>Abs(p.x-point.x)<extent.x+margin&&Abs(p.y-point.y)<extent.y+margin;
         public bool Near(Rect b)=>p.x+extent.x>b.xMin&&p.x-extent.x<b.xMax&&p.y+extent.y>b.yMin&&p.y-extent.y<b.yMax;
-
-        // A separating axis rejects the pair. Otherwise keep the shallowest
-        // penetration, pointing away from the contacted surface.
-        static bool AxisTest(V delta,V axis,float reach,ref float depth,ref V n){
-            float offset=V.Dot(delta,axis),overlap=reach-Abs(offset);
-            if(overlap<=0)return false;
-            if(overlap<depth){depth=overlap;n=offset<0?-axis:axis;}
+        public Rect Bounds=>new(p.x-extent.x,p.y-extent.y,2*extent.x,2*extent.y);
+        V Vertex(int i)=>i switch{
+            0=>new(width-nose,half),1=>new(width,half-nose),2=>new(width,-half+tail),3=>new(width-tail,-half),
+            4=>new(-width+tail,-half),5=>new(-width,-half+tail),6=>new(-width,half-nose),_=>new(-width+nose,half)
+        };
+        public V Corner(int i){V q=Vertex(i);return p+side*q.x+d*q.y;}
+        bool Axis(V delta,V axis,float bPlus,float bMinus,ref float depth,ref V n){
+            float offset=V.Dot(delta,axis);
+            float intoMinus=offset+Radius(axis)+bMinus,intoPlus=-offset+Radius(-axis)+bPlus;
+            if(intoMinus<=0||intoPlus<=0)return false;
+            float penetration=Min(intoMinus,intoPlus);
+            if(penetration<depth){depth=penetration;n=intoPlus<=intoMinus?axis:-axis;}
             return true;
         }
+        bool Axis(V delta,V axis,Footprint b,ref float depth,ref V n)
+            =>Axis(delta,axis,b.Radius(axis),b.Radius(-axis),ref depth,ref n);
         public bool Meets(Footprint b,out V n){
             n=V.zero;
             V v=p-b.p;
             if(Abs(v.x)>=extent.x+b.extent.x||Abs(v.y)>=extent.y+b.extent.y)return false;
             float depth=float.MaxValue;
-            return AxisTest(v,d,half+b.Radius(d),ref depth,ref n)
-                && AxisTest(v,side,width+b.Radius(side),ref depth,ref n)
-                && AxisTest(v,b.d,b.half+Radius(b.d),ref depth,ref n)
-                && AxisTest(v,b.side,b.width+Radius(b.side),ref depth,ref n);
+            if(!Axis(v,d,b,ref depth,ref n)||!Axis(v,side,b,ref depth,ref n)||
+               !Axis(v,b.d,b,ref depth,ref n)||!Axis(v,b.side,b,ref depth,ref n))return false;
+            const float sqrtHalf=.70710678118f;
+            return ((nose==0&&tail==0)||Axis(v,(d+side)*sqrtHalf,b,ref depth,ref n)&&Axis(v,(d-side)*sqrtHalf,b,ref depth,ref n))
+                && ((b.nose==0&&b.tail==0)||Axis(v,(b.d+b.side)*sqrtHalf,b,ref depth,ref n)&&Axis(v,(b.d-b.side)*sqrtHalf,b,ref depth,ref n));
         }
         public bool Meets(Rect b,out V n)=>Meets(new Footprint(b.center,V.up,b.height*.5f,b.width*.5f),out n);
         public bool Meets(V center,float radius,out V n){
-            V v=p-center;
-            float z=V.Dot(v,d),x=V.Dot(v,side);
-            V gap=v-Clamp(z,-half,half)*d-Clamp(x,-width,width)*side;
             n=V.zero;
+            if(!Near(center,radius))return false;
+            V v=center-p;
+            float z=V.Dot(v,d),x=V.Dot(v,side);
+            V q=new(Abs(x),Abs(z)),cap=new(Min(q.x,width),Min(q.y,half));
+            float cut=z>=0?nose:tail;
+            float diagonal=half+width-cut;
+            if(cap.x+cap.y>diagonal){
+                // Closest point of the diagonal segment, not a circle grown
+                // around the broad box. A real diagonal gap stays open.
+                float across=Clamp((q.x-q.y+diagonal)*.5f,width-cut,width);
+                cap=new(across,diagonal-across);
+            }
+            V gap=cap-q;
             if(gap.sqrMagnitude>=radius*radius)return false;
-            n=gap.sqrMagnitude>1e-8f?gap.normalized:half-Abs(z)<width-Abs(x)?Sign(z)*d:Sign(x)*side;
+            if(gap.sqrMagnitude>1e-10f){
+                n=(gap.x*Sign(x)*side+gap.y*Sign(z)*d).normalized;
+            }else{
+                float along=half-q.y,lateral=width-q.x,bevel=(diagonal-q.x-q.y)*.70710678f;
+                n=cut>0&&bevel<Min(along,lateral)?-(Sign(z)*d+Sign(x)*side)*.70710678f
+                    :along<lateral?-Sign(z)*d:-Sign(x)*side;
+            }
             return true;
         }
-
-        // Test the actual edges of a (possibly concave) parcel; convexifying
-        // the whole outline would block alleys and the entrances to courtyards.
+        public V Nearest(V point){
+            V offset=point-p;
+            float x=V.Dot(offset,side),z=V.Dot(offset,d);
+            V q=new(Abs(x),Abs(z)),cap=new(Min(q.x,width),Min(q.y,half));
+            float cut=z>=0?nose:tail,diagonal=half+width-cut;
+            if(cap.x+cap.y>diagonal){
+                float across=Clamp((q.x-q.y+diagonal)*.5f,width-cut,width);
+                cap=new(across,diagonal-across);
+            }
+            return p+Sign(x)*cap.x*side+Sign(z)*cap.y*d;
+        }
+        bool AxisEdge(V delta,V unit,V edge,ref float depth,ref V n){
+            float r=.5f*Abs(V.Dot(edge,unit));
+            return Axis(delta,unit,r,r,ref depth,ref n);
+        }
+        // Test actual edges of a concave parcel; convexifying its outline
+        // would close alleys, shop thresholds and the public vestibules.
         public bool Meets(V[] ring,out V n){
             V a=ring[^1];n=V.zero;
             bool inside=false;
@@ -66,9 +109,9 @@ public partial class District {
                    &&Min(a.y,b.y)<p.y+extent.y&&Max(a.y,b.y)>p.y-extent.y&&edge.sqrMagnitude>1e-8f){
                     V delta=p-(a+b)*.5f,normal=Right(edge).normalized;
                     float depth=float.MaxValue;
-                    if(AxisTest(delta,normal,Radius(normal),ref depth,ref n)
-                       &&AxisTest(delta,d,half+.5f*Abs(V.Dot(edge,d)),ref depth,ref n)
-                       &&AxisTest(delta,side,width+.5f*Abs(V.Dot(edge,side)),ref depth,ref n))return true;
+                    if(AxisEdge(delta,normal,edge,ref depth,ref n)&&AxisEdge(delta,d,edge,ref depth,ref n)&&
+                       AxisEdge(delta,side,edge,ref depth,ref n)&&((nose==0&&tail==0)||
+                       AxisEdge(delta,(d+side)*.70710678f,edge,ref depth,ref n)&&AxisEdge(delta,(d-side)*.70710678f,edge,ref depth,ref n)))return true;
                 }
                 a=b;
             }
@@ -81,38 +124,93 @@ public partial class District {
         public readonly int kind;
         public readonly V normal;
         public readonly Agent agent;
-        public Contact(int kind,V normal,Agent agent=null){this.kind=kind;this.normal=normal;this.agent=agent;}
-        public bool SameFace(Contact b)=>kind==b.kind&&agent==b.agent&&V.Dot(normal,b.normal)>.7f;
+        readonly Ride body;
+        readonly int feature;
+        public Contact(int kind,V normal,Agent agent=null,Ride body=null,int feature=0){
+            this.kind=kind;this.normal=normal;this.agent=agent;this.body=body;this.feature=feature;
+        }
+        public bool SameFace(Contact b)=>kind==b.kind&&agent==b.agent&&body==b.body&&feature==b.feature&&
+            (agent!=null||body!=null||feature!=0||V.Dot(normal,b.normal)>.7f);
     }
 
-    static Footprint CarShape(Ride r)=>new(r.p,F(r.yaw),r.half,r.width);
-    static Footprint TrafficShape(Agent a)=>new(a.p,a.d,a.half,a.width);
+    readonly Dictionary<Rect,Ride> parkedBodies=new();
+    static Footprint BodyShape(int style,V p,V direction,float margin=0){
+        var b=profiles[style];
+        // Mid-body loft and bumper width, not the roof, livery, shadow, mirrors,
+        // door swing or the front of a different vehicle type.
+        return new(p,direction,b.l+.056f+margin,b.w+.06f+margin,b.corner*.59f,b.corner*.59f);
+    }
+    static Footprint CarShape(Ride r)=>BodyShape(r.style,r.p,F(r.yaw));
+    static Footprint TrafficShape(Agent a)=>a.trafficStyle<0?new Footprint(a.p,a.d,a.half,a.width):BodyShape(a.trafficStyle,a.p,a.d);
+    static V OnPlan(Vector3 v)=>new(v.x,v.z);
+    static Footprint BusModule(V p,Vector3 direction,float a,float z,float nose,float tail){
+        var projected=OnPlan(direction);
+        return new(p+projected*((a+z)*.5f),projected.normalized,(z-a)*.5f*projected.magnitude,1.34f,nose,tail);
+    }
+    static int TrafficModules(Agent a,out Footprint first,out Footprint second){
+        second=default;
+        if(!a.bus){first=TrafficShape(a);return 1;}
+        BusAxes(a.p,a,a.articulated,out var forward,out var hinge,out var rear);
+        // Bumpers / wheel hubs are solid at body height; roof collector poles
+        // and the high mirrors do not turn a 2.68 m bus into a 3.3 m blocker.
+        if(!a.articulated){first=BusModule(a.p,forward,-6.14f,6.11f,.14f,.155f);return 1;}
+        first=BusModule(a.p,forward,BusFrontBack-.015f,BusFrontZ+.11f,.14f,.065f);
+        second=BusModule(OnPlan(hinge),rear,BusRearA-.14f,.405f,.115f,.155f);
+        return 2;
+    }
+    static bool NearTraffic(V p,Agent a,float margin){
+        float reach=a.half+a.width+margin+(a.articulated?1.5f:.22f);
+        return Abs(p.x-a.p.x)<reach&&Abs(p.y-a.p.y)<reach;
+    }
+    static bool HitsTraffic(V p,float r,Agent a){
+        if(!NearTraffic(p,a,r))return false;
+        int n=TrafficModules(a,out var front,out var rear);
+        return front.Meets(p,r,out _)||n==2&&rear.Meets(p,r,out _);
+    }
+    static bool MeetsTraffic(Footprint box,Agent a,out V normal){
+        normal=V.zero;
+        if(!box.Near(a.p,a.half+a.width+(a.articulated?1.5f:.22f)))return false;
+        int n=TrafficModules(a,out var front,out var rear);
+        return box.Meets(front,out normal)||n==2&&box.Meets(rear,out normal);
+    }
+    static Footprint PedestrianBody(Agent a,V p){
+        // Chest/upper arms in People.cs, scaled with the actual cast; an
+        // umbrella, lifted leading shoe or arm swing is not a two-metre wall.
+        var f=a.walker;
+        float scale=f==null?1:Max(.5f,f.scale),build=f==null?1:f.build;
+        return new(p,a.d,.197f*scale,(.205f*build+.078f)*scale,.093f*scale,.093f*scale);
+    }
+    static float PersonRadius(Agent a)=>PedestrianBody(a,a.p).width+.01f;
+    bool ApproachesHero(V p)=>!driving&&!below&&!TowerElevated&&
+        Abs(HeroFooting(foot)-Footing(p))<1.29f;
     static bool DriveLimit(V q)=>Outside(q,0)||(Slot(q)&&Mouth(q))||(Abs(q.x-204.5f)<3&&q.y>60&&q.y<76);
 
     Contact ContactAt(Ride self,V p,float heading,float margin=0)=>
-        ContactFor(self,new Footprint(p,F(heading),self.half+margin,self.width+margin));
+        ContactFor(self,BodyShape(self.style,p,F(heading),margin));
 
     // Read-only footprint query. A null owner excludes no vehicle.
     Contact ContactFor(Ride self,Footprint box){
         V p=box.p;
-        for(int i=0;i<4;i++){
-            V corner=box.d*((i&1)==0?box.half:-box.half)+box.side*(i<2?box.width:-box.width);
-            if(DriveLimit(p+corner))return new(1,-corner.normalized);
+        for(int i=0;i<8;i++){
+            V point=box.Corner(i);
+            if(DriveLimit(point))return new(1,(p-point).normalized);
         }
         if(box.Meets(cafeRoom,out V n))return new(6,n);
-        for(int i=0;i<parcels.Count;i++)if(box.Near(ParcelBounds(i))&&box.Meets(parcels[i],out n))return new(1,n);
+        for(int i=0;i<parcels.Count;i++)if(box.Near(ParcelBounds(i))&&box.Meets(parcels[i],out n))return new(1,n,feature:~i);
         foreach(var b in walls){
             if(!box.Near(b))continue;
-            if(roundBases.Contains(b)?box.Meets(b.center,b.width*.5f,out n):box.Meets(b,out n))
-                return new(parked.Contains(b)?2:1,n);
+            if(parkedBodies.TryGetValue(b,out var car)){
+                if(car!=self&&!car.bay.taken&&box.Meets(CarShape(car),out n))return new(2,n,body:car);
+            }else if(roundBases.Contains(b)?box.Meets(b.center,b.width*.5f,out n):box.Meets(b,out n))
+                return new(parked.Contains(b)?2:1,n,feature:b.GetHashCode());
         }
         foreach(var a in crowd){
             if(a.person){
-                if(box.Near(a.p,.31f)&&box.Meets(a.p,.31f,out n))return new(4,n,a);
-            }else if(box.Near(a.p,a.half+a.width)&&box.Meets(TrafficShape(a),out n))return new(3,n,a);
+                if(box.Near(a.p,.36f)&&box.Meets(PedestrianBody(a,a.p),out n))return new(4,n,a);
+            }else if(MeetsTraffic(box,a,out n))return new(3,n,a);
         }
         if(porterOn&&box.Meets(porterAt,.31f,out n))return new(4,n);
-        foreach(var r in rides)if(self!=r&&box.Meets(CarShape(r),out n))return new(5,n);
+        foreach(var r in rides)if(self!=r&&box.Meets(CarShape(r),out n))return new(5,n,body:r);
         return default;
     }
 
@@ -164,7 +262,7 @@ public partial class District {
             V tangent=rel+impact*n;
             vel=other+impact*r.h.restitution*n+tangent*Lerp(.94f,.55f,Clamp01(impact/9));
         }
-        V at=r.p-n*CarShape(r).Radius(n);
+        V at=r.p-n*CarShape(r).Radius(-n);
         ReportContact(at,n);
         if(SweepRide(r,vel*((1-used)*Step),r.yaw,out _).kind!=0)vel=V.zero;
         r.vel=vel;
@@ -174,25 +272,47 @@ public partial class District {
         }
     }
 
-    // Look-ahead handles traffic etiquette. This second check guards the whole
-    // footprint, including the tail swinging out in a turn and legs at its side.
+    // The local projected shape guards the tail in turns. Street, covered
+    // passage and elevated floors must not fight over the same X/Z keys.
     bool AgentClips(Agent a){
-        if(a.person)return (!driving&&!below&&D(foot,a.p)<.63f)||HitsRide(a.p,.31f)||Occupied(a.p,.31f,a);
-        var box=TrafficShape(a);
-        if(!driving&&!below&&box.Meets(foot,.32f,out _))return true;
-        if(porterOn&&box.Meets(porterAt,.31f,out _))return true;
+        if(a.person)return !WalkerFits(a,a.p,false);
+        int n=TrafficModules(a,out var front,out var rear);
+        return Clips(front,a)||n==2&&Clips(rear,a);
+    }
+    bool Clips(Footprint box,Agent a){
+        if(box.Near(foot,.32f)&&ApproachesHero(a.p)&&box.Meets(foot,.32f,out _))return true;
+        if(porterOn&&box.Meets(porterAt,.29f,out _))return true;
         foreach(var r in rides)if(box.Near(r.p,r.half+r.width)&&box.Meets(CarShape(r),out _))return true;
         foreach(var b in crowd)if(b!=a){
             if(b.person){
-                if(box.Near(b.p,.31f)&&box.Meets(b.p,.31f,out _))return true;
-            }else if(box.Near(b.p,b.half+b.width)&&box.Meets(TrafficShape(b),out _))return true;
+                if(box.Near(b.p,.36f)&&box.Meets(PedestrianBody(b,b.p),out _))return true;
+            }else if(MeetsTraffic(box,b,out _))return true;
         }
+        foreach(var r in streetCars)if(!r.bay.taken&&box.Near(r.p,r.width+r.half)&&box.Meets(CarShape(r),out _))return true;
         return false;
+    }
+    bool WalkerFits(Agent a,V p,bool sidestep){
+        var body=PedestrianBody(a,p);
+        if(ApproachesHero(p)&&body.Meets(foot,.32f,out _))return false;
+        if(sidestep&&(Solid(p,PersonRadius(a))||Slot(p)&&Mouth(p)))return false;
+        if(porterOn&&body.Meets(porterAt,.29f,out _))return false;
+        foreach(var r in rides)if(body.Near(r.p,r.half+r.width)&&body.Meets(CarShape(r),out _))return false;
+        foreach(var b in crowd)if(b!=a){
+            if(b.person){
+                if(body.Near(b.p,.36f)&&body.Meets(PedestrianBody(b,b.p),out _))return false;
+            }else if(MeetsTraffic(body,b,out _))return false;
+        }
+        return true;
     }
     void AdvanceAgent(Agent a){
         float travel=a.rate*Pace(a)*Step;
-        int steps=Max(1,CeilToInt(Abs(travel)/ContactStep));
-        V start=a.p;
+        V start=a.p,dir0=a.d;float time0=a.travel;
+        // A sharp bend can sweep a long trolleybus tail over a distance
+        // quite a bit larger than the movement of the route sample.
+        a.travel+=travel;a.Place();
+        float turn=D(a.p,start)>30?0:Abs(V.SignedAngle(a.d,dir0))*Deg2Rad;
+        a.travel=time0;a.p=start;a.d=dir0;
+        int steps=Max(1,CeilToInt((Abs(travel)+(a.person?.32f:a.half+a.width)*turn)/ContactStep));
         for(int i=0;i<steps;i++){
             V prev=a.p,dir=a.d;float was=a.travel;
             a.travel+=travel/steps;a.Place();
@@ -206,33 +326,65 @@ public partial class District {
         if(D(a.p,start)<=Abs(travel)*2+.02f)a.motion=(a.p-start)/Step;
     }
 
+    bool TryPedestrianStep(Agent a,V side,float clearance,float wait,bool vehicle=false){
+        if(a.detour!=V.zero)return false;
+        V home=a.At(a.travel);
+        // Pick a real gap: first the side away from the passer, then the
+        // other. Do not trap a walker against the planter for a lucky frame.
+        for(int pick=0;pick<3;pick++){
+            float offset=clearance*(pick==2?.59f:1)*(pick==1?-1:1);
+            V q=home+side*offset;
+            if(!WalkerFits(a,V.Lerp(a.p,q,.52f),true))continue;
+            // Under a front bumper the intended spot must be clear, not
+            // merely farther forward than the current pair.
+            if(!WalkerFits(a,q,true))continue;
+            a.detour=side*offset;a.waitUntil=clock+wait;a.yieldingCar=vehicle;return true;
+        }
+        return false;
+    }
     void Evade(Agent a,Ride r){
-        if(a.detour!=V.zero)return;
         V side=Right(F(r.yaw));
         float x=V.Dot(a.p-r.p,side);
-        a.detour=side*Sign(x)*Max(.42f,r.width+.55f-Abs(x));
-        a.waitUntil=clock+1.05f;
+        TryPedestrianStep(a,side*Sign(x),Clamp(r.width+.54f-Abs(x),.46f,1.59f),1.32f,true);
     }
     bool StepAside(Agent a){
         if(a.detour==V.zero){
-            if(!driving||ride.vel.sqrMagnitude<2.25f||(a.p-car).sqrMagnitude>49||V.Dot(ride.vel,a.p-car)<=0)return false;
-            var predicted=CarShape(ride);
-            if(!predicted.Meets(a.p-ride.vel*.18f,.39f,out _))return false;
-            Evade(a,ride);
+            if(driving){
+                if(ride.vel.sqrMagnitude<2.25f||(a.p-car).sqrMagnitude>49||V.Dot(ride.vel,a.p-car)<=0)return false;
+                var predicted=CarShape(ride);
+                if(!predicted.Meets(a.p-ride.vel*.22f,PersonRadius(a)+.11f,out _))return false;
+                Evade(a,ride);
+            }else{
+                if(!ApproachesHero(a.p))return false;
+                V ahead=foot-a.p;
+                if(ahead.sqrMagnitude>1.55f*1.55f || V.Dot(ahead,a.d)<-.15f) return false;
+                V relative=velocity-a.d*Abs(a.rate);
+                if(V.Dot(relative,ahead)>= -.16f || !PedestrianBody(a,a.p).Meets(foot+relative*.28f,.42f,out _))return false;
+                V side=Right(a.d);
+                TryPedestrianStep(a,-Sign(V.Dot(ahead,side))*side,.68f,.78f);
+            }
+            if(a.detour==V.zero)return false;
         }
-        // Freeze route progress during the detour. Return by walking, never by
-        // teleporting to a waypoint or pushing through furniture or other people.
         V home=a.At(a.travel);
         bool returning=clock>=a.waitUntil;
+        if(returning&&a.yieldingCar&&driving&&(home-car).sqrMagnitude<25&&
+            CarShape(ride).Meets(home+(-ride.vel*.16f),PersonRadius(a)+.12f,out _))returning=false;
+        if(returning&&!a.yieldingCar&&ApproachesHero(home)&&(foot-home).sqrMagnitude<.78f*.78f)returning=false;
         V target=returning?home:home+a.detour;
-        V next=V.MoveTowards(a.p,target,Step*(returning?1.55f:2.9f));
+        V next=V.MoveTowards(a.p,target,Step*(returning?1.55f:a.yieldingCar?2.9f:1.75f));
         V prev=a.p;
-        if(!Solid(next,.31f)&&!(Slot(next)&&Mouth(next))&&!HitsRide(next,.31f)
-           &&!Occupied(next,.31f,a)&&(driving||below||D(foot,next)>=.63f))a.p=next;
+        var oldFacing=a.d;
+        if((next-prev).sqrMagnitude>.000001f){
+            a.d=F(MoveTowardsAngle(Angle(a.d),Angle(next-prev),Step*400));
+            if(WalkerFits(a,next,true))a.p=next;
+            else{
+                a.d=oldFacing;
+                if(WalkerFits(a,next,true))a.p=next;
+            }
+        }
         a.motion=(a.p-prev)/Step;
         a.moved=Lerp(a.moved,a.motion.magnitude,.12f);
-        if(a.motion.sqrMagnitude>.001f)a.d=a.motion.normalized;
-        if(returning&&a.p==home){a.detour=V.zero;a.Place();}
+        if(returning&&a.p==home){a.detour=V.zero;a.yieldingCar=false;a.Place();}
         return true;
     }
 }

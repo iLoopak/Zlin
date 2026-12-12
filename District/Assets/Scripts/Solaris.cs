@@ -5,6 +5,18 @@ using V=UnityEngine.Vector2;
 
 public partial class District {
     const int yellow=0xffc510,blue=0x1153ba,rubber=0x141820,pane=0x35485c;
+    const float BusHinge=1.12f,BusFrontBack=-.81f,BusFrontZ=9,BusRearA=-7.88f,BusRearZ=-.31f;
+    // One frame feeds the visual rig and the collision modules, even when the
+    // bus and its rear article use different tangents on a bend.
+    static void BusAxes(V p,Agent a,bool hasRear,out Vector3 forward,out Vector3 hinge,out Vector3 rear){
+        var line=a?.hill;
+        float s=line==null?0:Repeat(a.travel,line.Length);
+        forward=(line!=null?Ground(line.At(s+3.4f))-Ground(line.At(s-3.4f)):
+            Ground(new(p.x-4,BusZ(p.x-4)))-Ground(new(p.x+4,BusZ(p.x+4)))).normalized;
+        hinge=Ground(p)-BusHinge*forward;
+        rear=!hasRear?forward:line!=null?(hinge-Ground(line.At(s-9))).normalized:
+            (hinge-Ground(new(p.x+9,BusZ(p.x+9)),hinge.y-Grade(hinge.x,hinge.z))).normalized;
+    }
     sealed class BusRig {
         public Transform body,joint;
         public Transform[] poles=new Transform[2];
@@ -12,14 +24,10 @@ public partial class District {
             var line=vehicle?.hill;
             float s=line==null?0:Repeat(vehicle.travel,line.Length);
             if(street){
-                var forward=line!=null?Ground(line.At(s+3.4f))-Ground(line.At(s-3.4f)):
-                    Ground(new(p.x-4,BusZ(p.x-4)))-Ground(new(p.x+4,BusZ(p.x+4)));
+                BusAxes(p,vehicle,joint,out var forward,out _,out var rear);
                 body.SetPositionAndRotation(Ground(p),Quaternion.LookRotation(forward));
+                if(joint)joint.rotation=Quaternion.LookRotation(rear);
             }else body.SetPositionAndRotation(P(p,.078f),Quaternion.identity);
-            if(joint && street){
-                Vector3 v=joint.position;
-                joint.rotation=Quaternion.LookRotation(v-Ground(new(p.x+9,BusZ(p.x+9)),v.y-Grade(v.x,v.z)));
-            }
             for(int j=0;j<2;j++){
                 Transform arm=poles[j];Vector3 v=arm.position;
                 float x=v.x+5.73f;
@@ -256,11 +264,11 @@ public partial class District {
             }
             return part;
         }
-        rig.body=Module(false,articulated?-.81f:-6,articulated?9:6);
+        rig.body=Module(false,articulated?BusFrontBack:-6,articulated?BusFrontZ:6);
         if(articulated){
             rig.joint=new GameObject("Kloub").transform;rig.joint.SetParent(rig.body,false);
-            rig.joint.localPosition=new(0,0,-1.12f);
-            Module(true,-7.88f,-.31f).SetParent(rig.joint,false);
+            rig.joint.localPosition=new(0,0,-BusHinge);
+            Module(true,BusRearA,BusRearZ).SetParent(rig.joint,false);
             var bellows=new Forms();
             bellows.Box(0,1.552f,0,2.297f,2.627f,.844f,black);
             for(int j=-4;j<=4;j++)bellows.Loft(j==0?0xc0bdb4:0x74757b,0,

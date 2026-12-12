@@ -25,11 +25,13 @@ public partial class District : MonoBehaviour
         public float travel,rate;
         public V motion,detour;
         public float waitUntil;
+        public bool yieldingCar;
         public Figure walker;
         public int row;
         public bool person,bus,boulevard,articulated;
         public BusRig rig;
         public float half=2.14f,width=.94f;
+        public int trafficStyle=-1;
         public Transform model;
         public V[] route;
         public float length;
@@ -91,6 +93,7 @@ public partial class District : MonoBehaviour
     bool Hits(V p, float r,Rect b){
         float x=Clamp(p.x,b.xMin,b.xMax)-p.x,z=Clamp(p.y,b.yMin,b.yMax)-p.y;
         if(x*x+z*z>=r*r)return false;
+        if(parkedBodies.TryGetValue(b,out var auto))return !auto.bay.taken&&CarShape(auto).Meets(p,r,out _);
         if(!roundBases.Contains(b))return true;
         float reach=r+b.width*.5f;
         return (b.center-p).sqrMagnitude<reach*reach;
@@ -107,9 +110,10 @@ public partial class District : MonoBehaviour
         foreach(var b in walls)if(Hits(p,r,b))return true;
         return false;
     }
-    bool Occupied(V p,float r,Agent skip=null){
-        foreach(var a in crowd)if(a!=skip&&(!RallyActive||!rallyHidden.Contains(a))){
-            if(a.person ? D(a.p,p)<r+.31f : HitsCar(p,r,a.p,a.d,a.half,a.width))return true;
+    bool Occupied(V p,float r,Agent skip=null,bool belowStreet=false){
+        foreach(var a in crowd)if(a!=skip&&(!RallyActive||!rallyHidden.Contains(a))&&(!a.person||Abs(a.p.x-p.x)<r+.36f&&Abs(a.p.y-p.y)<r+.36f)){
+            bool hits=a.person?PedestrianBody(a,a.p).Meets(p,r,out _):HitsTraffic(p,r,a);
+            if(hits&&Abs(Footing(a.p)-(belowStreet&&Slot(p)?LowLevel(p.x,p.y)+.11f:Footing(p)))<1.29f)return true;
         }
         if(porterOn&&D(porterAt,p)<r+.31f)return true;
         return false;
@@ -117,7 +121,7 @@ public partial class District : MonoBehaviour
     bool CanWalk(V p,float r=.32f){
         if(!PassageClear(p,r)||RallyActive&&RallyBlocked(p,r))return false;
         if(below&&Slot(p)&&!Mouth(p))return true;
-        return !Solid(p,r)&&!HitsRide(p,r)&&!Occupied(p,r);
+        return !Solid(p,r)&&!HitsRide(p,r)&&!Occupied(p,r,belowStreet:below);
     }
     void Warn(string s){warning=s; warned=clock+(s.Length>24?2.6f:1.6f);}
     void Use(){
@@ -188,7 +192,7 @@ public partial class District : MonoBehaviour
                 float lead=a.person?.35f:a.half-.16f;
                 V ahead=a.At(a.travel+(a.rate<0?-1:1)*(lead+i*(a.person?.21f:.88f)));
                 float margin=a.person?.38f:a.width+.08f;
-                if((!driving&&!below&& D(ahead,foot)<margin+.45f)||HitsRide(ahead,margin)||Occupied(ahead,margin,a)){blocked=true;break;}
+                if((D(ahead,foot)<margin+(a.person?.32f:.45f)&&ApproachesHero(ahead))||HitsRide(ahead,margin)||Occupied(ahead,margin,a)){blocked=true;break;}
             }
             float was=a.travel;
             if(!blocked)AdvanceAgent(a);

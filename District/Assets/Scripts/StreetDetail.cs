@@ -76,7 +76,7 @@ public partial class District {
         }
         foreach(var p in new V[]{new(218,-63),new(236,-71),new(258,-88),new(173,-89),new(214,98),new(31,96),new(89.9f,43),new(-94,94),new(29,25.9f),new(187,79)}){
             // The rim, not the narrow post hidden inside it, is at bumper height.
-            RoundBase(p,.42f);
+            RoundBase(p,.424f);
             town.Rod(P(p,.14f),P(p,.62f),.34f,0x684533,0,12,1.19f);
             town.Rod(P(p,.585f),P(p,.641f),.424f,iron,0,12);
             for(int j=0;j<14;j++){

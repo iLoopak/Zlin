@@ -110,7 +110,7 @@ public partial class District {
         }
         foreach(var p in Read()){
             town.Rod(P(p),P(p,7.2f),.135f,iron,0,10,.64f);
-            Block(p.x,p.y,.24f,.24f);
+            RoundBase(p,.135f);
             if(p.x>155||p.x<90)RoadLamp(p,p.y>EastZ(p.x)?V.down:V.up,2.56f,true);
             float x=p.x+(p.x<120?4:-3);
             town.Rod(P(p,6.3f),new(x,5.25f,BusZ(x)+2),.024f,iron);

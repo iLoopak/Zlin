@@ -25,17 +25,19 @@ public partial class District {
     const float confirmWindow=2.5f;
     bool TakeoversAllowed=>!RallyActive&&!driving&&!below&&!Inside&&!paused&&!atlasOpen&&job==Job.None&&!ranni.Active&&!odvoz.Active;
 
-    // The parking routine just emitted one rectangular wall or three overlapping
-    // rectangles for an oblique space. Keep the exact originals for rollback.
+    // Replace the former visual parking proxy with a broad AABB that is
+    // never a solid on its own. Both parked and claimed cars use BodyShape.
     void RegisterStreetCar(Transform model,int style,int paint,V p,float heading,int blocks){
-        var footprint=walls.GetRange(walls.Count-blocks,blocks).ToArray();
-        parked.AddRange(footprint);
-        streetCars.Add(new Ride{
+        walls.RemoveRange(walls.Count-blocks,blocks);
+        var r=new Ride{
             label=profiles[style].name,style=style,paint=paint,
             h=style switch{0=>hatchback,1=>sedan,2=>estate,3=>crossover,4=>deliveryVan,_=>compact},
-            p=p,home=p,yaw=heading,homeYaw=heading,
-            bay=new CivilianBay{scenery=model,footprint=footprint}
-        });
+            p=p,home=p,yaw=heading,homeYaw=heading
+        };
+        var bounds=CarShape(r).Bounds;
+        r.bay=new CivilianBay{scenery=model,footprint=new[]{bounds}};
+        parkedBodies[bounds]=r;walls.Add(bounds);parked.Add(bounds);
+        streetCars.Add(r);
     }
 
     Ride NearStreetCar(){
@@ -45,8 +47,7 @@ public partial class District {
             V offset=foot-r.p;
             if(r.bay.taken||offset.sqrMagnitude>25)continue;
             // Distance to the body, not its centre: a van shouldn't lose to a nearby compact.
-            V f=F(r.yaw),s=Right(f);
-            V edge=r.p+f*Clamp(V.Dot(offset,f),-r.half,r.half)+s*Clamp(V.Dot(offset,s),-r.width,r.width);
+            V edge=CarShape(r).Nearest(foot);
             float d=(foot-edge).sqrMagnitude;
             if(d>=nearest||!CanWalk(V.Lerp(foot,edge,.5f),.08f))continue;
             best=r;nearest=d;

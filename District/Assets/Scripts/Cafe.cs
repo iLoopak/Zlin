@@ -74,6 +74,8 @@ public partial class District {
             b.Box(x,1.73f,-18,.26f,3.26f,.39f,concrete);
         }
         foreach(int s in new[]{-1,1}){
+            Block(11+s*.98f,-9,.14f,.34f); // jamb, two centimetres proud of the façade
+            Block(11+s*.98f,-9.54f,.113f,1.06f); // the visible leaf is folded against the side
             b.Box(11+s*.98f,1.55f,-9,.14f,3.05f,.34f,walnut);
             b.Box(11+s*.98f,1.51f,-9.54f,.089f,2.82f,1.06f,oak,Wood);
             b.Box(11+s*.98f,1.77f,-9.54f,.113f,1.85f,.81f,0xc58b49,Window,.5f);
@@ -181,7 +183,7 @@ public partial class District {
         }
         foreach(float x in new[]{8.69f,22.17f}){
             b.Rod(new(x,.15f,-10.34f),new(x,.72f,-10.34f),.24f,oak,0,10,1.38f);
-            Block(x,-10.34f,.67f,.67f);
+            RoundBase(new UnityEngine.Vector2(x,-10.34f),.3312f);
             for(int j=0;j<18;j++)b.Orb(x+R(-.36f,.36f),R(.96f,1.6f),-10.34f+R(-.33f,.33f),.17f,.39f,.17f,0x447337,Leaf);
         }
         for(int i=0;i<4;i++){

@@ -70,7 +70,7 @@ public partial class District {
         if(patrol!=null){patrol.leaving=false;patrol.chirped=false;return true;}
         V t=Target;
         int row=Abs(t.y-Street(t.x,1))<Abs(t.y-EastZ(t.x))?1:0;
-        var a=new Agent{boulevard=true,row=row,rate=9.5f,patrol=true,half=profiles[1].l+.05f,width=profiles[1].w+.06f};
+        var a=new Agent{boulevard=true,row=row,rate=9.5f,patrol=true,trafficStyle=1,half=profiles[1].l+.05f,width=profiles[1].w+.06f};
         for(float back=62;back<180;back+=7){
             a.travel=Repeat(t.x-back+154,a.Span);a.Place();
             if(D(a.p,t)<60)continue;

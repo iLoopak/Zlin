@@ -141,7 +141,7 @@ public partial class District {
             town.Box(p.x,1.37f,p.y,.96f,1.45f,.96f,0xa59376,Stone);
             town.Rod(P(p,2.1f),P(p,3.8f),.34f,0xd4cdb9,0,9,.56f);
             town.Orb(p.x,3.91f,p.y,.23f,.25f,.23f,0xd3cbb6,Stone);
-            Block(p.x,p.y,1.65f,1.65f);
+            Block(p.x,p.y,1.7f,1.7f);
         }
         // Fountain in the park by the square, with a round basin and low water veil.
         V fountain=new(760.1f,118.4f);
@@ -151,7 +151,7 @@ public partial class District {
             V v=fountain+1.54f*F(30*n);
             town.Rod(P(v,.74f),P(v,1.48f),.047f,0xa0c9cc,.17f,5,.36f);
         }
-        Block(fountain.x,fountain.y,5.1f,5.1f);
+        RoundBase(fountain,2.95f);
         CentreShelters();
     }
 

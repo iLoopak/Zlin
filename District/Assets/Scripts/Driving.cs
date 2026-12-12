@@ -103,7 +103,7 @@ public partial class District {
         }
     }
     bool HitsRide(V p,float r,Ride skip=null){
-        foreach(var o in rides)if(o!=skip&&HitsCar(p,r,o.p,F(o.yaw),o.half,o.width))return true;
+        foreach(var o in rides)if(o!=skip&&CarShape(o).Meets(p,r,out _))return true;
         return false;
     }
     Ride NearRide(){

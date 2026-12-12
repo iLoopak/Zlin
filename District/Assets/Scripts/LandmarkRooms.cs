@@ -154,6 +154,9 @@ public partial class District {
             V p=s.At(x,z);b.Box(p.x,y+h,p.y,w,height,l,col,kind,glow,s.yaw);
         }
         foreach(float side in new[]{-1f,1f}){
+            RoomSolid(s,side*(RoomDoorHalf+.068f),-.015f,.132f,.52f);
+            RoomSolid(s,side*(RoomDoorHalf+.375f),-.33f,.585f,.232f);
+            RoomSolid(s,side*(RoomDoorHalf+.438f),-.22f,.64f,.041f);
             Panel(side*(RoomDoorHalf+.068f),1.31f,-.015f,.132f,2.53f,.52f,frame,Metal,.12f);
             Panel(side*(RoomDoorHalf+.155f),1.22f,-.217f,.083f,2.34f,.11f,jamb,Metal);
             Panel(side*(RoomDoorHalf+.375f),.202f,-.33f,.585f,.187f,.232f,jamb,Stone);

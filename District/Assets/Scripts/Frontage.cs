@@ -35,7 +35,7 @@ public partial class District {
             pools.Spot(x,2.235f,-8.433f,1.067f,1.362f,0xffb158,.42f,true);
         }
         // A-board beside the entrance.
-        Block(13.45f,-8.08f,.75f,.392f);
+        Block(13.45f,-8.08f,.741f,.483f);
         foreach(int j in new[]{-1,1}){
             b.Box(13.45f,.672f,-8.08f+j*.212f,.741f,1.111f,.059f,brass,10,0,0,1,-.194f*j);
             b.Box(13.45f,.713f,-8.08f+j*.253f,.636f,.844f,.047f,0x1d3433,0,0,0,1,-.158f*j);
@@ -43,7 +43,7 @@ public partial class District {
         Letter("KÁVA",13.45f,.81f,-7.77f,.128f).rotation=Quaternion.Euler(0,180,0);
         pools.Spot(13.45f,.159f,-8.08f,1.98f,1.56f,0x291e1a,.85f);
         foreach(float x in new[]{8.69f,17.02f}){
-            float z=-8.137f;Block(x,z,.729f,.728f);
+            float z=-8.137f;RoundBase(new UnityEngine.Vector2(x,z),.383f);
             b.Rod(new(x,.129f,z),new(x,.751f,z),.262f,0xa65d36,0,18,1.32f);
             b.Rod(new(x,.698f,z),new(x,.788f,z),.383f,0xc58356,0,18);
             for(int j=0;j<13;j++){

@@ -13,12 +13,16 @@ public partial class District {
     }
     bool below;
     bool PassageClear(V p,float r){
+        // The ramp's inner handrail is visibly further in than the wall of
+        // the passage. Use the same opening on the first step and underground.
+        bool ramp=Mouth(p);
+        float half=ramp?2.656f:2.78f;
         if(below){
             if(p.y<=-31||p.y>=41)return true;
-            return Abs(p.x-Axis(p.y))<2.78f-r;
+            return Abs(p.x-Axis(p.y))<half-r;
         }
-        if(!Mouth(p)||!Slot(p,r))return true;
-        return (foot.y<=-31||foot.y>=41)&&Abs(p.x-Axis(p.y))<2.78f-r;
+        if(!ramp||!Slot(p,r))return true;
+        return (foot.y<=-31||foot.y>=41)&&Abs(p.x-Axis(p.y))<half-r;
     }
     void Underpass(){
         var b=new Forms();
@@ -101,7 +105,7 @@ public partial class District {
             float a=EastZ(x)-5.9f,c=Street(x)+6.8f;
             foreach(float z in new[]{a,c}){
                 town.Rod(new(x,.02f,z),new(x,6.84f,z),.088f,iron);
-                Block(x,z,.17f,.17f);
+                RoundBase(new(x,z),.088f);
                 if(z==a||x==257||x==292)RoadLamp(new(x,z),z==a?V.up:V.down,3.33f,true);
             }
             for(int j=0;j<12;j++)town.Rod(new(x,5.23f,Lerp(a,c,j/12f)),new(x,5.23f,Lerp(a,c,(j+1)/12f)),.024f,iron);

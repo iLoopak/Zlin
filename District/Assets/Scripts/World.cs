@@ -63,6 +63,7 @@ public partial class District {
                 a.half=a.articulated?9:6;a.width=1.32f;
             }else{
                 int style=traffic[j++%traffic.Length];
+                a.trafficStyle=style;
                 a.model=Vehicle(style,j>6||style==3?alternate[style]:colors[style],true);
                 a.half=profiles[style].l+.05f;a.width=profiles[style].w+.06f;
             }

@@ -54,6 +54,10 @@ public partial class District {
         ContactLine(p-x-z,p+x-z,col,lift);ContactLine(p+x-z,p+x+z,col,lift);
         ContactLine(p+x+z,p-x+z,col,lift);ContactLine(p-x+z,p-x-z,col,lift);
     }
+    void ContactHull(Footprint box,Color32 col,float lift=.22f){
+        V a=box.Corner(7);
+        for(int i=0;i<8;i++){var b=box.Corner(i);ContactLine(a,b,col,lift);a=b;}
+    }
     void ContactRoundRect(V p,V d,float half,float width,float corner,Color32 col,float lift=.24f){
         V x=Right(d),first=V.zero,prev=V.zero;
         for(int k=0;k<4;k++){
@@ -112,20 +116,23 @@ public partial class District {
         }
         foreach(var b in walls){
             if(!view.Overlaps(b))continue;
-            if(roundBases.Contains(b))ContactRing(b.center,b.width*.5f,contactBoundary);
+            if(parkedBodies.TryGetValue(b,out var car))ContactHull(CarShape(car),contactBoundary);
+            else if(roundBases.Contains(b))ContactRing(b.center,b.width*.5f,contactBoundary);
             else ContactRect(b.center,V.up,b.height*.5f,b.width*.5f,contactBoundary);
         }
         foreach(var r in streetCars)if(!r.bay.taken&&view.Contains(r.p))DebugBody(r.p,F(r.yaw),r.style);
         foreach(var r in rides)if(view.Contains(r.p)){
-            ContactRect(r.p,F(r.yaw),r.half,r.width,contactBoundary);
+            ContactHull(CarShape(r),contactBoundary);
             DebugBody(r.p,F(r.yaw),r.style);
         }
         foreach(var a in crowd)if(view.Contains(a.p)){
             if(a.person){
-                ContactRing(a.p,.31f,contactHuman);
+                ContactHull(PedestrianBody(a,a.p),contactHuman);
                 if(a.walker!=null){ContactExtentMesh(a.walker.sleeve[0],.25f);ContactExtentMesh(a.walker.chest,.25f);ContactExtentMesh(a.walker.sleeve[1],.25f);}
             }else{
-                ContactRect(a.p,a.d,a.half,a.width,contactBoundary);
+                int modules=TrafficModules(a,out var front,out var rear);
+                ContactHull(front,contactBoundary);
+                if(modules==2)ContactHull(rear,contactBoundary);
                 if(a.bus){
                     ContactExtentMesh(a.rig?.body,.25f);
                     if(a.rig?.joint)ContactExtentMesh(a.rig.joint.GetChild(0),.26f);

@@ -71,7 +71,7 @@ public partial class District {
         foreach(var q in new V[]{new(-82,18),new(-27,31.7f),new(-3,34),new(29,25.9f),new(57,26.8f),new(89.9f,43),new(-94,94),new(-20,94),new(31,96),new(98,96),new(147,96.4f),new(187,79)})Lamp(q.x,q.y);
         Bench(-17,32);
         foreach(var q in new V[]{new(112,19.5f),new(109,-7),new(140,10.3f),new(118,-13.6f),new(139.9f,-12.1f)}){
-            town.Rod(P(q),P(q,4.87f),.084f,iron);Block(q.x,q.y,.22f,.22f);
+            town.Rod(P(q),P(q,4.87f),.084f,iron);RoundBase(q,.084f);
             town.Box(q.x,4.26f,q.y,.43f,1.27f,.32f,black);
             if(!referenceDistrict)SignalHead(q);
             for(int j=0;j<3;j++){
