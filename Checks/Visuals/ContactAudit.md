@@ -48,3 +48,18 @@ ověřuje průchozí kout zaparkovaného vozu, shodné tvary před/po převzetí
 vícesměrný krok kolem chodce, přímý i šikmý dotyk a nepřekrývání vrstev.
 Neověřuje každou polohu končetiny, každý obrubník nebo každý prostor
 na tisících metrů mapy.
+
+### Trolejbus a člověk stojící vedle jeho dráhy
+
+Samostatná změna pravidla předvídání, jen pro trolejbus a hráče. Běžné
+předvídání fronty mezi vozidly a zastávky zůstávají. Dříve se vůz zastavil,
+i když chodec nikdy nezasáhl jeho skutečný půdorys. Kontrola používá obě
+části modelu a opravdu ušlou vzdálenost hráče, ne pokus o pohyb do zdi.
+Počítá nejvýš 2,9 m dopředu, jen u hráče poblíž dráhy. Samotné zabránění
+průniku nadále hlídá běžný pevný krok hry.
+
+`-contactCheck` staví linku 9 na skutečné trase v centru přibližně
+do (772.18, 75.36) s hráčem na (766.11, 76.01) a u Osvoboditelů do
+(772.28, −168.38) s hráčem na (774.95, −162.81). Obě boční pozice
+musí nechat trolejbus projet. Stejná sada ověřuje stojícího i právě
+vstupujícího chodce v dráze a zásah zadního článku při zatáčení.

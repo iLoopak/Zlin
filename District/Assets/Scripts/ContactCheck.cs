@@ -32,6 +32,9 @@ public partial class District {
         var test=obj.AddComponent<District>();
         test.enabled=false;
         test.ContactFixtures();
+        var hillBus=crowd.Find(a=>a.hill!=null);
+        Expect(hillBus!=null,"real central bus route used");
+        if(hillBus!=null)test.BusYieldFixtures(hillBus.hill);
         failures+=test.failures;
         Destroy(obj);
         if(failures==0)Debug.Log("ROUTE PASS – contacts");
@@ -116,6 +119,59 @@ public partial class District {
         Expect(!HitsTraffic(lead.p+Right(lead.d)*1.75f,.07f,articulated),"mirror and collector do not widen trolleybus at floor level");
         Expect(HitsTraffic(following.Corner(2)-following.side*.23f,.16f,articulated),"curved rear still protects its painted body");
 
+    }
+
+    void BusYieldFixtures(HillLine line){
+        driving=false;below=false;
+        crowd.Clear();
+        var bus=new Agent{hill=line,bus=true,rate=6.4f,half=6,width=1.32f};
+        crowd.Add(bus);
+        void Stage(V approximate,V player,string name){
+            float nearest=.05f,dist=float.MaxValue;
+            for(float q=.05f;q<line.Length;q+=.10f){
+                float d=(line.At(q)-approximate).sqrMagnitude;
+                if(d<dist){dist=d;nearest=q;}
+            }
+            bus.travel=nearest;bus.Place();bus.moved=bus.dwell=0;bus.served=-1;bus.since=9;
+            foot=player;velocity=walkMotion=V.zero;
+            V start=bus.p;
+            var ahead=bus.At(bus.travel+bus.half-.16f);
+            Expect(dist<.055f&&!HitsTraffic(foot,.32f,bus)&&D(ahead,foot)<bus.width+.53f
+                &&!BusYieldToHero(bus),name+": true shape clears the old phantom stop");
+            for(int i=0;i<100;i++)Sim(default);
+            Expect(D(start,bus.p)>2f&&!HitsTraffic(foot,.32f,bus),name+": bus moves past stationary shoulder without touching");
+        }
+        Stage(new(772.18f,75.36f),new(766.11f,76.01f),"central avenue");
+        Stage(new(772.28f,-168.38f),new(774.95f,-162.81f),"Osvoboditelů");
+        bus.hill=new HillLine(new[]{new V(30,40),new V(60,40),new V(60,60),new V(95,60)},System.Array.Empty<V>());
+        bus.travel=10;bus.Place();
+        foot=new(47.75f,38.04f);walkMotion=V.zero;
+        Expect(!BusYieldToHero(bus),"stationary safe shoulder still lets test bus pass");
+        walkMotion=V.up*3.35f;
+        Expect(!HitsTraffic(foot,.32f,bus)&&BusYieldToHero(bus),"walking toward the actual front sweep yields before contact");
+        walkMotion=V.zero;foot=new(47.6f,39.95f);
+        V hold=bus.p;
+        for(int i=0;i<70;i++)Sim(default);
+        Expect(D(hold,bus.p)<.02f&&!HitsTraffic(foot,.32f,bus),"stationary person in path stops the bus, without overlap");
+        // Stage a corner where the rear alone can reach empty pavement.
+        // Look for a representative corner of its future module; reject
+        // points already in the current bus or in the front module.
+        bus.articulated=true;bus.half=9;
+        bool testedRear=false;
+        for(float t=25;t<37&&!testedRear;t+=.43f){
+            bus.travel=t+2.15f;bus.Place();
+            TrafficModules(bus,out var front,out var rear);
+            for(int i=0;i<8;i++){
+                V outside=V.Lerp(rear.Corner(i),rear.p,.025f);
+                if(front.Meets(outside,.32f,out _)||!rear.Meets(outside,.32f,out _))continue;
+                bus.travel=t;bus.Place();
+                foot=outside;walkMotion=V.zero;
+                if(HitsTraffic(foot,.32f,bus))continue;
+                testedRear=BusYieldToHero(bus);
+                if(testedRear)break;
+            }
+        }
+        Expect(testedRear,"articulated rear sweep independently detects a future crossing point");
     }
 
     const int whiteTest=0xc8c8c0;

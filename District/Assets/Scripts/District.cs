@@ -12,7 +12,7 @@ public partial class District : MonoBehaviour
     static V Right(V d)=>new(d.y,-d.x);
     static float Angle(V d)=>Atan2(d.x,d.y)*Rad2Deg;
     static float D(V a,V b)=>(a-b).magnitude;
-    V foot=new(-13.4f,36.1f), velocity, focus;
+    V foot=new(-13.4f,36.1f), velocity, focus, walkMotion;
     float facing=124,accumulator,clock,stride;
     bool driving, interact;
     string warning;
@@ -168,6 +168,7 @@ public partial class District : MonoBehaviour
             if(!DepartmentRaised)below=Slot(foot)&&(below||Mouth(foot));
         }
         if(velocity.sqrMagnitude>.02f)facing=MoveTowardsAngle(facing,Angle(velocity),Step*720);
+        walkMotion=(foot-start)/Step;
         stride+=D(start,foot)*4.3f;
     }
     void Sim(Controls c){
@@ -182,18 +183,20 @@ public partial class District : MonoBehaviour
         if(odvoz.Active&&((driving&&!odvoz.CanDrive)||odvoz.Goal==Zlin.Story.Odvoz.Leg.Exchange))
             c=new Controls{brake=true};
         input=c;
+        walkMotion=V.zero;
         if(driving)DriveStep(ride,c);
         else MoveOnFoot(c,carrying?carrySpeed:c.shift?6.4f:3.35f);
         foreach(var a in crowd){
             a.motion=V.zero;
             if(a.bus&&Stop(a))continue;
             if(a.person&&StepAside(a))continue;
-            bool blocked=false;
-            for(int i=0;i<3;i++){
+            bool blocked=a.bus&&BusYieldToHero(a);
+            for(int i=0;i<3&&!blocked;i++){
                 float lead=a.person?.35f:a.half-.16f;
                 V ahead=a.At(a.travel+(a.rate<0?-1:1)*(lead+i*(a.person?.21f:.88f)));
                 float margin=a.person?.38f:a.width+.08f;
-                if((D(ahead,foot)<margin+(a.person?.32f:.45f)&&ApproachesHero(ahead))||HitsRide(ahead,margin)||Occupied(ahead,margin,a)){blocked=true;break;}
+                if((!a.bus&&D(ahead,foot)<margin+(a.person?.32f:.45f)&&ApproachesHero(ahead))||
+                    HitsRide(ahead,margin)||Occupied(ahead,margin,a)){blocked=true;break;}
             }
             float was=a.travel;
             if(!blocked)AdvanceAgent(a);

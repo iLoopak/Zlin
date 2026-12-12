@@ -173,6 +173,31 @@ public partial class District {
         int n=TrafficModules(a,out var front,out var rear);
         return box.Meets(front,out normal)||n==2&&box.Meets(rear,out normal);
     }
+    bool BusYieldToHero(Agent bus){
+        // Keep the existing queue rule for other traffic. For the player,
+        // test a bounded sweep of the real two bodies rather than three
+        // inflated circles ahead of the stop. A standing person outside
+        // the swept envelope must not halt the entire lane.
+        float speed=Clamp(Abs(bus.rate),2.6f,8.5f);
+        float horizon=Min(2.9f,.56f+speed*.33f);
+        if(!NearTraffic(foot,bus,horizon+2.9f)||!ApproachesHero(foot))return false;
+        int n=CeilToInt(horizon/ContactStep);
+        float before=bus.travel,sign=Sign(bus.rate);
+        V start=bus.p,direction=bus.d;
+        bool threat=false;
+        for(int i=0;i<=n;i++){
+            float delta=horizon*i/n;
+            bus.travel=before+sign*delta;bus.Place();
+            if(D(start,bus.p)>30)break; // off-map loop should not jump onto the player
+            V q=foot+walkMotion*Min(.45f,delta/speed);
+            int parts=TrafficModules(bus,out var front,out var rear);
+            if(!front.Meets(q,.32f,out _)&&(parts!=2||!rear.Meets(q,.32f,out _)))continue;
+            if(ApproachesHero(q)){threat=true;break;}
+        }
+        bus.travel=before;bus.p=start;bus.d=direction;
+        return threat;
+    }
+
     static Footprint PedestrianBody(Agent a,V p){
         // Chest/upper arms in People.cs, scaled with the actual cast; an
         // umbrella, lifted leading shoe or arm swing is not a two-metre wall.
