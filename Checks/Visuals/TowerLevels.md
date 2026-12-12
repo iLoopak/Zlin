@@ -17,7 +17,9 @@ Z původní haly se dá pěšky dojít do výtahu vpravo od hlavní uličky. Uvn
 grep -E 'TOWER|CHECK FAIL|ROUTE PASS' Checks/21-patra-*/player.log
 ```
 
-Test jde od chodníku do fyzické kabiny, ověří přerušení jízdy, výškový přechod s uzamčenou chůzí, archiv z obou stran, svislý záběr z kabiny, terasu a návrat stejnými dveřmi. Pokud zadaná data neodpovídají prostoru, zůstává dříve funkční přízemí. Ve scéně s vykreslováním zkontroluj body `02-archiv`, `03-archiv-z-opacne-strany`, `04-v-sachte` a `05-terasa`. Šachta nemá od kola či pohledu utrhnout kameru od postavy. Nad archivem neprší; na vyhlídce se počasí mění normálně.
+Test jde od chodníku do fyzické kabiny, ověří přerušení jízdy, výškový přechod s uzamčenou chůzí, archiv z obou stran, svislý záběr z kabiny, terasu a návrat stejnými dveřmi. Pokud zadaná data neodpovídají prostoru, zůstává dříve funkční přízemí. Ve scéně s vykreslováním zkontroluj body `02-archiv`, `03-archiv-z-opacne-strany`, `04-v-sachte` a `05-terasa`. Šachta nemá od kola či pohledu utrhnout kameru od postavy.
+
+V dešti ověř viditelné kapky u `05-terasa` i `06-zpet-na-ulici`, ne nad archivem nebo uvnitř výtahu. V suché variantě nesmí být kapky nikde. `TOWER RAIN` loguje skutečnou výšku vykreslovacího prostoru; na terase musí obsahovat výšku postavy místo původního pásma kolem nuly. Clony pod střechou zůstávají stejné. Pro vyšší veřejnou ulici použij také `-svahy` v dešti; v samostatné laboratoři zůstává výchozí pevná rovina.
 
 Zopakuj bez `-batchmode` a ručně proklikej výběr patra, E během cesty, pauzu a obě poznámky. `-batchmode` neukazuje HUD; nepoužívej `-nographics`. Pro regresi spouštěj také `-interiorCheck 21`, `-interiorCheck trznice`, `-castCheck`, `-storyCheck` a ověř menu uložení.
 

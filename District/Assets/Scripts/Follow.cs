@@ -116,6 +116,7 @@ public partial class District {
         float eye=below?LowLevel(Target.x,Target.y):Grade(focus.x,focus.y);
         if(TowerElevated||DepartmentRaised)eye=HeroFooting(Target)-.1f;
         else if(viewedRoom!=null)eye=Lerp(eye,viewedRoom.Surface(Target)-.1f,interior);
+        if(atmosphere)atmosphere.RainSurfaceHeight=eye;
         cam.transform.position=P(focus,.4f+eye)-cam.transform.forward*boom;
         // Short, decaying shake on impacts. Scaled with the boom so it reads at any zoom.
         shake=MoveTowards(shake,0,dt*1.9f);

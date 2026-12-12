@@ -128,7 +128,23 @@ public partial class District {
         Draw(done*Step);
         if(pendingTowerShot!=null){
             Debug.Log($"TOWER {pendingTowerShot} floor={tower.lift.Floor} y={HeroFooting(foot):F3} shell={tower.shell.open:F2}");
+            CheckTowerRain();
             CaptureFrame(Path.Combine(folder,pendingTowerShot+".png"));pendingTowerShot=null;towerShotHold=4;
         }
+    }
+    void CheckTowerRain(){
+        // The offscreen camera can render before the normal atmosphere LateUpdate.
+        // Apply the matching camera, shelter and rain bounds at these checkpoints.
+        atmosphere.Refresh();
+        var renderer=atmosphere.Rain!=null?atmosphere.Rain.Renderer:null;
+        if(atmosphere.Look.rain<=.001f){
+            Expect(!renderer||!renderer.enabled,"dry tower frame has no rain pass");
+            return;
+        }
+        bool enabled=renderer&&renderer.enabled;
+        float sample=HeroFooting(foot)+2.4f;
+        Expect(enabled&&renderer.bounds.Contains(P(foot,sample)),
+            $"rain volume covers visible elevation at {pendingTowerShot} (sample {sample:F1} m)");
+        if(enabled)Debug.Log($"TOWER RAIN {pendingTowerShot} volume y={renderer.bounds.min.y:F1}..{renderer.bounds.max.y:F1}");
     }
 }

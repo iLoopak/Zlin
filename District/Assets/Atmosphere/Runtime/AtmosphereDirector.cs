@@ -8,8 +8,9 @@ namespace Zlin.Atmosphere
     ///
     /// Bindings are module-owned and found at runtime: the directional light in RenderSettings.sun (rotation
     /// and shadow strength), the main camera (clear colour), the café roof renderer (by name) and the global
-    /// shader hooks read by District/Dusk, Pools and Cutaway. Nothing in District, vehicles, traffic or audio
-    /// is called or changed. Disabling the director restores the original light, camera colour and shader
+    /// shader hooks read by District/Dusk, Pools and Cutaway. The active scene can supply a visual
+    /// surface elevation for rain without giving the director control over movement or physics.
+    /// Disabling the director restores the original light, camera colour and shader
     /// constants, so the game looks exactly as before.
     ///
     /// One live director per loaded scenes; extra copies switch themselves off. Everything it creates is a
@@ -78,6 +79,8 @@ namespace Zlin.Atmosphere
         public AtmosphereLook Look => look;
         public float RainAnimationTime { get => rainTime; set => rainTime = value; }
         public RainField Rain => rainField;
+        /// <summary>Visual ground/floor height under the gameplay camera; null retains the lab's fixed datum.</summary>
+        public float? RainSurfaceHeight { get; set; }
         public AtmosphereState State => new(totalHours, look.sunElevation, look.daylight, look.rain, look.wetness, look.cloud,
             weatherState.target, look.lamps, paused ? 0 : timeScale, isActiveAndEnabled && Active == this);
 
@@ -224,7 +227,7 @@ namespace Zlin.Atmosphere
             if (boundCamera != null) boundCamera.backgroundColor = look.background;
             AtmosphereShader.Push(look, rainTime, shelters, boundCamera);
             if (rainField == null && look.rain > 0) rainField = RainField.Create(transform);
-            if (rainField != null) rainField.Apply(boundCamera, look, rain, rainTime);
+            if (rainField != null) rainField.Apply(boundCamera, look, rain, rainTime, RainSurfaceHeight);
             Atmosphere.Publish(State);
         }
 
