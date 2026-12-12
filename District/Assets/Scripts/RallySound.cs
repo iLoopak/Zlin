@@ -20,6 +20,8 @@ public partial class District
     bool squarePaused;
     float lastPassSeconds;
 
+    partial void RallyMixState(bool active,bool monitor,V stage,V spectators,int pass,float passTime,V car) => SetRallyMix(active,monitor,stage,spectators,pass,passTime,car);
+
     void SetRallyMix(bool active, bool monitor, V stage, V spectators, int pass, float passTime, V car)
     {
         squareFrame = new SquareFrame
