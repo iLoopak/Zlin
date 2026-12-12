@@ -58,9 +58,11 @@ public partial class District {
         if(!atmosphere)atmosphere=gameObject.AddComponent<AtmosphereDirector>();
         foreach(var c in canopyList){
             float ground=Grade(c.center.x,c.center.y);
-            atmosphere.shelters.Add(new Shelter{name="Zastávka",min=P(c.center-c.half,ground-2),max=P(c.center+c.half,ground+4.3f),roofObject=c.sheet.name});
+            atmosphere.shelters.Add(new Shelter{name="Zastávka",min=P(c.center-c.half,ground-2),max=P(c.center+c.half,ground+4.3f),
+                yaw=Angle(-Right(c.tangent)),roofObject=c.sheet.name});
         }
         atmosphere.shelters.Add(new Shelter{name="Podchod",min=new(204,-8,-11),max=new(210,40,32)});
+        RegisterLandmarkWeather();
         var args=System.Environment.GetCommandLineArgs();
         if(System.Array.IndexOf(args,"-streetTest")>=0)atmosphere.paused=true;
         matched=System.Array.IndexOf(args,"-bench")>=0;

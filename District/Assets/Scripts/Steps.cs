@@ -4,7 +4,9 @@ using V=UnityEngine.Vector2;
 
 public partial class District {
     const float Upper=.448f,Lower=.447f;
-    static float Footing(V p){
+    float Footing(V p){
+        var visit=LandmarkAccessAt(p);
+        if(visit!=null)return visit.Surface(p)+.004f;
         float cafe=Min(Min(p.x+19.7f,-4.7f-p.x),Min(p.y-39.5f,48.85f-p.y));
         return Grade(p.x,p.y)+Lerp(.104f,.146f,Ramp(-.45f,.13f,cafe));
     }

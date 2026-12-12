@@ -72,8 +72,9 @@ public partial class District {
             int id=f.ReadInt32();float h=f.ReadSingle();
             var ring=Read();var tris=Read();
             if(id==227337152){CafeShell();continue;}
-            parcels.Add(ring);
-            Building(id,h,ring,tris);
+            var entrance=PlanLandmarkRoom(id,ring,h);
+            parcels.Add(entrance?.parcel??ring);
+            Building(id,h,ring,tris,entrance);
         }
         var ground=new Forms();
         foreach(var layer in new[]{(0xab9f90,Stone),(0x494850,Road),(0xd6ac91,Stone),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){

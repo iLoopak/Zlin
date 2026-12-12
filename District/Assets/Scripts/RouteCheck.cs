@@ -42,6 +42,7 @@ public partial class District {
         ConfigureAtlasCheck(args);
         centreTest=System.Array.IndexOf(args,"-centre")>=0;
         northTest=System.Array.IndexOf(args,"-north")>=0;
+        ConfigureInteriorCheck(args);
         int contacts=0;
         foreach(var a in crowd){
             float span=a.bus||a.boulevard?a.Span:a.length;
@@ -88,6 +89,7 @@ public partial class District {
         if(centreTest){CentreFrames();return;}
         if(northTest){NorthFrames();return;}
         if(atlasRoute){AtlasFrames();return;}
+        if(interiorCheck){InteriorFrames();return;}
         if(benchmark){ProfileDistrict();return;}
         if(routeFilm && delay<=0){
             if(stage>=12){Debug.Log("ROUTE PASS – drive & café");Application.Quit();return;}

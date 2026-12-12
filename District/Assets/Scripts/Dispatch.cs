@@ -244,7 +244,7 @@ public partial class District {
     }
 
     const float SafeRadius=.39f;
-    bool CheckpointReachable(V point)=>!cafeRoom.Contains(point)&&PrintDepth(point)<0&&!Slot(point)&&!Solid(point,SafeRadius)
+    bool CheckpointReachable(V point)=>!cafeRoom.Contains(point)&&PrintDepth(point)<0&&LandmarkAccessAt(point)==null&&!Slot(point)&&!Solid(point,SafeRadius)
         &&!HitsRide(point,SafeRadius)&&!Occupied(point,SafeRadius)&&PassageClear(point,SafeRadius);
     string SaveRestriction(){
         if(driving)return "Nejdřív vystup z auta";

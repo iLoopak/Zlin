@@ -22,7 +22,10 @@ public partial class District {
     V Relative(V move)=>Right(F(orbit))*move.x+F(orbit)*move.y;
     float Clearance(V p,float heading){
         float lift=0;
-        foreach(var b in blocks){
+        for(int k=0;k<blocks.Count;k++){
+            var b=blocks[k];
+            float reveal=viewedRoom!=null&&k>=viewedRoom.firstObstacle&&k<viewedRoom.lastObstacle?1-viewedRoom.open:1;
+            if(reveal<.001f)continue;
             V ray=-F(heading);
             float reach=b.size.y*.91f+3;
             if(Abs(b.center.x-p.x)>b.extents.x+reach*1.18f+3 || Abs(b.center.z-p.y)>b.extents.z+reach*1.18f+3)continue;
@@ -31,7 +34,7 @@ public partial class District {
                 float along=reach*i/16f;
                 V q=p+ray*along;
                 float gap=Max(Max(b.min.x-q.x,q.x-b.max.x),Max(b.min.z-q.y,q.y-b.max.z));
-                lift=Max(lift,Ramp(3+along*.18f,0,gap)*Ramp(reach+1,reach*.63f,along));
+                lift=Max(lift,reveal*Ramp(3+along*.18f,0,gap)*Ramp(reach+1,reach*.63f,along));
             }
         }
         return lift;
@@ -74,7 +77,7 @@ public partial class District {
         roofMesh.enabled=opacity>.001f;
         roof.SetFloat("_Opacity",SmoothStep(0,1,opacity));
         float signedDepth=Min(Min(Target.y-39.85f,48.85f-Target.y),Min(Target.x+19.7f,-4.7f-Target.x));
-        signedDepth=Max(signedDepth,PrintDepth(Target));
+        signedDepth=Max(Max(signedDepth,PrintDepth(Target)),LandmarkView(dt));
         interior=Lerp(interior,!driving?Ramp(-1.7f,2.1f,signedDepth):0,blend);
         vehicle=Lerp(vehicle,driving?1:0,blend);
         V motion=driving?ride.vel:velocity;
@@ -102,7 +105,9 @@ public partial class District {
         float boom=zoom+overhead*(matched?55:64);
         Shader.SetGlobalFloat("_Lift",boom-zoom);
         cam.fieldOfView=2*Atan(Tan(19*Deg2Rad)*zoom/boom)*Rad2Deg;
-        cam.transform.position=P(focus,.4f+(below?LowLevel(Target.x,Target.y):Grade(focus.x,focus.y)))-cam.transform.forward*boom;
+        float eye=below?LowLevel(Target.x,Target.y):Grade(focus.x,focus.y);
+        if(viewedRoom!=null)eye=Lerp(eye,viewedRoom.Surface(Target)-.1f,interior);
+        cam.transform.position=P(focus,.4f+eye)-cam.transform.forward*boom;
         // Short, decaying shake on impacts. Scaled with the boom so it reads at any zoom.
         shake=MoveTowards(shake,0,dt*1.9f);
         if(shake>0&&!reduceShake){
