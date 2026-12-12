@@ -48,6 +48,7 @@ public partial class District {
         ConfigureInteriorCheck(args);
         ConfigureTowerCheck(args);
         ConfigureDepartmentCheck(args);
+        marketProbe=System.Array.IndexOf(args,"-marketProbe")>=0;
         int contacts=0;
         foreach(var a in crowd){
             float span=a.bus||a.boulevard?a.Span:a.length;
@@ -93,6 +94,7 @@ public partial class District {
         if(contactCheck){CheckContacts();return;}
         if(galleryCheck){CheckGallery();return;}
         if(slopeTest){SlopeFrames();return;}
+        if(marketProbe){MarketFrames();return;}
         if(centreTest){CentreFrames();return;}
         if(northTest){NorthFrames();return;}
         if(atlasRoute){AtlasFrames();return;}

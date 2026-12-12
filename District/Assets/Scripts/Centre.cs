@@ -161,10 +161,14 @@ public partial class District {
             V p=new(q.Item1,q.Item2),axis=p.x>500?new V(.965f,.26f):V.up;
             float w=q.Item3;
             var sheet=new Forms();
-            sheet.Box(p.x,3.05f,p.y,w,.22f,2.16f,0x858f97,Metal,0,-Atan2(axis.y,axis.x)*Rad2Deg);
-            sheet.Drape(Grade);
+            bool market=p.x>500&&LoadMarketArt(sheet,p,axis);
+            if(!market){
+                sheet.Box(p.x,3.05f,p.y,w,.22f,2.16f,0x858f97,Metal,0,-Atan2(axis.y,axis.x)*Rad2Deg);
+                sheet.Drape(Grade);
+            }
             var mesh=sheet.Finish("Zastávka • centrum",null,false,false).GetComponent<Renderer>();
-            mesh.sharedMaterial=new Material(roof);
+            var finish=market?Resources.Load<Shader>("MarketShelter"):null;
+            mesh.sharedMaterial=finish?new Material(finish):new Material(roof);
             canopyList.Add((p,axis,new(w/2,1.08f),mesh));
             foreach(int s in new[]{-1,1}){
                 V a=p+axis*(s*(w*.5f-.25f))-Right(axis)*q.Item4*.7f;
