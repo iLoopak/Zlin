@@ -128,11 +128,14 @@ public partial class District {
                 if(i==count-1||i%4==0||i%6==1)continue;
                 int style=(i+count)%6;if(p.y>85&&style==4)style=0;
                 V q=t+right*1.38f;
-                PlaceCar(Vehicle(style,i%2==0?colors[style]:alternate[style]),q,forward*(i%3==0?-1:1));
+                int paint=i%2==0?colors[style]:alternate[style];
+                var model=Vehicle(style,paint);
+                PlaceCar(model,q,forward*(i%3==0?-1:1));
                 for(int k=-1;k<=1;k++){
                     V h=q+k*forward*(profiles[style].l-.91f);
                     Block(h.x,h.y,1.98f,1.98f);
                 }
+                RegisterStreetCar(model,style,paint,q,heading+(i%3==0?180:0),3);
             }
         }
         Row(new(214,90.23f),0,13);Row(new(273,90.84f),0,9);

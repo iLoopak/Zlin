@@ -16,10 +16,11 @@ public partial class District {
     static float BusZ(float x)=>Street(x)+4.96f+Clamp(x-91,0,33)*.029f-2.95f*Ramp(180,219,x);
     static float EastZ(float x)=>x<128?Street(x)-4.5f:x<224?4.8f-.03f*(x-128):x<252?Lerp(1.92f,2.1f,(x-224)/28):x<282?Lerp(2.1f,-2.1f,(x-252)/30):x<303?Lerp(-2.1f,-6,(x-282)/21):x<324?Lerp(-6,-11.3f,(x-303)/21):-11.3f-.318f*(x-324);
     void Park(int style,float x,float z,bool flip=false){
-        var m=Vehicle(style,flip?alternate[style]:colors[style]);
+        int paint=flip?alternate[style]:colors[style];
+        var m=Vehicle(style,paint);
         PlaceCar(m,new(x,z),flip?V.down:V.up);
         Block(x,z,profiles[style].w*2+.08f,profiles[style].l*2+.12f);
-        parked.Add(walls[^1]);
+        RegisterStreetCar(m,style,paint,new(x,z),flip?180:0,1);
     }
     void Streets(){
         for(int x=-142;x<221;x++){

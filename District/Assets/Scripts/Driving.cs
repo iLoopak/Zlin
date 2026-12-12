@@ -49,6 +49,7 @@ public partial class District {
     sealed class Ride {
         public string label; public Handling h; public int style,paint; public bool mission;
         public Transform model, sign, smoke, door;
+        public CivilianBay bay;
         public V p, home, vel; public float yaw, homeYaw, steer;
         public float health=100, hitAt=-99, lastImpact, jolt, pitch, roll, yawRate, accel;
         public float half=>profiles[style].l+.05f;
@@ -108,7 +109,7 @@ public partial class District {
     Ride NearRide(){
         if(below)return null;
         Ride best=null;float d=99;
-        foreach(var o in rides)if(HitsCar(foot,1.48f,o.p,F(o.yaw),o.half,o.width)&&D(foot,o.p)<d){best=o;d=D(foot,o.p);}
+        foreach(var o in rides)if((o.bay==null||TakeoversAllowed)&&HitsCar(foot,1.48f,o.p,F(o.yaw),o.half,o.width)&&D(foot,o.p)<d){best=o;d=D(foot,o.p);}
         return best;
     }
     bool NearCar=>NearRide()!=null;

@@ -33,6 +33,7 @@ public partial class District {
             foreach(var b in ring){Trace(a,b,3.8f,0,.65f);Trace(a,b,1.45f,0);a=b;}
         }
         foreach(var w in walls){
+            if(parked.Contains(w))continue; // Movable cars already carry a contact shadow.
             var d=w.width>w.height?V.right:V.up;
             var extent=d*Max(0,Max(w.width,w.height)*.5f-.25f);
             Trace(w.center-extent,w.center+extent,Min(3,Min(w.width,w.height)+.83f),0,.87f);

@@ -60,21 +60,28 @@ public partial class District {
         Fill(new(w-188,h-96,158,5),Ink(0x26323c));Fill(new(w-188,h-96,158*hp,5),col);
     }
     void Attention(float w){
-        if(attentionShown<.02f&&patrol==null)return;
         int lv=Level;
-        Fill(new(22,72,212,lv>0?42:28),dark);
-        Type(new(30,75,110,20),"POZORNOST",12,lv==2?alarm:amber,true);
+        if(lv==0&&attentionShown<.02f)return;
+        Fill(new(22,86,212,lv>0?52:26),dark);
+        Type(new(30,89,114,20),"POZORNOST",12,lv==2?alarm:amber,true);
         for(int i=0;i<2;i++){
-            bool on=lv>i;
-            Icon(disc,new V(160+i*22,85),15,Ink(0x26323c));
-            if(on)Icon(disc,new V(160+i*22,85),11,lv==2?alarm:amber);
+            Icon(disc,new V(160+i*22,99),15,Ink(0x26323c));
+            if(lv>i)Icon(disc,new V(160+i*22,99),11,lv==2?alarm:amber);
         }
-        if(patrol!=null&&!patrol.leaving)Type(new(196,75,40,20),"⚑",13,FloorToInt(clock*4)%2==0?teal:alarm,true);
-        if(lv>0){
-            float need=lv==2?calmAlarm:calmNotice;
-            Fill(new(30,100,196,4),Ink(0x26323c));Fill(new(30,100,196*Clamp01(calm/need),4),teal);
-            Type(new(30,103,196,12),driving&&Abs(speed)>=calmSpeed?"zpomal, ať opadne":"klidná jízda ji snižuje",9,dim,false);
+        if(lv==0)return;
+        if(patrol!=null&&!patrol.leaving)Type(new(196,89,36,20),"⚑",13,FloorToInt(clock*4)%2==0?teal:alarm,true);
+        float need=lv==2?calmAlarm:calmNotice;
+        float progress=Clamp01(calm/Max(.01f,need));
+        string state=driving&&Abs(speed)>=calmSpeed?"Zpomal, ať pozornost klesne":
+            (lv==2?"Hlídka":"Klid")+" · do poklesu "+CeilToInt(Max(0,need-calm))+" s";
+        if(WaitingForPatrol){
+            float left=Max(0,dispatchAt-clock);
+            state=left>0?$"Policie · výjezd za {CeilToInt(left)} s":"Hlídka čeká na volno";
+            progress=1-Clamp01(left/Max(1,patrolDelay));
         }
+        Fill(new(30,111,196,4),Ink(0x26323c));
+        Fill(new(30,111,196*progress,4),WaitingForPatrol?amber:teal);
+        Type(new(30,117,196,17),state,11,WaitingForPatrol?amber:paper);
     }
     void Results(float w,float h){
         var s=last;
@@ -105,7 +112,7 @@ public partial class District {
 
     // Pause: four mix buses plus mission actions. Keyboard only, values persist.
     string[] MenuItems()=>job==Job.Active?new[]{"","","","","Pokračovat","Začít rozvoz znovu","Zrušit rozvoz"}:new[]{"","","","","Pokračovat"};
-    void Pause(bool on){if(on){atlasOpen=false;interact=false;}paused=on;menuItem=on?0:menuItem;UiSound(on?"ui.confirm":"ui.tick");}
+    void Pause(bool on){if(on){atlasOpen=false;interact=false;offer=null;}paused=on;menuItem=on?0:menuItem;UiSound(on?"ui.confirm":"ui.tick");}
     void UiSound(string clip)=>Play2D(clip,.5f);
     void Menu(Keyboard k){
         var items=MenuItems();

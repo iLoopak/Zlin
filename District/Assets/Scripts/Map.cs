@@ -89,6 +89,10 @@ public partial class District {
         }else if(!ranni.Active&&!odvoz.Active&&job==Job.None&&Visible(At(new(-8,40))))Icon(disc,At(new(-8,40)),8+pulse*7,Ink(0xffbd60,(byte)(120*(1-pulse))));
         foreach(var r in rides){
             if(driving&&r==ride||!Visible(At(r.p)))continue;
+            if(r.bay!=null){
+                if(r==ride&&!driving)Point(r.p,amber,"Poslední vůz");
+                continue;
+            }
             Color32 col=r.mission?Ink(0x5fd0c4):Ink(0xff6047);
             if(!r.Alive)col=Ink(0x6e767e);
             if(job==Job.Active&&carrying&&jobRide==null&&r.mission&&r.Alive)Icon(disc,At(r.p),9+pulse*6,Ink(0x5fd0c4,(byte)(150*(1-pulse))));

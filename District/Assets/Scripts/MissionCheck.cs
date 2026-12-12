@@ -118,6 +118,10 @@ public partial class District {
         foreach(var c in DriveTo(new V(153.03f,89),2,.7f,15))yield return c;
     }
     IEnumerable<Controls> Script(){
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-carCheck")>=0){
+            foreach(var c in StreetCarScript())yield return c;
+            yield break;
+        }
         // Free roam first: the counter is the only way in.
         Expect(job==Job.None,"starts in free roam");
         foreach(var c in WalkPath(false,new V(-7.7f,38),new V(-7.7f,43.6f),new V(-12.6f,44.1f),counter))yield return c;
@@ -216,7 +220,8 @@ public partial class District {
             Note($"ATTENTION after bump {i}: {attention:F2} level {Level}");
         }
         Expect(Level==2,"Pozornost reaches level 2");
-        Expect(patrol!=null,"patrol joined the J. A. Bati traffic");
+        for(float t=0;t<patrolDelay+3&&patrol==null;t+=Step)yield return new Controls{brake=true};
+        Expect(patrol!=null,"patrol joined the J. A. Bati traffic after dispatch delay");
         // Stay in the eastbound lane until clear of the street furniture at (145,79).
         // Turning out earlier traps the car across the lane, blocking the patrol itself.
         foreach(var c in DriveTo(new V(148.5f,81.8f),5,1.2f))yield return c;

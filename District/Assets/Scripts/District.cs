@@ -118,7 +118,7 @@ public partial class District : MonoBehaviour
     void Use(){
         if(OdvozUse()||RanniUse()||MissionUse())return;
         if(!driving){
-            var r=NearRide();
+            var r=NearRide()??TakeStreetCar();
             if(r==null)return;
             string no=Refuse(r);
             if(no!=null){Warn(no);return;}
@@ -151,6 +151,7 @@ public partial class District : MonoBehaviour
     void Sim(Controls c){
         if(StoryTalking)return;
         clock+=Step;
+        CheckCarOffer();
         if(c.use)Use();
         if(StoryTalking)return;
         if(odvoz.Active&&((driving&&!odvoz.CanDrive)||odvoz.Goal==Zlin.Story.Odvoz.Leg.Exchange))

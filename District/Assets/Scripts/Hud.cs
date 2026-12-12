@@ -86,6 +86,12 @@ public partial class District {
                 var r=NearRide();
                 Hint(pos.x-80,pos.y-48,"E",Refuse(r)!=null?"Jen auto Ranní":r.Alive?"Nastoupit":"Nastoupit · na odpis",160);
             }
+            else if(NearStreetCar() is Ride next){
+                Pin(Screen2(Ground(next.p,profiles[next.style].height+.55f),scale,h),offer==next?alarm:amber);
+                string text=offer==next?"Potvrdit krádež":"Ukrást · "+next.label;
+                Hint(pos.x-94,pos.y-48,"E",text,188);
+                if(offer==next)Fill(new(pos.x-94,pos.y-21,188*Clamp01((offerUntil-clock)/confirmWindow),2),alarm);
+            }
         }
         if(job==Job.None&&!ranni.Active&&!odvoz.Active&&!driving&&!AtCounter&&clock>3&&clock<15&&!rode){
             Fill(new(w/2-230,h-118,460,30),dark);

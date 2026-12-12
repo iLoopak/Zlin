@@ -11,6 +11,7 @@ public partial class District {
         public Vector3 last;
         public bool ready;
         public void Roll(){
+            if(!spin||!spin.gameObject.activeInHierarchy){ready=false;return;}
             Vector3 p=spin.position;
             if(ready){
                 float arc=Vector3.Dot(p-last,spin.parent.forward);
