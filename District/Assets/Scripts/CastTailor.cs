@@ -76,9 +76,48 @@ public partial class District {
 
     static void Wardrobe(Forms b,Figure f,int colour){
         float w=f.build;
+        // Edges run across the fabric; the folds follow the rise toward the neck.
+        // Cut the dark underside separately, so a turned lapel still has thickness.
+        void Panel(int dye,float relief,params (Vector3 a,Vector3 b)[] edges){
+            const int columns=10;
+            int rows=5*(edges.Length-1);
+            Vector3 Front(int i,int j){
+                float u=i/(float)columns,k=j*.2f;
+                int n=Min(edges.Length-2,FloorToInt(k));
+                var a=Vector3.Lerp(edges[n].a,edges[n].b,u);
+                var b=Vector3.Lerp(edges[n+1].a,edges[n+1].b,u);
+                float y=Sin(u*PI)*(relief+Sin(u*11+j*.32f)*relief*.4f);
+                return Vector3.Lerp(a,b,k-n)+Vector3.forward*y;
+            }
+            int Tint(int i,int j){
+                float v=.08f+.042f*Sin(7*i+11.3f*j)+.045f*Sin(i*1.1f+j*.14f);
+                if(i==0||i==columns||j==rows)v+=.17f;
+                return CastMix(dye,0x211c1c,v);
+            }
+            bool flip=Vector3.Cross(Front(columns,0)-Front(0,0),Front(0,rows)-Front(0,0)).z<0;
+            b.CastGrid(Cloth,columns,rows,Front,Tint,false,flip);
+            b.CastGrid(Cloth,columns,rows,(i,j)=>Front(i,j)-Vector3.forward*2,
+                (i,j)=>CastMix(Tint(i,j),0x241d1c,.29f),false,!flip);
+        }
         void Collar(int c,float height,float outer,float top){
-            b.Loft(c,Cloth,(.492f,outer,-.119f,.13f,.106f),
-                (.557f,outer*.91f,-.118f,.129f,.102f),(height,top,-.105f,.126f,.098f));
+            float fold=f.role==CastRole.Dagmar?15:8;
+            float depth=f.role==CastRole.Dagmar?99:129;
+            Vector3 Neck(int i,int j){
+                float a=i*PI/36,t=j/16f,u=Sin(a),v=Cos(a);
+                float warp=Sin(2.5f*a+.31f*j)*Sin(PI*t);
+                float r=Lerp(1000*outer,1000*top,t)+fold*Sin(PI*t)+warp*3;
+                float z=Lerp(133,depth,t)+fold*Sin(PI*t)+4*Sin(j*.87f+a*3);
+                float y=Lerp(485,1000*height,t)+Sin(3*a)*t*5+4*warp;
+                return new(u*r,y,v*z);
+            }
+            b.CastGrid(Cloth,72,16,Neck,(i,j)=>{
+                float stripe=f.role==CastRole.Dagmar?(i%2)*.16f:.028f*Sin(i*3);
+                return CastMix(c,0x191b1d,.12f+stripe+.07f*Sin(j*.87f+i*PI/12)+(j==15?.25f:0));
+            },true);
+            b.CastGrid(Cloth,72,5,(i,j)=>{
+                var p=Neck(i,16);
+                return new(p.x*(1-j*.1f),p.y-j*j*1.97f,p.z*(1-j*.09f));
+            },(i,j)=>CastMix(c,0x171719,.2f+.13f*j),true);
         }
         void Coat(float end,int c,int lapel){
             b.Loft(c,Cloth,(end,.219f*w,-.19f,.195f,.105f),(end+.036f,.221f*w,-.182f,.194f,.112f),
@@ -86,10 +125,12 @@ public partial class District {
                 (.427f,.203f*w,-.144f,.15f,.112f));
             b.Rod(new(.018f,end,.197f),new(.018f,.277f,.148f),.004f,lapel);
             for(int s=-1;s<2;s+=2){
-                b.Piece(lapel,Cloth,new(s*100,551,92),new(s*151,515,95),
-                    new(s*65,481,146),new(s*139,447,141),new(s*7,284,159),new(s*38,306,163));
-                b.Piece(CastMix(lapel,0xeccba3,.13f),Cloth,new(s*76,586,90),new(s*145,523,91),
-                    new(s*57,510,163),new(s*137,454,149),new(s*53,481,163),new(s*109,490,154));
+                Panel(lapel,9,(new(s*7,284,159),new(s*38,306,163)),
+                    (new(s*47,426,162),new(s*143,443,151)),(new(s*73,479,145),new(s*162,468,133)),
+                    (new(s*103,553,85),new(s*134,534,103)));
+                Panel(CastMix(lapel,0xeccba3,.13f),7,(new(s*56,470,166),new(s*133,463,163)),
+                    (new(s*66,518,150),new(s*149,507,119)),(new(s*85,589,71),new(s*144,537,67)),
+                    (new(s*89,593,1),new(s*111,555,-9)));
                 b.Stroke(CastMix(c,0x342527,.38f),Cloth,7,5,new(s*112,91,157),new(s*143,51,146),new(s*184,11,115));
             }
             for(int j=0;j<3;j++)Detail(b,0x4c382d,new(30,197-105*j,148+6*j),10,10,5,Leather);
@@ -98,22 +139,30 @@ public partial class District {
             b.Loft(c,Cloth,(.281f,.062f,-.162f,-.09f,.016f),(.446f,.178f,-.208f,-.093f,.055f),
                 (.534f,.158f,-.199f,-.03f,.079f),(.599f,.115f,-.182f,-.034f,.07f));
             for(int s=-1;s<2;s+=2)
-                b.Stroke(c,Cloth,45,39,new(s*85,497,123),new(s*209,602,21),new(s*77,581,-143),.7f,.78f,Vector3.up);
+                b.Stroke(c,Cloth,38,33,new(s*104,529,135),new(s*181,630,56),new(s*77,581,-143),.7f,.78f,Vector3.up);
         }
         switch(f.role){
             case CastRole.Vojta: CourierKit(b);break;
             case CastRole.Zanka:
                 const int linen=0xc6a881;
                 b.Loft(linen,Cloth,(-.274f,.206f,-.077f,.21f,.081f),(-.043f,.195f,-.06f,.164f,.078f),(.15f,.168f,-.067f,.144f,.09f));
-                b.Piece(linen,Cloth,new(-150,81,161),new(150,81,161),new(-135,403,161),new(135,403,161));
+                Panel(linen,6,(new(-150,81,161),new(150,81,161)),(new(-135,403,161),new(135,403,161)));
+                Panel(0x302b2d,8,(new(-51,392,153),new(51,392,153)),
+                    (new(-78,493,136),new(78,493,136)),(new(-51,534,102),new(51,534,102)));
+                for(int j=0;j<3;j++)Detail(b,0x1d1b1b,new(0,416+38*j,160-j*8),6,6,3,Leather);
                 b.Box(0,.095f,.164f,.339f,.033f,.019f,0xaa895e,Cloth);
                 b.Box(.054f,-.064f,.178f,.132f,.102f,.02f,0xb09371,Cloth);
                 for(int s=-1;s<2;s+=2){
-                    b.Piece(linen,Cloth,new(s*86,389,162),new(s*121,389,163),new(s*104,549,98),new(s*133,537,83),
+                    Panel(linen,3,(new(s*86,389,162),new(s*121,389,163)),
+                        (new(s*92,461,154),new(s*126,455,151)),(new(s*100,525,118),new(s*133,514,113)),
+                        (new(s*104,549,98),new(s*133,537,83)));
+                    b.Piece(linen,Cloth,new(s*104,549,98),new(s*133,537,83),
                         new(s*93,563,-12),new(s*124,558,-31),new(s*88,491,-123),new(s*119,483,-127),
                         new(-s*145,116,-112),new(-s*118,116,-121));
                     b.Box(s*.103f,.42f,.159f,.042f,.017f,.008f,0x95724f,Metal);
-                    b.Stroke(0x4d4647,Cloth,13,9,new(s*78,551,43),new(s*107,524,124),new(0,481,143));
+                    Panel(0x464042,8,(new(s*26,512,142),new(s*88,466,152)),
+                        (new(s*38,549,101),new(s*97,529,108)),(new(s*48,588,52),new(s*91,567,74)),
+                        (new(s*44,589,2),new(s*87,562,0)));
                 }
                 break;
             case CastRole.Jindra:
@@ -121,8 +170,8 @@ public partial class District {
                     (.253f,.226f,-.144f,.184f,.115f),(.42f,.232f,-.143f,.152f,.117f));
                 Collar(0x253346,.601f,.158f,.131f);
                 for(int s=-1;s<2;s+=2){
-                    b.Piece(0x40515f,Cloth,new(s*112,612,48),new(s*170,571,26),
-                        new(s*66,566,147),new(s*126,523,139),new(s*6,389,165),new(s*20,396,165));
+                    Panel(0x40515f,9,(new(s*6,389,165),new(s*20,396,165)),
+                        (new(s*66,548,151),new(s*126,523,139)),(new(s*112,612,48),new(s*170,571,26)));
                     b.Stroke(0x171b21,Cloth,4,4,new(s*91,567,97),new(s*134,487,174),new(s*75,351,185),1,1);
                     // Reading glasses hang by their temples, not over his eyes.
                     for(int i=0;i<16;i++){
@@ -134,24 +183,35 @@ public partial class District {
                 b.Stroke(0x131b22,Cloth,6,6,new(0,-82,172),new(0,139,239),new(0,410,158),1,1);
                 break;
             case CastRole.Patrik:
-                Hoodie(0x914431);
+                Hoodie(0x864432);
+                Collar(0x824332,.57f,.113f,.084f);
                 b.Loft(0x3c4838,Cloth,(-.111f,.186f,-.143f,.131f,.092f),(-.07f,.198f,-.152f,.143f,.103f),
                     (.195f,.178f,-.137f,.141f,.101f),(.426f,.211f,-.15f,.155f,.119f),(.512f,.183f,-.103f,.127f,.087f));
                 for(int s=-1;s<2;s+=2){
-                    b.Piece(0x53624d,Cloth,new(s*140,530,102),new(s*172,502,78),new(s*41,432,161),new(s*135,435,147),
-                        new(s*7,325,163),new(s*54,347,158));
-                    b.Rod(new(s*.064f,.501f,.14f),new(s*.074f,.312f,.167f),.006f,0x342623);
+                    Panel(0x455042,8,(new(s*7,325,163),new(s*54,347,158)),
+                        (new(s*41,432,161),new(s*135,435,147)),(new(s*126,517,103),new(s*189,502,67)),
+                        (new(s*137,539,3),new(s*192,513,13)));
+                    b.Stroke(0x302520,Cloth,4,4,new(s*88,514,157),new(s*60,406,179),new(s*49,342,174),.85f,.95f);
+                    Detail(b,0x886141,new(s*88,516,157),8,8,4,Metal);
+                    b.Stroke(0x723a2a,Cloth,9,7,new(s*84,512,148),new(s*106,586,117),new(s*132,585,49));
                 }
-                b.Piece(0x864432,Cloth,new(-98,535,127),new(98,535,127),new(-50,434,162),new(50,434,162),new(-1,323,159),new(1,323,159));
+                Panel(0x864432,7,(new(-1,323,159),new(1,323,159)),(new(-50,434,162),new(50,434,162)),
+                    (new(-98,535,136),new(98,535,136)));
                 b.Rod(new(0,-.091f,.14f),new(0,.348f,.16f),.005f,ink);
                 break;
             case CastRole.Dagmar:
                 Coat(-.338f,colour,0xc79968);Collar(0x756f69,.605f,.107f,.087f);
-                b.Piece(0x756f69,Cloth,new(-87,552,126),new(87,552,126),new(-34,436,153),new(34,436,153),new(-5,311,157),new(5,311,157));
+                Panel(0x756f69,7,(new(-5,311,157),new(5,311,157)),(new(-34,436,153),new(34,436,153)),
+                    (new(-87,551,121),new(87,551,121)));
                 break;
             case CastRole.Vlasta:
                 Coat(-.24f,colour,0x873f40);Collar(0x856353,.565f,.11f,.093f);
-                b.Piece(0x8e695b,Cloth,new(-83,539,126),new(83,539,126),new(-41,438,153),new(41,438,153),new(-5,311,157),new(5,311,157));
+                Panel(0x8e695b,9,(new(-5,311,157),new(5,311,157)),(new(-41,438,153),new(41,438,153)),
+                    (new(-83,539,126),new(83,539,126)));
+                for(int i=-2;i<=2;i++)for(int j=0;j<3;j++){
+                    var p=new Vector3(i*19-j*3,472+j*19,152-j*3);
+                    Detail(b,0x51382b,p,6,7,3,Cloth);Detail(b,0xc69e70,p+Vector3.forward*2,3,4,2,Cloth);
+                }
                 const int ribbon=0xf2e5bc;
                 for(int s=-1;s<2;s+=2){
                     b.Stroke(ribbon,Cloth,9,5,new(-99,424,163),new(-99+57*s,444,175),new(-99+28*s,460,169),.85f,.97f);
@@ -163,19 +223,26 @@ public partial class District {
             case CastRole.Barina:
                 Coat(-.125f,colour,0x454954);
                 Collar(0xa6c0cd,.565f,.112f,.084f);
-                b.Piece(0x9eb7c6,Cloth,new(-104,524,122),new(104,524,122),new(-51,445,156),new(51,445,156),new(-5,311,157),new(5,311,157));
-                b.Piece(0x783139,Cloth,new(-28,542,143),new(28,542,143),new(-15,485,158),new(15,485,158),new(-27,351,164),new(27,351,164),new(-2,312,166),new(2,312,166));
+                Panel(0x9eb7c6,6,(new(-5,311,157),new(5,311,157)),(new(-51,445,156),new(51,445,156)),
+                    (new(-104,524,122),new(104,524,122)));
+                for(int s=-1;s<2;s+=2)
+                    Panel(0xb7c9d1,5,(new(s*21,528,150),new(s*47,481,171)),(new(s*65,569,118),new(s*99,520,132)),
+                        (new(s*86,588,58),new(s*88,555,39)));
+                Panel(0x783139,6,(new(-2,312,166),new(2,312,166)),(new(-27,351,164),new(27,351,164)),
+                    (new(-15,485,165),new(15,485,165)),(new(-28,542,149),new(28,542,149)));
+                Panel(0x622932,8,(new(-16,492,174),new(16,492,174)),(new(-28,533,162),new(28,533,162)));
                 break;
             case CastRole.Hradil:
                 Collar(0x272d34,.62f,.152f,.115f);
                 b.Loft(0x171b21,Cloth,(.583f,.121f,-.118f,.135f,.098f),(.622f,.119f,-.11f,.133f,.099f));
                 for(int s=-1;s<2;s+=2){
-                    b.Piece(0x373f45,Cloth,new(s*116,622,45),new(s*147,594,66),new(s*20,569,145),new(s*90,549,133),
-                        new(s*9,482,161),new(s*22,477,161));
+                    Panel(0x303940,8,(new(s*9,482,161),new(s*22,477,161)),
+                        (new(s*20,584,144),new(s*122,548,132)),(new(s*112,631,68),new(s*151,604,71)));
                     b.Rod(new(s*.084f,.303f,.158f),new(s*.175f,.317f,.133f),.005f,0x555f60);
                 }
                 b.Stroke(0x606465,Metal,4,4,new(0,-68,134),new(0,312,184),new(0,518,140),1,1);
-                b.Box(0,.504f,.145f,.016f,.038f,.012f,0x939694,Metal);
+                b.Box(0,.54f,.156f,.016f,.033f,.012f,0x939694,Metal);
+                b.Box(0,.534f,.162f,.009f,.018f,.006f,0x34383b,Metal);
                 break;
         }
     }

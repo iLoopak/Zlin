@@ -48,8 +48,10 @@ public partial class District {
             b.Loft(ink,Cloth,(-.097f,.185f*w,-.139f,.121f,.089f),(-.065f,.192f*w,-.143f,.125f,.098f));
             if(role==CastRole.Extra)b.Rod(new(0,.499f,.014f),new(0,.669f,.016f),.071f,skin,0,12,.87f);
             else{
-                b.Loft(skin,Skin,(.496f,.089f,-.06f,.091f,.074f),(.581f,.062f,-.055f,.079f,.061f),
-                    (.663f,.059f,-.044f,.078f,.058f),(.712f,.064f,-.043f,.07f,.055f));
+                float neck=role==CastRole.Zanka||role==CastRole.Patrik?.048f:.059f;
+                b.Loft(CastMix(skin,0x684338,.26f),Skin,(.496f,.089f,-.06f,.091f,.074f),
+                    (.58f,neck+.003f,-.056f,.069f,neck),(.63f,neck,-.046f,.075f,neck),
+                    (.684f,neck+.006f,-.046f,.083f,neck),(.712f,neck+.011f,-.043f,.07f,neck));
             }
             if(role==CastRole.Extra){
                 b.Loft(fabric,Cloth,(.5f,.132f,-.119f,.135f,.105f),(.56f,.128f,-.112f,.146f,.11f),(.61f,.108f,-.091f,.123f,.103f));
@@ -115,8 +117,8 @@ public partial class District {
             (-.119f,.072f,-.094f,.064f,.066f),(-.043f,.068f,-.073f,.071f,.064f),(.027f,.058f,-.06f,.061f,.057f));
         f.shin[i]=b.Finish("Knee",f.thigh[i]);f.shin[i].localPosition=Vector3.down*Upper;
         b=new Forms();
-        bool laced=f.style==Look.Hiker||f.style==Look.Courier||f.style==Look.Jersey;
-        int sole=f.style==Look.Hiker||f.style==Look.Jersey?0xad9d80:0x242123;
+        bool laced=f.style==Look.Hiker||f.style==Look.Courier||f.style==Look.Jersey||f.role==CastRole.Patrik;
+        int sole=f.style==Look.Hiker||f.style==Look.Jersey||f.role==CastRole.Patrik?0xad9d80:0x242123;
         b.Loft(sole,0,(-.085f,.054f,-.079f,.18f,.048f),(-.07f,.061f,-.084f,.196f,.052f),(-.054f,.061f,-.085f,.194f,.055f));
         b.Loft(shoes,Leather,(-.061f,.061f,-.083f,.191f,.058f),(-.027f,.06f,-.08f,.184f,.056f),
             (-.006f,.057f,-.078f,.149f,.054f),(.033f,.056f,-.073f,.067f,.052f),(.081f,.058f,-.07f,.054f,.051f));
@@ -155,7 +157,14 @@ public partial class District {
                 (-.063f,.067f,-.064f,.078f,.063f),(.011f,.061f,-.062f,.062f,.055f));
             b.Loft(ink,Cloth,(-.274f,.043f,-.044f,.045f,.042f),(-.241f,.046f,-.047f,.046f,.044f));
         }
-        if(f.role==CastRole.Dagmar)skin=0x513a2c;
+        if(f.role==CastRole.Dagmar){
+            skin=0x513a2c;
+            if(i==0){
+                b.Loft(0x83827f,Metal,(-.278f,.046f,-.045f,.048f,.045f),(-.257f,.048f,-.047f,.05f,.046f));
+                Detail(b,0xaaa79c,new(-44,-268,6),7,20,20,Metal);
+                Detail(b,0x282e33,new(-50,-268,6),3,16,16,Metal);
+            }
+        }
         b.Loft(skin,Skin,(-.397f,.018f,.008f,.061f,.017f),(-.377f,.028f,-.012f,.066f,.024f),
             (-.329f,.032f,-.034f,.058f,.029f),(-.268f,.026f,-.029f,.036f,.025f));
         b.Orb(-side*.026f,-.328f,.051f,.017f,.033f,.018f,skin,Skin);

@@ -201,12 +201,12 @@ public partial class District {
                     On(x+.09f,y-2.9f,0),.1f,.56f,default,2);
             }
             Locks(b);
-            b.DriverTilt();
+            b.Gaze(.5f,5.5f);
             var head=b.Finish("Head",f.chest);
             head.localPosition=new(.007f,.624f,.048f);
             return head;
         }
-        static void Ear(Forms b,int s){
+        public static void Ear(Forms b,int s,float offset=0,int skin=0){
             // A pinna turns back against the mastoid. The front rim buries into
             // the temple, the lower lobe merges into the jaw. Sculpt the hollow
             // into this surface, rather than hanging a separate loop in front.
@@ -226,18 +226,19 @@ public partial class District {
                 float soft=Max(0,c)*(1.43f*Mark(v,y,arch,102,.29f,18)
                     +1.24f*Mark(v,y,.08f,98,.24f,10)-4.5f*Shade(v,y));
                 float rx=Sample(x,j)+Sample(r,j)*c+v*5f+soft;
-                return new(s*rx,y,Sample(z,j)-v*Sample(w,j)+soft*.46f);
+                return new(s*(rx+offset),y,Sample(z,j)-v*Sample(w,j)+soft*.46f);
             },(i,j)=>{
                 float v=Sin(i*PI/16),y=66+1.31f*j;
                 int c=CastMix(0xb67857,0x552c25,.14f+.74f*Shade(v,y)+.26f*InverseLerp(86,70,y));
+                if(skin!=0)c=CastMix(c,skin,.22f);
                 return CastMix(c,0xd18d67,.45f*Mark(v,y,.79f,102,.18f,18));
             },true,s<0);
-            b.Stroke(0xc5835e,Skin,2.4f,2,new(73*s,104,40),new(92*s,131,31),
-                new(89*s,108,14),.88f,.1f,new(.65f*s,0,.76f));
-            b.Stroke(0xb47552,Skin,2,2,new(89*s,108,14),new(88*s,92,11),
-                new(80*s,72,23),.09f,.95f,new(.65f*s,0,.76f));
-            b.Stroke(0xb27151,Skin,1.8f,1.54f,new(81*s,82,35),new(89*s,92,17),
-                new(82*s,109,34),.22f,.11f,new(.65f*s,0,.76f));
+            b.Stroke(0xc5835e,Skin,2.4f,2,new((73+offset)*s,104,40),new((92+offset)*s,131,31),
+                new((89+offset)*s,108,14),.88f,.1f,new(.65f*s,0,.76f));
+            b.Stroke(0xb47552,Skin,2,2,new((89+offset)*s,108,14),new((88+offset)*s,92,11),
+                new((80+offset)*s,72,23),.09f,.95f,new(.65f*s,0,.76f));
+            b.Stroke(0xb27151,Skin,1.8f,1.54f,new((81+offset)*s,82,35),new((89+offset)*s,92,17),
+                new((82+offset)*s,109,34),.22f,.11f,new(.65f*s,0,.76f));
         }
         static void Locks(Forms b){
             // Underpainting never reaches the forehead. Locks sweep from the left
@@ -342,8 +343,8 @@ public partial class District {
 
 sealed partial class Forms {
     // At rest he listens with his left ear slightly lower, even when tracking.
-    public void DriverTilt(){
-        var lean=Quaternion.Euler(.5f,0,5.5f);
+    public void Gaze(float pitch,float tilt){
+        var lean=Quaternion.Euler(pitch,0,tilt);
         for(int i=0;i<pos.Count;i++){
             pos[i]=lean*pos[i];
             norm[i]=lean*norm[i];
