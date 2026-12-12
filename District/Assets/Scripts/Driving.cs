@@ -132,7 +132,7 @@ public partial class District {
         float launch=1+h.launch*(1-Clamp01(Abs(fs)/(top*.55f)));
         float rate=gas*fs<0?h.brake:gas==0?h.coast:h.accel*launch;
         if(!hand)fs=MoveTowards(fs,target,rate*Step);
-        r.steer=MoveTowards(r.steer,c.axes.x,Step*h.steerRate);
+        r.steer=DriveSteer(r.steer,c.axes.x,h.steerRate);
         float authority=Min(h.maxYaw,Abs(fs)*h.yawPerSpeed)*Lerp(1,h.fastSteer,Clamp01(Abs(fs)/h.top));
         if(hand)authority*=h.handYaw;
         float turn=r.steer*Sign(fs)*authority;
@@ -143,7 +143,7 @@ public partial class District {
             V nose=F(next);
             V reference=V.Dot(vel,nose)>=0?nose:-nose;
             float beta=V.SignedAngle(reference,vel)*Deg2Rad;
-            float kept=beta*Exp(-(hand?h.handGrip:h.grip)*Step);
+            float kept=beta*Exp(-DriveGrip(h,hand,fs,r.steer)*Step);
             mag*=1-Min(.5f,Abs(beta-kept)*h.scrub);
             vel=Turn(reference,kept)*mag;
         }

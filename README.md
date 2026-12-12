@@ -78,6 +78,14 @@ Vejdi do Ranní a zastav se u **prvního stolku hned za dveřmi**, ne u pultu. *
 
 `./mission.command pas 1440 833 -passportCheck` projde kratší okruh v obou směrech a zkontroluje přechod na rozvoz. Test má vlastní prázdnou sbírku v paměti, nečte ani nemění uložené rekordy.
 
+## Zkušební dvůr • řízení a přilnavost
+
+`./drive.command` otevře po sestavení hry samostatný cvičný dvůr bez chodců, provozu a misí. Projeď čtyři označené branky a zastav v tyrkysovém poli. **R** tě vrátí na start, **Tab** před jízdou přepne mokrý nebo suchý povrch a **Esc** dvůr zavře. Čas se zaznamená do osobního rekordu této relace jen při čisté jízdě; pro každý povrch zvlášť. Dvůr nepoužívá uložené pozice ani nedává herní odměny.
+
+V ulicích se řízení po uvolnění a při změně směru rychleji vrací ke středu, zatímco náběh prvního zatočení zůstává stejný. Na mokru auto o něco déle podrží výrazný smyk, ale běžný rozjezd a brzdění se nemění. Stav povrchu, brzdu a smyk ukazuje budík; mimo menu a interiéry se kamera nenápadně dívá do zatáčky. Volba pro omezení pohybu kamery tuto nápovědu vypne.
+
+`./drive.command -driveFeelLegacy` přepne na původní ovládání pro přímé porovnání. `./drive.command -driveFeelCheck` spustí automatický A/B test pevných kroků, mokra a sucha, všech branek a kolize. Test běží samostatně bez renderingu a nemaže uloženou hru.
+
 ## Kudy na náměstí
 
 Od kavárny projdi mezerou mezi domy na J. A. Bati. Zahni doprava k Desáté. U rohu Domu kultury přejdi přes ulici a projdi otvorem budovy 1. Pokračuj rovně do podchodu. Za Tržnicí se drž po levé straně náměstí až k bílé budově s nápisem Obchodní dům. Druhá cesta vede přes přechod na Březnické. Pouze Ranní má přístupný interiér.

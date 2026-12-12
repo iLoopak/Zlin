@@ -242,7 +242,12 @@ public partial class District : MonoBehaviour
         Application.targetFrameRate=60;
         cam=new GameObject("Follow").AddComponent<Camera>();cam.tag="MainCamera";
         cam.nearClipPlane=.5f;cam.farClipPlane=170;
-        bool startAtLink=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-link")>=0;
+        var args=System.Environment.GetCommandLineArgs();
+        if(System.Array.IndexOf(args,"-driveFeelCheck")>=0){CheckDriveFeel();return;}
+        driveFeelLegacy=System.Array.IndexOf(args,"-driveFeelLegacy")>=0;
+        driveYard=System.Array.IndexOf(args,"-driveFeel")>=0;
+        if(driveYard){BuildWorld();InitSound();ReadOptions();DrawYard(1);return;}
+        bool startAtLink=System.Array.IndexOf(args,"-link")>=0;
         if(startAtLink)foot=new(141.3f,89.3f);
         focus=foot;
         AddRoute(-64,73.94f,31,1.52f,4,true);
@@ -276,6 +281,7 @@ public partial class District : MonoBehaviour
         PrepareDispatch();
     }
     void Update(){
+        if(driveYard){YardFrame();return;}
         if(showroom){Catalogue();return;}
         if(testing&&Application.isBatchMode){RunTest();return;}
         var k=Keyboard.current;

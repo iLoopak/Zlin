@@ -34,6 +34,7 @@ public partial class District {
         return place;
     }
     void OnGUI(){
+        if(driveYard){YardHud();return;}
         if((hideHud&&desk==DeskPage.Play&&!StoryTalking&&job!=Job.Results)||Event.current.type!=EventType.Repaint||cam==null||!chart)return;
         textStyle??=new GUIStyle(GUI.skin.label){padding=new RectOffset(0,0,0,0)};
         float scale=HudScale;
@@ -58,12 +59,7 @@ public partial class District {
         Ledger(new(39,26,length-22,18),"SVODKA  /  "+district,12,amber);
         Caption(new(38,42,length-16,31),place,20,paper,true,TextAnchor.MiddleLeft);
         Map(w,h);
-        if(driving){
-            DispatchCard(new(w-166,h-88,145,64),deskBrass);
-            Caption(new(w-157,h-86,79,56),RoundToInt(Abs(speed)*3.6f).ToString("00"),40,paper,true,TextAnchor.MiddleRight);
-            Caption(new(w-68,h-61,49,22),"km/h",14,amber,true);
-            Fill(new(w-148,h-33,115,3),Ink(0x46525b));Fill(new(w-148,h-33,115*Clamp01(Abs(speed)/15),3),amber);
-        }
+        if(driving)DrivingReadout(w,h);
         void Hint(float x,float y,string key,string text,float width){
             Fill(new(x,y,width,29),dark);DispatchKey(new(x+4,y+4,22,21),key,amber);
             Caption(new(x+33,y,width-36,29),text,14,paper,true,TextAnchor.MiddleLeft);

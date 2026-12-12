@@ -82,13 +82,18 @@ public partial class District {
         interior=Lerp(interior,!driving?Ramp(-1.7f,2.1f,signedDepth):0,blend);
         vehicle=Lerp(vehicle,driving?1:0,blend);
         V motion=driving?ride.vel:velocity;
-        lead=V.Lerp(lead,motion*(driving?.91f:.34f),1-Exp(-dt*4.9f));
+        bool arch=Abs(Target.x-204.5f)<3&&Target.y>57&&Target.y<79;
+        V aim=motion*(driving?.91f:.34f);
+        if(driving&&!reduceShake&&!Application.isMobilePlatform&&!matched&&!StoryTalking&&!paused&&!atlasOpen&&desk==DeskPage.Play
+           &&!below&&!arch&&viewedRoom==null&&interior<.08f){
+            aim+=CurveLead(ride)*Ramp(.34f,.06f,overhead);
+        }
+        lead=V.Lerp(lead,aim,1-Exp(-dt*4.9f));
         V rest=V.Lerp(Relative(new V(-.76f,2.62f)),new V(-1.3f,.7f),interior);
         focus=V.Lerp(focus,Target+lead+rest*(1-vehicle),1-Exp(-dt*7.8f));
         float z=matched?Lerp(38.1f,22.4f,interior):Lerp(25.9f,20.8f,interior);
         zoom=Lerp(zoom,Lerp(z,(matched?44:36)+Abs(speed)*.98f,vehicle)*magnification,blend);
         float view=orbit+Lerp(13,5,Max(interior,vehicle));
-        bool arch=Abs(Target.x-204.5f)<3&&Target.y>57&&Target.y<79;
         Shader.SetGlobalFloat("_Under",below?1:0);
         Shader.SetGlobalFloat("_Arch",arch?1:0);
         float needed=Max(Clearance(Target,view),Clearance(Target+.29f*motion,view));

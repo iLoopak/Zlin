@@ -47,6 +47,7 @@ public partial class District {
         var bloom=volume.profile.Add<Bloom>();bloom.intensity.Override(.122f);bloom.threshold.Override(1.02f);bloom.scatter.Override(.59f);
         var vignette=volume.profile.Add<Vignette>();vignette.intensity.Override(.171f);vignette.smoothness.Override(.54f);
         var tone=volume.profile.Add<Tonemapping>();tone.mode.Override(TonemappingMode.Neutral);
+        if(driveYard){BuildYard();return;}
         if(Showroom())return;
         Survey();Streets();Prace();StreetCraft();InfillLighting();NorthernStreets();town.Drape(Grade);pools.Drape(Grade);
         town.Finish("Street furniture");pools.Finish("Patches of light",null,true);
