@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zlín • srovnání s místem</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4vw;max-width:1550px;background:#10202d;color:#eef6fa;font:16px/1.53 -apple-system,system-ui,sans-serif}
+h1,h2{line-height:1.1;margin:.3em 0;letter-spacing:-.03em}h1{font-size:clamp(34px,6vw,74px)}h2{font-size:clamp(24px,3vw,34px);margin-top:1.5em}
+a,small,label{color:#ffcb84}small{letter-spacing:.14em}p{color:#c6d6df;max-width:85ch}
+img{display:block;width:100%;height:auto}figure{margin:0;background:#20384a}figcaption{padding:14px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#plate{position:relative;cursor:ew-resize}#plate img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos))}
+#plate:after{content:'';position:absolute;top:0;bottom:0;left:var(--pos);background:#ffd287;width:2px}
+input{width:100%;accent-color:#ffc878}label{display:flex;justify-content:space-between;margin-top:12px}
+@media(max-width:700px){section{grid-template-columns:1fr}}
+</style>
+<small>SVIT &nbsp; / &nbsp; 12. 12. 2026</small><h1>Zlín pod jednadvacítkou</h1>
+<p>Stejný výřez 238 × 167 m a stejná ortografická kamera. Posunutím předělu porovnáte starou a novou hru. Tyrkysové čáry značí půdorysy OSM, okrové osy ulic. V obou snímcích je přimícháno 31 % ortofota. U vysoké věže se střecha na leteckém snímku posouvá vůči patě stavby.</p>
+<div id="plate" style="--pos:48%"><img src="before.png" alt="Původní stav"><img src="after.png" alt="Nová mapa"></div>
+<label for="cut"><b>Před</b><span>Posuň předěl</span><b>Po</b></label><input id="cut" type="range" min="0" max="100" value="48">
+<p>A a B jsou vjezdy k parkovišti, C je ústí Dvacáté do J. A. Bati. D označuje průčelí 21, E fiktivní kavárnu. <a href="comparison.png">Vedle sebe</a> · <a href="ortho.jpg">Ortofoto</a> · <a href="../survey-before/plan.png">Čistý záběr před</a> · <a href="../survey-after/plan.png">Čistý záběr po</a></p>
+<h2>Směrem k náměstí Práce</h2>
+<p>Hratelných 324 × 167 m. Vpravo je vidět oddělení Štefánikovy a třídy Tomáše Bati i garáže za svahem.</p>
+<section><figure><img src="district.png" alt="Celý výřez v Unity"><figcaption>Unity • bez překryvu</figcaption></figure>
+<figure><img src="district-reference.jpg" alt="Letecký pohled"><figcaption>ČÚZK • Ortofoto ČR</figcaption></figure></section>
+<h2>Budova 21 ze dvou stran</h2>
+<p>Snímky jsou z macOS hry s vypnutým HUD. Odkazy v popiscích otevřou odpovídající snímky Zlínského architektonického manuálu v nové kartě. Fotografie jsou u autora, k porovnání je třeba připojení.</p>
+<section>
+<figure><img src="../survey-after/front.png" alt="Hlavní vstup"><figcaption>Jižní vstup · <a target="_blank" rel="noopener" href="https://zam.zlin.eu/data/photo/thumb/395_17cd43e00b.jpg">ZAM, fotografie 395 ↗</a><br>Porovnejte dělení oken, stříšku a číslovku před dveřmi.</figcaption></figure>
+<figure><img src="../survey-after/rear.png" alt="Severní průčelí"><figcaption>Od severovýchodu · <a target="_blank" rel="noopener" href="https://zam.zlin.eu/data/photo/thumb/392_17cd43e00b.jpg">ZAM, fotografie 392 ↗</a><br>Porovnejte výšku, zadní jádro a prosklenou šachtu. Chybí vzdálené okolí a 23 před kamerou.</figcaption></figure>
+</section>
+<h2>Přímo ze hry</h2>
+<section><img src="../survey-route/00-spawn.png" alt="Výchozí pohled"><img src="../survey-route/04-west.png" alt="Odbočení u Atlasu"><img src="../survey-route/walk20.png" alt="U budovy 12"><img src="../survey-route/09-cafe.png" alt="Interiér Ranní"></section>
+<p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). © ČÚZK, Ortofoto ČR a výškopis, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Výřez, změna projekce, rotace, překryv. Fotografie © onomonophotography / <a href="https://zam.zlin.eu/objekt/43-budova-21">ZAM</a>. <a href="../../Data/Survey/README.md">Zdroje a odhady</a></p>
+<script>
+const plate=document.querySelector('#plate'), cut=document.querySelector('#cut')
+cut.oninput=()=>plate.style.setProperty('--pos',cut.value+'%')
+plate.onclick=e=>{const r=plate.getBoundingClientRect();cut.value=100*(e.clientX-r.left)/r.width;cut.oninput()}
+</script></html>

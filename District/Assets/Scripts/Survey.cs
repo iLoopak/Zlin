@@ -1,0 +1,69 @@
+using System.IO;
+using System.Collections.Generic;
+using UnityEngine;
+using static UnityEngine.Mathf;
+using static Forms;
+using V=UnityEngine.Vector2;
+
+public partial class District {
+    static float[,] terrain;
+    readonly List<V[]> parcels=new();
+    static float Grade(float x,float z){
+        if(terrain==null)return 0;
+        x=Clamp((x+144)*.25f,0,91.999f);z=Clamp((z+40)*.25f,0,50.999f);
+        int i=(int)x,j=(int)z;float u=x-i,v=z-j;
+        float a=terrain[i+1,j],b=terrain[i,j+1];
+        return u+v<=1?terrain[i,j]*(1-u-v)+a*u+b*v:terrain[i+1,j+1]*(u+v-1)+a*(1-v)+b*(1-u);
+    }
+    static Vector3 Ground(V p,float lift=.1f)=>P(p,Grade(p.x,p.y)+lift);
+    static void PlaceCar(Transform model,V p,V dir){
+        var f=Ground(p+dir)-Ground(p-dir);
+        var r=Ground(p+Right(dir))-Ground(p-Right(dir));
+        model.SetPositionAndRotation(Ground(p),Quaternion.LookRotation(f,Vector3.Cross(f,r)));
+    }
+    static bool Touches(V p,float r,V[] ring){
+        bool inside=false;
+        V a=ring[^1];
+        foreach(V b in ring){
+            V e=b-a;
+            if((a.y>p.y)!=(b.y>p.y)&&p.x<a.x+e.x*(p.y-a.y)/e.y)inside=!inside;
+            if(r>0&&(p-a-e*Clamp01(V.Dot(p-a,e)/e.sqrMagnitude)).sqrMagnitude<r*r)return true;
+            a=b;
+        }
+        return inside;
+    }
+    void Survey(){
+        using var f=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Site").bytes));
+        V[] Read(){
+            V[] pts=new V[f.ReadInt32()];
+            for(int i=0;i<pts.Length;i++)pts[i]=new(f.ReadSingle(),f.ReadSingle());
+            return pts;
+        }
+        terrain=new float[93,52];
+        for(int j=0;j<52;j++)for(int i=0;i<93;i++)terrain[i,j]=f.ReadSingle();
+        for(int count=f.ReadInt32();count>0;count--){
+            int id=f.ReadInt32();float h=f.ReadSingle();
+            var ring=Read();var tris=Read();
+            if(id==227337152){CafeShell();continue;}
+            parcels.Add(ring);
+            Building(id,h,ring,tris);
+        }
+        var ground=new Forms();
+        foreach(var layer in new[]{(0xab9f90,Stone),(0x47495a,Road),(0xd6ac91,Stone),(0xb6aca8,Stone),(0x666677,Road),(0x637439,Grass)}){
+            var v=Read();
+            for(int i=0;i<v.Length;i+=3)ground.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
+        }
+        var curb=Read();
+        for(int i=0;i<curb.Length;i+=2)Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
+        foreach(var p in Read())Tree(p.x,p.y,R(.63f,1.02f));
+        foreach(var p in Read())Bench(p.x,p.y);
+        foreach(var p in Read())Lamp(p.x,p.y);
+        foreach(var p in Read()){
+            town.Rod(P(p),P(p,7.2f),.135f,iron,0,10,.64f);
+            Block(p.x,p.y,.24f,.24f);
+            float x=p.x+(p.x<120?4:-3);
+            town.Rod(P(p,6.3f),new(x,5.25f,BusZ(x)+2),.024f,iron);
+        }
+        ground.Finish("ČÚZK • DMR 5G / OSM • Svit",null,false,false);
+    }
+}

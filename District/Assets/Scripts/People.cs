@@ -1,0 +1,172 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+using static Forms;
+using V=UnityEngine.Vector2;
+
+public partial class District {
+    const int Cloth=15,Leather=16,Skin=17;
+    const int ink=0x202935,ochre=0xd69932;
+    enum Look { Courier, Trench, Hiker, Cap, Rain, Server, Guest, Jersey }
+    sealed class Figure {
+        public Look style;
+        public Transform root,chest,head,umbrella;
+        public readonly Transform[] thigh=new Transform[2],shin=new Transform[2],boot=new Transform[2],
+            sleeve=new Transform[2],arm=new Transform[2],shade=new Transform[2];
+        public V previous;
+        public bool ready;
+        public float scale,build,seed,phase,pace,weight,heading,turn;
+    }
+    Figure hero;
+
+    // Root sits under the feet. Body parts use metres relative to their anatomical pivots.
+    Figure Dress(Look style,int fabric,int id,float height=1.81f,float build=1){
+        bool player=style==Look.Courier;
+        var f=new Figure{style=style,scale=height/1.81f,build=build,seed=id*2.39996f,phase=Repeat(.245f+id*.38197f,1)};
+        f.root=new GameObject(style.ToString()).transform;
+        f.root.localScale=Vector3.one*f.scale;
+        int skin=id%5==2?0xa56845:id%3==1?0xd3966f:0xe1aa82;
+        int hair=id%3==1?0x753d26:id%3==2?0x231e21:0x372623;
+        if(style==Look.Cap)hair=0x938776;
+        int pants=player?0x273440:style==Look.Hiker?0x435367:style==Look.Cap?0x4c4239:0x30313e;
+        int shoes=style switch {Look.Courier=>0x623620,Look.Trench=>0x4c2624,Look.Hiker=>0x343a35,
+            Look.Rain=>0x79503b,Look.Jersey=>0x462f2b,_=>0x272326};
+        var b=new Forms();
+        float w=build;
+        b.Loft(fabric,Cloth,(-.083f,.184f*w,-.134f,.119f,.094f),(-.048f,.195f*w,-.143f,.125f,.108f),
+            (.036f,.19f*w,-.139f,.129f,.115f),(.138f,.168f*w,-.121f,.125f,.094f),
+            (.22f,.17f*w,-.117f,.129f,.103f),(.342f,.191f*w,-.14f,.15f,.127f),
+            (.435f,.203f*w,-.139f,.149f,.132f),(.493f,.209f*w,-.111f,.118f,.093f),
+            (.537f,.157f*w,-.096f,.104f,.084f),(.574f,.084f,-.062f,.077f,.052f));
+        b.Loft(player?0x975e23:ink,Cloth,(-.097f,.185f*w,-.139f,.121f,.089f),(-.065f,.192f*w,-.143f,.125f,.098f));
+        b.Rod(new(0,.499f,.014f),new(0,.669f,.016f),.071f,skin,0,12,.87f);
+        b.Loft(fabric,Cloth,(.5f,.132f,-.119f,.135f,.105f),(.56f,.128f,-.112f,.146f,.11f),(.61f,.108f,-.091f,.123f,.103f));
+        b.Loft(ink,Cloth,(.597f,.112f,-.1f,.133f,.099f),(.619f,.105f,-.094f,.119f,.098f));
+        bool zip=player||style==Look.Hiker||style==Look.Rain;
+        if(zip){
+        b.Rod(new(0,-.071f,.126f),new(0,.217f,.133f),.008f,ink);
+        b.Rod(new(0,.217f,.133f),new(0,.392f,.154f),.008f,ink);
+        b.Rod(new(0,.392f,.154f),new(0,.577f,.145f),.008f,ink);
+        for(int s=-1;s<=1;s+=2){
+            b.Rod(new(s*.085f,.017f,.129f),new(s*.148f*w,.114f,.101f),.01f,ink);
+        }
+        }
+        if(player){
+            // Collapsed hood with folded rim over a diagonal courier strap.
+            b.Loft(0xb67520,Cloth,(.298f,.073f,-.175f,-.125f,.024f),(.381f,.134f,-.203f,-.12f,.048f),
+                (.488f,.166f,-.205f,-.067f,.065f),(.555f,.14f,-.176f,.022f,.075f));
+            b.Loft(0x71431d,Cloth,(.51f,.125f,-.184f,-.047f,.051f),(.567f,.129f,-.166f,-.045f,.061f));
+            for(int s=-1;s<=1;s+=2){
+                b.Rod(new(s*.11f,.568f,.072f),new(s*.152f,.541f,-.109f),.037f,0xe5a73b);
+                b.Rod(new(s*.152f,.541f,-.109f),new(s*.09f,.387f,-.191f),.033f,ochre);
+                b.Rod(new(s*.079f,.569f,.126f),new(s*.086f,.445f,.144f),.006f,0xffdb94);
+            }
+            b.Rod(new(.147f,.542f,.105f),new(.063f,.42f,.154f),.02f,ink);
+            b.Rod(new(.063f,.42f,.154f),new(-.05f,.245f,.152f),.02f,ink);
+            b.Rod(new(.067f,.426f,.155f),new(.043f,.388f,.159f),.024f,0x967353);
+            b.Box(-.092f,.38f,.135f,.096f,.019f,.021f,0xbc8127,Cloth);
+            b.Box(.015f,.528f,.151f,.018f,.04f,.012f,0xdaba80,Leather);
+            b.Rod(new(-.05f,.245f,.152f),new(-.168f,.111f,.091f),.02f,ink);
+            b.Rod(new(.153f,.557f,.12f),new(.156f,.559f,-.135f),.026f,ink);
+            b.Rod(new(.153f,.557f,-.136f),new(.077f,.387f,-.214f),.021f,ink);
+            b.Rod(new(.077f,.387f,-.214f),new(.018f,.191f,-.211f),.021f,ink);
+            b.Loft(0x243b42,Cloth,(-.019f,.125f,-.233f,-.115f,.047f),(.012f,.156f,-.254f,-.103f,.061f),
+                (.159f,.159f,-.254f,-.101f,.065f),(.219f,.139f,-.23f,-.101f,.051f));
+            b.Box(0,.127f,-.252f,.239f,.11f,.018f,0x405450,Cloth);
+            b.Box(-.072f,.123f,-.265f,.042f,.078f,.018f,0xc58245,Leather);
+        }
+        Layers(b,f,fabric);
+        f.chest=b.Finish("Jacket",f.root);
+        f.head=Head(f,skin,hair);
+        for(int i=0;i<2;i++)Limbs(f,i,fabric,pants,shoes,skin);
+        var shadow=new Forms();
+        shadow.Spot(0,.013f,0,1.47f,1.26f,0x110e1c,.56f);
+        shadow.Spot(.031f,.014f,-.067f,.89f,.863f,0x14111b,.47f);
+        shadow.Finish("Contact",f.root,true);
+        if(style==Look.Rain)f.umbrella=Umbrella(f);
+        return f;
+    }
+    Transform Head(Figure f,int skin,int hair){
+        var b=new Forms();
+        // Chin, cheekbone, temple and crown. The head is about 1/7.4 of stature.
+        b.Loft(skin,Skin,(0,.037f,.021f,.086f,.029f),(.027f,.059f,-.036f,.098f,.05f),
+            (.071f,.075f,-.075f,.103f,.071f),(.122f,.085f,-.092f,.102f,.081f),
+            (.176f,.084f,-.088f,.094f,.079f),(.213f,.063f,-.06f,.067f,.061f));
+        for(int s=-1;s<=1;s+=2){
+            b.Orb(s*.082f,.094f,.002f,.015f,.029f,.019f,skin,Skin);
+            b.Rod(new(s*.019f,.123f,.103f),new(s*.051f,.126f,.098f),.0039f,hair);
+            b.Rod(new(0,.046f,.102f),new(s*.023f,.048f,.1f),.0028f,0x894637);
+            b.Rod(new(s*.077f,.161f,.063f),new(s*.078f,.108f,.037f),.009f,hair);
+            b.Box(s*.035f,.108f,.102f,.017f,.008f,.006f,0x4c3027);
+        }
+        b.Box(0,.087f,.109f,.031f,.053f,.031f,skin,Skin,0,0,.49f,-.014f);
+        b.Loft(hair,Cloth,(.05f,.066f,-.092f,-.026f,.035f),(.114f,.091f,-.109f,.031f,.069f),
+            (.169f,.094f,-.105f,.098f,.088f),(.202f,.088f,-.096f,.114f,.08f),
+            (.232f,.057f,-.059f,.089f,.055f),(.241f,.026f,-.012f,.056f,.024f));
+        b.Orb(-.032f,.196f,.077f,.067f,.039f,.047f,hair,Cloth);
+        b.Orb(.035f,.211f,.047f,.052f,.036f,.066f,hair,Cloth);
+        if(f.style==Look.Courier){
+            b.Orb(-.046f,.18f,.077f,.046f,.036f,.041f,hair,Cloth);
+            b.Orb(.018f,.228f,.085f,.06f,.028f,.037f,0x442d21,Cloth);
+            for(int j=-1;j<2;j++)b.Rod(new(.052f*j,.187f,-.085f),new(.042f*j-.02f,.238f,-.005f),.011f,0x412c25);
+        }
+        Hair(b,f,hair);
+        var head=b.Finish("Head",f.chest);head.localPosition=new(0,.625f,.029f);return head;
+    }
+    void Limbs(Figure f,int i,int fabric,int pants,int shoes,int skin){
+        int side=i==0?-1:1;
+        var b=new Forms();
+        b.Loft(pants,Cloth,(-.494f,.052f,-.042f,.047f,.038f),(-.452f,.072f,-.068f,.083f,.061f),
+            (-.377f,.071f,-.061f,.081f,.059f),(-.233f,.081f,-.082f,.089f,.08f),
+            (-.111f,.093f,-.115f,.098f,.091f),(.017f,.091f,-.103f,.092f,.083f),(.067f,.064f,-.056f,.067f,.052f));
+        f.thigh[i]=b.Finish("Hip",f.root);
+        b=new Forms();
+        b.Loft(pants,Cloth,(-.427f,.056f,-.066f,.055f,.051f),(-.401f,.064f,-.069f,.057f,.055f),
+            (-.365f,.055f,-.066f,.047f,.05f),(-.184f,.067f,-.093f,.055f,.063f),
+            (-.119f,.072f,-.094f,.064f,.066f),(-.043f,.068f,-.073f,.071f,.064f),(.027f,.058f,-.06f,.061f,.057f));
+        f.shin[i]=b.Finish("Knee",f.thigh[i]);f.shin[i].localPosition=Vector3.down*Upper;
+        b=new Forms();
+        bool laced=f.style==Look.Hiker||f.style==Look.Courier||f.style==Look.Jersey;
+        int sole=f.style==Look.Hiker||f.style==Look.Jersey?0xad9d80:0x242123;
+        b.Loft(sole,0,(-.085f,.054f,-.079f,.18f,.048f),(-.07f,.061f,-.084f,.196f,.052f),(-.054f,.061f,-.085f,.194f,.055f));
+        b.Loft(shoes,Leather,(-.061f,.061f,-.083f,.191f,.058f),(-.027f,.06f,-.08f,.184f,.056f),
+            (-.006f,.057f,-.078f,.149f,.054f),(.033f,.056f,-.073f,.067f,.052f),(.081f,.058f,-.07f,.054f,.051f));
+        if(laced)for(int j=0;j<3;j++)
+            b.Box(0,.038f-j*.009f,.069f+.018f*j,.063f,.009f,.011f,0x9f8465);
+        if(f.style==Look.Trench||f.style==Look.Rain){
+            b.Loft(shoes,Leather,(.02f,.058f,-.079f,.066f,.055f),(.174f,.069f,-.09f,.061f,.063f),
+                (.191f,.071f,-.093f,.065f,.067f));
+        }
+        f.boot[i]=b.Finish("Ankle",f.shin[i]);f.boot[i].localPosition=Vector3.down*Lower;
+        b=new Forms();
+        b.Spot(0,0,.044f,.462f,.725f,0x100b11,.83f);
+        f.shade[i]=b.Finish("Sole shadow",f.root,true);
+        b=new Forms();
+        b.Loft(fabric,Cloth,(-.343f,.046f,-.046f,.043f,.042f),(-.306f,.069f,-.078f,.062f,.058f),
+            (-.263f,.061f,-.073f,.057f,.056f),(-.237f,.071f,-.085f,.065f,.064f),
+            (-.107f,.076f,-.092f,.077f,.069f),(-.015f,.077f,-.09f,.082f,.076f),
+            (.032f,.062f,-.068f,.065f,.058f),(.06f,.032f,-.039f,.043f,.031f));
+        if(i==0 && f.style==Look.Courier){
+            b.Box(-.074f,-.105f,0,.012f,.086f,.094f,ink,Cloth);
+            b.Box(-.084f,-.097f,0,.009f,.027f,.066f,0xf2d295);
+        }
+        f.sleeve[i]=b.Finish("Shoulder",f.chest);
+        f.sleeve[i].localPosition=new(side*.202f*f.build,.462f,0);
+        b=new Forms();
+        if(f.style==Look.Server){
+            b.Loft(skin,Skin,(-.297f,.03f,-.027f,.035f,.028f),(-.176f,.041f,-.045f,.048f,.039f),
+                (-.095f,.054f,-.054f,.065f,.052f),(.019f,.051f,-.05f,.057f,.049f));
+            b.Loft(0xe4c49f,Cloth,(-.064f,.067f,-.069f,.069f,.062f),(-.012f,.069f,-.072f,.071f,.066f));
+        }else{
+        b.Loft(fabric,Cloth,(-.255f,.044f,-.046f,.047f,.041f),(-.224f,.061f,-.059f,.062f,.052f),
+            (-.192f,.053f,-.057f,.055f,.051f),(-.127f,.061f,-.063f,.075f,.06f),
+            (-.063f,.067f,-.064f,.078f,.063f),(.011f,.061f,-.062f,.062f,.055f));
+        b.Loft(ink,Cloth,(-.274f,.043f,-.044f,.045f,.042f),(-.241f,.046f,-.047f,.046f,.044f));
+        }
+        b.Loft(skin,Skin,(-.397f,.018f,.008f,.061f,.017f),(-.377f,.028f,-.012f,.066f,.024f),
+            (-.329f,.032f,-.034f,.058f,.029f),(-.268f,.026f,-.029f,.036f,.025f));
+        b.Orb(-side*.026f,-.328f,.051f,.017f,.033f,.018f,skin,Skin);
+        for(int j=0;j<4;j++)b.Rod(new(-side*.006f,-.372f,-.004f+j*.018f),
+            new(-side*.014f,-.396f-.009f*Sin(PI*j/3),.007f+j*.017f),.012f,skin,0,6,.83f);
+        f.arm[i]=b.Finish("Elbow",f.sleeve[i]);f.arm[i].localPosition=Vector3.down*.301f;
+    }
+}
