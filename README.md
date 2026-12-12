@@ -61,6 +61,14 @@ V cíli zastav a zaparkuj (**E**). Rysku Vlastina sedadla vrátíš přes **F**,
 
 [Kontrola mise](District/Assets/Scripts/MissionCheck.cs) · `./mission.command mission` přehraje v buildu celou misi třikrát. Druhý průchod jede kompaktem, třetí končí rozbitým kombi a doručením pěšky. Pak test vyzkouší volnou jízdu, Pozornost a hlídku. Po úspěšném testu vypíše MISSION PASS. Čtvrtý argument `-record` uloží snímky a zvuk pro video.
 
+## Zlínský pas • dobrovolné okruhy
+
+Vejdi do Ranní a zastav se u **prvního stolku hned za dveřmi**, ne u pultu. **Tab** mění trasu, **J** ji spustí. Na obou místech dojdi ke značce pěšky a stiskni **J**. Pořadí je na tobě. Šipka doporučí bližší zastávku, na mapě (**M**) vidíš obě. Pro poslední otisk se vrať ke stejnému stolku a stiskni **J**. Odtud můžeš rovnou vyrazit znovu.
+
+Čas tě nevyřadí. Do osobních rekordů se počítají jen okruhy bez nárazu, odděleně pěšky a s využitím auta. **Backspace** nebo začátek mise okruh ukončí. Razítka z jednotlivých míst sbíráš i mimo okruh; na mapě mají vyplněný střed. Sbírka a rekordy přežijí restart hry (místní PlayerPrefs `zlin.passport.v1.*`), rozběhnutý okruh ne. Razítka a stanoviště jsou herní, ne označení skutečných služeb.
+
+`./mission.command pas 1440 833 -passportCheck` projde kratší okruh v obou směrech a zkontroluje přechod na rozvoz. Test má vlastní prázdnou sbírku v paměti, nečte ani nemění uložené rekordy.
+
 ## Kudy na náměstí
 
 Od kavárny projdi mezerou mezi domy na J. A. Bati. Zahni doprava k Desáté. U rohu Domu kultury přejdi přes ulici a projdi otvorem budovy 1. Pokračuj rovně do podchodu. Za Tržnicí se drž po levé straně náměstí až k bílé budově s nápisem Obchodní dům. Druhá cesta vede přes přechod na Březnické. Pouze Ranní má přístupný interiér.

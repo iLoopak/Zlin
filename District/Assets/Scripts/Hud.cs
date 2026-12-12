@@ -103,11 +103,12 @@ public partial class District {
                 if(offer==next)Fill(new(pos.x-94,pos.y-21,188*Clamp01((offerUntil-clock)/confirmWindow),2),alarm);
             }
         }
-        if(!gallery.active&&job==Job.None&&!ranni.Active&&!odvoz.Active&&!driving&&!AtCounter&&clock>3&&clock<15&&!rode){
+        if(!gallery.active&&job==Job.None&&!ranni.Active&&!odvoz.Active&&!driving&&!AtCounter&&!PassActive&&!Inside&&clock>3&&clock<15&&!rode){
             Fill(new(w/2-230,h-118,460,30),dark);
             Caption(new(w/2-230,h-118,460,30),"U pultu:    F   Ranní    /    G   Odvoz    /    E   Poslední rozvoz",13,paper,true);
         }
         if(gallery.active&&!paused)GalleryHud(w,h,scale);
+        PassportHud(w,h,scale);
         RanniHud(w,h,scale);
         OdvozHud(w,h,scale);
         MissionHud(w,h,scale);

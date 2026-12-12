@@ -129,6 +129,7 @@ public partial class District {
             Caption(new(x+18,y+height-44,100*ratio,22),"50 m",14,paper,true);
             Caption(new(x,y+height+6,width,28),"Zlín   /   střed města",14,paper,true,TextAnchor.MiddleRight);
         }
+        if(full||PassActive)PassportMap(At,new Rect(x,y,width,height),full);
         V pos=At(Target);float angle=driving?yaw:facing;
         Icon(arrow,pos,full?34:27,dark,angle);Icon(arrow,pos,full?25:20,paper,angle);
         Icon(disc,new(x+width-20,y+20),32,dark);

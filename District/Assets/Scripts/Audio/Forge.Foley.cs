@@ -379,7 +379,30 @@ namespace Zvuk
             return Shot(name, mix, 0f);
         }
 
-        // ================================================================== parcel
+        // ================================================================== paper, stamp and parcel
+
+        // The pad compresses just before the wooden plate bottoms out. A bright
+        // spring clack lines up with the rebound of the passport seal on the HUD.
+        static Pcm PassportStamp(string name)
+        {
+            var r = new Rng(name, null);
+            int n = M.N(0.31);
+            var pad = new float[n]; var spring = new float[n]; var mix = new float[n];
+            Dsp.Pulse(pad, 0.008, 1f, 0.002, false);
+            Dsp.Pulse(pad, 0.021, 0.58f, 0.001, false);
+            Dsp.Modes(pad, mix, new[] { 137f, 264f, 373f, 751f }, new[] { 0.048f, 0.034f, 0.026f, 0.018f },
+                new[] { 1.0f, 0.72f, 0.54f, 0.23f }, 1f, 1f);
+            Dsp.Pulse(spring, 0.119, 0.67f, 0.00032, false);
+            Dsp.Pulse(spring, 0.132, 0.25f, 0.0002, false);
+            Dsp.Modes(spring, mix, new[] { 543f, 1223f, 2556f }, new[] { 0.027f, 0.019f, 0.013f },
+                new[] { 0.55f, 0.38f, 0.21f }, 1f, 1f);
+            var page = new float[n];
+            Dsp.Scrape(page, r, 0.078, 0.122, 1f, 115f, false);
+            Dsp.Bp(page, 3100f, 0.8f, 0);
+            Dsp.Add(mix, page, 0.09f);
+            Dsp.Hp(mix, 64f, 0.7f, 0);
+            return Shot(name, mix, 0f);
+        }
 
         static Pcm ParcelPickup(string name)
         {

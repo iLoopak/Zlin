@@ -122,6 +122,10 @@ public partial class District {
             foreach(var c in StreetCarScript())yield return c;
             yield break;
         }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-passportCheck")>=0){
+            foreach(var c in PassportScript())yield return c;
+            yield break;
+        }
         // Free roam first: the counter is the only way in.
         Expect(job==Job.None,"starts in free roam");
         foreach(var c in WalkPath(false,new V(-7.7f,38),new V(-7.7f,43.6f),new V(-12.6f,44.1f),counter))yield return c;

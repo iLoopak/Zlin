@@ -53,6 +53,7 @@ namespace Zvuk
             l.Add("cafe.espresso");
             for (int i = 0; i < 4; i++) l.Add("cafe.clink." + i);
             l.Add("parcel.pickup"); l.Add("parcel.handoff");
+            l.Add("passport.stamp");
             l.Add("ui.tick"); l.Add("ui.confirm");
             l.Add("cue.attention"); l.Add("patrol.chirp"); l.Add("radio.static");
             l.Add("cue.start"); l.Add("cue.done");
@@ -88,6 +89,7 @@ namespace Zvuk
                 case "cafe.espresso": return CafeEspresso(n);
                 case "parcel.pickup": return ParcelPickup(n);
                 case "parcel.handoff": return ParcelHandoff(n);
+                case "passport.stamp": return PassportStamp(n);
                 case "ui.tick": return UiTick(n);
                 case "ui.confirm": return UiConfirm(n);
                 case "cue.attention": return CueAttention(n);

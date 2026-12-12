@@ -169,6 +169,15 @@ public partial class District {
                 b.Rod(new(x+s*.43f,1.15f,z),new(x+s*.43f,1.16f,z),.082f,walnut);
             }
             b.Rod(new(x,1,z),new(x,1.22f,z),.064f,lit,3);
+            // Visitor book, ink pad and wooden stamp on the table nearest the door.
+            if(x==10){
+                b.Box(x,1.005f,z+.31f,.42f,.025f,.27f,0x184d45,Wood);
+                for(int s=-1;s<=1;s+=2)b.Box(x+s*.1f,1.024f,z+.31f,.19f,.02f,.25f,0xffefd1);
+                b.Rod(new(x+.08f,1.035f,z+.31f),new(x+.08f,1.039f,z+.31f),.055f,0x9a442c);
+                b.Box(x+.36f,1.003f,z+.28f,.19f,.024f,.15f,0x213741);
+                b.Rod(new(x+.36f,1.015f,z+.28f),new(x+.36f,1.06f,z+.28f),.064f,walnut);
+                b.Orb(x+.36f,1.11f,z+.28f,.043f,.07f,.043f,oak,Wood);
+            }
         }
         foreach(float x in new[]{8.69f,22.17f}){
             b.Rod(new(x,.15f,-10.34f),new(x,.72f,-10.34f),.24f,oak,0,10,1.38f);
