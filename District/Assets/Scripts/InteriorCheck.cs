@@ -18,7 +18,7 @@ public partial class District {
         interiorCheck=true;
         string option=i+1<args.Length?args[i+1]:null;
         if(option=="21"||option=="trznice")
-            checkRoom=landmarkRooms.Find(room=>room.museum==(option=="21"));
+            checkRoom=landmarkRooms.Find(room=>!room.store&&room.museum==(option=="21"));
         if(checkRoom==null){
             Debug.LogError("INTERIOR FAIL: use -interiorCheck 21 or -interiorCheck trznice without -referenceDistrict.");
             return;

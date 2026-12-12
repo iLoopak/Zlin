@@ -61,8 +61,11 @@ public partial class District {
 
     bool CheckTowerFloor(V p,float r=.32f)=>
         !tower.lift.Busy&&tower.Deck.Walk(tower.shell.Local(p),r);
-    bool HeroCanWalk(V p)=>TowerElevated?CheckTowerFloor(p):CanWalk(p);
-    float HeroFooting(V p)=>TowerElevated?tower.lift.Height+.006f:Footing(p);
+    bool HeroCanWalk(V p){
+        if(TowerElevated)return CheckTowerFloor(p);
+        return DepartmentWalk(p,out bool access)?access:CanWalk(p);
+    }
+    float HeroFooting(V p)=>TowerElevated?tower.lift.Height+.006f:DepartmentRaised?DepartmentHeight(p):Footing(p);
 
     void PrepareTower(LandmarkRoom s,V[] surveyed){
         // Surveyed space, including the upper footprint: bail out to the
@@ -158,11 +161,12 @@ public partial class District {
     }
 
     void TowerHud(float w,float h){
-        if(tower==null)return;
+        if(tower==null&&department==null)return;
         if(towerCard!=0){
             float width=Min(444,w-32),x=(w-width)*.5f,y=h*.49f;
             DispatchCard(new Rect(x,y,width,towerCard==1?171:123),deskBrass);
-            Ledger(new Rect(x+16,y+8,width-34,20),towerCard==1?"JEDNADVACÍTKA   /   VÝTAH":towerCard==2?"ARCHIV  /  POPIS MODULU":"TERASA  /  JIŽNÍ VÝHLED",13,amber);
+            Ledger(new Rect(x+16,y+8,width-34,20),towerCard==1?"JEDNADVACÍTKA   /   VÝTAH":
+                towerCard==2?"ARCHIV  /  POPIS MODULU":towerCard==3?"TERASA  /  JIŽNÍ VÝHLED":"OBCHODNÍ DŮM  /  OCHOZ",13,amber);
             if(towerCard==1){
                 for(int i=0;i<TowerStopNames.Length;i++){
                     DispatchKey(new Rect(x+17,y+40+31*i,22,22),(i+1).ToString(),i==tower.lift.Floor?Color.gray:amber);
@@ -170,8 +174,10 @@ public partial class District {
                 }
                 Type(new Rect(x+17,y+140,width-30,22),"Esc   Zavřít    /    Odejít pěšky",13,paper);
             }else{
-                string first=towerCard==2?"Základní pole: 6,15 × 6,15 metru.":"Před tebou náměstí Práce a Obchodní dům.";
-                string second=towerCard==2?"Stejný modul drží pohromadě většinu areálu.":"Terasa leží na 16. podlaží nad továrnou.";
+                string first=towerCard==2?"Základní pole: 6,15 × 6,15 metru.":towerCard==3?
+                    "Před tebou náměstí Práce a Obchodní dům.":"Otevřený ochoz spojuje dvě obchodní podlaží.";
+                string second=towerCard==2?"Stejný modul drží pohromadě většinu areálu.":towerCard==3?
+                    "Terasa leží na 16. podlaží nad továrnou.":"Po stejném schodišti sejdeš k hlavnímu vstupu.";
                 Type(new Rect(x+17,y+34,width-34,24),first,15,paper,true);
                 Type(new Rect(x+17,y+59,width-34,24),second,14,paper);
                 Type(new Rect(x+17,y+88,width-34,23),"E / Esc   Zavřít",13,amber);

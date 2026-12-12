@@ -17,7 +17,7 @@ public partial class District {
         foreach(V v in ring){left=Min(left,v.x);right=Max(right,v.x);low=Min(low,v.y);high=Max(high,v.y);}
         int firstObstacle=blocks.Count;
         Renderer canopyRoof=null;
-        var entranceSigns=market&&entrance!=null?new System.Collections.Generic.List<Transform>(2):null;
+        var entranceSigns=(market||store)&&entrance!=null?new System.Collections.Generic.List<Transform>(3):null;
         if(tower){
             Obstacle(45.5f,49.3f,81,19,68);Obstacle(42.4f,68,25.3f,18.7f,72);
             Obstacle(8.5f,61.5f,6.6f,6,71);Obstacle(82.5f,60,7,4,71);
@@ -143,7 +143,9 @@ public partial class District {
                     entranceSigns?.Add(sign);
                     if(store){
                         V roofSign=a+len*.5f*t+n*.35f;
-                        Letter("O B C H O D N Í   D Ů M",roofSign.x,top+1.81f,roofSign.y,2.1f).rotation=Quaternion.Euler(0,angle+180,0);
+                        var signAbove=Letter("O B C H O D N Í   D Ů M",roofSign.x,top+1.81f,roofSign.y,2.1f);
+                        signAbove.rotation=Quaternion.Euler(0,angle+180,0);
+                        entranceSigns?.Add(signAbove);
                         for(int j=-6;j<=6;j++)Panel(len*.5f+j*2.35f,top+1.16f,-.1f,.089f,2.36f,.15f,iron);
                     }
                 }

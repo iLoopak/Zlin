@@ -249,6 +249,7 @@ public partial class District {
     string SaveRestriction(){
         if(driving)return "Nejdřív vystup z auta";
         if(TowerElevated)return "Ulož až venku po návratu z výtahu";
+        if(DepartmentRaised)return "Ulož až venku po návratu z ochozu";
         if(ranni.Active||odvoz.Active||job!=Job.None||StoryTalking)return "Dokonči nebo ukonči rozehranou misi";
         if(PassActive||gallery.active)return "Dokonči nebo zavři rozehranou aktivitu";
         if(Level>0||WaitingForPatrol||patrol!=null)return "Počkej, až opadne pozornost";

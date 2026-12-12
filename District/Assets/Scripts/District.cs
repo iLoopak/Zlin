@@ -121,7 +121,7 @@ public partial class District : MonoBehaviour
     }
     void Warn(string s){warning=s; warned=clock+(s.Length>24?2.6f:1.6f);}
     void Use(){
-        if(TowerUse()||OdvozUse()||RanniUse()||MissionUse())return;
+        if(TowerUse()||DepartmentUse()||OdvozUse()||RanniUse()||MissionUse())return;
         if(!driving){
             var r=NearRide()??TakeStreetCar();
             if(r==null)return;
@@ -157,7 +157,7 @@ public partial class District : MonoBehaviour
         if(StoryTalking){OpeningStep();return;}
         clock+=Step;
         TickTower();
-        if(!TowerElevated)CheckCarOffer();
+        if(!TowerElevated&&!DepartmentRaised)CheckCarOffer();
         if(c.use)Use();
         if(StoryTalking)return;
         if(odvoz.Active&&((driving&&!odvoz.CanDrive)||odvoz.Goal==Zlin.Story.Odvoz.Leg.Exchange))
@@ -171,7 +171,10 @@ public partial class District : MonoBehaviour
             var dx=new V(velocity.x*Step,0);var dz=new V(0,velocity.y*Step);
             if(HeroCanWalk(foot+dx))foot+=dx;
             if(HeroCanWalk(foot+dz))foot+=dz;
-            if(!TowerElevated)below=Slot(foot)&&(below||Mouth(foot));
+            if(!TowerElevated){
+                DepartmentStep();
+                if(!DepartmentRaised)below=Slot(foot)&&(below||Mouth(foot));
+            }
             if(velocity.sqrMagnitude>.02f)facing=MoveTowardsAngle(facing,Angle(velocity),Step*720);
             stride+=D(start,foot)*4.3f;
         }
@@ -193,7 +196,7 @@ public partial class District : MonoBehaviour
         AttentionStep();MissionStep();
         if(ranni.Active)RanniStep(c);
         if(odvoz.Active)OdvozStep(c);
-        if(!TowerElevated)PassportStep();
+        if(!TowerElevated&&!DepartmentRaised)PassportStep();
     }
     // Trolleybuses dwell at kerbside stops: doors open, chime, doors close, pull away.
     static readonly float[] stops={47.5f,-44};
@@ -294,7 +297,7 @@ public partial class District : MonoBehaviour
         if(testing){RunTest();return;}
         if(k==null)return;
         if(OdvozInput(k)||(!odvoz.Active&&RanniInput(k))){CloseGallery();PassportStep();Draw(0);Mix(Time.unscaledDeltaTime);return;}
-        if(!TowerElevated)PassportInput(k);
+        if(!TowerElevated&&!DepartmentRaised)PassportInput(k);
         bool results=job==Job.Results;
         if(results){
             if(k.rKey.wasPressedThisFrame||k.enterKey.wasPressedThisFrame){BeginJob(true);return;}
@@ -309,6 +312,6 @@ public partial class District : MonoBehaviour
         if(!driving)c.axes=Relative(c.axes);
         accumulator+=dt;
         while(accumulator>=Step){c.use=interact;interact=false;Sim(c);accumulator-=Step;}
-        Draw(dt);if(!TowerElevated)GalleryFrame(k,mouse);Mix(dt);
+        Draw(dt);if(!TowerElevated&&!DepartmentRaised)GalleryFrame(k,mouse);Mix(dt);
     }
 }

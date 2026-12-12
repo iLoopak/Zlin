@@ -79,6 +79,7 @@ public partial class District {
         float signedDepth=Min(Min(Target.y-39.85f,48.85f-Target.y),Min(Target.x+19.7f,-4.7f-Target.x));
         signedDepth=Max(Max(signedDepth,PrintDepth(Target)),LandmarkView(dt));
         TowerVisuals();
+        DepartmentVisuals();
         interior=Lerp(interior,!driving?Ramp(-1.7f,2.1f,signedDepth):0,blend);
         vehicle=Lerp(vehicle,driving?1:0,blend);
         V motion=driving?ride.vel:velocity;
@@ -113,7 +114,7 @@ public partial class District {
         Shader.SetGlobalFloat("_Lift",boom-zoom);
         cam.fieldOfView=2*Atan(Tan(19*Deg2Rad)*zoom/boom)*Rad2Deg;
         float eye=below?LowLevel(Target.x,Target.y):Grade(focus.x,focus.y);
-        if(TowerElevated)eye=HeroFooting(Target)-.1f;
+        if(TowerElevated||DepartmentRaised)eye=HeroFooting(Target)-.1f;
         else if(viewedRoom!=null)eye=Lerp(eye,viewedRoom.Surface(Target)-.1f,interior);
         cam.transform.position=P(focus,.4f+eye)-cam.transform.forward*boom;
         // Short, decaying shake on impacts. Scaled with the boom so it reads at any zoom.
