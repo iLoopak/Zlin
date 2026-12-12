@@ -181,7 +181,7 @@ public partial class District {
         return new(p,a.d,.197f*scale,(.205f*build+.078f)*scale,.093f*scale,.093f*scale);
     }
     static float PersonRadius(Agent a)=>PedestrianBody(a,a.p).width+.01f;
-    bool ApproachesHero(V p)=>!driving&&!below&&!TowerElevated&&
+    bool ApproachesHero(V p)=>!driving&&!below&&!TowerElevated&&!DepartmentRaised&&
         Abs(HeroFooting(foot)-Footing(p))<1.29f;
     static bool DriveLimit(V q)=>Outside(q,0)||(Slot(q)&&Mouth(q))||(Abs(q.x-204.5f)<3&&q.y>60&&q.y<76);
 
