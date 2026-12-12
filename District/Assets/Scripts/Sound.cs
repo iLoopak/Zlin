@@ -174,7 +174,7 @@ public partial class District {
 
     void Ears(){
         if(!ears)return;
-        ears.SetPositionAndRotation(Ground(Target,driving?1.1f:1.65f),Quaternion.Euler(0,bearing,0));
+        ears.SetPositionAndRotation(below?P(foot,LowLevel(foot.x,foot.y)+1.65f):Ground(Target,driving?1.1f:1.65f),Quaternion.Euler(0,bearing,0));
     }
 
     void Mix(float dt){
@@ -187,7 +187,7 @@ public partial class District {
             later.RemoveAt(i);
             if(e.spatial==0)Play2D(e.clip,e.gain,e.bus);else Shot(e.clip,e.gain,e.where,e.spatial,e.bus,1,3,40);
         }
-        if(paused){foreach(var v in voices)v.s.volume=v.gain*bus[v.bus];return;}
+        if(paused){foreach(var v in voices)if(v.s)v.s.volume=v.gain*bus[v.bus];return;}
         // Street ↔ café: position-driven cross-fade, muffled street behind the walls.
         float depth=Min(Min(foot.y-39.85f,48.85f-foot.y),Min(foot.x+19.7f,-4.7f-foot.x));
         cafeMix=MoveTowards(cafeMix,driving?0:Ramp(-.9f,1.7f,depth),dt*3);
@@ -271,7 +271,7 @@ public partial class District {
                 bool run=hero.pace>4.2f;
                 string clip=Variant(tile?"step.tile":"step.wet",6);
                 float gain=(tile?.5f:.55f)*(run?1.25f:carrying?.95f:.85f);
-                Shot(clip,gain,Ground(foot,.05f),.35f,2,Random.Range(.95f,1.05f)*(carrying?.96f:1)*(run?1.04f:1),2,18);
+                Shot(clip,gain,below?P(foot,LowLevel(foot.x,foot.y)+.05f):Ground(foot,.05f),.35f,2,Random.Range(.95f,1.05f)*(carrying?.96f:1)*(run?1.04f:1),2,18);
             }
         }
         lastPhase=ph;

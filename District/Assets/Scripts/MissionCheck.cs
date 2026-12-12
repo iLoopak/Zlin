@@ -279,7 +279,7 @@ public partial class District {
 
     // Top-down drivability: green = the car fits heading east, blue = heading north, both = teal.
     void DriveMap(){
-        const float x0=-124,z0=-22,res=.5f;int W=648,H=334;
+        const float x0=-124,z0=-150,res=.5f;int W=916,H=590;
         var tex=new Texture2D(W,H,TextureFormat.RGB24,false);
         var temp=new Ride{style=3,h=crossover};
         for(int j=0;j<H;j++)for(int i=0;i<W;i++){

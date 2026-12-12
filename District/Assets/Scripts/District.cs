@@ -140,6 +140,7 @@ public partial class District : MonoBehaviour
     }
     struct Controls {public V axes; public bool shift,brake,use;}
     void Sim(Controls c){
+        input=c;
         clock+=Step;
         if(c.use)Use();
         if(driving)DriveStep(ride,c);

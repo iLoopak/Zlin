@@ -17,7 +17,6 @@
 
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <Compile Include="Prof.cs" />
     <Compile Include="../../District/Assets/Scripts/Audio/*.cs" Link="Forge/%(Filename)%(Extension)" />
   </ItemGroup>
 

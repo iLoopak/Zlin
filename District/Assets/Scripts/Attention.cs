@@ -79,7 +79,12 @@ public partial class District {
         if(a.leaving&&(a.p.x>336||a.p.x< -126||a.p.y>147))Retire(a,false);
     }
     void Retire(Agent a,bool now){
-        crowd.Remove(a);if(a.model)Destroy(a.model.gameObject);
+        crowd.Remove(a);
+        if(a.voice){
+            voices.RemoveAll(v=>v.s==a.voice);
+            waiting.RemoveAll(w=>w.s==a.voice);
+        }
+        if(a.model)Destroy(a.model.gameObject);
         if(patrol==a)patrol=null;
         Note($"PATROL retired {(now?"by reset":"off-map")}");
     }
