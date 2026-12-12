@@ -43,4 +43,4 @@ ffmpeg -framerate 30 -start_number 0 -i Checks/film-B/atlas%04d.png -frames:v 75
 
 Výsledkem má být 25 sekund bez střihů a zvuku (tři simulační kroky za snímek). Při nahrávání se vynucuje 30 snímků za sekundu herního času; výkon měř odděleně přes `-kitBench`.
 
-**Bez okna na Macu:** přidej `-batchmode` na konec příkazu. Přehrávač vyžaduje aktivní grafické zařízení, tedy bez `-nographics`. V tomto režimu snímá barevný výstup stejné herní kamery do textury, bez překryvu IMGUI (HUD, mapa a nápověda). Rozměry cíle udává řádek `CAPTURE offscreen`; nemíchej takové měření s oknem.
+**Bez okna na Macu:** přidej `-batchmode` na konec příkazu. Přehrávač vyžaduje aktivní grafické zařízení, tedy bez `-nographics`. V tomto režimu v každém snímku explicitně žádá URP o vykreslení stejné herní kamery do textury, bez překryvu IMGUI (HUD, mapa a nápověda). Rozměry cíle udává řádek `CAPTURE offscreen`; nemíchej takové měření s oknem. Černý výstup je chyba, nikoli úspěšný test.
