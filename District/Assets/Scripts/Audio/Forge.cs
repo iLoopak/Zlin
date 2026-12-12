@@ -58,6 +58,9 @@ namespace Zvuk
             l.Add("cue.attention"); l.Add("patrol.chirp"); l.Add("radio.static");
             l.Add("cue.start"); l.Add("cue.done");
             l.Add("radio.night");
+            l.Add("rally.pa"); l.Add("rally.tap"); l.Add("rally.palm"); l.Add("rally.memory");
+            l.Add("rally.stage"); l.Add("rally.crowd");
+            l.Add("rally.pass.0"); l.Add("rally.pass.1");
             return l.ToArray();
         }
 
@@ -98,6 +101,14 @@ namespace Zvuk
                 case "cue.start": return CueStart(n);
                 case "cue.done": return CueDone(n);
                 case "radio.night": return RadioNight(n);
+                case "rally.pa": return RallySwitch(n, true);
+                case "rally.tap": return RallySwitch(n, false);
+                case "rally.palm": return RallyPalm(n);
+                case "rally.memory": return RallyMemory(n);
+                case "rally.stage": return RallyStage(n);
+                case "rally.crowd": return RallyCrowd(n);
+                case "rally.pass.0": return RallyPass(n, false);
+                case "rally.pass.1": return RallyPass(n, true);
             }
             int v;
             if (Variant(n, "step.wet.", 6, out v)) return StepWet(n, v);

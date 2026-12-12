@@ -187,12 +187,13 @@ public partial class District {
             later.RemoveAt(i);
             if(e.spatial==0)Play2D(e.clip,e.gain,e.bus);else Shot(e.clip,e.gain,e.where,e.spatial,e.bus,1,3,40);
         }
+        MixRally(dt);
         if(paused){foreach(var v in voices)if(v.s)v.s.volume=v.gain*bus[v.bus];return;}
         // Street ↔ café: position-driven cross-fade, muffled street behind the walls.
         float depth=Min(Min(foot.y-39.85f,48.85f-foot.y),Min(foot.x+19.7f,-4.7f-foot.x));
         cafeMix=MoveTowards(cafeMix,driving?0:Ramp(-.9f,1.7f,depth),dt*3);
         cabin=MoveTowards(cabin,driving?1:0,dt*2.2f);
-        street.gain=.8f*Lerp(1,.2f,cafeMix)*Lerp(1,.62f,cabin);
+        street.gain=.8f*Lerp(1,.2f,cafeMix)*Lerp(1,.62f,cabin)*squareLevels.Street;
         streetFilter.cutoffFrequency=Min(Lerp(22000,620,Pow(cafeMix,.6f)),Lerp(22000,3400,cabin));
         room.gain=.72f*cafeMix;
         leak.gain=.62f*(1-cafeMix)*(driving?.4f:1);
@@ -208,6 +209,7 @@ public partial class District {
             float move=Clamp01(a.moved/6.4f);
             if(a.bus){a.voice.pitch=.52f+.55f*move;a.voice.volume=.62f*Lerp(.28f,1,move)*bus[2];}
             else{a.voice.pitch=(.82f+.3f*Clamp01(a.moved/9))*(a.patrol?1.06f:1);a.voice.volume=.5f*Lerp(.4f,1,move)*bus[2];}
+            a.voice.volume*=squareLevels.Traffic;
         }
         foreach(var v in voices)if(v.s!=null&&!IsTraffic(v))v.s.volume=v.gain*bus[v.bus];
     }
