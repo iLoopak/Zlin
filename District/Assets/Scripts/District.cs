@@ -33,14 +33,14 @@ public partial class District : MonoBehaviour
         public Transform model;
         public V[] route;
         public float length;
-        public float Span=>row==1?540:522;
+        public float Span=>row==1?588:522;
         static V FactoryAxis(float u){
             if(u<=302)return new(u,Street(u,1));
             if(u<=314){
                 float a=(u-302)*.1309f;
                 return new(302+8.9f*Sin(a),94.5f-8.9f*Cos(a));
             }
-            return new(310.9f+Max(0,u-349)*.292f,94.5f+u-314);
+            return u>349?FactoryBend(u):new V(310.9f,94.5f+u-314);
         }
         // Trolleybus stop dwell, patrol state and the agent's own sound.
         public float dwell,moved,flash,since=9;
@@ -95,7 +95,7 @@ public partial class District : MonoBehaviour
         float x=Max(0,Abs(V.Dot(v,Right(d)))-width),z=Max(0,Abs(V.Dot(v,d))-half);
         return x*x+z*z<r*r;
     }
-    static bool Outside(V p,float r)=>p.x< -124+r || p.x>334-r || p.y< -150+r || (p.x<86+r&&p.y< -22+r) || p.y>145-r;
+    static bool Outside(V p,float r)=>p.x< -124+r || p.x>334-r || p.y< -150+r || (p.x<86+r&&p.y< -22+r) || p.y>NorthLimit-r;
     bool Solid(V p,float r){
         if(Outside(p,r))return true;
         foreach(var ring in parcels)if(Touches(p,r,ring))return true;

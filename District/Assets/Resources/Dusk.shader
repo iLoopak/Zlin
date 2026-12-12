@@ -57,7 +57,7 @@ Shader "District/Dusk" {
     float fine=lerp(.5,grain(uv*31),1-smoothstep(.017,.077,pixel));
     float grit=grain(uv*3.4);
     float3 spec=0;
-    float2 atlas=(g+float2(144,176))/float2(512,356);
+    float2 atlas=(g+float2(144,176))/float2(512,524);
     half4 site=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas);
     float h=p.y-(site.a*255-128)*.125;
     float pool=site.g*AtmoLamps();
@@ -78,7 +78,7 @@ Shader "District/Dusk" {
        float water=smoothstep(.647+shift,.726+shift,basin+.25*drain+.035*tracks)*damp;
        float film=saturate(water+.14*tracks*damp+.43*drain*damp);
        base*=(.76+.27*fine+.19*grit+.18*(broad-.5)-.12*tracks*damp-.32*water-.31*drain)*AtmoDryLift(damp);
-       float streak=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas+float2((ripple-.5)*.002,3.8/356)).g*AtmoLamps();
+       float streak=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas+float2((ripple-.5)*.002,3.8/524)).g*AtmoLamps();
        spec+=half3(.059,.078,.099)*AtmoSkyTint()*film*(.33+.36*ripple+.11*fine);
        // Lamps still illuminate dry asphalt, but only the film carries
        // a reflection. Roll off the wettest hotspots without tinting the road.

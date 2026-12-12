@@ -1,0 +1,183 @@
+using System.IO;
+using UnityEngine;
+using static UnityEngine.Mathf;
+using static Forms;
+using V=UnityEngine.Vector2;
+
+public partial class District {
+    // All bounds are local metres, in the same frame as the old Site and chart.
+    const int NorthLimit=328, SurveyTop=348, NorthJoin=148;
+    const int GradeWidth=129, GradeHeight=(SurveyTop+176)/4+1;
+    const int OriginalWidth=960, OriginalHeight=636;
+
+    static string NorthName(V p) {
+        if(p.x>219 && p.y>259)return "Autobusové nádraží";
+        if(p.y>309 && p.x>=98 && p.x<=201)return "Trávník";
+        if(p.x>=103 && p.x<=202 && p.y>=207)return "14|15 Baťův institut";
+        if(p.x>214 && p.x<303 && p.y>=207)return "Fakulta technologická";
+        if(p.x< -20 && p.y>212)return "Staveniště 34";
+        if(p.x>305 && p.y<161)return "Trávník";
+        if(Abs(p.y-(p.x<100?200:196))<7 || p.x>295 && p.y<201)return "Vavrečkova";
+        if(Abs(p.x-(p.y>199?97:105.5f))<6)return "Dvacátá";
+        if(p.x>193 && p.x<214)return "Desátá";
+        if(p.y<192 && p.x>0 && p.x<92)return "23. budova";
+        if(p.y<192 && p.x>=111)return "13. budova";
+        return "Areál Svit";
+    }
+
+    // Continue the existing J. A. Bati traffic onto Vavrečkova rather than
+    // looping vehicles out of existence at the old Trávník backdrop.
+    static V FactoryBend(float u) {
+        if(u<=369)return new(310.9f,129.5f+u-349);
+        float s=u-369;
+        if(s<18.9f){
+            float a=s/12.7f;
+            return new V(310.9f,149.5f)+12.7f*new V(1-Cos(a),Sin(a));
+        }
+        return new V(322.55f,162.16f)+new V(.9966f,.0825f)*(s-18.9f);
+    }
+
+    static V[] ReadSurveyPoints(BinaryReader file) {
+        var points=new V[file.ReadInt32()];
+        for(int i=0;i<points.Length;i++)points[i]=new(file.ReadSingle(),file.ReadSingle());
+        return points;
+    }
+    void SurveyTile(string asset) {
+        using var f=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>(asset).bytes));
+        if(f.ReadInt32()!=0x31304c5a)throw new InvalidDataException(asset+": expected ZL01");
+        int x0=f.ReadInt32(),z0=f.ReadInt32(),x1=f.ReadInt32(),z1=f.ReadInt32();
+        for(int z=z0;z<=z1;z+=4)
+        for(int x=x0;x<=x1;x+=4)terrain[(x+144)/4,(z+176)/4]=f.ReadSingle();
+        for(int count=f.ReadInt32();count>0;count--){
+            int id=f.ReadInt32();float top=f.ReadSingle();int levels=f.ReadInt32();
+            var ring=ReadSurveyPoints(f);var triangles=ReadSurveyPoints(f);
+            parcels.Add(ring);
+            SurveyBlock(id,top,levels,ring,triangles);
+        }
+        var ground=new Forms();
+        foreach(var layer in new[]{(0x494850,Road),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
+            var v=ReadSurveyPoints(f);
+            for(int i=0;i<v.Length;i+=3)ground.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
+        }
+        ground.Finish(asset+" • ČÚZK DMR 5G / OSM",null,false,false);
+        var curb=ReadSurveyPoints(f);
+        for(int i=0;i<curb.Length;i+=2){
+            Trace(curb[i],curb[i+1],.94f,2);
+            Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
+        }
+        foreach(var p in ReadSurveyPoints(f))Tree(p.x,p.y,R(.63f,.91f));
+        foreach(var p in ReadSurveyPoints(f))Bench(p.x,p.y);
+        V start=Chart(new(f.ReadInt32(),f.ReadInt32()));
+        int width=f.ReadInt32(),height=f.ReadInt32();
+        for(int j=0;j<height;j++){
+            int first=((int)start.y+j)*mapW+(int)start.x;
+            // BakeChart and Surface use red for the semantic terrain index.
+            for(int i=0;i<width;i++)chartBytes[4*(first+i)]=f.ReadByte();
+        }
+        if(f.BaseStream.Position!=f.BaseStream.Length)throw new InvalidDataException(asset+": extra bytes");
+    }
+
+    void GrowSurvey(BinaryReader site){
+        chartBytes=new byte[4*mapW*mapH];
+        for(int j=0;j<OriginalHeight;j++)
+            if(site.Read(chartBytes,4*mapW*j,4*OriginalWidth)!=4*OriginalWidth)throw new EndOfStreamException();
+        var state=Random.state;
+        Random.InitState(141523);
+        SurveyTile("North");
+        Random.state=state;
+    }
+
+    void NorthernStreets(){
+        var state=Random.state;
+        Random.InitState(151423);
+        foreach(var p in new V[]{new(-91,204.7f),new(-47,204.7f),new(-20,195.6f),new(9,204.5f),
+                  new(50,204.55f),new(79,204.5f),new(111,192.4f),new(190,191.6f),new(212,199),
+                  new(330,170),new(92.6f,223),new(92.8f,274),new(211.8f,230),
+                  new(211.1f,280),new(130,320.8f),new(170,320.5f)})
+            RoadLamp(p,p.y>212&&p.y<308?(p.x<150?V.right:V.left):V.down);
+        foreach(var p in new V[]{new(24,189),new(79,189),new(104,222),new(203,270),
+                  new(119,242),new(136,242),new(169,242),new(186,242),
+                  new(119,274),new(136,274),new(169,274),new(186,274),new(235,258),new(290,258)})
+            Lamp(p.x,p.y);
+        for(int i=0;i<6;i++){
+            float x=82.7f+.83f*i;
+            Stripe(new(x,197.2f),new(x,203.1f),.44f);
+            float z=209+.86f*i;
+            Stripe(new(93.7f,z),new(99.5f,z),.42f);
+        }
+        // Avoid the library footpath at z307.6 and the rows of trees south of the platform.
+        foreach(var row in new[]{(115f,203.5f,28),(125f,190.45f,21),(118f,311.18f,23),(15f,193.5f,21),(7f,221.7f,24)}){
+            for(int j=0;j<=row.Item3;j++){
+                float x=row.Item1+2.64f*j,z=row.Item2;
+                Stripe(new(x,z-2.37f),new(x,z+2.37f),.075f,0xcac1a3);
+                if(j<row.Item3 && j%7==3)Park((j+row.Item3)%6,x+1.32f,z,j%2==0);
+            }
+        }
+        InstituteSquare();
+        NorthTerminal();
+        // Keep these lanes free of bollards, platform supports and parking.
+        AddRoute(148,257.9f,69,11.8f,5,true);
+        AddRoute(260,245,39,2.1f,3,true,true);
+        AddRoute(51,186,45,1.6f,3,true);
+        Random.state=state;
+    }
+
+    void InstituteSquare(){
+        for(int x=112;x<=192;x+=4)
+            Stripe(new(x,241),new(x,275),.038f,0x927c6a,.114f,.009f);
+        for(int j=0;j<8;j++){
+            float z=243+4*j;
+            Stripe(new(109,z),new(196,z),.038f,0x927c6a,.114f,.009f);
+        }
+        // Original conveyor suggested by a slender overhead span. Let the transit
+        // cutter handle it as the player walks underneath, without an invisible wall.
+        var span=new Forms();
+        span.Box(145,9,258,1.48f,.47f,36.8f,0x9a8673,Metal);
+        for(int j=0;j<19;j++)
+            span.Box(145,9.3f,240.55f+1.94f*j,1.61f,.13f,.095f,0xc9c6b6,Metal);
+        span.Drape(Grade);
+        var deck=span.Finish("14|15 • dopravník",null,false,false).GetComponent<Renderer>();
+        deck.sharedMaterial=new Material(roof);
+        canopyList.Add((new(145,258),V.up,new(18.4f,1.7f),deck));
+        foreach(float x in new[]{109,196}){
+            // Openings on the OSM east/west pedestrian axis z=249.6.
+            foreach(float z in new[]{243,245,247,252,254,256,258,260,262,264,266,268,270,272,274}){
+                town.Rod(new(x,.08f,z),new(x,.91f,z),.087f,iron,0,8);
+                town.Rod(new(x,.73f,z),new(x,.83f,z),.09f,lit,1.22f,8);
+                Block(x,z,.22f,.22f);
+            }
+        }
+        // Keep the private branch visibly distinct from the through streets.
+        foreach(float x in new[]{215,273}){
+            town.Box(x,.84f,196, .15f,1.6f,5.6f,0x544f46,Metal);
+            town.Box(x,.84f,196, .18f,.32f,5.63f,0xce5942,Paint);
+            Block(x,196,.23f,5.65f);
+        }
+    }
+
+    void NorthTerminal(){
+        // Five visible bus islands plus one beyond the edge. Gaps along x306
+        // preserve the mapped pedestrian crossings. Roofs fade independently.
+        for(int j=0;j<6;j++){
+            float z=270.8f+j*11.98f;
+            var canopy=new Forms();
+            for(int k=0;k<14;k++){
+                float x=240.05f+7.82f*k;
+                town.Box(x,.169f,z,7.83f,.16f,3.8f,0xb7af9d,Stone);
+                town.Box(x,2.08f,z,.18f,4.06f,.19f,iron,Metal);Block(x,z,.28f,.28f);
+                canopy.Box(x,4.09f,z,7.85f,.25f,4.61f,j%2==0?0x965843:0x958578,Metal);
+                canopy.Box(x,3.91f,z,.16f,.21f,4.65f,concrete,Stone);
+                canopy.Box(x,3.83f,z,4.5f,.07f,.16f,lit,0,2.2f);
+                Dab(new(x,z),5.8f,1,.71f);
+            }
+            canopy.Drape(Grade);
+            var sheet=canopy.Finish("Nástupiště "+(j+1),null,false,false).GetComponent<Renderer>();
+            sheet.sharedMaterial=new Material(roof);
+            canopyList.Add((new V(291,z),V.right,new V(55,2.4f),sheet));
+            for(int k=0;k<5;k++){
+                float zz=z+4.4f+k*.79f;
+                Stripe(new(304.5f,zz),new(307.8f,zz),.4f);
+            }
+        }
+    }
+}

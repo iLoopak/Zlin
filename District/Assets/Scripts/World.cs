@@ -34,7 +34,7 @@ public partial class District {
         var vignette=volume.profile.Add<Vignette>();vignette.intensity.Override(.171f);vignette.smoothness.Override(.54f);
         var tone=volume.profile.Add<Tonemapping>();tone.mode.Override(TonemappingMode.Neutral);
         if(Showroom())return;
-        Survey();Streets();Prace();StreetCraft();InfillLighting();town.Drape(Grade);pools.Drape(Grade);
+        Survey();Streets();Prace();StreetCraft();InfillLighting();NorthernStreets();town.Drape(Grade);pools.Drape(Grade);
         town.Finish("Street furniture");pools.Finish("Patches of light",null,true);
 
         pools=new Forms();Cafe();FinishLight();

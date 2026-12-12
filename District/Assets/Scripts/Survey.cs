@@ -10,7 +10,7 @@ public partial class District {
     readonly List<V[]> parcels=new();
     static float Grade(float x,float z){
         if(terrain==null)return 0;
-        x=Clamp((x+144)*.25f,0,127.999f);z=Clamp((z+176)*.25f,0,88.999f);
+        x=Clamp((x+144)*.25f,0,GradeWidth-1.001f);z=Clamp((z+176)*.25f,0,GradeHeight-1.001f);
         int i=(int)x,j=(int)z;float u=x-i,v=z-j;
         float a=terrain[i+1,j],b=terrain[i,j+1];
         return u+v<=1?terrain[i,j]*(1-u-v)+a*u+b*v:terrain[i+1,j+1]*(u+v-1)+a*(1-v)+b*(1-u);
@@ -40,7 +40,7 @@ public partial class District {
             for(int i=0;i<pts.Length;i++)pts[i]=new(f.ReadSingle(),f.ReadSingle());
             return pts;
         }
-        terrain=new float[129,90];
+        terrain=new float[GradeWidth,GradeHeight];
         for(int j=0;j<90;j++)for(int i=0;i<129;i++)terrain[i,j]=f.ReadSingle();
         for(int count=f.ReadInt32();count>0;count--){
             int id=f.ReadInt32();float h=f.ReadSingle();
@@ -52,9 +52,20 @@ public partial class District {
         var ground=new Forms();
         foreach(var layer in new[]{(0xab9f90,Stone),(0x494850,Road),(0xd6ac91,Stone),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
             var v=Read();
-            for(int i=0;i<v.Length;i+=3)ground.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
+            for(int i=0;i<v.Length;i+=3)if(Min(v[i].y,Min(v[i+1].y,v[i+2].y))<NorthJoin)ground.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
         }
-        var curb=Read();
+        // The old background extends to z180. Cut at a shared 4 m row, not
+        // the former gameplay bound (145), so there is never a second floor.
+        var raw=Read();
+        var trimmed=new List<V>(raw.Length);
+        for(int i=0;i<raw.Length;i+=2){
+            V a=raw[i],b=raw[i+1];
+            if(a.y>=NorthJoin&&b.y>=NorthJoin)continue;
+            if(a.y>NorthJoin)a=V.Lerp(a,b,(NorthJoin-a.y)/(b.y-a.y));
+            if(b.y>NorthJoin)b=V.Lerp(b,a,(NorthJoin-b.y)/(a.y-b.y));
+            trimmed.Add(a);trimmed.Add(b);
+        }
+        var curb=trimmed.ToArray();
         for(int i=0;i<curb.Length;i+=2)Trace(curb[i],curb[i+1],.94f,2);
         for(int i=0;i<curb.Length;i+=2)Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
         foreach(var p in Read())Tree(p.x,p.y,R(.63f,1.02f));
@@ -71,7 +82,7 @@ public partial class District {
             float x=p.x+(p.x<120?4:-3);
             town.Rod(P(p,6.3f),new(x,5.25f,BusZ(x)+2),.024f,iron);
         }
-        chartBytes=f.ReadBytes(mapW*mapH*4);
+        GrowSurvey(f);
         Margins(curb);
         ground.Finish("ČÚZK • DMR 5G / OSM • Svit",null,false,false);
     }

@@ -6,7 +6,7 @@ using V=UnityEngine.Vector2;
 public partial class District {
     Texture2D chart,arrow,disc;
     byte[] chartBytes;
-    const int mapW=960,mapH=636;
+    const int mapW=OriginalWidth,mapH=(NorthLimit+173)*2;
     static V Chart(V p)=>new(270+p.x*2,322+p.y*2);
     void BakeChart(){
         var pixels=new Color32[mapW*mapH];
@@ -74,6 +74,11 @@ public partial class District {
         Point(new(-8,40),amber,"Ranní",-54,-29);
         Point(new(45,40),paper,"21");
         Point(new(150,101),paper,"12");
+        Point(new(45,161),paper,"23");
+        Point(new(150,162),paper,"13");
+        Point(new(151,230),paper,"14 · Muzeum",-95,-10);
+        Point(new(151,290),paper,"15 · Knihovna",-116,-10);
+        Point(new(278,265),paper,"Autobusy",-72,-10);
         Point(new(-74,45),paper,"Atlas",-50,-13);
         Point(new(247,-49),paper,"Tržnice");
         Point(new(208,-74),amber,"náměstí Práce",-121,-11);
@@ -110,11 +115,12 @@ public partial class District {
         if(full){
             Caption(new(At(new(83,83)).x-75,At(new(83,83)).y-11,150,22),"J. A. BATI",12,dark,true);
             Caption(new(At(new(55,2)).x-97,At(new(55,2)).y-12,194,24),"TŘÍDA TOMÁŠE BATI",12,dark,true);
+            Caption(new(At(new(15,200)).x-75,At(new(15,200)).y-11,150,22),"VAVREČKOVA",12,dark,true);
             // Key occupies the unplayable southwest corner only.
-            float sy=y+height*.685f;
+            float sy=y+height*.73f;
             Caption(new(x+21,sy,width*.35f,22),"VYSVĚTLIVKY",12,amber,true,TextAnchor.MiddleLeft);
             for(int j=0;j<4;j++){
-                float ly=sy+34+24*j;
+                float ly=sy+32+21*j;
                 if(j==0)Icon(arrow,new(x+29,ly),19,paper);
                 else Icon(disc,new(x+29,ly),10,j==1?amber:j==2?Ink(0xff7857):teal);
                 Caption(new(x+48,ly-12,156,24),j==0?"Vaše poloha":j==1?"Místa":j==2?"Osobní vůz":"Rozvoz Ranní",14,paper,false,TextAnchor.MiddleLeft);

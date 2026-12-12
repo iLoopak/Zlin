@@ -3,8 +3,8 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector2;
 using Zlin.Atmosphere;
 public partial class District {
-    // Same 512 x 356 metre frame as DMR. One field shared by static and moving meshes.
-    const int density=3,sx=512*density,sz=356*density;
+    // Same 512 x 524 metre frame as DMR. One field shared by static and moving meshes.
+    const int density=3,sx=512*density,sz=(SurveyTop+176)*density;
     Color32[] field=new Color32[sx*sz];
     Color32[] lampDirections=new Color32[sx*sz];
     void Dab(V p,float r,int layer,float amount=1){

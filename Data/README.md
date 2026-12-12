@@ -24,3 +24,7 @@ After rotation add (14,59) to get Unity (x,z). One horizontal Unity unit represe
 | 227337152 | x=-21.2…-2.4, z=39.8…65.1 | east edge set back to x=-5.7 for the connector |
 
 This is a stylized flat district. The main surveyed distances have no gameplay compression. The western connector, through links across private lots, road widths, parking, footways, parks, fictional brick pavilion, café, peripheral blocks, transit operations, heights and details are art direction. No inference about real access or traffic rules should be made.
+
+## Na sever k 14|15
+
+[Podklady, hranice, licence, způsob průjezdu a ověření](Survey/North.md). V Unity se vedle Site.bytes načítá i North.bytes.

@@ -37,12 +37,13 @@ public partial class District {
         missionTest=storyCheck||odvozCheck||driveMapMode||record||System.Array.IndexOf(args,"-mission")>=0;
         contactCheck=System.Array.IndexOf(args,"-contactCheck")>=0;
         ConfigureAtlasCheck(args);
+        northTest=System.Array.IndexOf(args,"-north")>=0;
         int contacts=0;
         foreach(var a in crowd){
             float span=a.bus||a.boulevard?a.Span:a.length;
             for(float q=0;q<span;q+=.25f){
                 V p=a.At(q);
-                if(p.x< -124||p.x>334||p.y>145)continue;
+                if(p.x< -124||p.x>334||p.y>NorthLimit)continue;
                 bool hit=parcels.Exists(r=>Touches(p,a.person?.31f:a.width,r));
                 foreach(var wall in walls)if(Hits(p,a.person?.31f:a.width,wall)){hit=true;break;}
                 if(hit){
@@ -78,6 +79,7 @@ public partial class District {
     int orbitFrames;
     void RunTest(){
         if(contactCheck){CheckContacts();return;}
+        if(northTest){NorthFrames();return;}
         if(atlasRoute){AtlasFrames();return;}
         if(benchmark){ProfileDistrict();return;}
         if(routeFilm && delay<=0){

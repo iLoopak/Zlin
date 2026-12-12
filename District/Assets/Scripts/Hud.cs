@@ -32,10 +32,11 @@ public partial class District {
         if(below)place="Podchod · náměstí Práce";
         else if(Target.y< -22)place=Target.x<129&&Target.y> -76?"Březnická":Target.x<157&&Target.y< -121?"Velké kino":Target.x>222&&Target.y< -82?"Obchodní dům":Target.x>224&&Target.y> -62?"Tržnice":"náměstí Práce";
         else if(Target.x>193)place=Target.y>91?(Target.x<214?"Desátá":Target.x>302?"Trávník":"Dům kultury"):Target.y>79?"J. A. Bati":Target.y>Street(Target.x)+5?"náměstí Práce":Target.y>EastZ(Target.x)+8?"třída Tomáše Bati":Target.y<EastZ(Target.x)-4?"náměstí Práce":"Štefánikova";
-        float border=Min(Min(334-Target.x,Target.x+124),Min(145-Target.y,Min(Target.y+150,Max(Target.y+22,Target.x-86))));
+        if(Target.y>145)place=NorthName(Target);
+        float border=Min(Min(334-Target.x,Target.x+124),Min(NorthLimit-Target.y,Min(Target.y+150,Max(Target.y+22,Target.x-86))));
         if(job!=Job.Active&&!ranni.Active&&!odvoz.Active&&border<(driving?20:8))Type(new(w/2-120,33,240,26),"Hranice mapy · "+CeilToInt(border)+" m",16,amber,true,TextAnchor.MiddleCenter);
         if(atlasOpen&&!paused&&job!=Job.Results){Map(w,h);GUI.matrix=Matrix4x4.identity;return;}
-        string district=Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
+        string district=Target.y>145?"SVIT":Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
         float length=Max(187,place.Length*11.7f+31);
         Fill(new(21,21,length,59),dark);
         Fill(new(21,21,5,59),Ink(0xe65a38));
