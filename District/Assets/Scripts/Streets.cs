@@ -13,8 +13,8 @@ public partial class District {
             town.Box(p.x,y,p.y,w,h,D(a,b)/pieces+.002f,color,Paint,0,Angle(b-a));
         }
     }
-    static float BusZ(float x)=>Street(x)+4.96f+Clamp(x-91,0,33)*.029f-2.95f*Ramp(180,219,x);
-    static float EastZ(float x)=>x<128?Street(x)-4.5f:x<224?4.8f-.03f*(x-128):x<252?Lerp(1.92f,2.1f,(x-224)/28):x<282?Lerp(2.1f,-2.1f,(x-252)/30):x<303?Lerp(-2.1f,-6,(x-282)/21):x<324?Lerp(-6,-11.3f,(x-303)/21):-11.3f-.318f*(x-324);
+    static float BusZ(float x)=>x>=360?CentreWest(x):Street(x)+4.96f+Clamp(x-91,0,33)*.029f-2.95f*Ramp(180,219,x);
+    static float EastZ(float x)=>x>=365?CentreEast(x):x<128?Street(x)-4.5f:x<224?4.8f-.03f*(x-128):x<252?Lerp(1.92f,2.1f,(x-224)/28):x<282?Lerp(2.1f,-2.1f,(x-252)/30):x<303?Lerp(-2.1f,-6,(x-282)/21):x<324?Lerp(-6,-11.3f,(x-303)/21):-11.3f-.318f*(x-324);
     void Park(int style,float x,float z,bool flip=false){
         int paint=flip?alternate[style]:colors[style];
         var m=Vehicle(style,paint);
@@ -60,8 +60,9 @@ public partial class District {
             }
             town.Rod(new(x,5.25f,south),new(x,5.25f,p.y),.024f,iron);
         }
-        for(int x=-144;x<368;x+=4)foreach(float d in new[]{-.39f,.39f})
+        for(int x=-144;x<932;x+=4)foreach(float d in new[]{-.39f,.39f})
         foreach(bool west in new[]{true,false}){
+            if(!west&&x>792)continue;
             Vector3 Wire(int u)=>new(u,5.1f,(west?BusZ(u):EastZ(u))+d);
             town.Rod(Wire(x),Wire(x+4),.031f,0x44332e,0,5);
         }

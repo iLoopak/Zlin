@@ -8,6 +8,32 @@ using V=UnityEngine.Vector2;
 public partial class District {
     static float[,] terrain;
     readonly List<V[]> parcels=new();
+    // Approximate rejection only. The actual collision shape remains the measured ring.
+    readonly List<Rect> parcelRects=new();
+    Rect ParcelBounds(int i){
+        while(parcelRects.Count<=i){
+            var ring=parcels[parcelRects.Count];
+            float w=ring[0].x,e=w,s=ring[0].y,n=s;
+            foreach(V q in ring){w=Min(w,q.x);e=Max(e,q.x);s=Min(s,q.y);n=Max(n,q.y);}
+            parcelRects.Add(new Rect(w,s,e-w,n-s));
+        }
+        return parcelRects[i];
+    }
+    bool HitsParcels(V p,float r){
+        for(int i=0;i<parcels.Count;i++){
+            Rect b=ParcelBounds(i);
+            if(p.x<b.xMin-r || p.x>b.xMax+r || p.y<b.yMin-r || p.y>b.yMax+r)continue;
+            if(Touches(p,r,parcels[i]))return true;
+        }
+        return false;
+    }
+    static bool BeforeCentre(V[] v,int i)=>Min(v[i].x,Min(v[i+1].x,v[i+2].x))<CentreJoin;
+    static bool ClipCurb(ref V a,ref V b){
+        if(a.x>=CentreJoin && b.x>=CentreJoin)return false;
+        if(a.x>CentreJoin)a=V.Lerp(a,b,(CentreJoin-a.x)/(b.x-a.x));
+        if(b.x>CentreJoin)b=V.Lerp(b,a,(CentreJoin-b.x)/(a.x-b.x));
+        return true;
+    }
     static float Grade(float x,float z){
         if(terrain==null)return 0;
         x=Clamp((x+144)*.25f,0,GradeWidth-1.001f);z=Clamp((z+176)*.25f,0,GradeHeight-1.001f);
@@ -52,7 +78,7 @@ public partial class District {
         var ground=new Forms();
         foreach(var layer in new[]{(0xab9f90,Stone),(0x494850,Road),(0xd6ac91,Stone),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
             var v=Read();
-            for(int i=0;i<v.Length;i+=3)if(Min(v[i].y,Min(v[i+1].y,v[i+2].y))<NorthJoin)ground.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
+            for(int i=0;i<v.Length;i+=3)if(BeforeCentre(v,i)&&Min(v[i].y,Min(v[i+1].y,v[i+2].y))<NorthJoin)ground.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
         }
         // The old background extends to z180. Cut at a shared 4 m row, not
         // the former gameplay bound (145), so there is never a second floor.
@@ -60,7 +86,7 @@ public partial class District {
         var trimmed=new List<V>(raw.Length);
         for(int i=0;i<raw.Length;i+=2){
             V a=raw[i],b=raw[i+1];
-            if(a.y>=NorthJoin&&b.y>=NorthJoin)continue;
+            if((a.y>=NorthJoin&&b.y>=NorthJoin)||!ClipCurb(ref a,ref b))continue;
             if(a.y>NorthJoin)a=V.Lerp(a,b,(NorthJoin-a.y)/(b.y-a.y));
             if(b.y>NorthJoin)b=V.Lerp(b,a,(NorthJoin-b.y)/(a.y-b.y));
             trimmed.Add(a);trimmed.Add(b);

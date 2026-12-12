@@ -3,8 +3,8 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector2;
 using Zlin.Atmosphere;
 public partial class District {
-    // Same 512 x 524 metre frame as DMR. One field shared by static and moving meshes.
-    const int density=3,sx=512*density,sz=(SurveyTop+176)*density;
+    // Same metric frame as DMR. One field shared by static and moving meshes.
+    const int density=2,sx=(SurveyEast+144)*density,sz=(SurveyTop+176)*density;
     Color32[] field=new Color32[sx*sz];
     Color32[] lampDirections=new Color32[sx*sz];
     void Dab(V p,float r,int layer,float amount=1){
@@ -39,8 +39,13 @@ public partial class District {
             Trace(w.center-extent,w.center+extent,Min(3,Min(w.width,w.height)+.83f),0,.87f);
         }
         foreach(float x in new[]{-18,-14,-10,-7.7f,-5})Dab(new(x,39.6f),4.3f,1,.84f);
-        for(int y=0;y<sz;y++)for(int x=0;x<sx;x++)
-            field[y*sx+x].a=(byte)Clamp(RoundToInt(128+8*Grade((x+.5f)/density-144,(y+.5f)/density-176)),0,255);
+        // Two existing alpha channels carry the low and high byte; interpolate
+        // linearly before combining them. No 16 m saturation on the hillside.
+        for(int y=0;y<sz;y++)for(int x=0;x<sx;x++){
+            int h=Clamp(RoundToInt(16384+128*Grade((x+.5f)/density-144,(y+.5f)/density-176)),0,65535);
+            field[y*sx+x].a=(byte)(h&255);lampDirections[y*sx+x].a=(byte)(h>>8);
+        }
+        Shader.SetGlobalVector("_StreetExtent",new Vector4(SurveyEast+144,SurveyTop+176,3*density,0));
         var map=new Texture2D(sx,sz,TextureFormat.RGBA32,false,true){name="Grade • lamps • drainage • occlusion",wrapMode=TextureWrapMode.Clamp};
         map.SetPixels32(field);map.Apply(false,true);field=null;
         Shader.SetGlobalTexture("_StreetField",map);

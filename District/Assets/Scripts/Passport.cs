@@ -38,7 +38,7 @@ public partial class District {
     bool CanStamp=>PassportAllowed&&!driving&&!below&&!paused&&!atlasOpen;
 
     // World builders register their own visitor-facing stops, including optional interiors.
-    void RegisterDiscovery(string key,V position,string label){
+    partial void RegisterDiscovery(string key,V position,string label){
         if(stamps.Exists(s=>s.id==key))return;
         stamps.Add(new Stamp{id=key,p=position,label=label});
     }

@@ -33,7 +33,7 @@ public partial class District : MonoBehaviour
         public Transform model;
         public V[] route;
         public float length;
-        public float Span=>row==1?588:522;
+        public float Span=>row==1?955:bus?1095:957;
         static V FactoryAxis(float u){
             if(u<=302)return new(u,Street(u,1));
             if(u<=314){
@@ -70,8 +70,10 @@ public partial class District : MonoBehaviour
         }
         public void Place(){
             p=At(travel);
-            d=(At(travel+.38f)-At(travel-.38f)).normalized;
-            if((bus||boulevard)&&d.x<0)d=-d;
+            V next=At(travel+.38f),prev=At(travel-.38f);
+            if((bus||boulevard)&&D(next,p)>50)next=p;
+            if((bus||boulevard)&&D(prev,p)>50)prev=p;
+            d=(next-prev).normalized;
             if(rate<0)d=-d;
         }
     }
@@ -95,10 +97,10 @@ public partial class District : MonoBehaviour
         float x=Max(0,Abs(V.Dot(v,Right(d)))-width),z=Max(0,Abs(V.Dot(v,d))-half);
         return x*x+z*z<r*r;
     }
-    static bool Outside(V p,float r)=>p.x< -124+r || p.x>334-r || p.y< -150+r || (p.x<86+r&&p.y< -22+r) || p.y>NorthLimit-r;
+    static bool Outside(V p,float r)=>ZoneEdge(p)<r;
     bool Solid(V p,float r){
         if(Outside(p,r))return true;
-        foreach(var ring in parcels)if(Touches(p,r,ring))return true;
+        if(HitsParcels(p,r))return true;
         foreach(var b in walls)if(Hits(p,r,b))return true;
         return false;
     }

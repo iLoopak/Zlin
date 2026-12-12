@@ -7,7 +7,7 @@ using V=UnityEngine.Vector2;
 public partial class District {
     // All bounds are local metres, in the same frame as the old Site and chart.
     const int NorthLimit=328, SurveyTop=348, NorthJoin=148;
-    const int GradeWidth=129, GradeHeight=(SurveyTop+176)/4+1;
+    const int GradeWidth=(SurveyEast+144)/4+1, GradeHeight=(SurveyTop+176)/4+1;
     const int OriginalWidth=960, OriginalHeight=636;
 
     static string NorthName(V p) {
@@ -34,6 +34,7 @@ public partial class District {
             float a=s/12.7f;
             return new V(310.9f,149.5f)+12.7f*new V(1-Cos(a),Sin(a));
         }
+        if(s>73.9f)return FactoryGahurova(s-73.9f);
         return new V(322.55f,162.16f)+new V(.9966f,.0825f)*(s-18.9f);
     }
 
@@ -51,21 +52,33 @@ public partial class District {
         for(int count=f.ReadInt32();count>0;count--){
             int id=f.ReadInt32();float top=f.ReadSingle();int levels=f.ReadInt32();
             var ring=ReadSurveyPoints(f);var triangles=ReadSurveyPoints(f);
-            parcels.Add(ring);
-            SurveyBlock(id,top,levels,ring,triangles);
+            if(asset=="North"){
+                parcels.Add(ring);
+                SurveyBlock(id,top,levels,ring,triangles);
+            }else TownParcel(id,top,levels,ring,triangles);
         }
-        var ground=new Forms();
+        bool original=asset=="North";
+        var ground=new System.Collections.Generic.Dictionary<int,Forms>();
         foreach(var layer in new[]{(0x494850,Road),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
             var v=ReadSurveyPoints(f);
-            for(int i=0;i<v.Length;i+=3)ground.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
+            for(int i=0;i<v.Length;i+=3){
+                if(original&&!BeforeCentre(v,i))continue;
+                int key=FloorToInt(v[i].x/96)*100+FloorToInt(v[i].y/96);
+                if(!ground.TryGetValue(key,out var g))ground[key]=g=new Forms();
+                g.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
+            }
         }
-        ground.Finish(asset+" • ČÚZK DMR 5G / OSM",null,false,false);
+        foreach(var chunk in ground)chunk.Value.Finish(asset+" • ČÚZK DMR 5G / OSM "+chunk.Key,null,false,false);
         var curb=ReadSurveyPoints(f);
         for(int i=0;i<curb.Length;i+=2){
+            if(original&&!ClipCurb(ref curb[i],ref curb[i+1]))continue;
             Trace(curb[i],curb[i+1],.94f,2);
-            Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
+            if(original)Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
+            else TownCurb(curb[i],curb[i+1]);
         }
-        foreach(var p in ReadSurveyPoints(f))Tree(p.x,p.y,R(.63f,.91f));
+        foreach(var p in ReadSurveyPoints(f)){
+            if(original)Tree(p.x,p.y,R(.63f,.91f));else TownTree(p);
+        }
         foreach(var p in ReadSurveyPoints(f))Bench(p.x,p.y);
         V start=Chart(new(f.ReadInt32(),f.ReadInt32()));
         int width=f.ReadInt32(),height=f.ReadInt32();
@@ -80,10 +93,11 @@ public partial class District {
     void GrowSurvey(BinaryReader site){
         chartBytes=new byte[4*mapW*mapH];
         for(int j=0;j<OriginalHeight;j++)
-            if(site.Read(chartBytes,4*mapW*j,4*OriginalWidth)!=4*OriginalWidth)throw new EndOfStreamException();
+            if(site.Read(chartBytes,4*mapW*(j+38),4*OriginalWidth)!=4*OriginalWidth)throw new EndOfStreamException();
         var state=Random.state;
         Random.InitState(141523);
         SurveyTile("North");
+        SurveyTile("Centre");
         Random.state=state;
     }
 
@@ -119,6 +133,7 @@ public partial class District {
         AddRoute(148,257.9f,69,11.8f,5,true);
         AddRoute(260,245,39,2.1f,3,true,true);
         AddRoute(51,186,45,1.6f,3,true);
+        CentreStreets();
         Random.state=state;
     }
 

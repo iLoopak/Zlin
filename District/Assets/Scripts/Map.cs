@@ -6,8 +6,8 @@ using V=UnityEngine.Vector2;
 public partial class District {
     Texture2D chart,arrow,disc;
     byte[] chartBytes;
-    const int mapW=OriginalWidth,mapH=(NorthLimit+173)*2;
-    static V Chart(V p)=>new(270+p.x*2,322+p.y*2);
+    const int mapW=(EastLimit+146)*2,mapH=(NorthLimit+192)*2;
+    static V Chart(V p)=>new(270+p.x*2,360+p.y*2);
     void BakeChart(){
         var pixels=new Color32[mapW*mapH];
         for(int i=0;i<pixels.Length;i++)pixels[i]=new(chartBytes[4*i],chartBytes[4*i+1],chartBytes[4*i+2],255);
@@ -71,18 +71,33 @@ public partial class District {
             Fill(new(t.x+ox,t.y+oy,size,21),dark);
             Caption(new(t.x+ox,t.y+oy,size,21),name,13,c,true);
         }
-        Point(new(-8,40),amber,"Ranní",-54,-29);
-        Point(new(45,40),paper,"21");
-        Point(new(150,101),paper,"12");
-        Point(new(45,161),paper,"23");
-        Point(new(150,162),paper,"13");
-        Point(new(151,230),paper,"14 · Muzeum",-95,-10);
-        Point(new(151,290),paper,"15 · Knihovna",-116,-10);
-        Point(new(278,265),paper,"Autobusy",-72,-10);
-        Point(new(-74,45),paper,"Atlas",-50,-13);
-        Point(new(247,-49),paper,"Tržnice");
-        Point(new(208,-74),amber,"náměstí Práce",-121,-11);
-        Point(new(269,-109),paper,"Obchodní dům",-86,12);
+        bool compact=full&&ratio<.425f;
+        if(compact){
+            Point(new(-8,40),amber,"Ranní");
+            Point(new(151,258),paper,"14 · 15",-67,-21);
+            Point(new(208,-74),amber,"nám. Práce",-40,-10);
+        }else{
+            Point(new(-8,40),amber,"Ranní",-54,-29);
+            Point(new(45,40),paper,"21");
+            Point(new(150,101),paper,"12");
+            Point(new(45,161),paper,"23");
+            Point(new(150,162),paper,"13");
+            Point(new(151,230),paper,"14 · Muzeum",-95,-10);
+            Point(new(151,290),paper,"15 · Knihovna",-116,-10);
+            Point(new(278,265),paper,"Autobusy",-72,-10);
+            Point(new(-74,45),paper,"Atlas",-50,-13);
+            Point(new(247,-49),paper,"Tržnice");
+            Point(new(208,-74),amber,"náměstí Práce",-121,-11);
+            Point(new(269,-109),paper,"Obchodní dům",-86,12);
+        }
+        Point(new(521.8f,131),amber,"Tisk",-36,7);
+        Point(new(477,202),paper,"Zámek",-62,-23);
+        Point(new(764,178),amber,"nám. Míru",-40,-15);
+        Point(new(446,-100),paper,compact?"KC":"Kongresové centrum",-17,-12);
+        if(!compact){
+            Point(new(876,-41),paper,"Divadlo",-78,-11);
+            Point(new(509,14),paper,"Park",-12,-12);
+        }
         bool Visible(V t)=>t.x>=x+7&&t.x<=x+width-7&&t.y>=y+7&&t.y<=y+height-7;
         float pulse=.5f+.5f*Sin(clock*5);
         if(odvoz.Active&&Visible(At(OdvozGoal))){
@@ -113,14 +128,15 @@ public partial class District {
             Icon(disc,At(patrol.p),8,Ink(0x0c1721));Icon(disc,At(patrol.p),6,blink?Ink(0xff5a3c):Ink(0x3fd2e0));
         }
         if(full){
-            Caption(new(At(new(83,83)).x-75,At(new(83,83)).y-11,150,22),"J. A. BATI",12,dark,true);
-            Caption(new(At(new(55,2)).x-97,At(new(55,2)).y-12,194,24),"TŘÍDA TOMÁŠE BATI",12,dark,true);
-            Caption(new(At(new(15,200)).x-75,At(new(15,200)).y-11,150,22),"VAVREČKOVA",12,dark,true);
-            // Key occupies the unplayable southwest corner only.
+            if(!compact){
+                Caption(new(At(new(83,83)).x-75,At(new(83,83)).y-11,150,22),"J. A. BATI",12,dark,true);
+                Caption(new(At(new(55,2)).x-97,At(new(55,2)).y-12,194,24),"TŘÍDA TOMÁŠE BATI",12,dark,true);
+                Caption(new(At(new(15,200)).x-75,At(new(15,200)).y-11,150,22),"VAVREČKOVA",12,dark,true);
+            }
+            // Keep the key inside the unplayable southwest corner.
             float sy=y+height*.73f;
-            Caption(new(x+21,sy,width*.35f,22),"VYSVĚTLIVKY",12,amber,true,TextAnchor.MiddleLeft);
-            for(int j=0;j<4;j++){
-                float ly=sy+32+21*j;
+            if(ratio>.45f)for(int j=0;j<4;j++){
+                float ly=sy+8+19*j;
                 if(j==0)Icon(arrow,new(x+29,ly),19,paper);
                 else Icon(disc,new(x+29,ly),10,j==1?amber:j==2?Ink(0xff7857):teal);
                 Caption(new(x+48,ly-12,156,24),j==0?"Vaše poloha":j==1?"Místa":j==2?"Osobní vůz":"Rozvoz Ranní",14,paper,false,TextAnchor.MiddleLeft);

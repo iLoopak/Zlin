@@ -25,6 +25,7 @@ public partial class District {
         foreach(var b in blocks){
             V ray=-F(heading);
             float reach=b.size.y*.91f+3;
+            if(Abs(b.center.x-p.x)>b.extents.x+reach*1.18f+3 || Abs(b.center.z-p.y)>b.extents.z+reach*1.18f+3)continue;
             // Sample the projected camera ray with a soft border on all four sides.
             for(int i=1;i<=16;i++){
                 float along=reach*i/16f;
@@ -73,6 +74,7 @@ public partial class District {
         roofMesh.enabled=opacity>.001f;
         roof.SetFloat("_Opacity",SmoothStep(0,1,opacity));
         float signedDepth=Min(Min(Target.y-39.85f,48.85f-Target.y),Min(Target.x+19.7f,-4.7f-Target.x));
+        signedDepth=Max(signedDepth,PrintDepth(Target));
         interior=Lerp(interior,!driving?Ramp(-1.7f,2.1f,signedDepth):0,blend);
         vehicle=Lerp(vehicle,driving?1:0,blend);
         V motion=driving?ride.vel:velocity;

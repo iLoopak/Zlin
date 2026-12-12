@@ -100,7 +100,7 @@ public partial class District {
             if(DriveLimit(p+corner))return new(1,-corner.normalized);
         }
         if(box.Meets(cafeRoom,out V n))return new(6,n);
-        foreach(var ring in parcels)if(box.Meets(ring,out n))return new(1,n);
+        for(int i=0;i<parcels.Count;i++)if(box.Near(ParcelBounds(i))&&box.Meets(parcels[i],out n))return new(1,n);
         foreach(var b in walls){
             if(!box.Near(b))continue;
             if(roundBases.Contains(b)?box.Meets(b.center,b.width*.5f,out n):box.Meets(b,out n))

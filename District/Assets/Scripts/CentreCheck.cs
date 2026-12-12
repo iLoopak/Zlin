@@ -1,0 +1,81 @@
+using UnityEngine;
+using V=UnityEngine.Vector2;
+
+public partial class District {
+    bool centreTest;
+    int cityTarget;
+    float cityStart;
+    static readonly V[] centreLoop={
+        new(318,-6.8f),new(349.6f,-16.4f),new(401.5f,-36.4f),new(454.4f,-54.9f),
+        new(508.4f,-72.8f),new(697.6f,-136.4f),new(755,-154.9f),new(765,-157.6f),
+        new(770,-157.2f),new(773.5f,-153.4f),new(785.7f,-112.2f),new(796.5f,-80.1f),
+        new(814.5f,-28.6f),new(823,-9),new(839.1f,24),new(843,33),new(842,39),
+        new(837,44.5f),new(815.2f,54.6f),new(714.3f,96.8f),new(660,119.8f),
+        new(635.5f,126.3f),new(620,128),new(606,127.2f),new(576.2f,119.8f),
+        new(416.4f,76),new(396.4f,69.6f),new(318.9f,49.5f)
+    };
+    void CentreFrames(){
+        if(delay-->0)return;
+        if(stage==0){
+            int count=parcels.Count;
+            PrintShop();
+            if(count!=parcels.Count || !Solid(printCentre+printAxis*3.59f,.32f) ||
+               !Solid(printCentre+printAxis*2.39f,.32f) || Solid(printCentre,.32f)){
+                Debug.LogError("CENTRE print room registration or collision");Application.Quit(2);return;
+            }
+            float length=0;
+            for(int i=1;i<centreLoop.Length;i++){
+                V a=centreLoop[i-1],b=centreLoop[i];
+                float len=D(a,b);length+=len;
+                int steps=Mathf.CeilToInt(len/.25f);
+                for(int j=0;j<=steps;j++){
+                    V p=V.Lerp(a,b,j/(float)steps);
+                    if(Solid(p,1.08f)){Debug.LogError($"CENTRE blocked lane {p}");Application.Quit(2);return;}
+                }
+            }
+            Debug.Log($"CENTRE static sweep clear: {length:F1} m");
+        }
+        if(stage<=4){
+            var v=new (string title,V p)[]{
+                ("01-gahurova",new(390.5f,168.7f)),("02-zamek",new(505,201)),
+                ("03-namesti",new(743,196)),("04-kongres",new(436,-48)),("05-plan",new(550,120))};
+            foot=focus=v[stage].p;atlasOpen=stage==4;Draw(2);Checkpoint(v[stage].title);return;
+        }
+        if(stage==5){
+            atlasOpen=false;foot=focus=printCentre+Right(printAxis)*7.4f;
+            Draw(2);cityStart=clock;Checkpoint("06-tisk");return;
+        }
+        if(stage==8){
+            car=focus=centreLoop[0];yaw=Angle(centreLoop[1]-car);foot=car+Right(F(yaw))*1.72f;
+            cityStart=clock;cityTarget=1;
+            Sim(new Controls{use=true});stage++;
+            if(!driving){Debug.LogError("CENTRE could not enter");Application.Quit(2);}
+            return;
+        }
+        for(int i=0;i<18;i++){
+            if(++ticks>90*245){Debug.LogError($"CENTRE timeout {stage}/{cityTarget} foot={foot} car={car}");Application.Quit(2);return;}
+            if(stage==6){
+                if(D(foot,printCentre)<.18f){
+                    Debug.Log($"CENTRE entered print shop in {clock-cityStart:F1} s");
+                    Checkpoint("07-dilna");return;
+                }
+                Sim(new Controls{axes=-Right(printAxis)});
+            }else if(stage==7){
+                if(PrintDepth(foot)< -3.1f){Checkpoint("08-venku");return;}
+                Sim(new Controls{axes=Right(printAxis)});
+            }else{
+                V aim=centreLoop[cityTarget];
+                float dist=D(car,aim);
+                if(cityTarget==centreLoop.Length-1 && dist<2){
+                    Debug.Log($"CENTRE driven to {car} in {clock-cityStart:F1} s, contacts={collisions}");
+                    if(collisions!=0){Debug.LogError("CENTRE route impact");Application.Quit(2);return;}
+                    Debug.Log("CENTRE PASS – print shop, loop, geometry");Application.Quit();return;
+                }
+                if(dist<3.7f && cityTarget<centreLoop.Length-1)aim=centreLoop[++cityTarget];
+                bool turn=(cityTarget>=6&&cityTarget<=9)||(cityTarget>=14&&cityTarget<=17);
+                Sim(Drive(aim,turn?5.4f:dist<15?7:10.4f));
+            }
+            if(i%3==2)Draw(Step*3);
+        }
+    }
+}

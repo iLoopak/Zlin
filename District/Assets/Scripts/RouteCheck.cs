@@ -38,14 +38,15 @@ public partial class District {
         contactCheck=System.Array.IndexOf(args,"-contactCheck")>=0;
         galleryCheck=System.Array.IndexOf(args,"-sidearmCheck")>=0;
         ConfigureAtlasCheck(args);
+        centreTest=System.Array.IndexOf(args,"-centre")>=0;
         northTest=System.Array.IndexOf(args,"-north")>=0;
         int contacts=0;
         foreach(var a in crowd){
             float span=a.bus||a.boulevard?a.Span:a.length;
             for(float q=0;q<span;q+=.25f){
                 V p=a.At(q);
-                if(p.x< -124||p.x>334||p.y>NorthLimit)continue;
-                bool hit=parcels.Exists(r=>Touches(p,a.person?.31f:a.width,r));
+                if(p.x< -124||p.x>EastLimit||p.y>NorthLimit||p.y< -169)continue;
+                bool hit=HitsParcels(p,a.person?.31f:a.width);
                 foreach(var wall in walls)if(Hits(p,a.person?.31f:a.width,wall)){hit=true;break;}
                 if(hit){
                     if(contacts<15)Debug.LogWarning($"Static obstacle on route {crowd.IndexOf(a)} at {p}");
@@ -81,6 +82,7 @@ public partial class District {
     void RunTest(){
         if(contactCheck){CheckContacts();return;}
         if(galleryCheck){CheckGallery();return;}
+        if(centreTest){CentreFrames();return;}
         if(northTest){NorthFrames();return;}
         if(atlasRoute){AtlasFrames();return;}
         if(benchmark){ProfileDistrict();return;}

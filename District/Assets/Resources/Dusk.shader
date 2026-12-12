@@ -16,7 +16,8 @@ Shader "District/Dusk" {
 
  float4 _Car;
  float _Lift,_Studio,_Under,_Arch;
- TEXTURE2D(_StreetField); SAMPLER(sampler_StreetField);
+ float4 _StreetExtent;
+    TEXTURE2D(_StreetField); SAMPLER(sampler_StreetField);
  TEXTURE2D(_StreetDirections); SAMPLER(sampler_StreetDirections);
  float4 _Beams[5];
  float hash(float2 p){float3 v=frac(p.xyx*float3(.1031,.103,.0973));v+=dot(v,v.yzx+33.33);return frac((v.x+v.y)*v.z);}
@@ -63,11 +64,12 @@ Shader "District/Dusk" {
     float fine=lerp(.5,grain(uv*31),1-smoothstep(.017,.077,pixel));
     float grit=grain(uv*3.4);
     float3 spec=0;
-    float2 atlas=(g+float2(144,176))/float2(512,524);
-    half4 site=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas);
-    float h=p.y-(site.a*255-128)*.125;
+    float2 atlas=(g+float2(144,176))/max(_StreetExtent.xy,1.0);
+    float4 site=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas);
+    float4 direction=SAMPLE_TEXTURE2D(_StreetDirections,sampler_StreetDirections,atlas);
+    float h=p.y-((site.a+256*direction.a)*255-16384)/128;
     float pool=site.g*AtmoLamps();
-    float2 lampOffset=(SAMPLE_TEXTURE2D(_StreetDirections,sampler_StreetDirections,atlas).rg*255-128)/9;
+    float2 lampOffset=(direction.rg*255-128)/max(_StreetExtent.z,1.0);
     float2 sight=normalize(_WorldSpaceCameraPos.xz-g+.0001);
     float width=dot(lampOffset,float2(sight.y,-sight.x))+.38*(grit-.5);
     float along=dot(lampOffset,sight);
@@ -84,7 +86,7 @@ Shader "District/Dusk" {
        float water=smoothstep(.647+shift,.726+shift,basin+.25*drain+.035*tracks)*damp;
        float film=saturate(water+.14*tracks*damp+.43*drain*damp);
        base*=(.76+.27*fine+.19*grit+.18*(broad-.5)-.12*tracks*damp-.32*water-.31*drain)*AtmoDryLift(damp);
-       float streak=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas+float2((ripple-.5)*.002,3.8/524)).g*AtmoLamps();
+       float streak=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas+float2((ripple-.5)*.002,3.8/max(_StreetExtent.y,1.0))).g*AtmoLamps();
        spec+=half3(.059,.078,.099)*AtmoSkyTint()*film*(.33+.36*ripple+.11*fine);
        // Lamps still illuminate dry asphalt, but only the film carries
        // a reflection. Roll off the wettest hotspots without tinting the road.
