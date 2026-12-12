@@ -28,13 +28,15 @@ static partial class Lab
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         if (args.Length < 1)
         {
-            Console.Error.WriteLine("usage: dotnet run -c Release -- <outDir> [name-filter | --barumka]");
+            Console.Error.WriteLine("usage: dotnet run -c Release -- <outDir> [name-filter | --barumka | --nocni]");
             return 2;
         }
         string outDir = args[0];
         string filter = args.Length > 1 ? args[1] : null;
         bool square = filter == "--barumka";
+        bool night = filter == "--nocni";
         if (square) filter = "rally.";
+        if (night) filter = "night.";
         Directory.CreateDirectory(outDir);
 
         var names = Forge.All();
@@ -104,6 +106,7 @@ static partial class Lab
         if (!unknownThrows) { Console.WriteLine("FAIL: Make(unknown) did not throw ArgumentException"); failures++; }
         if (failures > 0) { Console.WriteLine("FAILED: {0} clip(s)", failures); return 1; }
         if (square) RallyPreview(outDir, rows);
+        if (night) NightPreview(outDir, rows);
         Console.WriteLine("all checks passed -> " + Path.GetFullPath(outDir));
         return 0;
     }

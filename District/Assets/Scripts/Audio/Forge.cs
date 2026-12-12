@@ -61,6 +61,7 @@ namespace Zvuk
             l.Add("rally.pa"); l.Add("rally.tap"); l.Add("rally.palm"); l.Add("rally.memory");
             l.Add("rally.stage"); l.Add("rally.crowd");
             l.Add("rally.pass.0"); l.Add("rally.pass.1");
+            l.Add("night.traction"); l.Add("night.glass"); l.Add("night.answer");
             return l.ToArray();
         }
 
@@ -109,6 +110,9 @@ namespace Zvuk
                 case "rally.crowd": return RallyCrowd(n);
                 case "rally.pass.0": return RallyPass(n, false);
                 case "rally.pass.1": return RallyPass(n, true);
+                case "night.traction": return NightDrive(n);
+                case "night.glass": return NightGlass(n);
+                case "night.answer": return NightAnswer(n);
             }
             int v;
             if (Variant(n, "step.wet.", 6, out v)) return StepWet(n, v);

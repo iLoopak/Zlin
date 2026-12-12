@@ -18,6 +18,7 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="RallyPreview.cs" />
+    <Compile Include="NightPreview.cs" />
     <Compile Include="../../District/Assets/Scripts/Audio/*.cs" Link="Forge/%(Filename)%(Extension)" />
   </ItemGroup>
 
