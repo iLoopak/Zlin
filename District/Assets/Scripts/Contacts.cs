@@ -82,6 +82,16 @@ public partial class District {
             }
             return true;
         }
+        public V ContactPoint(V toward,V near){
+            float max=Radius(toward),lo=float.MaxValue,hi=float.MinValue;
+            V tangent=Right(toward);
+            for(int i=0;i<8;i++){
+                V q=Corner(i)-p;
+                if(V.Dot(q,toward)<max-.001f)continue;
+                float z=V.Dot(q,tangent);lo=Min(lo,z);hi=Max(hi,z);
+            }
+            return p+max*toward+(lo<=hi?Clamp(V.Dot(near-p,tangent),lo,hi):0)*tangent;
+        }
         public V Nearest(V point){
             V offset=point-p;
             float x=V.Dot(offset,side),z=V.Dot(offset,d);
@@ -121,16 +131,31 @@ public partial class District {
     }
 
     readonly struct Contact {
-        public readonly int kind;
+        public readonly int kind,parcel;
         public readonly V normal;
         public readonly Agent agent;
-        readonly Ride body;
-        readonly int feature;
-        public Contact(int kind,V normal,Agent agent=null,Ride body=null,int feature=0){
-            this.kind=kind;this.normal=normal;this.agent=agent;this.body=body;this.feature=feature;
+        public readonly Ride body;
+        public readonly StreetLamp lamp;
+        public readonly Rect? wall;
+        public Contact(int kind,V normal,Agent agent=null,Ride body=null,int parcel=-1,Rect? wall=null,StreetLamp lamp=null){
+            this.kind=kind;this.normal=normal;this.agent=agent;this.body=body;this.parcel=parcel;
+            this.wall=wall;this.lamp=lamp;
         }
-        public bool SameFace(Contact b)=>kind==b.kind&&agent==b.agent&&body==b.body&&feature==b.feature&&
-            (agent!=null||body!=null||feature!=0||V.Dot(normal,b.normal)>.7f);
+        public bool SameFace(Contact b){
+            if(lamp!=null||b.lamp!=null)return lamp==b.lamp;
+            return kind==b.kind&&agent==b.agent&&body==b.body&&parcel==b.parcel&&wall==b.wall&&
+                (agent!=null||body!=null||parcel>=0||wall.HasValue||V.Dot(normal,b.normal)>.7f);
+        }
+    }
+
+    readonly struct ResolvedContact {
+        public readonly Ride ride,other;
+        public readonly Contact face;
+        public readonly V point,normal;
+        public readonly float closing;
+        public ResolvedContact(Ride ride,Contact face,V point,V normal,float closing){
+            this.ride=ride;other=face.body;this.face=face;this.point=point;this.normal=normal;this.closing=closing;
+        }
     }
 
     readonly Dictionary<Rect,Ride> parkedBodies=new();
@@ -203,8 +228,13 @@ public partial class District {
         // umbrella, lifted leading shoe or arm swing is not a two-metre wall.
         var f=a.walker;
         float scale=f==null?1:Max(.5f,f.scale),build=f==null?1:f.build;
+        float down=a.bump is {down:true}?a.bump.lean:0;
+        if(down>.01f)return new(p,a.bump.toward,Lerp(.197f,.80f,down)*scale,
+            Lerp(.205f*build+.078f,.257f*build,down)*scale,.093f*scale,.093f*scale);
         return new(p,a.d,.197f*scale,(.205f*build+.078f)*scale,.093f*scale,.093f*scale);
     }
+    static float PersonReach(Agent a)=>a.bump is {down:true}?.96f:.38f;
+    static bool NearPerson(Agent a,V p,float r)=>Abs(a.p.x-p.x)<r+PersonReach(a)&&Abs(a.p.y-p.y)<r+PersonReach(a);
     static float PersonRadius(Agent a)=>PedestrianBody(a,a.p).width+.01f;
     bool ApproachesHero(V p)=>!driving&&!below&&!TowerElevated&&!DepartmentRaised&&
         Abs(HeroFooting(foot)-Footing(p))<1.29f;
@@ -221,17 +251,20 @@ public partial class District {
             if(DriveLimit(point))return new(1,(p-point).normalized);
         }
         if(box.Meets(cafeRoom,out V n))return new(6,n);
-        for(int i=0;i<parcels.Count;i++)if(box.Near(ParcelBounds(i))&&box.Meets(parcels[i],out n))return new(1,n,feature:~i);
+        for(int i=0;i<parcels.Count;i++)if(box.Near(ParcelBounds(i))&&box.Meets(parcels[i],out n))return new(1,n,parcel:i);
         foreach(var b in walls){
             if(!box.Near(b))continue;
             if(parkedBodies.TryGetValue(b,out var car)){
                 if(car!=self&&!car.bay.taken&&box.Meets(CarShape(car),out n))return new(2,n,body:car);
-            }else if(roundBases.Contains(b)?box.Meets(b.center,b.width*.5f,out n):box.Meets(b,out n))
-                return new(parked.Contains(b)?2:1,n,feature:b.GetHashCode());
+            }else if(roundBases.Contains(b)?box.Meets(b.center,b.width*.5f,out n):box.Meets(b,out n)){
+                lampsByBase.TryGetValue(b,out var lamp);
+                return new(parked.Contains(b)?2:1,n,wall:b,lamp:lamp);
+            }
         }
+        if(HitsFallenLamp(box,out var fallen,out n))return new(1,n,lamp:fallen);
         foreach(var a in crowd){
             if(a.person){
-                if(box.Near(a.p,.36f)&&box.Meets(PedestrianBody(a,a.p),out n))return new(4,n,a);
+                if(box.Near(a.p,PersonReach(a))&&box.Meets(PedestrianBody(a,a.p),out n))return new(4,n,a);
             }else if(MeetsTraffic(box,a,out n))return new(3,n,a);
         }
         if(porterOn&&box.Meets(porterAt,.31f,out n))return new(4,n);
@@ -263,38 +296,72 @@ public partial class District {
         used=1;r.p=start+delta;r.yaw=heading;return default;
     }
 
-    Ride touchingRide;
-    Contact touchingFace;
-    void AdvanceRide(Ride r,V vel,float next){
-        var hit=SweepRide(r,vel*Step,next,out float used);
-        if(hit.kind==0){
-            // No timer rearm: a held throttle or resting contact must not drain
-            // health, stack attention or repeatedly trigger sound / camera jolts.
-            if(touchingRide==r&&ContactAt(r,r.p,r.yaw,.12f).kind==0)touchingRide=null;
-            r.vel=vel;
-            return;
+    // Per-target latches, not a short global debounce. A sandwich/corner can
+    // alternate the first contact each tick and still only count each touch once.
+    readonly List<(Ride ride,Contact face)> impactTouches=new();
+    void ReleaseRideContacts(Ride r)=>impactTouches.RemoveAll(t=>t.ride==r||t.face.body==r);
+    bool MatchStillClose(Footprint box,Contact hit){
+        if(hit.lamp!=null)return hit.lamp.broken?LampMeets(hit.lamp,box,out _):
+            box.Meets(hit.lamp.p,hit.lamp.baseRadius,out _);
+        if(hit.agent!=null)return hit.agent.person?box.Meets(PedestrianBody(hit.agent,hit.agent.p),out _):MeetsTraffic(box,hit.agent,out _);
+        if(hit.body!=null)return box.Meets(CarShape(hit.body),out _);
+        if(hit.wall is Rect wall)
+            return roundBases.Contains(wall)?box.Meets(wall.center,wall.width*.5f,out _):box.Meets(wall,out _);
+        if(hit.parcel>=0)return box.Near(ParcelBounds(hit.parcel))&&box.Meets(parcels[hit.parcel],out _);
+        if(hit.kind==4)return porterOn&&box.Meets(porterAt,.31f,out _);
+        if(hit.kind==6)return box.Meets(cafeRoom,out _);
+        for(int i=0;i<8;i++)if(DriveLimit(box.Corner(i)))return true;
+        return false;
+    }
+    void ReleaseSeparated(Ride r){
+        if(impactTouches.Count==0)return;
+        var box=BodyShape(r.style,r.p,F(r.yaw),.12f);
+        for(int i=impactTouches.Count-1;i>=0;i--){
+            var old=impactTouches[i];
+            if(old.ride==r&&!MatchStillClose(box,old.face))impactTouches.RemoveAt(i);
         }
-        V n=hit.normal==V.zero?-vel.normalized:hit.normal;
-        V other=hit.agent!=null?hit.agent.motion:V.zero;
-        float impact=Max(0,-V.Dot(vel-other,n));
+    }
+    static V HitNear(Contact hit,Footprint box,V n){
+        if(hit.lamp!=null&&hit.lamp.broken)return LampNearest(hit.lamp,box.p);
+        if(hit.body!=null)return CarShape(hit.body).Nearest(box.p);
+        if(hit.agent!=null){
+            var a=hit.agent;
+            if(a.person)return PedestrianBody(a,a.p).Nearest(box.p);
+            int parts=TrafficModules(a,out var front,out var rear);
+            V q=front.Nearest(box.p);
+            if(parts==2){V t=rear.Nearest(box.p);if((t-box.p).sqrMagnitude<(q-box.p).sqrMagnitude)q=t;}
+            return q;
+        }
+        if(hit.wall is Rect w)return new(Clamp(box.p.x,w.xMin,w.xMax),Clamp(box.p.y,w.yMin,w.yMax));
+        return box.p-n*box.Radius(-n);
+    }
+    void AdvanceRide(Ride r,V vel,float next){
+        ReleaseSeparated(r);
+        var hit=SweepRide(r,vel*Step,next,out float used);
+        if(hit.kind==0){r.vel=vel;return;}
+        V other=hit.agent!=null?hit.agent.motion:hit.body!=null?hit.body.vel:V.zero;
+        V rel=vel-other;
+        V n=hit.normal==V.zero?-rel.normalized:hit.normal;
+        float impact=Max(0,-V.Dot(rel,n));
         if(hit.kind==4){
-            // Brake rather than displacing or damaging a person. The courier
-            // at the door stays put; ambient walkers make their own safe step.
+            // Hard exclusion stays; a person is not a heavy prop.
             vel=(vel-Min(0,V.Dot(vel,n))*n)*.2f;
             if(hit.agent!=null&&impact>.7f)Evade(hit.agent,r);
         }else if(impact>0){
-            V rel=vel-other;
             V tangent=rel+impact*n;
             vel=other+impact*r.h.restitution*n+tangent*Lerp(.94f,.55f,Clamp01(impact/9));
         }
-        V at=r.p-n*CarShape(r).Radius(-n);
+        var box=CarShape(r);
+        V at=box.ContactPoint(-n,HitNear(hit,box,n));
         ReportContact(at,n);
+        // Keep geometry intact until the reflected remainder is resolved: the
+        // first collision is never allowed to drive through a collapsing prop.
         if(SweepRide(r,vel*((1-used)*Step),r.yaw,out _).kind!=0)vel=V.zero;
         r.vel=vel;
-        if(impact>.7f&&(touchingRide!=r||!touchingFace.SameFace(hit))){
-            touchingRide=r;touchingFace=hit;
-            Impact(r,impact,hit.kind,hit.agent,at);
-        }
+        if(impact<=.7f)return;
+        foreach(var old in impactTouches)if(old.ride==r&&old.face.SameFace(hit))return;
+        impactTouches.Add((r,hit));
+        Impact(new ResolvedContact(r,hit,at,n,impact));
     }
 
     // The local projected shape guards the tail in turns. Street, covered
@@ -305,12 +372,13 @@ public partial class District {
         return Clips(front,a)||n==2&&Clips(rear,a);
     }
     bool Clips(Footprint box,Agent a){
+        if(HitsFallenLamp(box,out _,out _))return true;
         if(box.Near(foot,.32f)&&ApproachesHero(a.p)&&box.Meets(foot,.32f,out _))return true;
         if(porterOn&&box.Meets(porterAt,.29f,out _))return true;
         foreach(var r in rides)if(box.Near(r.p,r.half+r.width)&&box.Meets(CarShape(r),out _))return true;
         foreach(var b in crowd)if(b!=a){
             if(b.person){
-                if(box.Near(b.p,.36f)&&box.Meets(PedestrianBody(b,b.p),out _))return true;
+                if(box.Near(b.p,PersonReach(b))&&box.Meets(PedestrianBody(b,b.p),out _))return true;
             }else if(MeetsTraffic(box,b,out _))return true;
         }
         foreach(var r in streetCars)if(!r.bay.taken&&box.Near(r.p,r.width+r.half)&&box.Meets(CarShape(r),out _))return true;
@@ -320,11 +388,17 @@ public partial class District {
         var body=PedestrianBody(a,p);
         if(ApproachesHero(p)&&body.Meets(foot,.32f,out _))return false;
         if(sidestep&&(Solid(p,PersonRadius(a))||Slot(p)&&Mouth(p)))return false;
+        if(a.bump is {down:true}&&a.bump.lean>.06f){
+            float span=Max(0,body.half-body.width*.53f);
+            V q=body.d*span;
+            if(Solid(p-q,body.width*.9f)||Solid(p+q,body.width*.9f))return false;
+        }
+        if(!sidestep&&HitsFallenLamp(p,PersonRadius(a)))return false;
         if(porterOn&&body.Meets(porterAt,.29f,out _))return false;
         foreach(var r in rides)if(body.Near(r.p,r.half+r.width)&&body.Meets(CarShape(r),out _))return false;
         foreach(var b in crowd)if(b!=a){
             if(b.person){
-                if(body.Near(b.p,.36f)&&body.Meets(PedestrianBody(b,b.p),out _))return false;
+                if(body.Near(b.p,PersonReach(b))&&body.Meets(PedestrianBody(b,b.p),out _))return false;
             }else if(MeetsTraffic(body,b,out _))return false;
         }
         return true;
@@ -368,6 +442,7 @@ public partial class District {
         return false;
     }
     void Evade(Agent a,Ride r){
+        if(a.bump is {down:true})return;
         V side=Right(F(r.yaw));
         float x=V.Dot(a.p-r.p,side);
         TryPedestrianStep(a,side*Sign(x),Clamp(r.width+.54f-Abs(x),.46f,1.59f),1.32f,true);

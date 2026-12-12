@@ -7,18 +7,19 @@ public partial class District {
     const int density=2,sx=(SurveyEast+144)*density,sz=(SurveyTop+176)*density;
     Color32[] field=new Color32[sx*sz];
     Color32[] lampDirections=new Color32[sx*sz];
-    void Dab(V p,float r,int layer,float amount=1){
-        float x=(p.x+144)*density-.5f,z=(p.y+176)*density-.5f;
-        float radius=r*density, inv=1/(radius*radius);
-        int right=Min(sx-1,(int)(x+radius)),up=Min(sz-1,(int)(z+radius));
-        for(int j=Max(0,(int)(z-radius));j<=up;j++)
-        for(int i=Max(0,(int)(x-radius));i<=right;i++){
-            float v=1-((x-i)*(x-i)+(z-j)*(z-j))*inv;
+    void Dab(V p,float r,int layer,float amount=1,StreetLamp owner=null){
+        var mark=new LightMark(p,r,amount,owner);
+        RectInt b=mark.Area;
+        if(layer==1){
+            lampDabs.Add(mark);
+            mark.Paint(b,field,lampDirections,0,0,sx);
+            return;
+        }
+        for(int j=b.yMin;j<b.yMax;j++)
+        for(int i=b.xMin;i<b.xMax;i++){
+            float v=mark.Weight(i,j);
             if(v<=0)continue;
             int k=j*sx+i;
-            if(layer==1 && 255*amount*v*v*v>field[k].g){
-                lampDirections[k]=new Color32((byte)(128+(x-i)*3),(byte)(128+(z-j)*3),(byte)(amount*255),255);
-            }
             field[k][layer]=(byte)Max(field[k][layer],RoundToInt(255*amount*v*v*v));
         }
     }
@@ -46,12 +47,7 @@ public partial class District {
             field[y*sx+x].a=(byte)(h&255);lampDirections[y*sx+x].a=(byte)(h>>8);
         }
         Shader.SetGlobalVector("_StreetExtent",new Vector4(SurveyEast+144,SurveyTop+176,3*density,0));
-        var map=new Texture2D(sx,sz,TextureFormat.RGBA32,false,true){name="Grade • lamps • drainage • occlusion",wrapMode=TextureWrapMode.Clamp};
-        map.SetPixels32(field);map.Apply(false,true);field=null;
-        Shader.SetGlobalTexture("_StreetField",map);
-        var lights=new Texture2D(sx,sz,TextureFormat.RGBA32,false,true){name="Local light vectors",wrapMode=TextureWrapMode.Clamp};
-        lights.SetPixels32(lampDirections);lights.Apply(false,true);lampDirections=null;
-        Shader.SetGlobalTexture("_StreetDirections",lights);
+        BakeStreetTextures();
         // The lab scene already owns a director. Reuse its clock and rain field.
         atmosphere=AtmosphereDirector.Active;
         if(!atmosphere)atmosphere=FindFirstObjectByType<AtmosphereDirector>(FindObjectsInactive.Include);

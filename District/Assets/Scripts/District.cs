@@ -27,6 +27,8 @@ public partial class District : MonoBehaviour
         public float waitUntil;
         public bool yieldingCar;
         public Figure walker;
+        public PedReaction bump;
+        public bool bumpShown;
         public int row;
         public bool person,bus,boulevard,articulated;
         public BusRig rig;
@@ -108,10 +110,10 @@ public partial class District : MonoBehaviour
         if(Outside(p,r))return true;
         if(HitsParcels(p,r))return true;
         foreach(var b in walls)if(Hits(p,r,b))return true;
-        return false;
+        return HitsFallenLamp(p,r);
     }
     bool Occupied(V p,float r,Agent skip=null,bool belowStreet=false){
-        foreach(var a in crowd)if(a!=skip&&(!RallyActive||!rallyHidden.Contains(a))&&(!ServiceActive||!serviceHidden.Contains(a))&&(!a.person||Abs(a.p.x-p.x)<r+.36f&&Abs(a.p.y-p.y)<r+.36f)){
+        foreach(var a in crowd)if(a!=skip&&(!RallyActive||!rallyHidden.Contains(a))&&(!ServiceActive||!serviceHidden.Contains(a))&&(!a.person||NearPerson(a,p,r))){
             bool hits=a.person?PedestrianBody(a,a.p).Meets(p,r,out _):HitsTraffic(p,r,a);
             if(hits&&Abs(Footing(a.p)-(belowStreet&&Slot(p)?LowLevel(p.x,p.y)+.11f:Footing(p)))<1.29f)return true;
         }
@@ -190,7 +192,7 @@ public partial class District : MonoBehaviour
         foreach(var a in crowd){
             a.motion=V.zero;
             if(a.bus&&Stop(a))continue;
-            if(a.person&&StepAside(a))continue;
+            if(a.person&&(StepWalkerImpact(a)||StepAside(a)))continue;
             bool blocked=a.bus&&BusYieldToHero(a);
             for(int i=0;i<3&&!blocked;i++){
                 float lead=a.person?.35f:a.half-.16f;

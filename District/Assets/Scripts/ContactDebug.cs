@@ -120,6 +120,12 @@ public partial class District {
             else if(roundBases.Contains(b))ContactRing(b.center,b.width*.5f,contactBoundary);
             else ContactRect(b.center,V.up,b.height*.5f,b.width*.5f,contactBoundary);
         }
+        foreach(var l in brokenLamps)if(view.Contains(l.p)){
+            PoseLamp(l);
+            if(l.shaft.width>0)ContactHull(l.shaft,contactBoundary);
+            if(l.branch.width>0)ContactHull(l.branch,contactBoundary);
+            if(l.head.width>0)ContactHull(l.head,contactBoundary);
+        }
         foreach(var r in streetCars)if(!r.bay.taken&&view.Contains(r.p))DebugBody(r.p,F(r.yaw),r.style);
         foreach(var r in rides)if(view.Contains(r.p)){
             ContactHull(CarShape(r),contactBoundary);
@@ -147,8 +153,8 @@ public partial class District {
         V door=printCentre-2.39f*into;
         if(view.Contains(door))ContactThreshold(door,into,1.10f);
         if(view.Contains(new V(31,96)))ContactRing(new(31,96),.424f,contactSource,.26f);
-        if(view.Contains(new V(-18.53f,32.19f)))ContactRing(new(-18.53f,32.19f),.1452f,contactSource,.26f);
-        if(view.Contains(new V(5.65f,10.04f)))ContactRing(new(5.65f,10.04f),.2013f,contactSource,.26f);
+        foreach(var l in lampsByBase.Values)if(!l.broken&&view.Contains(l.p))
+            ContactRing(l.p,l.baseRadius,contactSource,.26f);
         if(contactAt>=clock-1.6f){
             ContactRing(reportedContact,.18f,contactHit,.4f);
             ContactLine(reportedContact,reportedContact+reportedNormal*.9f,contactHit,.4f,.063f);

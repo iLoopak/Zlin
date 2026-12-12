@@ -38,10 +38,12 @@ public partial class District {
         serviceCheck=System.Array.IndexOf(args,"-nocniCheck")>=0;
         archiveCheck=System.Array.IndexOf(args,"-myckaCheck")>=0;
         missionTest=archiveCheck||serviceCheck||rallyCheck||storyCheck||odvozCheck||driveMapMode||record||System.Array.IndexOf(args,"-mission")>=0;
+        impactCheck=System.Array.IndexOf(args,"-impactCheck")>=0;
+        impactProof=impactCheck&&System.Array.IndexOf(args,"-impactFrames")>=0;
         contactCheck=System.Array.IndexOf(args,"-contactCheck")>=0;
         galleryCheck=System.Array.IndexOf(args,"-sidearmCheck")>=0;
         ConfigureShellCheck(args);
-        if(shellCheck||contactFidelity)return;
+        if(shellCheck||contactFidelity||impactCheck)return;
         ConfigureAtlasCheck(args);
         slopeTest=System.Array.IndexOf(args,"-svahy")>=0;
         centreTest=System.Array.IndexOf(args,"-centre")>=0;
@@ -92,6 +94,7 @@ public partial class District {
     void RunTest(){
         if(contactFidelity){ContactFidelityFrame();return;}
         if(shellCheck){CheckShell();return;}
+        if(impactCheck){CheckImpact();return;}
         if(contactCheck){CheckContacts();return;}
         if(galleryCheck){CheckGallery();return;}
         if(slopeTest){SlopeFrames();return;}

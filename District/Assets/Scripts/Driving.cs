@@ -154,27 +154,44 @@ public partial class District {
         AdvanceRide(r,vel,next);
     }
 
-    void Impact(Ride r,float impact,int kind,Agent who,V at){
-        if(clock-r.hitAt<.25f&&impact<r.lastImpact+2.5f)return;
-        r.hitAt=clock;r.lastImpact=impact;collisions++;
+    // Optional visual subscriber. Health and dispatch work without the renderer,
+    // but every affected ride receives its actual point only once per contact.
+    partial void NoteBodyImpact(Ride r,float impact,int kind,V at);
+    void HurtBody(Ride r,float closing,int kind,V at){
+        r.health=Max(0,r.health-Pow(Max(0,closing-1.2f),1.35f)*2.5f*r.h.fragility);
+        r.jolt=Max(r.jolt,Min(6,closing*.7f));
+        NoteBodyImpact(r,closing,kind,at);
+    }
+    void Impact(ResolvedContact hit){
+        Ride r=hit.ride;
+        int kind=hit.face.kind;
+        float impact=hit.closing;
+        Agent who=hit.face.agent;
+        if(kind==4&&who?.bump!=null)return;
+        r.hitAt=clock;r.lastImpact=impact;
         bool alive=r.Alive;
-        if(kind!=4)r.health=Max(0,r.health-Pow(Max(0,impact-1.2f),1.35f)*2.5f*r.h.fragility);
-        r.jolt=Min(6,impact*.7f);
-        shake=Max(shake,Clamp01(impact/11));
-        HitSound(r,impact,kind,at);
+        if(kind!=4){
+            collisions++;
+            HurtBody(r,impact,kind,hit.point);
+            if(hit.other is Ride other)
+                HurtBody(other,impact*.64f,kind,CarShape(other).ContactPoint(hit.normal,hit.point));
+        }
+        shake=Max(shake,Clamp01(impact/(kind==4?22f:11f)));
+        HitSound(r,impact,kind,hit.point);
         if(alive&&!r.Alive){
             Warn(job!=Job.None&&parcelIn==r?"Auto je na odpis. Vystup a dones balík pěšky":"Auto je na odpis");
             Fail(r);
         }
-        if(kind==4&&impact>1.2f){Reckless(1.4f);Warn("Pozor na chodce!");}
+        if(kind==4&&impact>1.2f){ReactWalker(hit);Reckless(1.4f);Warn("Pozor na chodce!");}
         else if(kind==3&&impact>2)Reckless(who==patrol?2.2f:1+impact*.06f);
         else if(kind==2&&impact>4)Reckless(.55f);
         else if(kind==5&&impact>4)Reckless(.4f);
+        if(hit.face.lamp!=null)ToppleLamp(hit);
         Note($"IMPACT {r.label} {impact:F1} m/s kind {kind} health {r.health:F0} attention {attention:F2}");
     }
 
     void Repair(Ride r){
-        if(touchingRide==r)touchingRide=null;
+        ReleaseRideContacts(r);
         r.p=r.home;r.yaw=r.homeYaw;r.vel=V.zero;r.steer=0;r.health=100;r.jolt=r.pitch=r.roll=r.accel=r.yawRate=r.puffClock=0;r.hitAt=-99;
         foreach(var puff in r.puffs)puff.gameObject.SetActive(false);
     }

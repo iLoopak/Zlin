@@ -73,7 +73,7 @@ public partial class District {
         var r=ride;
         // These are benchmark-only resets; no active mission or city car exists.
         r.p=yardStart;r.vel=V.zero;r.yaw=r.steer=r.yawRate=r.accel=r.roll=r.pitch=r.jolt=0;
-        r.health=100;r.hitAt=-99;r.puffClock=0;touchingRide=null;shake=0;
+        r.health=100;r.hitAt=-99;r.puffClock=0;ReleaseRideContacts(r);shake=0;
         if(r.smoke)foreach(var p in r.puffs)p.gameObject.SetActive(false);
         driving=true;input=default;accumulator=0;
         focus=yardStart;lead=V.zero;orbit=desiredOrbit=0;
