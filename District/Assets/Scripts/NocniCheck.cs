@@ -60,6 +60,11 @@ public partial class District {
             Expect(nocni.Stage==NightRun.Ask,"return to cab for a choice");
             nocni.Skip();
             Expect(ServiceChoose(run==1),"ask about height or show the remembered photo");
+            if(run==1){
+                while(nocni.Speaking&&!nocni.Current.text.StartsWith("Dáša zaplatila",System.StringComparison.Ordinal))nocni.Next();
+                Expect(nocni.Speaking,"one scripted run hears the reveal rather than skipping it");
+                Snap("n31-reveal");yield return default;
+            }
             nocni.Skip();
             for(int i=0;i<1300&&nocni.Stage==NightRun.Coast;i++)yield return default;
             Expect(nocni.Stage==NightRun.Test,"the real trip coasts to an outage");

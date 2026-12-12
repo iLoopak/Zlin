@@ -19,6 +19,9 @@ public partial class District
 
     bool NightBedsReady => Clip("night.traction") && Clip("night.glass");
 
+    partial void NightServiceMixState(bool active,bool aboard,bool blackout,bool reveal,float speed,V centre,V player,ref bool handled) =>
+        handled=SetNightServiceMix(active,aboard,blackout,reveal,speed,centre,player);
+
     bool SetNightServiceMix(bool active, bool aboard, bool blackout, bool reveal, float speed, V centre, V player)
     {
         if (nightAudioFrame.Active && !active) nightAudioReset = true;
