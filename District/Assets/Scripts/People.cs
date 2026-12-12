@@ -16,6 +16,8 @@ public partial class District {
         public V previous;
         public bool ready;
         public float scale,build,seed,phase,pace,weight,heading,turn;
+        public Sole left,right;
+        public float lean;
     }
     Figure hero;
 
