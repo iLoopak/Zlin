@@ -154,6 +154,7 @@ public partial class District {
                 rallyFans[i]=Pedestrian(109+i);
                 rallyFans[i].root.SetParent(rallySet,true);
             }
+            BuildRallyDressing();
         }finally{Random.state=state;}
     }
 
@@ -187,6 +188,7 @@ public partial class District {
             rallyHost.sleeve[1].localRotation=Quaternion.Euler(-53*gesture,0,-12);
             rallyHost.arm[1].localRotation=Quaternion.Euler(-38,0,4);
         }
+        PoseRallyDressing();
         RallyMixState(true,rally.Monitor,rallyPA,rallyAudience,rally.Pass,rally.PassTime,
             rally.Pass>=0?RallyAt(rally.Pass,rally.PassTime):V.zero);
     }
