@@ -57,15 +57,15 @@ public partial class District {
                 Debug.Log($"PROFILE {view.title} mean={sum/240:F2} median={intervals[120]:F2} p95={intervals[227]:F2} allocated={allocated/1048576f:F1} reserved={reserved/1048576f:F1}");
                 intervals.Clear();
             }
-            ScreenCapture.CaptureScreenshot(Path.Combine(folder,view.title+".png"));
+            CaptureFrame(Path.Combine(folder,view.title+".png"));
         }
-        if(!kitBench && zone==0 && sample==302){atlasOpen=true;ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Plan.png"));}
-        if(!kitBench && zone==0 && sample==304){atlasOpen=false;legend=true;ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Help.png"));}
+        if(!kitBench && zone==0 && sample==302){atlasOpen=true;CaptureFrame(Path.Combine(folder,"Plan.png"));}
+        if(!kitBench && zone==0 && sample==304){atlasOpen=false;legend=true;CaptureFrame(Path.Combine(folder,"Help.png"));}
         if(sample==305)legend=false;
         if(proof && sample==305){
             magnification=.63f;hideHud=true;
             Draw(2);
-            ScreenCapture.CaptureScreenshot(Path.Combine(folder,view.title+"-close.png"));
+            CaptureFrame(Path.Combine(folder,view.title+"-close.png"));
         }
         if(sample==306)hideHud=false;
         if(++sample>306){zone++;sample=0;}

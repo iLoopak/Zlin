@@ -23,7 +23,7 @@ public partial class District {
             Debug.Log($"ROUTE PASS – spawn to department store and back {clock:F2}s");Application.Quit();return;
         }
         bool filming=recordEdge&&stage==4;
-        if(filming)ScreenCapture.CaptureScreenshot(Path.Combine(folder,$"edge{filmFrame++:D4}.png"));
+        if(filming)CaptureFrame(Path.Combine(folder,$"edge{filmFrame++:D4}.png"));
         int n=filming?3:18;
         for(int i=0;i<n;i++){
             V delta=journey[stage]-foot;

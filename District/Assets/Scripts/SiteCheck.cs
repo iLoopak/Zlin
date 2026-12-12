@@ -4,7 +4,7 @@ public partial class District {
     bool survey;
     void SiteFrames(){
         if(delay-->0)return;
-        void Save(string key)=>ScreenCapture.CaptureScreenshot(Path.Combine(folder,key+".png"));
+        void Save(string key)=>CaptureFrame(Path.Combine(folder,key+".png"));
         void View(Vector3 eye,Vector3 aim,float angle,string key){
             cam.orthographic=false;cam.fieldOfView=angle;cam.transform.position=eye;cam.transform.LookAt(aim);Save(key);
         }

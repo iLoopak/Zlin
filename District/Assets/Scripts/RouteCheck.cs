@@ -19,6 +19,7 @@ public partial class District {
     void BeginTest(){
         var args=System.Environment.GetCommandLineArgs();int i=System.Array.IndexOf(args,"-streetTest");
         if(i<0)return;
+        ConfigureCapture(args);
         realtime=System.Array.IndexOf(args,"-realtime")>=0;testing=true;folder=args[i+1];Directory.CreateDirectory(folder);delay=10;
         recordEdge=System.Array.IndexOf(args,"-recordEdge")>=0;walkingTest=recordEdge||System.Array.IndexOf(args,"-walkEast")>=0;
         proof=System.Array.IndexOf(args,"-proof")>=0;
@@ -54,7 +55,7 @@ public partial class District {
     void Checkpoint(string name){
         if(routeFilm){stage++;return;}
         Debug.Log($"ROUTE {name} time {clock:F1} foot {foot} car {car} heading {yaw:F1} driving {driving} cafe {Inside}");
-        ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
+        CaptureFrame(Path.Combine(folder,name+".png"));
         stage++;delay=4;skipSamples=3;
     }
     // Closed-loop driver issues only key states. No pose writes or traffic overrides.
@@ -78,7 +79,7 @@ public partial class District {
         if(benchmark){ProfileDistrict();return;}
         if(routeFilm && delay<=0){
             if(stage>=12){Debug.Log("ROUTE PASS – drive & café");Application.Quit();return;}
-            ScreenCapture.CaptureScreenshot(Path.Combine(folder,$"route{filmFrame++:D4}.png"));
+            CaptureFrame(Path.Combine(folder,$"route{filmFrame++:D4}.png"));
         }
         if(walkingTest){WalkCheck();return;}
         if(linkTest){LinkTest();return;}
@@ -89,7 +90,7 @@ public partial class District {
             ++orbitFrames;
             Orbit(orbitFrames<=120?3:0,orbitFrames<36?8:0,orbitFrames==135);
             Draw(1/60f);
-            if(orbitFrames%30==0)ScreenCapture.CaptureScreenshot(Path.Combine(folder,"orbit"+orbitFrames+".png"));
+            if(orbitFrames%30==0)CaptureFrame(Path.Combine(folder,"orbit"+orbitFrames+".png"));
             return;
         }
         if(delay-->0)return;
@@ -100,7 +101,7 @@ public partial class District {
             steps=FloorToInt(accumulator/Step);accumulator-=steps*Step;
         }
         for(int i=0;i<steps;i++){
-            if(stage==98){Application.Quit(2);return;} if(++ticks>90*(longDrive?262:195)){Debug.LogError($"ROUTE STUCK {stage} {foot} {car} {yaw}");ScreenCapture.CaptureScreenshot(Path.Combine(folder,"stuck.png"));stage=98;delay=6;return;}
+            if(stage==98){Application.Quit(2);return;} if(++ticks>90*(longDrive?262:195)){Debug.LogError($"ROUTE STUCK {stage} {foot} {car} {yaw}");CaptureFrame(Path.Combine(folder,"stuck.png"));stage=98;delay=6;return;}
             var c=new Controls();
             switch(stage){
                 case 0: distance0=crowd.ConvertAll(a=>a.travel).ToArray();Checkpoint("00-spawn");return;

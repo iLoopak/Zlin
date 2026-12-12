@@ -24,11 +24,6 @@ public partial class District {
     }
     bool frameEnd;int holdFrames; // ScreenCapture writes a later frame, so the script waits for it
     void Snap(string name){StartCoroutine(SnapAtEnd(Path.Combine(folder,name+".png")));Note($"SNAP {name} t={clock:F1}");frameEnd=true;holdFrames=1;}
-    System.Collections.IEnumerator SnapAtEnd(string path){
-        yield return new WaitForEndOfFrame();
-        var tex=ScreenCapture.CaptureScreenshotAsTexture();
-        File.WriteAllBytes(path,tex.EncodeToPNG());Destroy(tex);
-    }
 
     void MissionFrames(){
         if(driveMapMode){DriveMap();return;}
@@ -255,9 +250,7 @@ public partial class District {
         AudioRenderer.Start();
         while(recording){
             yield return new WaitForEndOfFrame();
-            var tex=ScreenCapture.CaptureScreenshotAsTexture();
-            File.WriteAllBytes(Path.Combine(folder,"frames",$"{frame++:00000}.jpg"),tex.EncodeToJPG(90));
-            Destroy(tex);
+            WriteCapture(Path.Combine(folder,"frames",$"{frame++:00000}.jpg"),true);
             int n=AudioRenderer.GetSampleCountForCaptureFrame();
             if(n>0){
                 using var buffer=new NativeArray<float>(n*2,Allocator.Temp);
