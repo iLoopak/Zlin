@@ -73,6 +73,13 @@ public partial class District {
         Expect(!InLandmarkRoom&&!DepartmentRaised&&s.hull.enabled&&SaveRestriction()==null,
             "walk back to Tržnice and restore street camera and saves");
         mallShot="06-navrat";yield return default;
+
+        foreach(var c in MallWalk(turn,new V(MallStairX,3.18f),start,landing))yield return c;
+        Expect(department.layer==2,"return to second floor before exercising delivery retry");
+        BeginJob(true); // the same pause-menu command used during a delivery
+        yield return default;
+        Expect(!DepartmentRaised&&Inside&&D(foot,counter)<.22f&&HeroCanWalk(foot)==CanWalk(foot),
+            "delivery retry respawns back in the café, not on a stale gallery floor");
     }
 
     void DepartmentFrames(){

@@ -61,6 +61,14 @@ public partial class District {
         float rise=department.layer==2?MallRise:Clamp01((department.shell.Local(p).y-MallStairLow)/(MallStairHigh-MallStairLow))*MallRise;
         return department.shell.deck+rise+.008f;
     }
+    // Mission retry uses a real respawn and can occur during a delivery
+    // detour. Its camera snap must not leave the detached floor active.
+    void DepartmentReanchor(){
+        if(department==null||department.layer==0||department.shell.Access(foot))return;
+        department.layer=0;
+        if(towerCard==4)towerCard=0;
+        DepartmentVisuals();
+    }
     bool DepartmentUse(){
         if(!DepartmentRaised)return false;
         if(AtDepartmentView){towerCard=4;velocity=V.zero;}

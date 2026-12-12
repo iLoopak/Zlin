@@ -128,5 +128,8 @@ public partial class District {
         Ears();
     }
     // Snap the view to the player after a retry instead of panning across the district.
-    void SnapView(){focus=Target;lead=V.zero;interior=Inside?1:0;openRoof=Inside;opacity=Inside?0:1;cafeMix=Inside?1:0;cabin=driving?1:0;}
+    void SnapView(){
+        DepartmentReanchor();
+        focus=Target;lead=V.zero;interior=Inside?1:0;openRoof=Inside;opacity=Inside?0:1;cafeMix=Inside?1:0;cabin=driving?1:0;
+    }
 }
