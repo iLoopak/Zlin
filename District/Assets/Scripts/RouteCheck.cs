@@ -3,6 +3,7 @@ using System.IO;
 using static UnityEngine.Mathf;
 using V=UnityEngine.Vector2;
 public partial class District {
+    V routeLast; float routeStill, routeDodge;
     bool testing; int stage,ticks,delay;
     string folder; 
     bool realtime,longDrive;
@@ -28,6 +29,9 @@ public partial class District {
         survey=System.Array.IndexOf(args,"-site")>=0;
         recordCast=System.Array.IndexOf(args,"-recordCast")>=0;
         checkCast=recordCast||System.Array.IndexOf(args,"-castCheck")>=0;
+        driveMapMode=System.Array.IndexOf(args,"-driveMap")>=0;
+        record=System.Array.IndexOf(args,"-record")>=0;
+        missionTest=driveMapMode||record||System.Array.IndexOf(args,"-mission")>=0;
         int contacts=0;
         foreach(var a in crowd){
             float span=a.bus||a.boulevard?a.Span:a.length;
@@ -54,7 +58,10 @@ public partial class District {
     // Closed-loop driver issues only key states. No pose writes or traffic overrides.
     Controls Drive(V aim,float limit){
         float error=DeltaAngle(yaw+steer*Abs(steer)*6.25f,Angle(aim-car));
-        return new Controls{axes=new(Abs(error)<.7f?0:Sign(error),speed<limit?1:0)};
+        var c=new Controls{axes=new(Abs(error)<.7f?0:Sign(error),speed<limit?1:0)};
+        // Like a driver, hold back behind moving traffic and people instead of nudging them.
+        if(speed>.3f&&Blocked(ride,car+F(yaw)*(2.4f+speed*speed/14),yaw,out var who)>=3&&who!=null)c.axes.y=speed>.8f?-1:0;
+        return c;
     }
     readonly V[] walk={
         new(-7.7f,38),new(-7.7f,43.3f),new(-7.7f,36),new(-.49f,36),
@@ -74,6 +81,7 @@ public partial class District {
         if(linkTest){LinkTest();return;}
         if(survey){SiteFrames();return;}
         if(checkCast){CastFrames();return;}
+        if(missionTest){MissionFrames();return;}
         if(stage==26 && orbitFrames<210){
             ++orbitFrames;
             Orbit(orbitFrames<=120?3:0,orbitFrames<36?8:0,orbitFrames==135);
@@ -121,7 +129,11 @@ public partial class District {
                         Checkpoint(stage==9?"09-cafe":stage==11?"11-return":"step"+stage);return;
                     }
                     var v=goal-foot;
-                    c.axes=new(Abs(v.x)>.15f?Sign(v.x):0,Abs(v.y)>.15f?Sign(v.y):0);break;
+                    c.axes=new(Abs(v.x)>.15f?Sign(v.x):0,Abs(v.y)>.15f?Sign(v.y):0);
+                    // A walker waiting for the player can deadlock a straight walk; step around it like a player would.
+                    if(D(foot,routeLast)>.004f){routeLast=foot;routeStill=0;}else if((routeStill+=Step)>.6f)routeDodge=.7f;
+                    if(routeDodge>0){routeDodge-=Step;c.axes=new V(-v.normalized.y,v.normalized.x);if(routeDodge<=0)routeStill=0;}
+                    break;
                 default:
                     if(stage==12&&intervals.Count>0){ReportTimings();intervals.Clear();}
                     if(stage-12>=walk.Length){

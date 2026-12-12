@@ -75,7 +75,7 @@ public partial class District {
         float signedDepth=Min(Min(Target.y-39.85f,48.85f-Target.y),Min(Target.x+19.7f,-4.7f-Target.x));
         interior=Lerp(interior,!driving?Ramp(-1.7f,2.1f,signedDepth):0,blend);
         vehicle=Lerp(vehicle,driving?1:0,blend);
-        V motion=driving?F(yaw)*speed:velocity;
+        V motion=driving?ride.vel:velocity;
         lead=V.Lerp(lead,motion*(driving?.91f:.34f),1-Exp(-dt*4.9f));
         V rest=V.Lerp(Relative(new V(-.76f,2.62f)),new V(-1.3f,.7f),interior);
         focus=V.Lerp(focus,Target+lead+rest*(1-vehicle),1-Exp(-dt*7.8f));
@@ -101,5 +101,14 @@ public partial class District {
         Shader.SetGlobalFloat("_Lift",boom-zoom);
         cam.fieldOfView=2*Atan(Tan(19*Deg2Rad)*zoom/boom)*Rad2Deg;
         cam.transform.position=P(focus,.4f+(below?LowLevel(Target.x,Target.y):Grade(focus.x,focus.y)))-cam.transform.forward*boom;
+        // Short, decaying shake on impacts. Scaled with the boom so it reads at any zoom.
+        shake=MoveTowards(shake,0,dt*1.9f);
+        if(shake>0){
+            float s=shake*shake*boom*.006f;
+            cam.transform.position+=cam.transform.right*(PerlinNoise(clock*31,.3f)-.5f)*s+cam.transform.up*(PerlinNoise(.7f,clock*29)-.5f)*s;
+        }
+        Ears();
     }
+    // Snap the view to the player after a retry instead of panning across the district.
+    void SnapView(){focus=Target;lead=V.zero;interior=Inside?1:0;openRoof=Inside;opacity=Inside?0:1;cafeMix=Inside?1:0;cabin=driving?1:0;}
 }

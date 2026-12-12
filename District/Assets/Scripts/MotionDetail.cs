@@ -50,17 +50,21 @@ public partial class District {
     void BeginDoor(V source){
         depart=source;doorStart=clock;
         doorSide=Sign(V.Dot(source-car,Right(F(yaw))));
+        if(carDoor)carDoor.gameObject.SetActive(false);
+        carDoor=ride.door;
         if(!carDoor){
             var b=new Forms();
-            b.Box(0,-.213f,-.572f,.09f,.64f,1.145f,colors[3],12);
+            b.Box(0,-.213f,-.572f,.09f,.64f,1.145f,ride.paint,12);
             b.Box(0,.334f,-.571f,.046f,.472f,1.073f,glass,13);
-            b.Box(0,.579f,-.571f,.062f,.061f,1.142f,colors[3],12);
+            b.Box(0,.579f,-.571f,.062f,.061f,1.142f,ride.paint,12);
             b.Box(0,.323f,-1.114f,.085f,.56f,.071f,black);
-            b.Box(0,.321f,-.025f,.055f,.57f,.063f,colors[3]);
+            b.Box(0,.321f,-.025f,.055f,.57f,.063f,ride.paint);
             b.Box(0,.028f,-.57f,.107f,.065f,1.153f,silver);
-            carDoor=b.Finish("Dveře",auto);
+            carDoor=ride.door=b.Finish("Dveře",ride.model);
         }
-        carDoor.localPosition=new(.921f*doorSide,1,.987f);
+        var body=profiles[ride.style];
+        carDoor.localPosition=new((body.w-.011f)*doorSide,body.belt-.05f,body.cowl-.23f);
+        carDoor.localScale=new(1,body.height/profiles[3].height,1);
         carDoor.gameObject.SetActive(true);
     }
     void Board(float dt){

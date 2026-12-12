@@ -78,18 +78,36 @@ public partial class District {
         Point(new(247,-49),paper,"Tržnice");
         Point(new(208,-74),amber,"náměstí Práce",-121,-11);
         Point(new(269,-109),paper,"Obchodní dům",-86,12);
-        if(!driving)Point(car,Ink(0xff7857),"Auto",-48,9);
+        bool Visible(V t)=>t.x>=x+7&&t.x<=x+width-7&&t.y>=y+7&&t.y<=y+height-7;
+        float pulse=.5f+.5f*Sin(clock*5);
+        if(job==Job.None&&Visible(At(new(-8,40))))Icon(disc,At(new(-8,40)),8+pulse*7,Ink(0xffbd60,(byte)(120*(1-pulse))));
+        foreach(var r in rides){
+            if(driving&&r==ride||!Visible(At(r.p)))continue;
+            Color32 col=r.mission?Ink(0x5fd0c4):Ink(0xff6047);
+            if(!r.Alive)col=Ink(0x6e767e);
+            if(job==Job.Active&&carrying&&jobRide==null&&r.mission&&r.Alive)Icon(disc,At(r.p),9+pulse*6,Ink(0x5fd0c4,(byte)(150*(1-pulse))));
+            Icon(disc,At(r.p),7,Ink(0x0c1721));Icon(disc,At(r.p),5.5f,col);
+        }
+        if((job==Job.Active||job==Job.Results&&porterOn)&&Visible(At(doorway))){
+            var goal=At(doorway);
+            Icon(disc,goal,12+pulse*8,Ink(0xffbd60,(byte)(170*(1-pulse))));
+            Icon(disc,goal,10,Ink(0x0c1721));Icon(disc,goal,7,amber);
+        }
+        if(patrol!=null&&Visible(At(patrol.p))){
+            bool blink=FloorToInt(clock*4)%2==0&&!patrol.leaving;
+            Icon(disc,At(patrol.p),8,Ink(0x0c1721));Icon(disc,At(patrol.p),6,blink?Ink(0xff5a3c):Ink(0x3fd2e0));
+        }
         if(full){
             Caption(new(At(new(83,83)).x-75,At(new(83,83)).y-11,150,22),"J. A. BATI",12,dark,true);
             Caption(new(At(new(55,2)).x-97,At(new(55,2)).y-12,194,24),"TŘÍDA TOMÁŠE BATI",12,dark,true);
             // Key occupies the unplayable southwest corner only.
             float sy=y+height*.685f;
             Caption(new(x+21,sy,width*.35f,22),"VYSVĚTLIVKY",12,amber,true,TextAnchor.MiddleLeft);
-            for(int j=0;j<3;j++){
+            for(int j=0;j<4;j++){
                 float ly=sy+34+24*j;
                 if(j==0)Icon(arrow,new(x+29,ly),19,paper);
-                else Icon(disc,new(x+29,ly),10,j==1?amber:Ink(0xff7857));
-                Caption(new(x+48,ly-12,156,24),j==0?"Vaše poloha":j==1?"Místa":"Váš vůz",14,paper,false,TextAnchor.MiddleLeft);
+                else Icon(disc,new(x+29,ly),10,j==1?amber:j==2?Ink(0xff7857):teal);
+                Caption(new(x+48,ly-12,156,24),j==0?"Vaše poloha":j==1?"Místa":j==2?"Osobní vůz":"Rozvoz Ranní",14,paper,false,TextAnchor.MiddleLeft);
             }
             Fill(new(x+18,y+height-19,100*ratio,3),paper);
             Caption(new(x+18,y+height-44,100*ratio,22),"50 m",14,paper,true);

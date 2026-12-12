@@ -21,7 +21,7 @@ public partial class District {
         Caption(area,s,size,color,bold,anchor);
     }
     void OnGUI(){
-        if(hideHud||Event.current.type!=EventType.Repaint||cam==null||!chart)return;
+        if((hideHud&&!paused&&job!=Job.Results)||Event.current.type!=EventType.Repaint||cam==null||!chart)return;
         textStyle??=new GUIStyle(GUI.skin.label){padding=new RectOffset(0,0,0,0)};
         float scale=Clamp(Min(Screen.width/1250f,Screen.height/760f),.48f,2.1f);
         GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
@@ -31,8 +31,8 @@ public partial class District {
         else if(Target.y< -22)place=Target.x<129&&Target.y> -76?"Březnická":Target.x<157&&Target.y< -121?"Velké kino":Target.x>222&&Target.y< -82?"Obchodní dům":Target.x>224&&Target.y> -62?"Tržnice":"náměstí Práce";
         else if(Target.x>193)place=Target.y>91?(Target.x<214?"Desátá":Target.x>302?"Trávník":"Dům kultury"):Target.y>79?"J. A. Bati":Target.y>Street(Target.x)+5?"náměstí Práce":Target.y>EastZ(Target.x)+8?"třída Tomáše Bati":Target.y<EastZ(Target.x)-4?"náměstí Práce":"Štefánikova";
         float border=Min(Min(334-Target.x,Target.x+124),Min(145-Target.y,Min(Target.y+150,Max(Target.y+22,Target.x-86))));
-        if(border<(driving?20:8))Type(new(w/2-120,33,240,26),"Hranice mapy · "+CeilToInt(border)+" m",16,amber,true,TextAnchor.MiddleCenter);
-        if(atlasOpen){Map(w,h);GUI.matrix=Matrix4x4.identity;return;}
+        if(job!=Job.Active&&border<(driving?20:8))Type(new(w/2-120,33,240,26),"Hranice mapy · "+CeilToInt(border)+" m",16,amber,true,TextAnchor.MiddleCenter);
+        if(atlasOpen&&!paused&&job!=Job.Results){Map(w,h);GUI.matrix=Matrix4x4.identity;return;}
         string district=Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
         float length=Max(187,place.Length*11.7f+31);
         Fill(new(21,21,length,59),dark);
@@ -54,9 +54,9 @@ public partial class District {
         Fill(new(w-214,21,192,32),dark);
         Caption(new(w-214,21,192,32),"M   Mapa       H   Ovládání",14,paper,true);
         if(legend){
-            string[] keys={"W A S D",driving?"Mezerník":"Shift","E","Pravá myš","Kolečko","R","M","Esc"};
-            string[] actions={driving?"Jízda a řízení":"Chůze",driving?"Brzda":"Běh",driving?"Vystoupit":"Nastoupit","Otáčení kamery","Přiblížení","Srovnat kameru","Městský plán","Ukončit hru"};
-            Fill(new(w-308,58,286,284),dark);
+            string[] keys={"W A S D",driving?"Mezerník":"Shift","E","Pravá myš","Kolečko","R","M","P","Esc"};
+            string[] actions={driving?"Jízda a řízení":"Chůze",driving?"Ruční brzda":"Běh",driving?"Vystoupit":"Nastoupit","Otáčení kamery","Přiblížení","Srovnat kameru","Městský plán","Pauza a zvuk","Ukončit hru"};
+            Fill(new(w-308,58,286,317),dark);
             for(int j=0;j<keys.Length;j++){
                 float top=66+33*j;
                 Caption(new(w-294,top,91,32),keys[j],15,amber,true,TextAnchor.MiddleLeft);
@@ -67,14 +67,25 @@ public partial class District {
             Fill(new(w-288,57,266,30),dark);Caption(new(w-288,57,266,30),info,14,amber,true);
         }
         if(warned>clock){
-            Fill(new(w/2-106,h-73,212,31),dark);Caption(new(w/2-106,h-73,212,31),warning,14,amber,true);
-        }else if(driving&&Abs(speed)<=1.3f)Hint(w/2-57,h-74,"E","Vystoupit",114);
-        if(!driving){
+            float len=Max(212,warning.Length*8.2f+30);
+            Fill(new(w/2-len/2,h-73,len,31),dark);Caption(new(w/2-len/2,h-73,len,31),warning,14,amber,true);
+        }else if(driving&&Abs(speed)<=1.3f&&job!=Job.Results)Hint(w/2-57,h-74,"E","Vystoupit",114);
+        if(!driving&&job!=Job.Results){
             var p=cam.WorldToScreenPoint(below?P(foot,LowLevel(foot.x,foot.y)+2.38f):Ground(foot,2.38f));
             var pos=new V(p.x/scale,h-p.y/scale-5);
             Icon(arrow,pos,16,dark,180);Icon(arrow,pos,12,amber,180);
-            if(NearCar)Hint(pos.x-60,pos.y-48,"E","Nastoupit",120);
+            if(AtCounter)Hint(pos.x-100,pos.y-48,"E","Vzít poslední rozvoz",200);
+            else if(AtDoorway)Hint(pos.x-74,pos.y-48,"E","Předat balík",148);
+            else if(NearCar){
+                var r=NearRide();
+                Hint(pos.x-80,pos.y-48,"E",Refuse(r)!=null?"Jen auto Ranní":r.Alive?"Nastoupit":"Nastoupit · na odpis",160);
+            }
         }
+        if(job==Job.None&&!driving&&clock>3&&clock<15&&!rode){
+            Fill(new(w/2-230,h-118,460,30),dark);
+            Caption(new(w/2-230,h-118,460,30),"Kavárna Ranní hledá řidiče na poslední rozvoz. Zastav se u pultu.",13,paper,true);
+        }
+        MissionHud(w,h,scale);
         GUI.matrix=Matrix4x4.identity;
     }
 }
