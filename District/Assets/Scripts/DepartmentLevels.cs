@@ -96,13 +96,16 @@ public partial class District {
         }
         // A broad entrance court, with three different retail bays rather
         // than a run of repeated little stalls. All names are descriptions.
-        Counter(ground,-9.6f,y,7.72f,4.10f,1.42f,teal);
-        RoomSolid(s,-9.6f,7.72f,4.20f,1.49f);
-        for(int i=-2;i<=2;i++){
-            float x=-9.58f+i*.67f;
-            ground.Box(x,y+1.028f,7.58f,.574f,.116f,.474f,i%2==0?0xd4c4a4:0xad8460,0,.32f);
-            ground.Box(x,y+1.143f,7.58f,.354f,.116f,.34f,0xab9b82,0,.23f);
+        bool reception=AddDepartmentReception(ground,spots,y);
+        if(!reception){
+            Counter(ground,-9.6f,y,7.72f,4.10f,1.42f,teal);
+            for(int i=-2;i<=2;i++){
+                float x=-9.58f+i*.67f;
+                ground.Box(x,y+1.028f,7.58f,.574f,.116f,.474f,i%2==0?0xd4c4a4:0xad8460,0,.32f);
+                ground.Box(x,y+1.143f,7.58f,.354f,.116f,.34f,0xab9b82,0,.23f);
+            }
         }
+        RoomSolid(s,-9.6f,7.72f,4.20f,1.49f);
         Counter(ground,-4.28f,y,12.68f,6.52f,1.18f,oak);
         RoomSolid(s,-4.28f,12.68f,6.57f,1.24f);
         Counter(ground,5.04f,y,12.72f,5.07f,1.61f,0x715048);
@@ -139,7 +142,7 @@ public partial class District {
             ground.Rod(new(x,y+.372f,MallStairLow),new(x,y+MallRise+.372f,MallStairHigh),.026f,alloy,.22f,7);
         }
         RoomLetter(s,MallStairX,y+2.503f,MallStairLow-.048f,"GALERIE  /  2. PODLAŽÍ",.247f);
-        DressDepartmentGround(ground,spots,y);
+        DressDepartmentGround(ground,spots,y,reception);
         BuildDepartmentMezzanine(y+MallRise);
     }
 

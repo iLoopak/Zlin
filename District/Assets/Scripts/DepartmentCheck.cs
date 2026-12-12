@@ -37,7 +37,15 @@ public partial class District {
             "walk off the Tržnice path into sheltered ground retail");
         Expect(!HeroCanWalk(s.At(-9.6f,7.72f))&&!HeroCanWalk(s.At(MallStairX,MallStairLow+2)),
             "counter and side access through steps are blocked");
+        Expect(departmentReceptionLoaded!=DepartmentArtBaseline,
+            "department fixture selected the requested reception mesh");
+        Expect(HeroCanWalk(s.At(-11.92f,6.35f))&&HeroCanWalk(s.At(-7.12f,6.42f)),
+            "existing approach remains open past both ends of the reception counter");
         mallShot="02-obchodni-hala";yield return default;
+        Orbit(180,0,false);
+        foreach(var c in Idle(.74f))yield return c;
+        mallShot="02b-informace-z-opacne-strany";yield return default;
+        Orbit(0,0,true);
         foreach(var c in MallWalk(new V(-9.8f,3.18f),turn,new V(MallStairX,3.18f),start))yield return c;
         var onSteps=new V(MallStairX,(MallStairLow+MallStairHigh)*.5f);
         float y=HeroFooting(foot);bool smooth=true;

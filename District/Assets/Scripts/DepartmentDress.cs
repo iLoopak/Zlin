@@ -10,7 +10,7 @@ public partial class District {
         b.Box(x,y+lift,z,w,.017f,l,pigment,0,.14f);
     }
 
-    static void DressDepartmentGround(Forms b,Forms light,float y){
+    static void DressDepartmentGround(Forms b,Forms light,float y,bool reception){
         // The soft atrium tile, shop circulation and stair approach have a
         // legible hierarchy without leaving any raised collision surfaces.
         foreach(float side in new[]{-1f,1f}){
@@ -63,9 +63,9 @@ public partial class District {
             b.Box(x,y+1.116f,12.57f,.373f,.048f,.521f,0xd7c7a6,0,.28f);
             if(i%2==1)b.Box(x,y+1.180f,12.588f,.315f,.088f,.389f,0x7d514d,0,.22f);
         }
-        MallTill(b,-8.22f,y+.989f,7.89f);
+        if(!reception)MallTill(b,-8.22f,y+.989f,7.89f);
         MallTill(b,6.83f,y+.991f,12.83f);
-        MallPlant(b,-11.14f,y+.992f,7.93f,.59f);
+        if(!reception)MallPlant(b,-11.14f,y+.992f,7.93f,.59f);
         light.Spot(-8.8f,y+.036f,7.90f,7.12f,4.30f,0xffbf89,.16f);
         light.Spot(4.4f,y+.036f,12.12f,5.1f,4.34f,0xffb983,.32f);
     }
