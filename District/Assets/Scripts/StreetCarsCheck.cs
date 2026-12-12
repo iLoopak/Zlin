@@ -20,8 +20,9 @@ public partial class District {
             return false;
         }
         bool Ready(Ride r)=>driving&&ride==r&&r.bay.taken&&!r.bay.scenery.gameObject.activeSelf&&r.model.gameObject.activeSelf;
-        Ride first=streetCars.Find(r=>r.bay.footprint.Length==1&&r.style==1);
-        Ride second=streetCars.Find(r=>r.bay.footprint.Length==3&&r.style==4&&r.yaw%90!=0);
+        bool AxisAligned(Ride r)=>Mathf.Abs(r.yaw-90*Mathf.Round(r.yaw/90f))<.001f;
+        Ride first=streetCars.Find(r=>AxisAligned(r)&&r.style==1);
+        Ride second=streetCars.Find(r=>!AxisAligned(r)&&r.style==4);
         Expect(first!=null&&second!=null,"civilian sedan and van in two different parking rows");
         if(first==null||second==null)yield break;
         Expect(Stage(rides[0]),"next to original crossover");
@@ -69,7 +70,8 @@ public partial class District {
         Expect(Stage(second),"next to angled civilian van");
         foreach(var c in Press())yield return c;
         foreach(var c in Press())yield return c;
-        Expect(Ready(second)&&rides.Count==fleet+2&&walls.Count==wallsBefore-4&&parked.Count==spaces-4,"second takeover releases all three blocks");
+        Expect(Ready(second)&&rides.Count==fleet+2&&walls.Count==wallsBefore-2&&parked.Count==spaces-2
+            &&!Solid(car,.2f),"angled van removes its single parked hull, not the new body");
         if(!Ready(second))yield break;
         Expect(WaitingForPatrol&&dispatchAt==due&&patrol==null,"second report cannot stack or defer the response");
         while(clock+Step<due)yield return new Controls{brake=true};
