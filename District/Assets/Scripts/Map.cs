@@ -15,7 +15,7 @@ public partial class District {
         for(int i=0;i<pixels.Length;i++){
             int u=i%mapW,v=i/mapW;
             pixels[i]=Ink(pixels[i].r switch{
-                16=>0x0e1921,27=>0x22423e,56=>0x405058,54=>0x405350,
+                0=>0x0e1921,16=>0x0e1921,88=>0x338599,35=>0x3e4c54,27=>0x22423e,56=>0x405058,54=>0x405350,
                 137=>0x99acac,50=>0x354b46,80=>0x1b2b36,164=>0x824333,_=>0xecaf62});
             float dx=Min(u,mapW-u),dy=Min(v,mapH-v);
             float edge=17-new V(Max(0,17-dx),Max(0,17-dy)).magnitude;
@@ -74,7 +74,7 @@ public partial class District {
         if(compact){
             Point(new(-8,40),amber,"Ranní");
             Point(new(151,258),paper,"14 · 15",-67,-21);
-            Point(new(208,-74),amber,"nám. Práce",-40,-10);
+            Point(new(208,-74),amber,"Práce",-21,-11);
         }else{
             Point(new(-8,40),amber,"Ranní",-54,-29);
             Point(new(45,40),paper,"21");
@@ -89,7 +89,7 @@ public partial class District {
             Point(new(208,-74),amber,"náměstí Práce",-121,-11);
             Point(new(269,-109),paper,"Obchodní dům",-86,12);
         }
-        Point(new(521.8f,131),amber,"Tisk",-36,7);
+        Point(new(521.8f,131),amber,"Tisk",-37,5);
         Point(new(477,202),paper,"Zámek",-62,-23);
         Point(new(764,178),amber,"nám. Míru",-40,-15);
         Point(new(446,-100),paper,compact?"KC":"Kongresové centrum",-17,-12);
@@ -97,6 +97,11 @@ public partial class District {
             Point(new(876,-41),paper,"Divadlo",-78,-11);
             Point(new(509,14),paper,"Park",-12,-12);
         }
+        Point(new(382,451),paper,"Most",10,-10);
+        Point(new(363,589),paper,"Čepkov",10,-10);
+        Point(new(88,981),paper,"Pod Babou",10,-10);
+        Point(new(495,1240),paper,"Družstevní",-98,-10);
+        Point(new(607,979),amber,"Slunečná",10,-10);
         bool Visible(V t)=>t.x>=x+7&&t.x<=x+width-7&&t.y>=y+7&&t.y<=y+height-7;
         float pulse=.5f+.5f*Sin(clock*5);
         if(odvoz.Active&&Visible(At(OdvozGoal))){
@@ -134,15 +139,26 @@ public partial class District {
             }
             // Keep the key inside the unplayable southwest corner.
             float sy=y+height*.73f;
+            if(compact&&x>214){
+                float kx=x-198;
+                Fill(new(kx-14,y+4,186,154),dark);
+                Caption(new(kx,y+11,169,22),"VYSVĚTLIVKY",12,amber,true,TextAnchor.MiddleLeft);
+                for(int j=0;j<4;j++){
+                    float ly=y+49+27*j;
+                    if(j==0)Icon(arrow,new(kx+8,ly),19,paper);
+                    else Icon(disc,new(kx+8,ly),10,j==1?amber:j==2?Ink(0xff7857):teal);
+                    Caption(new(kx+27,ly-12,145,24),j==0?"Vaše poloha":j==1?"Místa":j==2?"Osobní vůz":"Rozvoz Ranní",14,paper,false,TextAnchor.MiddleLeft);
+                }
+            }
             if(ratio>.45f)for(int j=0;j<4;j++){
                 float ly=sy+8+19*j;
                 if(j==0)Icon(arrow,new(x+29,ly),19,paper);
                 else Icon(disc,new(x+29,ly),10,j==1?amber:j==2?Ink(0xff7857):teal);
                 Caption(new(x+48,ly-12,156,24),j==0?"Vaše poloha":j==1?"Místa":j==2?"Osobní vůz":"Rozvoz Ranní",14,paper,false,TextAnchor.MiddleLeft);
             }
-            Fill(new(x+18,y+height-19,100*ratio,3),paper);
-            Caption(new(x+18,y+height-44,100*ratio,22),"50 m",14,paper,true);
-            Caption(new(x,y+height+6,width,28),"Zlín   /   střed města",14,paper,true,TextAnchor.MiddleRight);
+            Fill(new(x+18,y+height-19,(compact?400:100)*ratio,3),paper);
+            Caption(new(x+18,y+height-44,(compact?400:100)*ratio,22),compact?"200 m":"50 m",14,paper,true);
+            if(width>535)Caption(new(x,y+height+6,width,28),"Zlín   /   centrum a Jižní Svahy",14,paper,true,TextAnchor.MiddleRight);
         }
         if(full||PassActive)PassportMap(At,new Rect(x,y,width,height),full);
         V pos=At(Target);float angle=driving?yaw:facing;

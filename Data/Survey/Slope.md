@@ -1,0 +1,26 @@
+# Gahurova → Čepkov → Jižní Svahy
+
+Třetí etapa po [Svitu](North.md) a [centru](Centre.md). Nejde o celé Jižní Svahy. Ze stávající Gahurovy se pokračuje po vyšší mostovce nad železnicí a Dřevnicí. Od Čepkova po rozdělených komunikacích K Pasekám přes Pod Babou a po Okružní do skutečné vratné zatáčky. Poté stále nahoru kolem Družstevní, I. segmentu a Slunečné. Zpět vede druhá vozovka. Kraj výřezu je za zastávkou Slunečná, nikoli u konečné Středová.
+
+- Sousední příjezd do centra a jižní konec mostu jsou v původní projekci. Hranice severního pásma jsou X = −124…646 a Z = 552…1 388 m. Jediným otevřeným spojem přes řeku a koleje je koridor mostu (±9,87 m od osy). Okolí kolejí, zastávkové zázemí a další říční přechody jsou pouze pohledová plocha, aby se dalo na obou koncích spolehlivě rozeznat, kam jet. Lze projít po obou stranách mostu; kontrolní cesta používá východní chodník.
+- Z OSM: silniční osy 26343081, 26343082, 33888257, 40496278, 40531957, 949677519, 40531956, 40494288, 38709060, 224804668, 290670365, 180091726 a 180091722. Rozdělený sjezd 27742640, 180091712, 40531958, 162876994. Pěší části mostu 1293380785 a 1293380786. Voda z obrysu 207287637, šest linií kolejí, opěrná zeď 109623631 nad Čepkovem. U samotného oblouku Okružní není potvrzená vysoká zeď, proto tam nebyla přidána.
+- Měřený rozdíl stoupání po trase hraní je 57,75 m (nízký bod 213,23 m Bpv, u Slunečné přibližně 270,99 m Bpv). Jde o výpočet nad upravenou mřížkou DMR, ne geodetickou přesnost. Nejvyšší krátký vzorkovaný sklon jízdní osy 13,7 %, nikoli průměr celého stoupání. Na samotné mostovce má přednost medián DMP po 8 metrech z 21 příčných vzorků. Rozdíl od DMR nad korytem v Z=470 je přibližně 12,3 m. DMR pod mostem se nemaže. Svislá hrana s hladkým napojením má vlastní zábradlí a ohraničení. Model neumožňuje podjíždět pod mostem.
+- 251 záznamů půdorysů, včetně zastávkových přístřešků. Dva na Slunečné hra nahradí otevřenými přístřešky místo pevných zdí. Počet 13 pater I. segmentu je atribut OSM; jeho ustupující lodžie jsou herní interpretace. [Dokument města](https://www.zlin.eu/file/633c191a6dc34631c732e8d3#page=10) dokládá vztah Čepkova, UTB a I. segmentu, ne aktuální stav všech chodníků. Ostatní atmosférické detaily, materiály, osazení podpěr, tvar zábradlí, vodočet a umístění světel, trolejí i parkových korun jsou autorské odhady. 661 orientačních pozic korun je vzorkováno z vyšších objektů DMP mimo domy a cesty s rozestupem nejméně 14,6 m. Dojem rozmanitosti čtvrtí nemá znamenat doslovné kopie jednotlivých soukromých domů.
+- [Linka 9 DSZO](https://www.dszo.cz/jizdni-rady/?linka=9&typ=trolejbus) a její [zastávkový jízdní řád](https://www.dszo.cz/jr/workhtml.php?grafikon=eCxzLGw%3D&htmlfile=L2JhbmsxL3Ryb2xlamJ1c3kvMDlhXzAxLmh0bWw%3D) potvrzují posloupnost U Zámku – Čepkov – Pod Babou – Družstevní – Slunečná. Trolejové vedení a osm zastávkových bodů po obou stranách silnice slouží orientaci, nikoliv reprodukci grafikonu.
+
+## Původ dat
+
+Staženo 12. 12. 2026; data mohou být starší. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [OSM API](https://api.openstreetmap.org/api/0.6/map?bbox=17.648,49.224,17.665,49.237). Odvozená databáze v `svah.json.gz`, `Slope.bytes`, `SlopeDetail.bytes` je dostupná pod [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). © ČÚZK [DMR 5G](https://ags.cuzk.gov.cz/arcgis2/rest/services/dmr5g/ImageServer) a [DMP](https://ags.cuzk.gov.cz/arcgis2/rest/services/dmp/ImageServer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). TIFF F32, EPSG:3857, bbox 1964600,6313020,1966512,6315120, 1912 × 2100. Terén po 4 m, překryvy končí na stejném řádku, původní nula 227 m Bpv. Bez převzatých rastrových podkladů v klientu.
+
+## Ověření
+
+Stejné pythonové závislosti jako v [centru](Centre.md). Obnova vstupů volitelně `slope.py --source DIR` se svah.osm, svah-dmr5g.tif, svah-dmp.tif. Všechny podklady pro běžný offline přepočet i spuštění zůstávají v repozitáři.
+
+```sh
+python3 Data/Survey/slope.py
+python3 Data/Survey/check-slope.py
+./build.command
+./check.command svahy 1280 720 -svahy
+```
+
+Nezávislé čtení herního balíčku: 206 309 trojúhelníků, plocha 863 968 m² včetně pohledového okolí, přesný styk se dvěma sousedními dlaždicemi, polohy os, průjezdnost, obě strany Dřevnice a výškový profil. Zkouška bez grafiky nad reálnou simulací v .NET 8 se zástupnými Unity API: pěšky přes most 243,6 m za 72,7 s; nahoru 1 979,1 m za 217,4 s; dolů jinou vozovkou 1 999,0 m za 222,8 s; nula kontaktů. Jsou to tři samostatné starty s automatickým vstupem, ne jeden nepřerušený záznam. Nejde o měření výkonu či ověření kamery a materiálů na Macu.

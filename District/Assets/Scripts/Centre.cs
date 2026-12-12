@@ -7,7 +7,11 @@ public partial class District {
     const int CentreJoin=336,EastLimit=906,SurveyEast=932;
     static float ZoneEdge(V p){
         float south=Min(p.y+169,Min(Max(p.y+150,p.x-CentreJoin),Max(p.y+22,p.x-86)));
-        return Min(Min(EastLimit-p.x,p.x+124),Min(south,NorthLimit-p.y));
+        float centre=Min(Min(EastLimit-p.x,p.x+124),Min(south,328-p.y));
+        if(p.y<312)return centre;
+        float bridge=Min(9.87f-Abs(p.x-BridgeX(p.y)),Min(p.y-312,570-p.y));
+        float hillside=Min(Min(646-p.x,p.x+124),Min(p.y-552,NorthLimit-p.y));
+        return Max(centre,Max(bridge,hillside));
     }
 
     // Centre lines from the survey in the site's rotated metric frame.
@@ -69,17 +73,17 @@ public partial class District {
         town.Triangle(P(a+e,.168f),P(a-e,.168f),P(b-e,.168f),0xb3a99b,Stone);
         town.Triangle(P(b-e,.168f),P(b+e,.168f),P(a+e,.168f),0xb3a99b,Stone);
     }
-    void TownTree(V p){
+    void TownTree(V p,Forms cluster){
         float scale=R(.79f,1.36f);
         trees.Add(new(p.x,scale,p.y));
         Block(p.x,p.y,.44f,.44f);Dab(p,4.3f*scale,0,.68f);
-        town.Rod(P(p),P(p,scale*4.55f),.2f*scale,0x44332b,0,8,.54f);
+        cluster.Rod(P(p),P(p,scale*4.55f),.2f*scale,0x44332b,0,8,.54f);
         int color=Random.value<.35f?0xb27c35:Random.value<.54f?0x5c6e35:0x375132;
         for(int k=0;k<4;k++){
             V branch=p+F(120*k+p.x)*scale*(k==3?0:1.04f);
             float h=(k==3?6.24f:R(3.88f,5.08f))*scale;
-            town.Rod(P(p,scale*2.7f),P(branch,h),.09f*scale,0x493729,0,6,.46f);
-            town.Orb(branch.x,h,branch.y,1.65f*scale,1.96f*scale,1.64f*scale,color,Leaf,0,7,4,.21f);
+            cluster.Rod(P(p,scale*2.7f),P(branch,h),.09f*scale,0x493729,0,6,.46f);
+            cluster.Orb(branch.x,h,branch.y,1.65f*scale,1.96f*scale,1.64f*scale,color,Leaf,0,7,4,.21f);
         }
     }
 

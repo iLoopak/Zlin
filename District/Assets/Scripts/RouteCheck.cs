@@ -40,6 +40,7 @@ public partial class District {
         ConfigureShellCheck(args);
         if(shellCheck)return;
         ConfigureAtlasCheck(args);
+        slopeTest=System.Array.IndexOf(args,"-svahy")>=0;
         centreTest=System.Array.IndexOf(args,"-centre")>=0;
         northTest=System.Array.IndexOf(args,"-north")>=0;
         ConfigureInteriorCheck(args);
@@ -86,6 +87,7 @@ public partial class District {
         if(shellCheck){CheckShell();return;}
         if(contactCheck){CheckContacts();return;}
         if(galleryCheck){CheckGallery();return;}
+        if(slopeTest){SlopeFrames();return;}
         if(centreTest){CentreFrames();return;}
         if(northTest){NorthFrames();return;}
         if(atlasRoute){AtlasFrames();return;}

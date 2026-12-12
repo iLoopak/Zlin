@@ -14,6 +14,7 @@ public partial class District {
     static readonly int[] renderColours={0xd8be9f,0xe8dfce,0xbd8668,0xd8c19a,0xe6d6aa,0xb19278,0xb4bfbd,0xccc6bc};
     void TownParcel(int id,float top,int levels,V[] ring,V[] triangles){
         if(id==70679826){PrintShop();return;}
+        if(id==1220000556||id==1220000557)return; // Slunečná: open platforms, see Slope.cs
         parcels.Add(ring);
         Rect lot=ParcelBounds(parcels.Count-1);
         var b=new Forms();
@@ -82,6 +83,17 @@ public partial class District {
                         if(shop){
                             Slice(left,w,bottom+h+.04f,.31f,.1f,id%2==0?0x9d3e2e:0x226361,Metal);
                             if(warm&&j%3==0)Dab(mid+normal*.6f,4.07f,1,.48f);
+                        }
+                    }
+                    if(id==46350320&&j%3!=0&&l>9&&bay>=2.6f){
+                        // Shallow, repeating loggias on the curved façade of I. segment.
+                        for(int k=1;k<levels;k++){
+                            float y=top-.29f-storey*k;
+                            if(y<g+1.9f)continue;
+                            float turn=-Atan2(axis.y,axis.x)*Rad2Deg;
+                            V sill=mid+.4f*normal;
+                            b.Box(sill.x,y,sill.y,bay-.12f,.15f,.84f,0xe5e2d4,Stone,0,turn);
+                            Slice(bay*j+.09f,bay-.18f,y+.06f,.81f,.81f,j%4==1?0xb98268:0xc9d1c7,Stone);
                         }
                     }
                     if(modern||panel)Slice(j*bay,.155f,floor,rise,.083f,trim,Metal);

@@ -35,6 +35,11 @@ public partial class District {
         return true;
     }
     static float Grade(float x,float z){
+        float ground=TerrainHeight(x,z);
+        return deckLevels!=null&&z>=330&&z<=544&&Abs(x-BridgeX(z))<10.15f?
+            DeckHeight(x,z,ground):ground;
+    }
+    static float TerrainHeight(float x,float z){
         if(terrain==null)return 0;
         x=Clamp((x+144)*.25f,0,GradeWidth-1.001f);z=Clamp((z+176)*.25f,0,GradeHeight-1.001f);
         int i=(int)x,j=(int)z;float u=x-i,v=z-j;
@@ -66,6 +71,7 @@ public partial class District {
             for(int i=0;i<pts.Length;i++)pts[i]=new(f.ReadSingle(),f.ReadSingle());
             return pts;
         }
+        deckLevels=null;
         terrain=new float[GradeWidth,GradeHeight];
         for(int j=0;j<90;j++)for(int i=0;i<129;i++)terrain[i,j]=f.ReadSingle();
         for(int count=f.ReadInt32();count>0;count--){

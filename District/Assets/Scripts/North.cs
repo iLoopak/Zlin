@@ -6,7 +6,7 @@ using V=UnityEngine.Vector2;
 
 public partial class District {
     // All bounds are local metres, in the same frame as the old Site and chart.
-    const int NorthLimit=328, SurveyTop=348, NorthJoin=148;
+    const int NorthLimit=1388, SurveyTop=1412, NorthJoin=148;
     const int GradeWidth=(SurveyEast+144)/4+1, GradeHeight=(SurveyTop+176)/4+1;
     const int OriginalWidth=960, OriginalHeight=636;
 
@@ -72,12 +72,20 @@ public partial class District {
         var curb=ReadSurveyPoints(f);
         for(int i=0;i<curb.Length;i+=2){
             if(original&&!ClipCurb(ref curb[i],ref curb[i+1]))continue;
+            if(curb[i].y>329&&curb[i].y<544&&Abs(curb[i].x-BridgeX(curb[i].y))<11)continue;
             Trace(curb[i],curb[i+1],.94f,2);
             if(original)Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
             else TownCurb(curb[i],curb[i+1]);
         }
+        var crowns=new System.Collections.Generic.Dictionary<int,Forms>();
         foreach(var p in ReadSurveyPoints(f)){
-            if(original)Tree(p.x,p.y,R(.63f,.91f));else TownTree(p);
+            if(original){Tree(p.x,p.y,R(.63f,.91f));continue;}
+            int key=FloorToInt(p.x/96)*100+FloorToInt(p.y/96);
+            if(!crowns.TryGetValue(key,out var cluster))crowns[key]=cluster=new Forms();
+            TownTree(p,cluster);
+        }
+        foreach(var c in crowns){
+            c.Value.Drape(Grade);c.Value.Finish(asset+" • stromy "+c.Key);
         }
         foreach(var p in ReadSurveyPoints(f))Bench(p.x,p.y);
         V start=Chart(new(f.ReadInt32(),f.ReadInt32()));
@@ -98,6 +106,8 @@ public partial class District {
         Random.InitState(141523);
         SurveyTile("North");
         SurveyTile("Centre");
+        SurveyTile("Slope");
+        LoadSlopeDetail();
         Random.state=state;
     }
 
@@ -134,6 +144,7 @@ public partial class District {
         AddRoute(260,245,39,2.1f,3,true,true);
         AddRoute(51,186,45,1.6f,3,true);
         CentreStreets();
+        HillStreets();
         Random.state=state;
     }
 

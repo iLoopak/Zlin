@@ -30,6 +30,7 @@ public partial class District {
         else if(point.x>193)place=point.y>91?(point.x<214?"Desátá":point.x>302?"Trávník":"Dům kultury"):point.y>79?"J. A. Bati":point.y>Street(point.x)+5?"náměstí Práce":point.y>EastZ(point.x)+8?"třída Tomáše Bati":point.y<EastZ(point.x)-4?"náměstí Práce":"Štefánikova";
         if(point.y>145)place=NorthName(point);
         if(point.x>=CentreJoin)place=CentreName(point);
+        if(point.y>328)place=HillsideName(point);
         return place;
     }
     void OnGUI(){
@@ -48,10 +49,10 @@ public partial class District {
         if(odvoz.Talking&&!paused){OdvozHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         if(ranni.Talking&&!paused){RanniHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         string place=PlaceLabel(Target,Inside,below);
-        float border=ZoneEdge(Target);
+        float border=Target.y>328&&Target.y<552?float.PositiveInfinity:ZoneEdge(Target);
         if(job!=Job.Active&&!ranni.Active&&!odvoz.Active&&border<(driving?20:8))Type(new(w/2-120,33,240,26),"Hranice mapy · "+CeilToInt(border)+" m",16,amber,true,TextAnchor.MiddleCenter);
         if(atlasOpen&&!paused&&job!=Job.Results){Map(w,h);GUI.matrix=Matrix4x4.identity;return;}
-        string district=Target.x>=CentreJoin?"CENTRUM":Target.y>145?"SVIT":Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
+        string district=Target.y>803?"JIŽNÍ SVAHY":Target.y>328?"ČEPKOV":Target.x>=CentreJoin?"CENTRUM":Target.y>145?"SVIT":Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
         float length=Max(187,place.Length*11.7f+31);
         DispatchCard(new(21,21,length,59),amber);
         Ledger(new(39,26,length-22,18),"SVODKA  /  "+district,12,amber);

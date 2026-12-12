@@ -1,0 +1,129 @@
+"""Jižní Svahy: the Gahurova bridge is a deck, not the river-bed height."""
+import argparse
+import struct
+from pathlib import Path
+import numpy as np
+from PIL import Image
+from shapely import contains_xy, get_parts, union_all
+from centre import (prepare,write,read,city_buildings,layers_for,CENTRE,
+                    NORTH,CITY,base,Point,LineString,Polygon,box,bake,raster)
+from north import triangles,RES,ET,xy,tags,Transformer,gps
+
+EDGE=box(-144,348,668,1412)
+SLOPE=base/'svah.json.gz'
+NORTH_CAP=1388
+BRIDGE=26343081
+RIVER=207287637
+WALL=109623631
+TRACKS=(405274143,65619440,65619439,65619445,65619448,65619524)
+AXIS=(26343081,26343082,33888257,40496278,40531957,949677519,40531956,
+      40494288,38709060,224804668,290670365,180091726,180091722)
+DOWN=(27742640,180091712,40531958,162876994)
+SHELTERS=(1220000551,1220000554,1220000555)
+WATER_FOOT=(1293380785,1293380786)
+
+def line(ways,ids):
+    ps=list(ways[ids[0]][1])
+    for i in ids[1:]:
+        assert ps[-1]==ways[i][1][0],i
+        ps+=ways[i][1][1:]
+    return LineString(ps)
+
+def bridge_x(z):
+    return 384.9-(z-343.3)*.029
+
+def gather(folder):
+    origin=(1964600,6315120)
+    prepare(folder,'svah',origin,SLOPE,EDGE,(RIVER,WALL,*TRACKS))
+    relief,ways,pts=read(SLOPE)
+    # Do not keep irrelevant parts of long OSM ways beyond this projection.
+    ways[RIVER][1]=list(Polygon(ways[RIVER][1]).buffer(0).intersection(EDGE).exterior.coords)
+    for i in TRACKS:
+        ways[i][1]=list(LineString(ways[i][1]).intersection(EDGE).coords)
+    doc=ET.parse(folder/'svah.osm')
+    pts['stops']={}
+    for node in doc.findall('node'):
+        if tags(node).get('highway')!='bus_stop':continue
+        pos=xy(float(node.get('lon')),float(node.get('lat')))
+        if EDGE.contains(Point(pos)):pts['stops'][node.get('id')]=[round(v,3)for v in pos]
+    dmr,dmp=[np.array(Image.open(folder/('svah-'+s+'.tif'))) for s in ('dmr5g','dmp')]
+    proj=Transformer.from_crs(4326,3857,always_xy=True)
+    def ixz(x,z):
+        e,n=proj.transform(*gps(x,z))
+        return (origin[1]-np.asarray(n)).astype('int32'),(np.asarray(e)-origin[0]).astype('int32')
+    def deck(z):
+        k=ixz(bridge_x(z)+np.arange(-5,5.1,.5),np.full(21,z))
+        return round(float(np.median(dmp[k])),2)
+    pts['deck']=[[z,deck(z)]for z in range(336,537,8)]
+    # Coarse DMP crowns, only outside parcel/yard boundaries and travel paths.
+    # Maxima at cables above roads do not become obstacle trees.
+    obstacles=[g.buffer(4) for _,_,_,g in city_buildings(ways,EDGE)]
+    obstacles += [Point(p).buffer(4)for p in pts['tree']+pts['bench']]
+    free=box(-137,563,659,1406).difference(union_all(obstacles+[
+        union_all(group).buffer(2.1)for group in layers_for(ways,EDGE)]))
+    xx,zz=np.meshgrid(np.arange(-137,659,2),np.arange(563,1406,2))
+    mask=contains_xy(free,xx,zz)
+    xs,zs=xx[mask],zz[mask]
+    k=ixz(xs,zs)
+    h=dmp[k]-dmr[k]
+    crowns=[]
+    for i in np.argsort(h)[::-1]:
+        if h[i]<6 or len(crowns)>660:break
+        x,z=int(xs[i]),int(zs[i])
+        if all((x-q)**2+(z-v)**2>213 for q,v in crowns):crowns.append([x,z])
+    pts['canopy']=crowns
+    write(SLOPE,[relief,ways,pts])
+
+def generate():
+    relief,ways,pts=read(SLOPE)
+    # Survey seam. Heights below the bridge remain railway / water heights.
+    relief[0]=read(NORTH)[0][-1][:120]+read(CENTRE)[0][-1][:84]
+    assert len(relief[0])==204
+    excluded=(67025866,1220197393,1421340791,*SHELTERS)
+    buildings=city_buildings(ways,EDGE,excluded)
+    river=Polygon(ways[RIVER][1]).buffer(0)
+    roads,paths,parking=layers_for(ways,EDGE,skip=(BRIDGE,*WATER_FOOT))
+    axis=line(ways,AXIS).intersection(EDGE)
+    down=line(ways,DOWN)
+    # Draw terrain and the short independent elevated deck separately.
+    layers=[union_all(group).simplify(.056) for group in (roads,paths,parking)]
+    curbs=layers[0].boundary.intersection(EDGE).difference(box(-145,346,669,348.05))
+    upper=box(-124,552,646,NORTH_CAP)
+    bridge=LineString([(bridge_x(z),z)for z in (312,570)]).buffer(9.87,cap_style='flat')
+    shape=CITY.union(bridge).union(upper)
+    primary=LineString([(bridge_x(z),z)for z in (298,537)])
+    chart=raster(shape,[layers[0].union(primary.buffer(6.32)),layers[1].union(bridge),layers[2]],buildings,
+                 (-135,326),(1606,2148))
+    # Render the two sides of the bridge, the precise Dřevnice polygon and
+    # the rail bundle in the plan as context, not false connections.
+    from PIL import ImageDraw
+    def coords(g):return [(round((x+135)*2),round((z-326)*2))for x,z in g.coords]
+    pen=ImageDraw.Draw(chart)
+    for g in get_parts(river.difference(bridge.buffer(1))):
+        pen.polygon(coords(g.exterior),88)
+    for i in TRACKS:
+        for g in get_parts(LineString(ways[i][1]).difference(bridge.buffer(1))):
+            pen.line(coords(g),35,2)
+    # Isolate north face of the bridge from private factory access on the plan.
+    bake('Slope',EDGE,relief,buildings,layers,curbs,pts['tree']+pts['canopy'],pts['bench'],chart,(-135,326))
+    with (RES/'SlopeDetail.bytes').open('wb') as f:
+        f.write(b'ZD01')
+        def write_points(values):
+            values=list(values)
+            f.write(struct.pack('<i',len(values)))
+            for p in values:f.write(struct.pack('<ff',*p))
+        write_points([(z,h-227)for z,h in pts['deck']])
+        write_points(triangles(river))
+        write_points(ways[WALL][1])
+        f.write(struct.pack('<i',len(TRACKS)))
+        for i in TRACKS:write_points(ways[i][1])
+        write_points([(384.9,343.3)]+list(axis.coords))
+        write_points(down.coords)
+        write_points([pts['stops'][str(i)]for i in (388305572,388305573,388305569,388305570,388259243,388259246,388259213,388259216)])
+
+if __name__=='__main__':
+    args=argparse.ArgumentParser()
+    args.add_argument('--source',type=Path)
+    folder=args.parse_args().source
+    if folder:gather(folder)
+    generate()
