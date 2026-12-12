@@ -21,6 +21,15 @@ public partial class District {
         _=>throw new System.ArgumentOutOfRangeException(nameof(role))
     };
 
+    // The effect is mainly clothed shoulder breadth, not the height of the
+    // skull. Only touch the outliers in the measured eight-person lineup.
+    static (Vector3 head,float chest,float shoulder,float sleeve) CastFit(CastRole role)=>role switch {
+        CastRole.Vojta=>(new(1.076f,1.045f,1.032f),.972f,.963f,.969f),
+        CastRole.Jindra=>(new(1.048f,1.022f,1.025f),.982f,.968f,.956f),
+        CastRole.Hradil=>(new(1.076f,1.045f,1.032f),.972f,.963f,.969f),
+        _=>(Vector3.one,1,1,1)
+    };
+
     static void CourierKit(Forms b){
         const int canvas=0x24333a,webbing=0x181f23,turn=0xedddbc;
         // A single load-bearing strap. Its front edge starts at the opposite hip;

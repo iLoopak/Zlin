@@ -68,13 +68,17 @@ public partial class District {
         }
         if(role==CastRole.Extra)Layers(b,f,fabric);
         else Wardrobe(b,f,fabric);
+        var (headScale,jacket,shoulder,sleeve)=CastFit(role);
+        if(jacket!=1)b.StretchCast(new(jacket,1,1));
         f.chest=b.Finish("Jacket",f.root);
         f.head=role switch {
             CastRole.Extra=>Head(f,skin,hair),
             CastRole.Vojta=>Vojta.Sculpt(f),
             _=>PortraitHead(f)
         };
-        for(int i=0;i<2;i++)Limbs(f,i,fabric,pants,shoes,skin);
+        // Scale around the base of the chin; do not move the neck pivot.
+        f.head.localScale=headScale;
+        for(int i=0;i<2;i++)Limbs(f,i,fabric,pants,shoes,skin,shoulder,sleeve);
         var shadow=new Forms();
         shadow.Spot(0,.013f,0,1.47f,1.26f,0x110e1c,.56f);
         shadow.Spot(.031f,.014f,-.067f,.89f,.863f,0x14111b,.47f);
@@ -104,7 +108,7 @@ public partial class District {
         Hair(b,f,hair);
         var head=b.Finish("Head",f.chest);head.localPosition=new(0,.625f,.029f);return head;
     }
-    void Limbs(Figure f,int i,int fabric,int pants,int shoes,int skin){
+    void Limbs(Figure f,int i,int fabric,int pants,int shoes,int skin,float shoulder,float sleeve){
         int side=i==0?-1:1;
         var b=new Forms();
         b.Loft(pants,Cloth,(-.494f,.052f,-.042f,.047f,.038f),(-.452f,.072f,-.068f,.083f,.061f),
@@ -138,8 +142,9 @@ public partial class District {
             (-.263f,.061f,-.073f,.057f,.056f),(-.237f,.071f,-.085f,.065f,.064f),
             (-.107f,.076f,-.092f,.077f,.069f),(-.015f,.077f,-.09f,.082f,.076f),
             (.032f,.062f,-.068f,.065f,.058f),(.06f,.032f,-.039f,.043f,.031f));
+        if(sleeve!=1)b.StretchCast(new(sleeve,1,sleeve));
         f.sleeve[i]=b.Finish("Shoulder",f.chest);
-        f.sleeve[i].localPosition=new(side*.202f*f.build,.462f,0);
+        f.sleeve[i].localPosition=new(side*.202f*f.build*shoulder,.462f,0);
         b=new Forms();
         if(f.style==Look.Server){
             b.Loft(skin,Skin,(-.297f,.03f,-.027f,.035f,.028f),(-.176f,.041f,-.045f,.048f,.039f),

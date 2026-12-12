@@ -4,6 +4,15 @@ using static UnityEngine.Mathf;
 // Sewing and sculpting helpers. Author in millimetres, bake into the same coloured
 // vertices as the rest of the rig. No extra renderer or update per hair/garment.
 sealed partial class Forms {
+    // Reshape soft costume geometry without affecting any animated pivot.
+    public void StretchCast(Vector3 scale){
+        for(int i=0;i<pos.Count;i++){
+            Vector3 p=pos[i],n=norm[i];
+            pos[i]=new(p.x*scale.x,p.y*scale.y,p.z*scale.z);
+            norm[i]=new Vector3(n.x/scale.x,n.y/scale.y,n.z/scale.z).normalized;
+        }
+    }
+
     public void CastGrid(int kind,int columns,int rows,System.Func<int,int,Vector3> at,
             System.Func<int,int,int> pigment,bool wrap=false,bool reverse=false){
         int start=pos.Count,stride=wrap?columns:columns+1;
