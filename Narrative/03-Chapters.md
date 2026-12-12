@@ -327,6 +327,8 @@ Dawn. Ranní has reopened as a cooperative café. Vojta hands his father coffee 
 
 ## Verb map
 
+[Per-mission gameplay matrix](11-Mission-Playbook.md) · Opening actions, reversals, consequences and recovery paths, including the three distinct night fares, the summer rally memory and the short in-engine shots. This frames the player controls; the chapters above describe the full dramatic beats.
+
 | | Driving | Exploration | Dialogue | Pursuit | Combat |
 |---|---|---|---|---|---|
 | **Ch1** | deliveries, client cars, time trial | flat, garage, cemetery | café, container, back seat | lose a tail | — |

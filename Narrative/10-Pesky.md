@@ -59,7 +59,7 @@ Dagmar nabízí v pohyblivé kanceláři Vojtovi podmínky, za kterých by mohl 
 
 ## 4 · Dva klíče
 
-Po noční jízdě s Jindrou Vojta zůstane venku před Ranní bez telefonu i auta. Žanka najde v zásuvce starý telefon, ale neponese mu ho automaticky. Vojta musí poprvé zazvonit a říct si o pomoc. Pokud stále drží klíč, sám se rozhodne zaťukat. Stejná práce s dveřmi pro obě větve. Po návratu z kotelny 30. listopadu Žanka najde na kartičce s receptem jiný tvar písmene M než na plné moci. Účet za to, jak se rozhodne 1. prosince, patří jí.
+Po noční jízdě s Jindrou Vojta zůstane venku před Ranní bez telefonu i auta. Prasklý telefon má až v garáži na Svazích. Vojta musí poprvé zazvonit a říct si o pomoc, aby se ráno dostal domů. Pokud stále drží klíč, sám se rozhodne zaťukat. Stejná práce s dveřmi pro obě větve. Po návratu z kotelny 30. listopadu Žanka najde na kartičce s receptem jiný tvar písmene M než na plné moci. Účet za to, jak se rozhodne 1. prosince, patří jí.
 
 Po zničení Ranní nedáme hráči romantickou volbu nad střepy. Žanka pošle Vojtu s lednicí za pekařkami a sama jde za Rozárkou. Až později nechá ve schránce hlasovku. Na společné cestě: „Až ti řeknu, že dneska nechcu nikoho vidět, tak to není hádanka. Zítra v sedm. Můžeš?“ Na přátelské: „Zítra v sedm. Metr máme. Vem rudl.“ Ve dveřích už stojí Žanka s cedulkou „Družstvo v přípravě“.
 

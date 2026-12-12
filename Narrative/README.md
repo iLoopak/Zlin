@@ -20,12 +20,13 @@ A Zlín courier and former rally driver sees his trolleybus-driver father arrest
 | 7 | [07-World-Map-Mechanics.md](07-World-Map-Mechanics.md) | Map expansion plan by district, mechanics roadmap, combat and tone rules, notes for the weather and audio teams, real-versus-fictional guardrails, open questions |
 | 9 | [09-Barumka.md](09-Barumka.md) | **Mission treatment (Czech):** a summer rally flashback with a private recording, one missing line and the crowd in front of city hall. Planned. |
 | 10 | [10-Pesky.md](10-Pesky.md) | **Relationship arc (Czech):** Žanka and Vojta, as friends or on a second try. The invitation and reply are playable, later scenes are planned. |
+| 11 | [11-Mission-Playbook.md](11-Mission-Playbook.md) | **Gameplay matrix (Czech):** what you do first, the switch halfway through, consequence, recovery and reusable systems for each mission. Includes the camera handoff rules. |
 
 Scripts, treatments and audition lines are in Czech. The core bible is in English.
 
 ## What plays today
 
-At the Ranní counter, **F** starts the episode and jumps the sky to 05:46. **E** still starts the separate *Poslední rozvoz* job. Neither starts automatically. In conversation **E** advances one line, **Space** skips to the next decision or objective, and **1 / 2** take or refuse the envelope. **Backspace** leaves the episode. Progress is per run, not a campaign save.
+At the Ranní counter, **F** starts the episode and jumps the sky to 05:46. During the 7.5-second counter insert, **E, Enter or Space** returns straight to the first message; the bus clock waits for the conversation to finish. **E** still starts the separate *Poslední rozvoz* job. Neither starts automatically. In conversation **E** advances one line, **Space** skips to the next decision or objective, and **1 / 2** take or refuse the envelope. **Backspace** leaves the episode. Progress is per run, not a campaign save.
 
 1. Meet Dad at the front door of the real in-game articulated line 6. The open door waits forty seconds. If it leaves, follow it to the next simulated stop (westbound, not the future Březnická routing in the full script). If delayed, use **F** at the stop to leave him a message. Missing both stops or stalled traffic moves the story on; hear his reply at the counter.
 2. At the café, **F** reads Marie's recipe, **E** takes the order. The order travels with Vojta on foot or in any available car. Sprinting, hard braking, sliding and impacts cost coffee. Less than half left cuts the tip from 360 to 180 Kč, never the scene.
