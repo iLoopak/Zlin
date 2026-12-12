@@ -16,7 +16,7 @@ public partial class District {
         float low=100,high=-100,left=300,right=-300;
         foreach(V v in ring){left=Min(left,v.x);right=Max(right,v.x);low=Min(low,v.y);high=Max(high,v.y);}
         int firstObstacle=blocks.Count;
-        Transform entranceSign=null;
+        var entranceSigns=market&&entrance!=null?new System.Collections.Generic.List<Transform>(2):null;
         if(tower){
             Obstacle(45.5f,49.3f,81,19,68);Obstacle(42.4f,68,25.3f,18.7f,72);
             Obstacle(8.5f,61.5f,6.6f,6,71);Obstacle(82.5f,60,7,4,71);
@@ -139,7 +139,7 @@ public partial class District {
                     V label=a+cx*t+n*.485f;
                     var sign=Letter(store?"O B C H O D N Í   D Ů M":"T R Ž N I C E",label.x,baseY+5.24f,label.y,.83f);
                     sign.rotation=Quaternion.Euler(0,angle+180,0);
-                    if(door)entranceSign=sign;
+                    entranceSigns?.Add(sign);
                     if(store){
                         V roofSign=a+len*.5f*t+n*.35f;
                         Letter("O B C H O D N Í   D Ů M",roofSign.x,top+1.81f,roofSign.y,2.1f).rotation=Quaternion.Euler(0,angle+180,0);
@@ -287,7 +287,7 @@ public partial class District {
         }
         if(entrance!=null)LandmarkEntry(b,entrance);
         var exterior=b.Finish("Svit • OSM "+id);
-        if(entrance!=null)FitLandmarkRoom(entrance,exterior,firstObstacle,entranceSign);
+        if(entrance!=null)FitLandmarkRoom(entrance,exterior,firstObstacle,entranceSigns);
     }
     void Portal(Forms b,float x,float z,float y,bool landmark,bool enter=false){
         if(enter){

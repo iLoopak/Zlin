@@ -10,6 +10,17 @@ public partial class District {
     // Built into two surveyed footprints, not spawned as separate levels.
     // The doorway is narrower than the smallest car's collision footprint.
     const float RoomDoorHalf=.755f,RoomThroat=.78f;
+    // Tržnice: nine surveyed-width bays along the local X axis. A short
+    // perpendicular vestibule meets a much longer public shopping gallery.
+    const float ShopModule=6.15f,ArcadeWest=-2*ShopModule,ArcadeEast=7*ShopModule;
+    const float ArcadeNear=4.83f,ArcadeFar=17.43f,ArcadeAxis=11.15f,ArcadeAisle=2.49f;
+    const float MarketEntryHalf=ShopModule*.5f;
+    static readonly V[] arcadeNotch={
+        new(RoomDoorHalf,0),new(RoomDoorHalf,RoomThroat),new(MarketEntryHalf,RoomThroat),
+        new(MarketEntryHalf,ArcadeNear),new(ArcadeEast,ArcadeNear),new(ArcadeEast,ArcadeFar),
+        new(ArcadeWest,ArcadeFar),new(ArcadeWest,ArcadeNear),new(-MarketEntryHalf,ArcadeNear),
+        new(-MarketEntryHalf,RoomThroat),new(-RoomDoorHalf,RoomThroat),new(-RoomDoorHalf,0)
+    };
     sealed class LandmarkRoom {
         public readonly bool museum;
         public readonly int edge;
@@ -19,13 +30,15 @@ public partial class District {
         public V stamp;
         public int firstObstacle,lastObstacle;
         public Renderer hull,plinth;
-        public Transform group,hullSign;
+        public Transform group;
+        public List<Transform> hullSigns;
         public Material fade;
-        public Shelter cover;
+        public Shelter cover,entryCover;
         public float open;
         public bool section;
         public string Name=>museum?"Hala 21":"Tržnice";
         public string Key=>museum?"tower21-service":"trznice-stall";
+        public string StampLabel=>museum?Name:"Tržnice · klíče";
         public LandmarkRoom(bool museum,int edge,V a,V b,float roofY){
             this.museum=museum;this.edge=edge;this.roofY=roofY;
             side=(a-b).normalized;into=-Right(side);yaw=Angle(into);
@@ -47,12 +60,31 @@ public partial class District {
         }
         public bool Access(V p){
             V q=Local(p);
+            if(!museum){
+                if(InArcade(q,.025f))return true;
+                return q.y>=-.64f&&q.y<=ArcadeNear&&
+                    Abs(q.x)<(q.y<=RoomThroat?RoomDoorHalf+.035f:MarketEntryHalf+.025f);
+            }
             return q.y>=-.64f&&q.y<=depth+.025f&&
                 Abs(q.x)<(q.y<=RoomThroat?RoomDoorHalf+.035f:half+.025f);
+        }
+        static bool InArcade(V q,float margin)=>q.x>=ArcadeWest-margin&&q.x<=ArcadeEast+margin&&
+            q.y>=ArcadeNear-margin&&q.y<=ArcadeFar+margin;
+        public bool Reveal(V local){
+            if(!museum&&InArcade(local,.12f))return true;
+            return local.y> -3.25f&&local.y<(museum?depth+.15f:ArcadeNear)&&
+                Abs(local.x)<(local.y<=RoomThroat?2.36f:museum?half+.11f:MarketEntryHalf+.11f);
+        }
+        public bool Nearby(V local){
+            if(museum)return local.sqrMagnitude<35*35;
+            float x=Max(Max(ArcadeWest-local.x,local.x-ArcadeEast),0);
+            float z=Max(Max(-.64f-local.y,local.y-ArcadeFar),0);
+            return x*x+z*z<35*35;
         }
         public float ViewDepth(V p){
             V q=Local(p);
             if(q.y<0)return Min(q.y,1.9f-Abs(q.x));
+            if(!museum)return Reveal(q)?Min(3.2f,q.y+.12f):-10;
             if(Abs(q.x)>half+.22f||q.y>depth+.23f)return -10;
             if(q.y<RoomThroat&&Abs(q.x)>RoomDoorHalf+.78f)return -10;
             return Min(3.2f,q.y+.12f);
@@ -83,18 +115,26 @@ public partial class District {
                ||roofY-s.deck<5||Min(s.along,D(a,b)-s.along)<s.half+.8f)continue;
             // Ensure the notch, including side walls and the rear, is
             // strictly inside the source footprint before changing it.
-            bool fits=true;
-            for(float z=.06f;z<=s.depth+.48f;z+=.18f)
-            for(float x=-s.half-.27f;x<=s.half+.28f;x+=.19f)
-                if(!Touches(s.At(x,z),0,ring))fits=false;
+            bool Fits(float x,float z,float w,float l){
+                int across=CeilToInt(w/.23f),rows=CeilToInt(l/.21f);
+                for(int v=0;v<=rows;v++)for(int u=0;u<=across;u++)
+                    if(!Touches(s.At(x+w*u/across,z+l*v/rows),0,ring))return false;
+                return true;
+            }
+            bool fits=museum?Fits(-s.half-.27f,.06f,2*s.half+.55f,s.depth+.42f):
+                Fits(-MarketEntryHalf-.25f,.06f,2*MarketEntryHalf+.5f,ArcadeNear)&&
+                Fits(ArcadeWest-.23f,ArcadeNear-.22f,ArcadeEast-ArcadeWest+.46f,ArcadeFar-ArcadeNear+.44f);
             if(!fits)continue;
-            var outline=new List<V>(ring.Length+8);
+            var outline=new List<V>(ring.Length+(museum?8:arcadeNotch.Length));
             for(int j=0;j<ring.Length;j++){
                 if(j==i){
-                    outline.Add(s.At(RoomDoorHalf,0));outline.Add(s.At(RoomDoorHalf,RoomThroat));
-                    outline.Add(s.At(s.half,RoomThroat));outline.Add(s.At(s.half,s.depth));
-                    outline.Add(s.At(-s.half,s.depth));outline.Add(s.At(-s.half,RoomThroat));
-                    outline.Add(s.At(-RoomDoorHalf,RoomThroat));outline.Add(s.At(-RoomDoorHalf,0));
+                    if(!museum){foreach(V q in arcadeNotch)outline.Add(s.At(q.x,q.y));}
+                    else{
+                        outline.Add(s.At(RoomDoorHalf,0));outline.Add(s.At(RoomDoorHalf,RoomThroat));
+                        outline.Add(s.At(s.half,RoomThroat));outline.Add(s.At(s.half,s.depth));
+                        outline.Add(s.At(-s.half,s.depth));outline.Add(s.At(-s.half,RoomThroat));
+                        outline.Add(s.At(-RoomDoorHalf,RoomThroat));outline.Add(s.At(-RoomDoorHalf,0));
+                    }
                 }
                 outline.Add(ring[j]);
             }
@@ -124,22 +164,21 @@ public partial class District {
         Panel(0,2.604f,-.379f,2.25f,.047f,.077f,lit,0,1.9f);
     }
 
-    void FitLandmarkRoom(LandmarkRoom s,Transform exterior,int firstObstacle,Transform sign){
+    void FitLandmarkRoom(LandmarkRoom s,Transform exterior,int firstObstacle,List<Transform> signs){
         s.firstObstacle=firstObstacle;s.lastObstacle=blocks.Count;
         s.hull=exterior.GetComponent<Renderer>();
         s.fade=new Material(roof){name=s.Name+" · řez"};
         s.group=new GameObject(s.Name+" · herní interiér").transform;
         s.group.SetPositionAndRotation(s.Point(0,0,0),Quaternion.Euler(0,s.yaw,0));
         var b=new Forms();var spots=new Forms();var glasswork=new Forms();var plinth=new Forms();
-        int floor=s.museum?0x717e6e:0xd9ccb3;
-        for(int j=0;j<20;j++){
+        if(s.museum)for(int j=0;j<20;j++){
             float z=Lerp(-.64f,s.depth,j/20f),front=Lerp(-.64f,s.depth,(j+1)/20f);
             for(int i=0;i<24;i++){
                 float a=Lerp(-s.half,s.half,i/24f),c=Lerp(-s.half,s.half,(i+1)/24f);
                 // Split the vestibule at the same two lines as collision.
                 if(front<=RoomThroat&&(a>=RoomDoorHalf||c<=-RoomDoorHalf))continue;
-                SectionFloor(b,s,Max(z,RoomThroat),front,a,c,floor);
-                if(z<RoomThroat)SectionFloor(b,s,z,Min(front,RoomThroat),Max(a,-RoomDoorHalf),Min(c,RoomDoorHalf),floor);
+                SectionFloor(b,s,Max(z,RoomThroat),front,a,c,0x717e6e);
+                if(z<RoomThroat)SectionFloor(b,s,z,Min(front,RoomThroat),Max(a,-RoomDoorHalf),Min(c,RoomDoorHalf),0x717e6e);
             }
         }
         int wallsInk=s.museum?0xbba78c:0xe9dbc6;
@@ -152,12 +191,22 @@ public partial class District {
             plinth.Box(x,(g+topY)*.5f,z,w,topY-g,l,baseInk,0,.13f);
             plinth.Box(x,topY,z,w+.041f,.097f,l+.052f,wallsInk,Stone,.14f);
         }
-        SectionWall(0,s.depth+.10f,2*s.half+.41f,.21f,1.62f);
-        foreach(float side in new[]{-1f,1f}){
-            SectionWall(side*(s.half+.1f),(s.depth+RoomThroat)*.5f,.213f,s.depth-RoomThroat+.23f,1.16f);
-            SectionWall(side*(s.half+RoomDoorHalf)*.5f,RoomThroat-.08f,s.half-RoomDoorHalf,.175f,.68f);
+        if(s.museum){
+            SectionWall(0,s.depth+.10f,2*s.half+.41f,.21f,1.62f);
+            foreach(float side in new[]{-1f,1f}){
+                SectionWall(side*(s.half+.1f),(s.depth+RoomThroat)*.5f,.213f,s.depth-RoomThroat+.23f,1.16f);
+                SectionWall(side*(s.half+RoomDoorHalf)*.5f,RoomThroat-.08f,s.half-RoomDoorHalf,.175f,.68f);
+            }
+        }else for(int i=1;i<arcadeNotch.Length;i++){
+            V a=arcadeNotch[i-1],c=arcadeNotch[i],m=(a+c)*.5f;
+            if(Min(a.y,c.y)<.01f)continue;
+            // Divide the low sawn rim so it follows the natural grade.
+            int n=Max(1,CeilToInt(D(a,c)/4.2f));
+            for(int j=0;j<n;j++){
+                m=a+(c-a)*((j+.5f)/n);
+                SectionWall(m.x,m.y,Abs(a.x-c.x)/n+.17f,Abs(a.y-c.y)/n+.17f,m.y>RoomThroat+.13f?.87f:.54f);
+            }
         }
-        float deck=s.deck;
         void Mark(float x,float z,float w,float l,int col){
             float y=s.Surface(s.At(x,z));
             b.Box(x,y+.008f,z,w,.012f,l,col,0,.2f);
@@ -168,11 +217,38 @@ public partial class District {
             float x=i*.119f;
             Mark(x,.43f,.021f,.329f,0x93998a);
         }
-        if(s.museum)LiftExhibit(s,b,spots,glasswork);
-        else ProduceHall(s,b,spots);
-        // A contrasting brass station and its own legible name, independent
-        // of both the delivery loop and its E/F interactions.
-        V station=s.museum?new(-2.48f,7.29f):new(1.58f,7.41f);
+        if(s.museum){
+            LiftExhibit(s,b,spots,glasswork);
+            FitMuseumStamp(s,b,baseInk);
+        }else ShoppingArcade(s,b,spots,glasswork);
+        b.Finish(s.Name+" · vnitřek",s.group);
+        spots.Finish(s.Name+" · světlo",s.group,true);
+        s.plinth=plinth.Finish(s.Name+" · sokl řezu",s.group,false,false).GetComponent<Renderer>();
+        if(!roomGlass)roomGlass=new Material(Resources.Load<Shader>("Glazing"));
+        glasswork.Finish(s.museum?"Skleněný kryt modelu":"Výlohy pasáže",s.group,false,false)
+            .GetComponent<Renderer>().sharedMaterial=roomGlass;
+        s.plinth.enabled=false;
+        if(s.museum)s.cover=CoveredRoom(s,exterior,0,(s.depth+RoomThroat)*.5f,s.half,.5f*(s.depth-RoomThroat));
+        else{
+            s.cover=CoveredRoom(s,exterior,(ArcadeWest+ArcadeEast)*.5f,(ArcadeNear+ArcadeFar)*.5f,
+                (ArcadeEast-ArcadeWest)*.5f,(ArcadeFar-ArcadeNear)*.5f);
+            s.entryCover=CoveredRoom(s,exterior,0,(RoomThroat+ArcadeNear)*.5f,MarketEntryHalf,(ArcadeNear-RoomThroat)*.5f);
+        }
+        s.hullSigns=signs;
+        landmarkRooms.Add(s);
+        RegisterDiscovery(s.Key,s.stamp,s.StampLabel);
+    }
+
+    static Shelter CoveredRoom(LandmarkRoom s,Transform roof,float x,float z,float hx,float hz){
+        V center=s.At(x,z);
+        return new Shelter{
+            name=s.Name,min=P(center-new V(hx,hz),s.deck-.9f),
+            max=P(center+new V(hx,hz),s.roofY+.6f),yaw=s.yaw,roofObject=roof.name
+        };
+    }
+    void FitMuseumStamp(LandmarkRoom s,Forms b,int baseInk){
+        // A contrasting brass station independent of the delivery loop.
+        V station=new(-2.48f,7.29f);float deck=s.deck;
         b.Box(station.x,deck+.48f,station.y,.83f,.96f,.71f,baseInk,Wood,.11f);
         b.Box(station.x,deck+.984f,station.y,.93f,.11f,.79f,0xcfac71,Metal,.31f);
         b.Box(station.x+.065f,deck+1.062f,station.y-.075f,.33f,.052f,.34f,0xf5dfaa,0,.36f);
@@ -181,23 +257,6 @@ public partial class District {
         RoomSolid(s,station.x,station.y,.97f,.84f);
         s.stamp=s.At(station.x,station.y-1.10f);
         RoomLetter(s,station.x,deck+1.236f,station.y+.381f,"OTISK",.164f);
-        b.Finish(s.Name+" · vnitřek",s.group);
-        spots.Finish(s.Name+" · světlo",s.group,true);
-        s.plinth=plinth.Finish(s.Name+" · sokl řezu",s.group,false,false).GetComponent<Renderer>();
-        if(s.museum){
-            if(!roomGlass)roomGlass=new Material(Resources.Load<Shader>("Glazing"));
-            glasswork.Finish("Skleněný kryt modelu",s.group,false,false).GetComponent<Renderer>().sharedMaterial=roomGlass;
-        }
-        s.plinth.enabled=false;
-        var center=s.At(0,(s.depth+RoomThroat)*.5f);
-        s.cover=new Shelter{
-            name=s.Name,min=P(center-new V(s.half,.5f*(s.depth-RoomThroat)),deck-.9f),
-            max=P(center+new V(s.half,.5f*(s.depth-RoomThroat)),s.roofY+.6f),
-            yaw=s.yaw,roofObject=exterior.name
-        };
-        s.hullSign=sign;
-        landmarkRooms.Add(s);
-        RegisterDiscovery(s.Key,s.stamp,s.Name);
     }
 
     static void SectionFloor(Forms b,LandmarkRoom s,float z,float f,float x,float r,int colour){
@@ -219,16 +278,18 @@ public partial class District {
     // The passport module/map can provide this when the streams are merged.
 
     void RegisterLandmarkWeather(){
-        foreach(var room in landmarkRooms)if(!atmosphere.shelters.Contains(room.cover))atmosphere.shelters.Add(room.cover);
+        foreach(var room in landmarkRooms){
+            if(!atmosphere.shelters.Contains(room.cover))atmosphere.shelters.Add(room.cover);
+            if(room.entryCover!=null&&!atmosphere.shelters.Contains(room.entryCover))atmosphere.shelters.Add(room.entryCover);
+        }
     }
     float LandmarkView(float dt){
         viewedRoom=null;float depth=-90;
         foreach(var room in landmarkRooms){
             var local=room.Local(Target);
-            bool near=local.sqrMagnitude<35*35;
+            bool near=room.Nearby(local);
             if(room.group.gameObject.activeSelf!=near)room.group.gameObject.SetActive(near);
-            float amount=!driving&&!below&&local.y> -3.25f&&local.y<room.depth+.15f
-                &&Abs(local.x)<(local.y<=RoomThroat?2.36f:room.half+.11f)?1:0;
+            float amount=!driving&&!below&&room.Reveal(local)?1:0;
             room.open=MoveTowards(room.open,amount,dt*(amount>room.open?4.6f:3.3f));
             bool section=room.open>.002f;
             if(section!=room.section){
@@ -238,8 +299,8 @@ public partial class District {
             }
             if(section)room.fade.SetFloat("_Opacity",1-SmoothStep(0,1,room.open));
             room.hull.enabled=room.open<.999f;
-            if(room.hullSign&&room.hullSign.gameObject.activeSelf!=(room.open<.57f))
-                room.hullSign.gameObject.SetActive(room.open<.57f);
+            if(room.hullSigns!=null)foreach(var sign in room.hullSigns)
+                if(sign&&sign.gameObject.activeSelf!=(room.open<.57f))sign.gameObject.SetActive(room.open<.57f);
             if(!driving&&!below&&amount>0){
                 depth=Max(depth,room.ViewDepth(Target));viewedRoom=room;
             }
