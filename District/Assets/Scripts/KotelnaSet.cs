@@ -8,6 +8,15 @@ using Cargo=Zlin.Story.Kotelna.Cargo;
 
 public partial class District {
     static readonly V kilnIvaBench=new(124.45f,256.76f),kilnIvaReceive=new(138.55f,256.02f);
+    // Level nameplates on the approach side, away from the cargo. Tie the
+    // amber crate to the wide path, mint to the small tray.
+    static readonly (string text,V at,float width,float depth,float lift,float size,int ink)[] kilnLabels={
+        ("VÝDEJ 04",new(119.62f,248.76f),2.72f,.67f,.265f,.405f,0xe3aa55),
+        ("LÁVKA",new(126.32f,257.54f),1.96f,.63f,.278f,.435f,0xa0c9b5),
+        ("ŠIROKÝ OCHOZ",new(127.18f,264.02f),3.76f,.76f,.304f,.464f,0xe3aa55),
+        ("VÍCE ADRES",new(124.19f,256.91f),2.64f,.60f,.252f,.363f,0xa0c9b5),
+        ("JEDEN DŮM",new(124.11f,262.91f),2.61f,.60f,.248f,.371f,0xe3aa55),
+    };
     Transform kilnSet,kilnTray,kilnDeep,kilnShallow,kilnGate,kilnWater,kilnSignal;
     Figure kilnIva;
 
@@ -46,10 +55,7 @@ public partial class District {
         }
         Box(new V(117.82f,250.9f),2.73f,.25f,.31f,3.55f,dusk,Metal);
         Box(new V(117.82f,250.9f),2.92f,.26f,.057f,3.55f,pale,Paint,1.31f);
-        Plate("VÝDEJ 04",new V(119.3f,250.77f),.153f,.61f,pale);
         Plate("NÍZKÝ PRŮCHOD",new V(126.31f,253.76f),.157f,.33f,pale);
-        Plate("LÁVKA",new V(127.04f,257.54f),.158f,.38f,pale);
-        Plate("ŠIROKÝ OCHOZ",new V(128.92f,264.95f),.156f,.44f,pale);
         Plate("PŘEDÁNÍ",new V(136.91f,256.46f),.156f,.46f,pale);
 
         // A conveyor with rolling geometry and a sharply legible pickup pad.
@@ -75,9 +81,24 @@ public partial class District {
             Box(r.center,.52f,r.width,1.04f,r.height,steel,Metal);
             Box(r.center,1.074f,r.width+.052f,.068f,r.height+.035f,i==11?green:i==12?gold:0x98a39a,Paint);
         }
-        Plate("VÍCE ADRES",new V(123.58f,257.91f),.154f,.32f,0x9fe5cd);
-        Plate("JEDEN DŮM",new V(123.6f,264.14f),.154f,.37f,0xffd385);
         b.Drape(Grade);b.Finish("Kotelna · kolejnice, přepravky a mostky",kilnSet);
+        foreach(var label in kilnLabels){
+            // These are thin flat plaques, not walls or new interactions.
+            // Mount lettering to its plate before positioning the assembly
+            // so the backing and all glyphs share the same plane on the slope.
+            var plate=new Forms();
+            plate.Box(0,-.026f,0,label.width,.052f,label.depth,0x1d3036,Paint);
+            plate.Box(0,.001f,-label.depth*.461f,label.width*.96f,.006f,.038f,label.ink,Paint);
+            foreach(int side in new[]{-1,1}){
+                plate.Box(side*label.width*.36f,-.104f,0,.104f,.112f,.146f,0x35464a,Metal);
+                plate.Box(side*(label.width/2-.055f),.002f,label.depth*.31f,.042f,.008f,.041f,0x92a19d,Metal);
+            }
+            var mark=plate.Finish("Kotelna · štítek "+label.text,kilnSet);
+            var glyphs=Letter(label.text,0,.017f,.018f,label.size);
+            glyphs.SetParent(mark,false);glyphs.localRotation=Quaternion.Euler(90,0,0);
+            glyphs.GetComponent<TextMesh>().color=Ink(0xffefd0);
+            mark.position=Ground(label.at,label.lift);
+        }
 
         var pools=new Forms();
         foreach(var p in new[]{kilnBench,kilnIntake,kilnReceiver})

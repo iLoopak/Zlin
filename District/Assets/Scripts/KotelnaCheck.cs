@@ -9,6 +9,25 @@ using Zlin.Story;
 public partial class District {
     static bool KilnCheck=>Array.IndexOf(Environment.GetCommandLineArgs(),"-kotelnaCheck")>=0;
 
+    static bool KilnLabelsClear(){
+        // Check the full sign footprint, not just its center. The surveyed
+        // slope and two sets of grate ribs can bury the ends of a flat label.
+        var narrow=new Rect(127.29f,257.02f,2.54f,1.04f);
+        var wide=new Rect(126.625f,263.96f,3.89f,2.18f);
+        foreach(var label in kilnLabels){
+            var area=new Rect(label.at.x-label.width/2,label.at.y-label.depth/2,label.width,label.depth);
+            foreach(var wall in kilnWalls)
+                if(area.xMin<wall.xMax+.03f&&area.xMax>wall.xMin-.03f&&area.yMin<wall.yMax+.03f&&area.yMax>wall.yMin-.03f)return false;
+            float face=Grade(label.at.x,label.at.y)+label.lift;
+            for(int x=0;x<=8;x++)for(int z=0;z<=3;z++){
+                V p=new(area.x+x*area.width/8,area.y+z*area.height/3);
+                float obstacle=Grade(p.x,p.y)+(narrow.Contains(p)?.204f:wide.Contains(p)?.179f:.139f);
+                if(face<obstacle+.026f)return false;
+            }
+        }
+        return true;
+    }
+
     IEnumerable<Controls> KilnScript(){
         Expect(!StartKiln(),"Kotelna can only start at the world marker");
         foot=kilnEntry+new V(-3,1.10f);SnapView();
@@ -18,6 +37,7 @@ public partial class District {
         float liveClock=clock,homeFacing=facing;
         int cars=rides.Count,wallsBefore=walls.Count,walkers=crowd.Count;
         Expect(KilnCanStart&&KilnSiteReady(),"actual terrain and objects leave the handover site open");
+        Expect(KilnLabelsClear(),"all five waymark faces clear the rails, shelving and graded floor including their edges");
         if(!StartKiln()){Expect(false,"L opens the standalone handover");yield break;}
         double before=kilnOldHour;
         Expect(kiln.Intro&&!StoryGuideVisible&&!ArchiveCanStart&&!RallyCanStart&&!ServiceCanStart&&!GalleryAllowed&&
