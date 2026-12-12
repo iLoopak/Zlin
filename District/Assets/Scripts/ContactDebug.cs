@@ -134,14 +134,14 @@ public partial class District {
         }
         if(!driving&&!TowerElevated&&view.Contains(foot))ContactRing(foot,.32f,contactHuman,.3f);
         if(AnotherFidelityFloor(center))DebugElevated(center,view);
-        if(view.Contains(new(-7.7f,39.85f)))ContactThreshold(new(-7.7f,39.85f),V.up,.91f);
+        if(view.Contains(new V(-7.7f,39.85f)))ContactThreshold(new(-7.7f,39.85f),V.up,.91f);
         foreach(var room in landmarkRooms)if(view.Contains(room.origin))ContactThreshold(room.origin,room.into,RoomDoorHalf);
         V into=-Right(printAxis);
         V door=printCentre-2.39f*into;
         if(view.Contains(door))ContactThreshold(door,into,1.10f);
-        if(view.Contains(new(31,96)))ContactRing(new(31,96),.424f,contactSource,.26f);
-        if(view.Contains(new(-18.53f,32.19f)))ContactRing(new(-18.53f,32.19f),.1452f,contactSource,.26f);
-        if(view.Contains(new(5.65f,10.04f)))ContactRing(new(5.65f,10.04f),.2013f,contactSource,.26f);
+        if(view.Contains(new V(31,96)))ContactRing(new(31,96),.424f,contactSource,.26f);
+        if(view.Contains(new V(-18.53f,32.19f)))ContactRing(new(-18.53f,32.19f),.1452f,contactSource,.26f);
+        if(view.Contains(new V(5.65f,10.04f)))ContactRing(new(5.65f,10.04f),.2013f,contactSource,.26f);
         if(contactAt>=clock-1.6f){
             ContactRing(reportedContact,.18f,contactHit,.4f);
             ContactLine(reportedContact,reportedContact+reportedNormal*.9f,contactHit,.4f,.063f);

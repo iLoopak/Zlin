@@ -49,7 +49,7 @@ public partial class District {
         Caption(new(box.x+10,box.y+2,61,17),skid>.14f?"SMYK":input.brake?"BRZDA":DriveWetness>.55f?"MOKRO":"SUCHO",10,col,true,TextAnchor.MiddleLeft);
         Caption(new(box.x+9,box.y+17,73,36),RoundToInt(v*3.6f).ToString("00"),34,paper,true,TextAnchor.MiddleRight);
         Caption(new(box.x+87,box.y+22,49,26),"km/h",13,amber,true,TextAnchor.MiddleLeft);
-        Fill(new(box.x+10,box.y+55,125,3),Ink(0x46525b));
+        Fill(new(box.x+10,box.y+55,125,3),new Color32(0x46,0x52,0x5b,0xff));
         Fill(new(box.x+10,box.y+55,125*(skid>.14f?skid:Clamp01(v/ride.h.top)),3),col);
     }
 }
