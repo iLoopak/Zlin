@@ -5,7 +5,7 @@ using static Forms;
 public partial class District {
     static int Wax(float x,float y,float light=0){
         float m=Sin(x*174.38f+32*Sin(y*94.27f))*.11f+Sin(x*.13f+y*.19f)*.037f;
-        return CastMix(0x65371c,0xe3a242,.56f+m+light);
+        return CastMix(0x643a20,0xd19345,.54f+m+light);
     }
 
     // Washed mustard canvas. The sleeves are separate shells in elbow/shoulder
@@ -34,6 +34,9 @@ public partial class District {
         b.CastGrid(Cloth,3,26,(i,j)=>Sleeve(s*1.78f+i*.042f,j/26f*.93f,1.3f),
             (i,j)=>i==0||i==3?0x79441f:0xbd782e);
         if(elbow){
+            // The split is intentionally overlapped at the bend. A tucked fold
+            // closes the outside of the joint even at maximum sprint flexion.
+            Detail(b,0x905927,new(0,-4,0),68,75,74,Cloth);
             b.CastGrid(Cloth,steps,4,(i,j)=>Sleeve(i*2*PI/steps,j*.026f,2+2*Sin(j*PI/4)),
                 (i,j)=>j==0||j==4?0x60381f:Wax(i,j,-.11f),true);
         }
