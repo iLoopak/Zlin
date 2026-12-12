@@ -19,8 +19,8 @@ public partial class District {
     // Outerwear is built into the torso mesh. Independent accessories only where a joint needs them.
     void Layers(Forms b,Figure f,int color){
         int scarf=f.seed>30?0xe9a672:0xd9bf90;
-        if(f.style==Look.Courier||f.style==Look.Jersey){
-            int hide=f.style==Look.Courier?0x483a29:0x5c3122;
+        if(f.style==Look.Jersey){
+            const int hide=0x5c3122;
             b.Rod(new(-.154f,.527f,-.117f),new(.176f,.063f,-.163f),.024f,hide);
             b.Rod(new(-.154f,.542f,-.093f),new(-.154f,.54f,.112f),.032f,hide);
             b.Rod(new(-.15f,.526f,.105f),new(.169f,.087f,.137f),.021f,hide);
@@ -68,25 +68,13 @@ public partial class District {
                 (.185f,.168f,-.12f,.118f,.098f));
             b.Loft(0x344653,Cloth,(.238f,.094f,-.162f,-.125f,.018f),(.46f,.181f,-.223f,-.065f,.074f),(.579f,.156f,-.154f,.082f,.105f));
         }
-        if(f.style==Look.Server){
-            const int apron=0x204749;
-            b.Loft(apron,Cloth,(-.263f,.21f,-.052f,.212f,.084f),(-.053f,.199f,-.053f,.165f,.079f),(.157f,.167f,-.069f,.142f,.092f));
-            b.Box(0,.302f,.141f,.287f,.334f,.039f,apron,Cloth,0,0,.808f,.016f);
-            b.Box(0,.056f,.153f,.337f,.043f,.022f,0x855133,Leather);
-            b.Box(.058f,-.055f,.158f,.141f,.112f,.021f,0x34615d,Cloth);
-            for(int s=-1;s<=1;s+=2){
-                b.Rod(new(s*.085f,.448f,.157f),new(s*.124f,.557f,.074f),.018f,0x824826);
-                b.Rod(new(s*.124f,.557f,.074f),new(s*.107f,.544f,-.092f),.017f,0x824826);
-            }
-        }
     }
 
     void Hair(Forms b,Figure f,int hair){
-        if(f.style==Look.Trench||f.style==Look.Server){
+        if(f.style==Look.Trench){
             b.Orb(0,.154f,-.066f,.104f,.105f,.084f,hair,Cloth);
             b.Orb(0,.226f,-.126f,.062f,.069f,.067f,hair,Cloth);
-            if(f.style==Look.Trench)b.Orb(0,.049f,-.125f,.061f,.142f,.06f,hair,Cloth);
-            else b.Rod(new(0,.158f,0),new(0,.179f,0),.108f,0x46756c,0,22);
+            b.Orb(0,.049f,-.125f,.061f,.142f,.06f,hair,Cloth);
         }
         if(f.style==Look.Hiker){
             b.Loft(0xa24326,Cloth,(.137f,.109f,-.122f,.134f,.109f),(.22f,.106f,-.126f,.127f,.098f),
