@@ -10,7 +10,7 @@ public partial class District {
     sealed class Figure {
         public Look style;
         public CastRole role;
-        public Transform root,chest,head,umbrella;
+        public Transform root,chest,head,umbrella,contactShade;
         public readonly Transform[] thigh=new Transform[2],shin=new Transform[2],boot=new Transform[2],
             sleeve=new Transform[2],arm=new Transform[2],shade=new Transform[2];
         public V previous;
@@ -84,7 +84,7 @@ public partial class District {
         var shadow=new Forms();
         shadow.Spot(0,.013f,0,1.47f,1.26f,0x110e1c,.56f);
         shadow.Spot(.031f,.014f,-.067f,.89f,.863f,0x14111b,.47f);
-        shadow.Finish("Contact",f.root,true);
+        f.contactShade=shadow.Finish("Contact",f.root,true);
         if(style==Look.Rain)f.umbrella=Umbrella(f);
         return f;
     }

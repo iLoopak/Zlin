@@ -40,6 +40,7 @@ public partial class District {
             default:
                 impactProofStage=0;
                 if(failures==0&&impactActorProof){StartActorImpactFrames();return;}
+                if(failures==0&&impactFlingProof){StartFlingFrames();return;}
                 FinishImpactCheck();return;
         }
         Draw(Step);

@@ -8,6 +8,7 @@ using V=UnityEngine.Vector2;
 public partial class District {
     bool impactCheck;
     void CheckImpact(){
+        if(flingFrame!=0){FlingFrames();return;}
         if(actorImpactFrame!=0){ActorImpactFrames();return;}
         if(impactProofStage!=0){ImpactFrames();return;}
         var road=FindAuthoredLamp(new(5.65f,10.04f));
@@ -22,6 +23,7 @@ public partial class District {
         Destroy(fixture);
         if(failures==0&&impactProof&&road!=null){StartImpactFrames(road);return;}
         if(failures==0&&impactActorProof){StartActorImpactFrames();return;}
+        if(failures==0&&impactFlingProof){StartFlingFrames();return;}
         FinishImpactCheck();
     }
     void FinishImpactCheck(){
@@ -145,15 +147,21 @@ public partial class District {
         if(reaction!=null){
             for(int i=0;i<7;i++)AdvanceRide(r,V.up*10.15f,0);
             Expect(a.bump==reaction,"held contact cannot restart bump motion");
-            bool overlap=false;float tilt=0;
+            bool overlap=false;float tilt=0,lift=0,slide=0,largestStep=0;
             V initial=a.p;
-            for(int i=0;i<47;i++){
+            for(int i=0;i<54;i++){
+                V last=a.p;
                 clock+=Step;StepWalkerImpact(a);
                 overlap|=CarShape(r).Meets(PedestrianBody(a,a.p),out _);
-                tilt=Max(tilt,reaction.lean);
+                tilt=Max(tilt,reaction.lean);lift=Max(lift,reaction.lift);
+                float travelled=D(last,a.p);
+                if(clock-reaction.began>.34f&&reaction.lift<.01f)slide+=travelled;
+                largestStep=Max(largestStep,travelled);
             }
-            Expect(D(initial,a.p)>.56f&&tilt>.72f&&!overlap&&collisions==count,
+            Expect(D(initial,a.p)>.56f&&D(initial,a.p)<=1.271f&&largestStep<=.059f&&tilt>.72f&&!overlap&&collisions==count,
                 "bounded safe displacement has weight, no overlap, no hit tally");
+            Expect(lift>.26f&&lift<=.361f&&reaction.lift<.001f&&slide>.05f,
+                "hard reaction has a short lifted silhouette followed by a grounded slide");
         }
         r.p=new(-15,-6);r.vel=V.zero;
         for(int i=0;i<270;i++)Sim(default);
@@ -168,6 +176,27 @@ public partial class District {
         Expect(a.bump is {down:false},"walls turn off the unsafe knockdown, not the collision");
         ResetWalkerImpacts();
         Expect(a.bump==null&&collisions==count,"a delivery reset drops transient reactions without scoring");
+
+        // A new obstruction during the shove cannot be bypassed by the
+        // visual lift, even if the original landing spot was clear.
+        walls.Clear();a.travel=6;a.Place();a.detour=V.zero;
+        r.p=new(0,start);ReleaseRideContacts(r);
+        AdvanceRide(r,V.up*10.15f,0);
+        if(a.bump is {down:true} fresh){
+            V middle=a.p+fresh.toward*.70f;
+            bool vertical=Abs(fresh.toward.x)>.7f;
+            Block(middle.x,middle.y,vertical?.10f:2.6f,vertical?2.6f:.10f);
+            var barrier=walls[^1];
+            float farthest=0;
+            bool crossed=false;
+            for(int i=0;i<84;i++){
+                clock+=Step;StepWalkerImpact(a);
+                farthest=Max(farthest,V.Dot(a.p-fresh.from,fresh.toward));
+                crossed|=PedestrianBody(a,a.p).Meets(barrier,out _);
+            }
+            Expect(farthest<.66f&&!crossed&&collisions==count,
+                "visible lift never crosses a newly blocked strip or changes score");
+        }else Expect(false,"new-obstruction check got a real strong reaction before adding the barrier");
     }
 
     StreetLamp MakeLamp(V p,bool road){

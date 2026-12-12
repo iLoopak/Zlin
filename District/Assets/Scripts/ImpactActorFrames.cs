@@ -20,7 +20,7 @@ public partial class District {
     static readonly float[] walkerProofOffsets={0,.18f,-.2f,.48f,-.55f,.81f,-.87f,1.28f,-1.23f};
     static readonly float[] walkerProofHeadings={90,-90,65,-65,114,-114,42,-42};
 
-    bool FindWalkerProof(){
+    bool FindWalkerProof(bool forFling=false){
         var available=crowd.FindAll(a=>a.person&&a.walker!=null&&a.route!=null);
         available.Sort((a,b)=>(a.p-walkerProofArea).sqrMagnitude.CompareTo((b.p-walkerProofArea).sqrMagnitude));
         foreach(var a in available){
@@ -39,7 +39,15 @@ public partial class District {
                     if(!Free(ride,start,heading)||
                         ContactAt(ride,start+aim*.054f,heading).agent!=a)continue;
                     V side=Right(aim);
-                    if(!WalkerFits(a,a.p+side*.62f,true)&&!WalkerFits(a,a.p-side*.62f,true))continue;
+                    bool HasRoom(V toward){
+                        if(!forFling)return WalkerFits(a,a.p+toward*.62f,true);
+                        var before=a.bump;
+                        a.bump=new PedReaction{down=true,lean=.83f,toward=toward};
+                        bool clear=WalkerFits(a,a.p+toward*.96f,true);
+                        a.bump=before;
+                        return clear;
+                    }
+                    if(!HasRoom(side)&&!HasRoom(-side))continue;
                     proofWalker=a;actorApproach=aim;ride.p=start;ride.yaw=heading;
                     return true;
                 }
@@ -185,7 +193,10 @@ public partial class District {
                 ride.jolt=ride.roll=ride.pitch=ride.accel=ride.yawRate=0;
                 ActorProofFrame("22-auto-po.png");break;
             }
-            default:FinishImpactCheck();return;
+            default:
+                actorImpactFrame=0;
+                if(failures==0&&impactFlingProof){StartFlingFrames();return;}
+                FinishImpactCheck();return;
         }
     }
 }
