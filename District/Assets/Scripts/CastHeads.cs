@@ -39,8 +39,7 @@ public partial class District {
         var role=f.role;
         var cut=PortraitCut(role);
         int skin=cut.skin,hair=cut.hair;
-        bool driver=role==CastRole.Vojta;
-        bool stubble=driver||role==CastRole.Patrik;
+        bool stubble=role==CastRole.Patrik;
         bool woman=role==CastRole.Zanka||role==CastRole.Dagmar||role==CastRole.Vlasta;
         int shadow=CastMix(skin,0x502827,.29f),lip=CastMix(skin,0x7d302c,woman?.55f:.4f);
         int brow=CastMix(hair,0x3c2722,woman?.38f:.61f);
@@ -108,7 +107,7 @@ public partial class District {
                 return On(x,y,1.4f+Sin(t*PI));
             }
             b.CastGrid(Skin,10,2,(i,j)=>Lid(i*.1f,j*.5f),(_,_)=>0xdbc0a0,false,s<0);
-            float gaze=s*32+(driver?2.1f:0);
+            float gaze=s*32;
             Detail(b,0x432d24,On(gaze,112,2.4f),4.8f,4.6f,1.55f);
             Detail(b,0x221f1c,On(gaze,112,3.8f),2.6f,2.9f,.85f);
             Detail(b,0xf5dfb8,On(gaze+1.55f,113.1f,4.37f),.95f,.95f,.5f);
@@ -116,11 +115,7 @@ public partial class District {
             Stroke(shadow,1.4f,Lid(.03f,0),On(s*30,104,4),Lid(1,.1f));
             Stroke(shadow,1.1f,On(s*19,118,2),On(s*34,127,3),On(s*52,115));
             float y=124+cut.brow+(s<0?2:0);
-            if(driver&&s<0){
-                Stroke(brow,4.2f,On(s*12,y,2),On(s*23,y+4,3),On(s*34,y+4,3),.75f);
-                Stroke(brow,3.3f,On(s*38,y+3,3),On(s*50,y+5,2),On(s*60,y-3));
-                Stroke(0xe4b68f,1.2f,On(s*33,y-3,2),On(s*36,y+2,3),On(s*39,y+11,1));
-            }else Stroke(brow,woman?3.5f:5.2f,On(s*12,y,2),On(s*32,y+10,5),On(s*58,y-2,1));
+            Stroke(brow,woman?3.5f:5.2f,On(s*12,y,2),On(s*32,y+10,5),On(s*58,y-2,1));
             if(cut.age>.3f){
                 Stroke(shadow,1,On(s*18,100),On(s*39,92,3),On(s*54,106,1));
                 Stroke(shadow,1.2f,On(s*22,71,1),On(s*31,60,2),On(s*35,38,1));
@@ -140,37 +135,22 @@ public partial class District {
             Detail(b,skin,On(s*cut.nose*.66f,74,5),7.3f,5.3f,7.2f);
             Detail(b,0x774632,On(s*cut.nose*.55f,70.5f,10),4.1f,1.7f,1.8f);
         }
-        float Mouth(float u)=>45+cut.smile*u*u+(driver?2.1f*u:0)+1.2f*Sin(Abs(u)*PI*2);
+        float Mouth(float u)=>45+cut.smile*u*u+1.2f*Sin(Abs(u)*PI*2);
         b.CastGrid(Skin,20,4,(i,j)=>{
             float u=i/10f-1,t=j/4f;
             float y=Mouth(u)+(t-.56f)*(woman?14:11)*(1-u*u);
             return On(u*26,y,1+4*Sin(t*PI)*(1-u*u));
         },(i,j)=>j==2?0x652f23:j==1?CastMix(lip,skin,.3f):lip);
-        if(driver){
-            // Short directional bristles break up the lower jaw without a beard shell.
-            for(int j=0;j<7;j++)for(int i=-12;i<=12;i++){
-                float x=(i+.28f*Sin(j*9+i))*4.3f;
-                float y=11+j*5.2f+Abs(x)*.6f+1.3f*Sin(i*13+j);
-                if(Abs(x)>56||Spot(x,y,0,45,33,13)>.04f||y>38+.57f*Abs(x))continue;
-                int c=CastMix(0x513627,skin,.27f+.14f*Sin(i+j*3));
-                b.Stroke(c,Skin,.49f,.33f,On(x,y,.27f),On(x*.98f,y-1.6f,.55f),On(x*.97f,y-3.1f,.1f),.1f,.37f,default,2);
-            }
-            for(int i=-8;i<=8;i++){
-                float x=i*2.7f,y=61-Abs(x)*.32f;
-                Stroke(0x784c35,.57f,On(x,y,.47f),On(x*1.04f,y-2,.66f),On(x*1.08f,y-4,.44f));
-            }
-        }
         if(cut.age>.4f)for(int j=0;j<2;j++)
             Stroke(CastMix(skin,shadow,.65f),.93f,On(-29,142+j*7),On(0,145+j*7,4),On(30,143+j*7));
         PortraitHair(b,role,cut);
         var head=b.Finish("Head",f.chest);
-        head.localPosition=new(0,.625f,driver?.046f:.029f);
+        head.localPosition=new(0,.625f,.029f);
         return head;
     }
 
     static void PortraitHair(Forms b,CastRole role,FaceCut cut){
         int hair=cut.hair;
-        bool hero=role==CastRole.Vojta;
         float shortness=role==CastRole.Hradil?.26f:1;
         float recession=role==CastRole.Barina?20:0;
         // Hairline follows the temple, then rounds the crown toward an offset part.
@@ -185,27 +165,6 @@ public partial class District {
             return new(u*rx+3*t,124+(106+gain)*Sin(lat),v*(115+gain)*Cos(lat)-2);
         }
         b.CastGrid(Cloth,88,12,Cap,(i,j)=>CastMix(hair,0x15141a,.28f*(1-j/12f)+.065f*Sin(i*1.8f+j*.83f)),true);
-        if(hero){
-            // Short split quiff, combed away from the little break in the left brow.
-            for(int i=0;i<9;i++){
-                float k=i/8f;
-                int c=CastMix(hair,0xcca66e,i%3==0?.21f:.06f);
-                Vector3 a=new(-48+k*16,171+k*45,74-84*k);
-                Vector3 m=new(3,219+45*k,134-80*k);
-                Vector3 end=new(71-k*23,154+37*k,44-86*k);
-                b.Stroke(c,Cloth,15,12,a,m,end,.09f,.48f,Vector3.up,10);
-                b.Stroke(CastMix(c,0xd7b878,.32f),Cloth,2.2f,2.4f,a+Vector3.up*6,m+Vector3.up*16,end,.1f,.13f,Vector3.up);
-            }
-            for(int s=-1;s<2;s+=2){
-                b.Stroke(hair,Cloth,15,9,new(68*s,191,33),new(93*s,159,44),new(78*s,100,29),.25f,.54f,new(s,0,0));
-                b.Stroke(0x74503a,Cloth,12,7,new(51*s,197,72),new(90*s,169,58),new(87*s,150,-23),.1f,.5f,new(s,0,0));
-            }
-            for(int j=0;j<4;j++){
-                float x=26+j*11;
-                b.Stroke(CastMix(hair,0xbf9661,j*.09f),Cloth,9,7,new(-54+j*2,171+j*9,75),new(2,217+9*j,132-6*j),new(x,159+j*8,85-j*8),.07f,.47f);
-            }
-            b.Stroke(0x8e5a36,Cloth,5,4,new(-42,188,82),new(-2,228,131),new(55,159,81),.05f,.4f);
-        }
         if(role==CastRole.Jindra){
             // A soft ribbed cap pulled over his ears. Grey walrus moustache, no beard.
             b.CastGrid(Cloth,96,10,(i,j)=>{

@@ -1,0 +1,331 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+// Hero head, in millimetres. This is a sculpt in cross sections, not a projected
+// image: a continuous surface runs from the philtrum to the back of the skull.
+// The control columns below follow bridge, ala, eye, cheek and temporal ridge.
+public partial class District {
+    static class Vojta {
+        // y, half-width, rear, then the depth of each control column
+        static readonly float[] columns={0,5,10,15,20,26,32,40,47,54,60,66,71,75,78};
+        static readonly float[,] sections={
+            {-3,  9,  56,  74,74,74,74,73,73,73,72,72,71,70,69,69,68,67},
+            { 0, 20,  35,  90,90,90,90,90,89,89,89,88,87,85,81,77,71,65},
+            { 5, 33,  11,  98,98,98,98,97,96,96,94,91,88,84,78,70,59,48},
+            {12, 47, -11, 100,101,101,101,100,99,97,94,90,85,78,70,57,45,36},
+            {18, 54, -20, 101,102,102,101,100,98,94,90,83,75,67,57,45,32,23},
+            {25, 62, -37,  98,99,99,99,97,95,91,85,77,67,58,50,40,29,17},
+            {31, 64, -45,  97,98,99,99,97,95,92,86,79,69,58,49,39,26,13},
+            {36, 65, -54, 102,103,103,101,99,96,94,89,83,72,61,51,39,25,11},
+            {41, 66, -60, 106,106,105,104,101,98,96,90,84,75,62,52,40,24,10},
+            {46, 67, -67, 107,108,107,105,103,99,96,91,85,77,65,54,41,23, 9},
+            {52, 68, -74, 106,108,107,104,102,99,95,92,87,77,65,55,42,21, 7},
+            {60, 69, -79, 104,107,106,102,100,97,95,93,89,80,68,56,41,23, 5},
+            {65, 69, -82, 105,107,104,101,99,97,95,94,90,82,72,57,39,21, 4},
+            {68, 70, -84, 111,110,105,105,101,97,96,95,92,84,74,60,41,22, 3},
+            {71, 71, -85, 119,116,112,112,105,99,97,97,94,86,76,62,43,23, 2},
+            {75, 72, -86, 125,123,116,114,106,99,98,98,96,89,79,65,46,24, 1},
+            {79, 73, -89, 128,126,116,111,103,99,98,99,97,90,82,69,48,25, 1},
+            {83, 74, -91, 126,123,112,106,100,98,99,99,97,92,84,72,51,26, 0},
+            {91, 76, -95, 119,116,107,100,97,96,97,98,97,94,86,74,55,29, 0},
+            {96, 77, -98, 116,113,104, 97,94,94,95,97,96,93,84,73,54,30, 0},
+            {101,78,-101, 113,110,101, 95,93,94,94,93,92,90,82,70,53,30, 0},
+            {106,78,-103, 110,106, 98, 93,93,94,95,93,89,85,78,67,51,30, 0},
+            {111,78,-105, 107,103, 96, 93,94,95,96,93,89,83,74,63,49,29, 0},
+            {116,77,-106, 105,103, 97, 95,93,93,94,92,89,84,74,62,48,29, 0},
+            {121,77,-106, 106,106,104,102,99,98,97,95,92,87,77,64,48,29, 0},
+            {126,77,-106, 108,109,110,108,106,105,103,100,95,89,78,65,47,29, 0},
+            {132,77,-106, 109,109,108,107,105,104,102,98,94,89,79,65,47,28, 0},
+            {141,77,-105, 107,107,107,106,104,102,100,96,92,86,77,63,46,27, 0},
+            {152,77,-103, 104,104,104,103,101,99,97,94,89,83,74,62,45,27, 0},
+            {167,75, -98,  97,97,97,96,95,93,90,87,82,76,68,56,42,25, 0},
+            {179,72, -92,  90,90,90,89,88,86,83,78,73,67,60,51,39,23, 0},
+            {194,65, -83,  77,77,76,75,74,72,70,65,61,56,50,43,32,20, 0},
+            {207,51, -69,  59,59,58,58,56,55,53,49,46,42,38,33,26,16, 0},
+            {218,34, -47,  38,38,37,37,36,36,35,32,30,28,25,21,16,10, 0},
+            {224,10, -18,  10,10,10,10,10,10, 9, 9, 8, 8, 7, 6, 5, 4, 0}
+        };
+        static float Cubic(float a,float b,float c,float d,float t)=>
+            b+.5f*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
+        static float At(float y,int col){
+            int end=sections.GetLength(0)-1;
+            int lo=0,hi=end;
+            while(hi-lo>1){
+                int k=(lo+hi)>>1;
+                if(sections[k,0]<y)lo=k;else hi=k;
+            }
+            return Cubic(sections[Max(0,lo-1),col],sections[lo,col],sections[hi,col],
+                sections[Min(end,hi+1),col],InverseLerp(sections[lo,0],sections[hi,0],y));
+        }
+        static float Falloff(float v){float k=Clamp01(1-v*v);return k*k;}
+        static float Mark(float x,float y,float a,float b,float w,float h)=>
+            Falloff((x-a)/w)*Falloff((y-b)/h);
+        static float Grain(float x,float y)=>Sin(x*66.823f+y*12.47f+37.721f*Sin((x*1.4181f+y)*318.3f));
+        static float Mouth(float x)=>43+.032f*x+.86f*Sin(Abs(x)*.24f)+.0027f*x*x-.21f*Sin(.06f*x);
+        static float Eye(float x)=>109+.08f*(Abs(x)-32)+(x<0?-1.5f:.25f);
+        static float Angle(float x,float y)=>x-19.2f-.48f*(72-y)+.005f*(60-y)*(60-y);
+        static float Depth(float x,float y){
+            float q=Abs(x),u=q*78/At(y,1);
+            int k=0;
+            while(k<columns.Length-2&&columns[k+1]<u)k++;
+            float t=InverseLerp(columns[k],columns[k+1],u);
+            float z=Cubic(At(y,3+Max(0,k-1)),At(y,3+k),At(y,4+k),At(y,3+Min(k+2,columns.Length-1)),t);
+            float dy=y-Eye(x),dm=y-Mouth(x);
+            float crease=Angle(q,y);
+            // Lower orbital edge, tear trough and upper lid. The lip rolls forward
+            // from the same skin, then folds under the lower edge into a chin shelf.
+            z+=1.2f*Mark(q,dy+Sin((q-17)*.095f)*4.7f,30,-4,20,4)
+               -.68f*Mark(q,dy-Sin((q-17)*.086f)*5,29,4,19,3)
+               -1.1f*Mark(crease,y,0,56,3,20)
+               +1.4f*Mark(crease,y,5,58,6,25)
+               -1.3f*Mark(q,y,10,71,6,3)
+               -1.1f*Mark(q,y,6+(.23f*(y-129)),131,2,11)
+               +4.6f*Mark(q,dm,2,-3.3f,26,6)+2.9f*Mark(q,dm,2,2.4f,29,5)
+               -1.3f*Mark(q,dm,12,0,21,1.43f)-1.4f*Mark(q,dm,26,0,5,6);
+            z+=3.8f*Mark(q,y,1,77,12,16) +1.4f*Mark(q,y,7,90,8,21);
+            z+=1.5f*Mark(q,y,14,118,17,9)-3*Mark(q,y,47,83,23,16);
+            return z;
+        }
+        static Vector3 On(float x,float y,float lift)=>new(x,y,Depth(x,y)+lift);
+        static int Pigment(float x,float y){
+            float q=Abs(x),dy=y-Eye(x),dm=y-Mouth(x);
+            float grain=Grain(x,y),plane=.09f*Sin(.44f*x+.17f*y)+.037f*Sin(.81f*y+.61f*x);
+            int c=CastMix(0xc98e69,0x71443a,.13f+plane+grain*.074f);
+            c=CastMix(c,0xaf5740,.29f*Mark(q,y,46,83,31,20)+.38f*Mark(q,y,2,77,16,8));
+            // Warm cheekbone and a cooler, almost ink-dark socket beneath a heavy brow.
+            c=CastMix(c,0xedb77b,.19f*Mark(q,y,52,92,21,10)+.22f*Mark(q,y,4,95,6,22));
+            c=CastMix(c,0x392521,.96f*Mark(q,dy,32,6,29,16)+.65f*Mark(q,dy,30,-7,26,10)
+                +.27f*Mark(q,y,14,92,6,24)+.34f*Mark(Angle(q,y),y,0,55,3,20));
+            float lids=Sin((q-17)*.086f);
+            c=CastMix(c,0x6a3728,.73f*Mark(q,dy-lids*5,30,4,20,2.3f)
+                +.44f*Mark(q,dy+lids*8,34,-4,23,2.4f)+.53f*Mark(q,y,6+.23f*(y-129),131,2,11));
+            c=CastMix(c,0x472922,.99f*Mark(q,y+.24f*(q-11),10.7f,71,6,3.8f)+.4f*Mark(q,y,7,68,12,5));
+            float edge=21+.62f*q+Sin(q*.11f)*5;
+            float beard=SmoothStep(0,1,InverseLerp(edge+8,edge-11,y));
+            beard=Max(beard,.68f*Mark(q,y+q*.38f,9,62,24,14));
+            beard=Max(beard,Mark(q,y,67,70,13,44));
+            c=CastMix(c,0x39322a,(.42f+.18f*grain+.24f*plane)*beard);
+            float lip=Falloff((dm+.65f)/(8.6f*Max(0,1-q*q/915)+.02f))*Clamp01((30-q)*.42f);
+            c=CastMix(c,dm<0?0xc9765a:0x7d4138,lip*.92f);
+            c=CastMix(c,0x35201b,Mark(q,dm,14,0,23,1.9f)+.84f*Mark(q,dm,26,-1,6,5));
+            c=CastMix(c,0x312922,.53f*Mark(q,y,5,30,19,6)+.83f*InverseLerp(6,-2,y));
+            return c;
+        }
+        public static Transform Sculpt(Figure f){
+            var b=new Forms();
+            const int face=144,back=24,rows=126;
+            var p=new Vector3[face+back,rows+1];
+            for(int j=0;j<=rows;j++){
+                float y=j<9?-3+j*2:j<106?15+(j-9)*1.5f:160.5f+(j-106)*3.175f;
+                float r=At(y,1),center=At(y,17);
+                for(int i=0;i<face+back;i++){
+                    if(i<=face)p[i,j]=On(r*(i*2f/face-1),y,0);
+                    else{
+                        float a=(i-face)*PI/back;
+                        p[i,j]=new(r*Cos(a),y,center+(At(y,2)-center)*Sin(a));
+                    }
+                }
+            }
+            b.CastGrid(Skin,face+back,rows,(i,j)=>p[i,j],
+                (i,j)=>i>face?0x9d694e:Pigment(p[i,j].x,p[i,j].y),true);
+            foreach(int s in new[]{-1,1}){
+                // Gaze back towards the viewer. The wetline, iris and sclera lie on
+                // one bulging surface under the hooded lid, never separate beads.
+                Vector3 Lid(int i,int j){
+                    float t=i/36f,x=s*(16.5f+31.5f*t),v=j/12f;
+                    float y=Eye(x)+Pow(Max(0,Sin(PI*t)),.77f)*(v*8.15f-4.1f)+.43f*Sin(2*PI*t);
+                    return On(x,y,1.38f+1.28f*Sin(PI*t)*Sin(PI*v));
+                }
+                int Iris(int i,int j){
+                    var pt=Lid(i,j);
+                    float dx=pt.x-s*32-4.1f,dy=pt.y-Eye(pt.x)-.24f;
+                    float r=Sqrt(dx*dx+dy*dy);
+                    int c=r>6.1f?0xb49176:r>5?0x362620:r>2.65f?0x67482a:0x161516;
+                    if(j>=10||i==0||i==36)c=0x291913;
+                    if(j==0)c=0x733a30;
+                    if(Abs(dx-1.95f)<1f&&Abs(dy-1.85f)<1f)c=0xffe6c1;
+                    return CastMix(c,0x39211b,.55f*InverseLerp(6,11,j));
+                }
+                b.CastGrid(Skin,36,12,Lid,Iris,false,s<0);
+                Detail(b,0xf3ddad,On(s*32+5.9f,Eye(s*32+5.9f)+1.4f,2.74f),.73f,.74f,.52f);
+                for(int j=0;j<2;j++){
+                    int upper=j;
+                    b.CastGrid(Skin,36,5,(i,k)=>{
+                        float t=i/36f;var ledge=Lid(i,12*upper);
+                        float y=ledge.y+(upper==0?-1:1)*k*1.14f*Sin(t*PI);
+                        return On(ledge.x,y,Lerp(1.33f,.03f,k*.2f)+Sin(k*PI/5)*Sin(t*PI)*2.1f);
+                    },(i,k)=>CastMix(upper==0?0x613326:0x291910,upper==0?0xb67857:0x794736,k*.24f),false,upper==0?s>0:s<0);
+                }
+                float Brow(float u)=>118+7*Sin(u*PI*.95f)-1.84f*u+(s>0?.5f:-1)+.84f*Sin(u*9);
+                b.CastGrid(Skin,44,7,(i,j)=>{
+                    float t=i/44f,v=j/7f;
+                    float x=s*(9+51*t),y=Brow(t)+(v-.48f)*(9+4*Sin(t*PI))*(1-.58f*t)+.64f*Grain(i,j);
+                    return On(x,y,.23f+2.2f*Sin(v*PI));
+                },(i,j)=>{
+                    if(s<0&&Abs(i-21-j*.39f)<1.02f)return 0xc98d68;
+                    int c=CastMix(0x211815,0x744f3b,.33f+.31f*Grain(i,j));
+                    return j==7||j==0?CastMix(c,0x915736,.41f):c;
+                },false,s<0);
+                for(int k=0;k<4;k++){
+                    float y=109+k*2;
+                    b.Stroke(0x83503a,Skin,.47f,.3f,On(46*s,y,.21f),
+                        On(52*s,y-.8f,1.7f),On(58*s,y-4+k*1.9f,.04f));
+                }
+                // Visible nostril opening, tapered into the wing.
+                b.Stroke(0x3e231d,Skin,1.51f,.79f,On(s*5,70,1.12f),
+                    On(s*10,74,1.38f),On(s*15,70,.46f),.14f,.32f);
+                Ear(b,s);
+            }
+            for(int i=0;i<3;i++){
+                float y=138+i*5;
+                b.CastGrid(Skin,42,1,(k,j)=>{
+                    float u=k/21f-1,x=u*(34+7*i);
+                    return On(x,y+.53f*Sin((x+i*4)*.32f)+j*.49f+.0017f*x*x,.15f);
+                },(k,j)=>CastMix(0xc78b66,0x965837,Sin(PI*k/42)*.74f));
+            }
+            b.CastGrid(Skin,55,3,(i,j)=>{
+                float x=i-27.5f;
+                return On(x,Mouth(x)+(j-1)*.91f,.23f);
+            },(i,j)=>j==0?0x7d4138:j==3?0x653425:0x301b18);
+            // Several moles on the near cheek and irregular flecks in the beard.
+            foreach(var m in new[]{(52,87,1.4f),(48,69,1.12f),(42,80,.72f),(58,76,.88f),(-54,87,1.1f)})
+                Detail(b,0x74422d,On(m.Item1,m.Item2,.35f),m.Item3,m.Item3,m.Item3);
+            for(int i=0;i<200;i++){
+                float x=Sin(i*429.75f)*63;
+                float y=8+34*(1+Sin(i*131.14f))*.5f+.54f*Abs(x);
+                if(Abs(x)>At(y,1)-2||y>32+.58f*Abs(x)||Mark(x,y,0,45,38,12)>.03f)continue;
+                int c=CastMix(0x483126,0xb87f5a,.3f+.23f*Grain(i,x));
+                b.Stroke(c,Skin,.36f,.26f,On(x,y,.23f),On(x-.45f,y-1.8f,.42f),
+                    On(x+.09f,y-2.9f,0),.1f,.56f,default,2);
+            }
+            Locks(b);
+            b.DriverTilt();
+            var head=b.Finish("Head",f.chest);
+            head.localPosition=new(.007f,.624f,.048f);
+            return head;
+        }
+        static void Ear(Forms b,int s){
+            // The irregular nested rims form helix, concha, lobe and the tragus.
+            float[] extent={.03f,.3f,.49f,.57f,.72f,.89f,1,.95f,.65f};
+            float[] depth={-5,-3,3,5,1,7,3,-4,-11};
+            b.CastGrid(Skin,28,8,(i,j)=>{
+                float a=i*PI/14,r=extent[j],u=Cos(a)*r,v=Sin(a)*r;
+                float bulge=4*Max(0,v)-2*Min(0,v);
+                float e=u*13+bulge+3.1f*v;
+                return new Vector3(s*(84+.83f*e+.67f*depth[j]),97+v*29,28-.6f*e+.82f*depth[j]);
+            },(i,j)=>j<2?0x653625:j==5?0xdf9b6f:j==4?0x9a583b:0xc38662,true,s>0);
+            b.Stroke(0xe4a97b,Skin,3,2,new(86*s,77,29),new(77*s,91,37),new(85*s,98,35));
+            b.Stroke(0xcc8765,Skin,2.8f,2,new(79*s,107,33),new(93*s,119,33),new(90*s,94,28));
+            Detail(b,0x9f6147,new(79*s,88,31),4.8f,6.7f,5.3f);
+        }
+        static void Locks(Forms b){
+            // Underpainting never reaches the forehead. Locks sweep from the left
+            // part over the right temple and taper to a close trim behind the ear.
+            Vector3 Cap(float a,float t,float lift){
+                float x=Sin(a),z=Cos(a);
+                float fringe=159-9*x*x-4*Sin(a*6);
+                float start=Lerp(62,fringe,SmoothStep(0,1,InverseLerp(-.65f,.8f,z)))+6*Sin(a*8);
+                start-=30*Mark(Abs(x),z,.85f,.52f,.18f,.21f);
+                float lat=Lerp((start-120)*.0097f,PI*.5f,t);
+                float r=5+3*t+lift;
+                return new(x*(79+r)*Cos(lat)+5*t,120+(105+r)*Sin(lat),z*(116+r)*Cos(lat)-2);
+            }
+            b.CastGrid(Cloth,96,16,(i,j)=>Cap(i*PI/48,j/16f,.66f*Grain(i,j)),
+                (i,j)=>CastMix(0x2d1f1b,0x7c5032,.21f+.13f*Grain(i,j)),true);
+            void Lock(Vector3 a,Vector3 c,Vector3 d,Vector3 e,Vector3 normal,float width,float height,int light,int seg=9){
+                Vector3 center=default,u=default,v=default;
+                b.CastGrid(Cloth,7,seg,(i,j)=>{
+                    if(i==0){
+                        float t=j/(float)seg;
+                        var p=Vector3.Lerp(a,c,t);var q=Vector3.Lerp(c,d,t);var r=Vector3.Lerp(d,e,t);
+                        var left=Vector3.Lerp(p,q,t);var right=Vector3.Lerp(q,r,t);
+                        center=Vector3.Lerp(left,right,t);
+                        var dir=(right-left).normalized;
+                        float size=.36f*(1-t)+.014f+.81f*Sin(PI*Pow(t,.78f));
+                        u=Vector3.Cross(dir,normal).normalized;
+                        v=Vector3.Cross(dir,u)*(size*height);
+                        u*=width*size;
+                    }
+                    float angle=i*2*PI/7;
+                    return center+u*Cos(angle)+v*Sin(angle);
+                },(i,j)=>{
+                    float high=(i==4||i==5||i==6)?.47f:i==0?.32f:.16f;
+                    return CastMix(0x231b19,light,high+.11f*Grain(i,j));
+                },true);
+            }
+            // Uneven layers around the crown. Each lock ends on the scalp
+            // rather than extending a straight blade behind the head.
+            for(int i=0;i<92;i++){
+                float a=i*2*PI/92;
+                if(Cos(a)>.76f)continue;
+                float q=Grain(i,4),p=Grain(i,10),t=.46f+.22f*p;
+                Vector3 n=new(Sin(a),.3f,Cos(a));
+                var end=Cap(a+.04f*q,0,1)-Vector3.up*(3.8f+4.4f*q);
+                int tone=CastMix(0x513527,0x97633c,.47f+.44f*q);
+                Lock(Cap(a-.19f,t,-3),Cap(a-.12f,t*.63f,7+q*4),Cap(a-.01f,t*.37f,5+3*p),
+                    end,n,5+p*3,3+q,tone,6);
+                if(i%3==1)Lock(Cap(a-.33f,t+.26f,-2),Cap(a-.28f,t*.9f,12+q*4),Cap(a-.13f,t*.54f,5+6*p),
+                    end+Vector3.up*(5+19*t),n,.92f,.8f,CastMix(tone,0xd19a67,.41f),6);
+            }
+            for(int i=0;i<52;i++){
+                float a=i*2*PI/52,p=Grain(i,5),q=Grain(i,12);
+                Vector3 n=new(Sin(a),.8f,Cos(a));
+                var end=Cap(a,.17f+p*.124f,4+4*q);
+                int tone=CastMix(0x5a3826,0xc9945a,.31f+.26f*q);
+                Lock(Cap(a-.35f,.83f,1),Cap(a-.41f,.72f,4+q*7),Cap(a-.27f,.3f,24+6*p),
+                    end,n,8+p*3,3+q*2,tone);
+                Lock(Cap(a-.4f,.94f,-4),Cap(a-.23f,.72f,8+q*9),Cap(a-.23f,.3f,19+7*p),
+                    end+Vector3.up*3,n,1.07f,.77f,CastMix(tone,0xe8a969,.42f));
+            }
+            for(int i=0;i<29;i++){
+                float a=PI-1+i*.067f,q=Grain(i,99),p=Grain(i,17);
+                Vector3 n=new(Sin(a),.25f,Cos(a));
+                var end=Cap(a,.085f+.058f*p,4+3*q);
+                Lock(Cap(a-.4f,.62f,2),Cap(a-.22f,.48f,11+4*q),
+                    Cap(a+.02f,.27f,15+5*p),end,n,6+3*q,3+p,CastMix(0x513620,0xa56f44,.4f+.32f*p),8);
+            }
+            for(int i=0;i<35;i++){
+                float k=i/34f,q=Grain(i,3),p=Grain(i,8);
+                Vector3 a=new(-42+2*q,165+k*23,69-100*k);
+                Vector3 c=new(-39+29*k+6*p,207+54*k-22*k*k+q*11,126-116*k);
+                Vector3 d=new(1+64*k+13*p,177+71*k+q*15,108-113*k);
+                Vector3 e=new(14+64*k+15*p,142+40*k+9*q,102-112*k);
+                if(k<.34f){d.z+=k*75;e.z+=k*67;}
+                int colour=CastMix(0x5b3928,0xc7844c,.38f+.25f*p);
+                Lock(a,c,d,e,new(0,1,1),8+4*q,6+p*3,colour,12);
+                Vector3 shift=new(5*q,5+4*p,4+7*k);
+                Lock(a+shift*.2f,c+shift,d+shift,e+shift*.55f,new(0,1,1),1.1f,.77f,
+                    CastMix(colour,0xdfb07b,.47f),11);
+            }
+            for(int i=0;i<21;i++){
+                float k=i/20f,l=Grain(i,42),q=Grain(i,56);
+                var a=new Vector3(-43+10*l,172+24*k,64-19*k);
+                var c=new Vector3(-26+19*k,190+25*q+47*k,120-32*k);
+                var d=new Vector3(-7+46*k,169+28*q+32*k,115-13*k);
+                var e=new Vector3(12+61*k+8*l,142+15*k+9*q,111-51*k*k);
+                int tone=CastMix(0x5d3520,0xcc965c,.54f+.4f*q);
+                Lock(a,c,d,e,new(0,1,1),2.1f+2*q,1.4f+.7f*q,tone,11);
+                Lock(a,c+Vector3.up*6,d+Vector3.up*5,e+Vector3.up*(3*l),new(0,1,1),.76f,.51f,0xbb804a);
+            }
+            for(int i=0;i<24;i++){
+                float q=Grain(i,7),k=i/23f;
+                Vector3 a=new(-34,163+31*k,63-68*k);
+                Vector3 c=new(-62,196+15*k+q*9,99-81*k);
+                Vector3 d=new(-88-9*q,175+16*k,69-111*k);
+                Vector3 e=new(-80,118+58*k+q*22,33-87*k);
+                Lock(a,c,d,e,new(-1,.35f,.2f),6+3*q,3+2*k,0x77523e);
+            }
+        }
+    }
+}
+
+sealed partial class Forms {
+    // At rest he listens with his left ear slightly lower, even when tracking.
+    public void DriverTilt(){
+        var lean=Quaternion.Euler(.5f,0,5.5f);
+        for(int i=0;i<pos.Count;i++){
+            pos[i]=lean*pos[i];
+            norm[i]=lean*norm[i];
+        }
+    }
+}

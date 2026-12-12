@@ -22,6 +22,12 @@ public partial class District {
         CafeFigure(Look.Jersey,0x963c30,2.38f,0,119,1.827f);
         StudioChair(1.34f,245);StudioChair(2.38f,119);
         Stand(Pedestrian(4),3.982f,197);
+        // The curated cast is a second, independent row away from the original extras.
+        // Includes speakers we only meet over the radio, without adding them to the street.
+        for(int i=0;i<castNames.Length;i++){
+            float yaw=i==0?153:i%2==0?164:202;
+            Stand(CastFigure((CastRole)i),30+(i-3.5f)*.81f,yaw);
+        }
         floor.Finish("Studio");
         cam.fieldOfView=16;
     }
@@ -40,7 +46,10 @@ public partial class District {
             case 20:Frame(new(.21f,1.138f,0),new(0,3.8f,11.67f),"back");break;
             case 30:Frame(new(-3.67f,1.096f,0),new(2.21f,1.08f,-7.2f),"courier");break;
             case 40:Frame(new(1.54f,.975f,0),new(.12f,.292f,-6.27f),"seating");break;
-            case 50:Debug.Log("ROUTE PASS – cast lineup");Application.Quit();break;
+            case 50:Frame(new(30,1.105f,0),new(0,.8f,-8.14f),"principals");break;
+            case 60:Frame(new(30,1.105f,0),new(0,4.52f,7.26f),"principals-back");break;
+            case 70:Frame(new(27.17f,1.789f,-.044f),new(-.153f,.091f,-1.47f),"vojta");break;
+            case 80:Debug.Log("ROUTE PASS – cast lineup");Application.Quit();break;
         }
     }
 }

@@ -22,29 +22,11 @@ public partial class District {
     };
 
     static void CourierKit(Forms b){
-        const int canvas=0x233640,webbing=0x192731,turn=0xf4dfb6;
-        // A partially unzipped collar. Keep the folded hood narrow at the right
-        // shoulder: on that side the courier strap actually presses it down.
-        b.Loft(0x2a2a2b,Cloth,(.51f,.119f,-.103f,.125f,.096f),(.552f,.097f,-.076f,.121f,.091f),
-            (.572f,.086f,-.071f,.109f,.086f));
-        b.Loft(0xb87529,Cloth,(.295f,.068f,-.174f,-.117f,.024f),(.378f,.131f,-.192f,-.1f,.044f),
-            (.481f,.164f,-.2f,-.067f,.065f),(.541f,.128f,-.172f,.008f,.075f));
-        b.Loft(0x6e421e,Cloth,(.494f,.122f,-.164f,-.042f,.05f),(.55f,.121f,-.157f,-.041f,.058f));
-        b.Stroke(0xd19332,Cloth,32,28,new(-89,555,69),new(-229,550,-143),new(-75,372,-172),.72f,.68f,Vector3.up);
-        b.Stroke(0x9d6026,Cloth,10,9,new(-89,553,76),new(-196,557,-145),new(-56,393,-174),.85f,.83f,Vector3.up);
-        b.Stroke(0xe4a13b,Cloth,22,21,new(-105,556,-138),new(-21,578,-197),new(94,535,-123),.72f,.72f,Vector3.up);
-        Vector3 Collar(int i,int j){
-            float angle=Lerp(.47f,2*PI-.47f,i/24f),t=j/4f;
-            float x=Sin(angle),z=Cos(angle);
-            float top=648-71*Max(0,x)-55*Pow(Max(0,z),3);
-            return new(x*(108+20*t),Lerp(514,top,t),z*(120+24*t)+11);
-        }
-        b.CastGrid(Cloth,24,4,Collar,(i,j)=>j==4?0xeeb150:0xcd8626);
-        b.CastGrid(Cloth,24,4,Collar,(i,j)=>j==4?0xa3692c:0x68401f,false,true);
+        const int canvas=0x24333a,webbing=0x181f23,turn=0xedddbc;
         // A single load-bearing strap. Its front edge starts at the opposite hip;
         // the raised right shoulder rolls over the collapsed hood and into the bag.
         (Vector3 a,Vector3 b)[] pad={
-            (new(-170,109,91),new(-135,83,115)),
+            (new(-163,118,92),new(-139,86,118)),
             (new(-77,260,150),new(-37,235,156)),
             (new(7,364,168),new(73,316,164)),
             (new(34,430,168),new(148,369,151)),
@@ -65,8 +47,11 @@ public partial class District {
             var outward=Vector3.Cross(pad[i].b-pad[i].a,next-p).normalized;
             return v+outward*(lift+Sin(PI*u)*7);
         }
-        b.CastGrid(Cloth,10,pad.Length-1,(i,j)=>Pad(i*.1f,j,0),
-            (i,j)=>i==0||i==10||j<3?webbing:canvas);
+        b.CastGrid(Cloth,20,88,(i,j)=>Pad(i*.05f,j/8f,j%5==0?-1.1f:1.55f),
+            (i,j)=>i<2||i>18||j<24?webbing:j%5==0?0x132229:CastMix(canvas,0x3e4c4a,.19f*Sin(i*15+j)));
+        foreach(float u in new[]{.085f,.912f})
+            b.CastGrid(Cloth,1,112,(i,j)=>Pad(u+i*.012f,3+j/14f,3.4f),
+                (i,j)=>j%3==0?0x192327:0x726655);
         foreach(float u in new[]{.02f,.98f})for(int j=0;j<pad.Length-1;j++){
             Vector3 a=Pad(u,j,-3),c=Pad(u,j+1,-3);
             b.Rod(a*.001f,c*.001f,.008f,webbing,0,6);
@@ -76,19 +61,12 @@ public partial class District {
             b.CastGrid(Cloth,12,4,(i,j)=>{
                 float u=i/12f;
                 float row=6+sign*(1.09f+.58f*(1-Abs(u*2-1))+j*.118f);
-                return Pad(.055f+.89f*u,row,6);
+                return Pad(.087f+.826f*u,row,6);
             },(_,_)=>turn,false,sign<0);
         }
-        // Folded storm flaps and a solid brass pull, not a second cross-body belt.
-        b.Piece(0x353330,Cloth,new(-95,542,115),new(94,539,126),new(-64,506,139),new(68,506,141),new(-3,383,161),new(4,383,161));
-        b.Piece(0x714420,Cloth,new(-119,591,101),new(-57,605,148),new(-94,494,159),new(-40,509,156),new(-12,396,158),new(-4,396,162));
-        b.Piece(0xe29830,Cloth,new(-128,592,92),new(-83,608,122),new(-114,509,144),new(-83,540,166),new(-31,419,158),new(-28,430,163));
-        b.Stroke(0xf0ae42,Cloth,5,4,new(-83,608,122),new(-86,508,177),new(-6,392,162),.83f,.85f);
-        b.Stroke(webbing,Cloth,6,5,new(-56,594,144),new(-46,484,160),new(-3,393,161),.96f,.75f);
-        b.Stroke(webbing,Cloth,6,5,new(62,576,142),new(58,492,155),new(5,394,162),.91f,.8f);
-        b.Box(.006f,.382f,.17f,.016f,.04f,.012f,0xb98b42,Metal);
-        b.Piece(0x9c5e22,Cloth,new(-176,339,110),new(-67,362,157),new(-171,314,117),new(-65,339,160));
-        b.Box(-.084f,.317f,.147f,.014f,.037f,.012f,0x80552d,Leather);
+        // Continue round the left flank into the front of the bag.
+        b.Piece(webbing,Cloth,new(-163,118,92),new(-139,86,118),new(-194,112,55),new(-179,79,71),
+            new(-198,121,-37),new(-189,79,-31),new(-167,149,-137),new(-160,100,-152));
         b.Loft(canvas,Cloth,(-.049f,.151f,-.219f,-.113f,.045f),(-.012f,.181f,-.253f,-.105f,.056f),
             (.164f,.179f,-.255f,-.1f,.051f),(.223f,.157f,-.229f,-.114f,.049f));
         b.Box(0,.122f,-.254f,.273f,.119f,.023f,0x344c51,Cloth);
