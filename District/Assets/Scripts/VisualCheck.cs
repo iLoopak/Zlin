@@ -16,16 +16,27 @@ public partial class District {
         ("Lampy",new(-86.8f,15.4f),1.12f), ("Breznicka",new(131,-39),1.14f),
         ("SvitNoc",new(149,92.4f),1.21f)
     };
+    // Same live camera, scale and HUD in both passes. Only the last sample
+    // orbits, to see the department store's north-facing commercial frontage.
+    readonly (string title,V position,float scale)[] kitViews={
+        ("AtlasBays",new(-98,33),1), ("AtlasCrossing",new(-90.1f,13.2f),1),
+        ("Tower21",new(39,24),1), ("Ranni",new(-7.7f,43.1f),1),
+        ("Factory22",new(25,95.6f),1), ("Desata",new(105.4f,92.4f),1),
+        ("Street12",new(146,92.4f),1), ("Signals",new(114,-16.3f),1),
+        ("Prace",new(211,-73.5f),1), ("Trznice",new(236,-65.4f),1),
+        ("Obchod",new(280,-99),1), ("ObchodOrbit",new(280,-99),1)
+    };
     void ProfileDistrict(){
         if(delay-->0)return;
-        if(zone==(proof?views.Length:7)){
+        if(zone==(kitBench?kitViews.Length:proof?views.Length:7)){
             Debug.Log("ROUTE PASS – visual benchmark"); Application.Quit();return;
         }
-        var view=views[zone];
+        var view=kitBench?kitViews[zone]:views[zone];
         if(sample==0){
             if(zone==0)Debug.Log($"DEVICE {SystemInfo.deviceModel} {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsDeviceType} {Screen.width}x{Screen.height} sync={QualitySettings.vSyncCount} fps={Application.targetFrameRate}");
             foot=view.position;magnification=view.scale;focus=foot;
-            if(zone>=7){desiredOrbit=orbit=zone==7?122:zone==8?38:zone==10?-138:zone==11?-49:zone==12?-137:14;hideHud=true;}
+            if(kitBench)desiredOrbit=orbit=view.title=="ObchodOrbit"?192:0;
+            else if(zone>=7){desiredOrbit=orbit=zone==7?122:zone==8?38:zone==10?-138:zone==11?-49:zone==12?-137:14;hideHud=true;}
             Draw(2);allocated=reserved=0;
         }
         // Identical path and animation phases even when the renderer drops frames.
@@ -48,8 +59,8 @@ public partial class District {
             }
             ScreenCapture.CaptureScreenshot(Path.Combine(folder,view.title+".png"));
         }
-        if(zone==0 && sample==302){atlasOpen=true;ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Plan.png"));}
-        if(zone==0 && sample==304){atlasOpen=false;legend=true;ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Help.png"));}
+        if(!kitBench && zone==0 && sample==302){atlasOpen=true;ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Plan.png"));}
+        if(!kitBench && zone==0 && sample==304){atlasOpen=false;legend=true;ScreenCapture.CaptureScreenshot(Path.Combine(folder,"Help.png"));}
         if(sample==305)legend=false;
         if(proof && sample==305){
             magnification=.63f;hideHud=true;
