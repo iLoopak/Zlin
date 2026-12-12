@@ -3,6 +3,15 @@ using static UnityEngine.Mathf;
 using static Forms;
 
 public partial class District {
+    bool? streetCast;
+    bool UseStreetCast(){
+        if(streetCast is bool cached)return cached;
+        var args=System.Environment.GetCommandLineArgs();
+        bool close=castStudio||System.Array.IndexOf(args,"-close-cast")>=0;
+        bool street=!close||System.Array.IndexOf(args,"-street-cast")>=0;
+        streetCast=street;return street;
+    }
+
     Figure OdvozFigure(int index)=>CastFigure(index switch {
         0=>CastRole.Vlasta,1=>CastRole.Barina,2=>CastRole.Patrik,3=>CastRole.Hradil,
         _=>throw new System.ArgumentOutOfRangeException(nameof(index))
@@ -60,7 +69,7 @@ public partial class District {
         }
         b.CastGrid(Cloth,20,88,(i,j)=>Pad(i*.05f,j/8f,j%5==0?-1.1f:1.55f),
             (i,j)=>i<2||i>18||j<24?webbing:j%5==0?0x132229:CastMix(canvas,0x3e4c4a,.19f*Sin(i*15+j)));
-        foreach(float u in new[]{.085f,.912f})
+        if(!b.StreetCast)foreach(float u in new[]{.085f,.912f})
             b.CastGrid(Cloth,1,112,(i,j)=>Pad(u+i*.012f,3+j/14f,3.4f),
                 (i,j)=>j%3==0?0x192327:0x726655);
         foreach(float u in new[]{.02f,.98f})for(int j=0;j<pad.Length-1;j++){
@@ -124,7 +133,7 @@ public partial class District {
                 return new(u*r,y,v*z);
             }
             b.CastGrid(Cloth,72,16,Neck,(i,j)=>{
-                float stripe=f.role==CastRole.Dagmar?(i%2)*.16f:.028f*Sin(i*3);
+                float stripe=f.role==CastRole.Dagmar&&!b.StreetCast?(i%2)*.16f:.028f*Sin(i*3);
                 return CastMix(c,0x191b1d,.12f+stripe+.07f*Sin(j*.87f+i*PI/12)+(j==15?.25f:0));
             },true);
             b.CastGrid(Cloth,72,5,(i,j)=>{

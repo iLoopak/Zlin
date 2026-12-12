@@ -89,9 +89,10 @@ public partial class District {
             return z;
         }
         static Vector3 On(float x,float y,float lift)=>new(x,y,Depth(x,y)+lift);
-        static int Pigment(float x,float y){
+        static int Pigment(float x,float y,bool street){
             float q=Abs(x),dy=y-Eye(x),dm=y-Mouth(x);
             float grain=Grain(x,y),plane=.09f*Sin(.44f*x+.17f*y)+.037f*Sin(.81f*y+.61f*x);
+            if(street){grain*=.32f;plane*=.68f;}
             int c=CastMix(0xc98e69,0x71443a,.13f+plane+grain*.074f);
             c=CastMix(c,0xaf5740,.29f*Mark(q,y,46,83,31,20)+.38f*Mark(q,y,2,77,16,8));
             // Warm cheekbone and a cooler, almost ink-dark socket beneath a heavy brow.
@@ -114,11 +115,12 @@ public partial class District {
             return c;
         }
         public static Transform Sculpt(Figure f){
-            var b=new Forms();
-            const int face=144,back=24,rows=126;
+            var b=new Forms(f.streetCast);
+            int face=f.streetCast?64:144,back=f.streetCast?16:24,rows=f.streetCast?47:126;
             var p=new Vector3[face+back,rows+1];
             for(int j=0;j<=rows;j++){
-                float y=j<9?-3+j*2:j<106?15+(j-9)*1.5f:160.5f+(j-106)*3.175f;
+                float row=j*126f/rows;
+                float y=row<9?-3+row*2:row<106?15+(row-9)*1.5f:160.5f+(row-106)*3.175f;
                 float r=At(y,1),center=At(y,17);
                 for(int i=0;i<face+back;i++){
                     if(i<=face)p[i,j]=On(r*(i*2f/face-1),y,0);
@@ -129,7 +131,7 @@ public partial class District {
                 }
             }
             b.CastGrid(Skin,face+back,rows,(i,j)=>p[i,j],
-                (i,j)=>i>face?0x9d694e:Pigment(p[i,j].x,p[i,j].y),true);
+                (i,j)=>i>face?0x9d694e:Pigment(p[i,j].x,p[i,j].y,b.StreetCast),true,resample:false);
             foreach(int s in new[]{-1,1}){
                 // Gaze back towards the viewer. The wetline, iris and sclera lie on
                 // one bulging surface under the hooded lid, never separate beads.
@@ -149,7 +151,7 @@ public partial class District {
                     return CastMix(c,0x39211b,.55f*InverseLerp(6,11,j));
                 }
                 b.CastGrid(Skin,36,12,Lid,Iris,false,s<0);
-                Detail(b,0xe0ded2,On(s*32+5.9f,Eye(s*32+5.9f)+1.4f,2.74f),.73f,.74f,.52f);
+                if(!b.StreetCast)Detail(b,0xe0ded2,On(s*32+5.9f,Eye(s*32+5.9f)+1.4f,2.74f),.73f,.74f,.52f);
                 for(int j=0;j<2;j++){
                     int upper=j;
                     b.CastGrid(Skin,36,5,(i,k)=>{
@@ -168,7 +170,7 @@ public partial class District {
                     int c=CastMix(0x2d201b,0x83573d,.39f+.18f*Grain(i,j)+.44f*InverseLerp(6,0,i));
                     return j==7||j==0?CastMix(c,0x915736,.57f):c;
                 },false,s<0);
-                for(int k=0;k<4;k++){
+                if(!b.StreetCast)for(int k=0;k<4;k++){
                     float y=109+k*2;
                     b.Stroke(0x915b43,Skin,.54f,.43f,On(46*s,y,.21f),
                         On(52*s,y-.8f,1.7f),On(58*s,y-4+k*1.9f,.04f));
@@ -178,7 +180,7 @@ public partial class District {
                     On(s*10,74,1.38f),On(s*15,70,.46f),.14f,.32f);
                 Ear(b,s);
             }
-            for(int i=0;i<3;i++){
+            if(!b.StreetCast)for(int i=0;i<3;i++){
                 float y=138+i*5;
                 b.CastGrid(Skin,42,1,(k,j)=>{
                     float u=k/21f-1,x=u*(34+7*i);
@@ -190,9 +192,9 @@ public partial class District {
                 return On(x,Mouth(x)+(j-1)*.91f,.23f);
             },(i,j)=>j==0?0x7d4138:j==3?0x653425:0x301b18);
             // Several moles on the near cheek and irregular flecks in the beard.
-            foreach(var m in new[]{(52,87,1.4f),(48,69,1.12f),(42,80,.72f),(58,76,.88f),(-54,87,1.1f)})
+            if(!b.StreetCast)foreach(var m in new[]{(52,87,1.4f),(48,69,1.12f),(42,80,.72f),(58,76,.88f),(-54,87,1.1f)})
                 Detail(b,0x74422d,On(m.Item1,m.Item2,.35f),m.Item3,m.Item3,m.Item3);
-            for(int i=0;i<200;i++){
+            if(!b.StreetCast)for(int i=0;i<200;i++){
                 float x=Sin(i*429.75f)*63;
                 float y=8+34*(1+Sin(i*131.14f))*.5f+.54f*Abs(x);
                 if(Abs(x)>At(y,1)-2||y>32+.58f*Abs(x)||Mark(x,y,0,45,38,12)>.03f)continue;
@@ -233,6 +235,7 @@ public partial class District {
                 if(skin!=0)c=CastMix(c,skin,.22f);
                 return CastMix(c,0xd18d67,.45f*Mark(v,y,.79f,102,.18f,18));
             },true,s<0);
+            if(b.StreetCast)return;
             b.Stroke(0xc5835e,Skin,2.4f,2,new((73+offset)*s,104,40),new((92+offset)*s,131,31),
                 new((89+offset)*s,108,14),.88f,.1f,new(.65f*s,0,.76f));
             b.Stroke(0xb47552,Skin,2,2,new((89+offset)*s,108,14),new((88+offset)*s,92,11),
@@ -249,14 +252,17 @@ public partial class District {
                 float start=Lerp(62,fringe,SmoothStep(0,1,InverseLerp(-.65f,.8f,z)))+6*Sin(a*8);
                 start-=30*Mark(Abs(x),z,.85f,.52f,.18f,.21f);
                 float lat=Lerp((start-120)*.0097f,PI*.5f,t);
-                float r=4+1.5f*t+lift;
+                float r=4+1.5f*t+lift+(b.StreetCast?2.75f:0);
                 return new(x*(79+r)*Cos(lat)+5*t,120+(104+r)*Sin(lat),z*(112+r)*Cos(lat)-2);
             }
+            // The hairline under the larger locks cannot be a coarse polygon
+            // fan: its inside edge would poke through the curved temple.
             b.CastGrid(Cloth,96,16,(i,j)=>Cap(i*PI/48,j/16f,.66f*Grain(i,j)),
-                (i,j)=>CastMix(0x2d1f1b,0x7c5032,.21f+.13f*Grain(i,j)),true);
+                (i,j)=>CastMix(0x2d1f1b,0x7c5032,.21f+.13f*Grain(i,j)),true,resample:false);
             void Lock(Vector3 a,Vector3 c,Vector3 d,Vector3 e,Vector3 normal,float width,float height,int light,int seg=9){
                 Vector3 center=default,u=default,v=default;
-                b.CastGrid(Cloth,7,seg,(i,j)=>{
+                int sides=b.StreetCast?6:7;
+                b.CastGrid(Cloth,sides,seg,(i,j)=>{
                     if(i==0){
                         float t=j/(float)seg;
                         var p=Vector3.Lerp(a,c,t);var q=Vector3.Lerp(c,d,t);var r=Vector3.Lerp(d,e,t);
@@ -268,7 +274,7 @@ public partial class District {
                         v=Vector3.Cross(dir,u)*(size*height);
                         u*=width*size;
                     }
-                    float angle=i*2*PI/7;
+                    float angle=i*2*PI/sides;
                     return center+u*Cos(angle)+v*Sin(angle);
                 },(i,j)=>{
                     float high=(i==4||i==5||i==6)?.47f:i==0?.32f:.16f;
@@ -277,7 +283,7 @@ public partial class District {
             }
             // Uneven layers around the crown. Each lock ends on the scalp
             // rather than extending a straight blade behind the head.
-            for(int i=0;i<92;i++){
+            for(int i=0;i<92;i+=b.StreetCast?2:1){
                 float a=i*2*PI/92;
                 if(Cos(a)>.76f)continue;
                 float q=Grain(i,4),p=Grain(i,10),t=.46f+.22f*p;
@@ -286,27 +292,27 @@ public partial class District {
                 int tone=CastMix(0x513527,0x97633c,.47f+.44f*q);
                 Lock(Cap(a-.19f,t,-3),Cap(a-.12f,t*.63f,7+q*4),Cap(a-.01f,t*.37f,5+3*p),
                     end,n,5+p*3,3+q,tone,6);
-                if(i%3==1)Lock(Cap(a-.33f,t+.26f,-2),Cap(a-.28f,t*.9f,12+q*4),Cap(a-.13f,t*.54f,5+6*p),
+                if(!b.StreetCast&&i%3==1)Lock(Cap(a-.33f,t+.26f,-2),Cap(a-.28f,t*.9f,12+q*4),Cap(a-.13f,t*.54f,5+6*p),
                     end+Vector3.up*(5+19*t),n,.92f,.8f,CastMix(tone,0xd19a67,.41f),6);
             }
-            for(int i=0;i<52;i++){
+            for(int i=0;i<52;i+=b.StreetCast?2:1){
                 float a=i*2*PI/52,p=Grain(i,5),q=Grain(i,12);
                 Vector3 n=new(Sin(a),.8f,Cos(a));
                 var end=Cap(a,.17f+p*.124f,4+4*q);
                 int tone=CastMix(0x5a3826,0xc9945a,.31f+.26f*q);
                 Lock(Cap(a-.35f,.83f,1),Cap(a-.41f,.72f,4+q*7),Cap(a-.27f,.3f,19+7*p),
                     end,n,8+p*3,3+q*2,tone);
-                Lock(Cap(a-.4f,.94f,-4),Cap(a-.23f,.72f,8+q*9),Cap(a-.23f,.3f,15+8*p),
+                if(!b.StreetCast)Lock(Cap(a-.4f,.94f,-4),Cap(a-.23f,.72f,8+q*9),Cap(a-.23f,.3f,15+8*p),
                     end+Vector3.up*3,n,1.07f,.77f,CastMix(tone,0xe8a969,.42f));
             }
-            for(int i=0;i<29;i++){
+            for(int i=0;i<29;i+=b.StreetCast?2:1){
                 float a=PI-1+i*.067f,q=Grain(i,99),p=Grain(i,17);
                 Vector3 n=new(Sin(a),.25f,Cos(a));
                 var end=Cap(a,.085f+.058f*p,4+3*q);
                 Lock(Cap(a-.4f,.62f,2),Cap(a-.22f,.48f,11+4*q),
                     Cap(a+.02f,.27f,15+5*p),end,n,6+3*q,3+p,CastMix(0x513620,0xa56f44,.4f+.32f*p),8);
             }
-            for(int i=0;i<35;i++){
+            for(int i=0;i<35;i+=b.StreetCast?2:1){
                 float k=i/34f,q=Grain(i,3),p=Grain(i,8);
                 Vector3 a=new(-31+19*q,162+k*25,67-102*k);
                 Vector3 c=new(-31+26*k+17*p,202+48*k-23*k*k+q*15,117-109*k);
@@ -316,10 +322,10 @@ public partial class District {
                 int colour=CastMix(0x5b3928,0xc7844c,.38f+.25f*p);
                 Lock(a,c,d,e,new(0,1,1),8+4*q,6+p*3,colour,12);
                 Vector3 shift=new(5*q,5+4*p,4+7*k);
-                Lock(a+shift*.2f,c+shift,d+shift,Vector3.Lerp(d,e,.72f)+shift*.55f,new(0,1,1),1.39f,1.12f,
+                if(!b.StreetCast)Lock(a+shift*.2f,c+shift,d+shift,Vector3.Lerp(d,e,.72f)+shift*.55f,new(0,1,1),1.39f,1.12f,
                     CastMix(colour,0xdfb07b,.47f),11);
             }
-            for(int i=0;i<21;i++){
+            for(int i=0;i<21;i+=b.StreetCast?3:1){
                 float k=i/20f,l=Grain(i,42),q=Grain(i,56);
                 var a=new Vector3(-36+17*l,169+18*k,66-19*k);
                 var c=new Vector3(-18+36*k,186+25*q+37*k,110-29*k);
@@ -327,9 +333,9 @@ public partial class District {
                 var e=new Vector3(8+65*k+12*l,154+14*k+11*q,99-57*k*k);
                 int tone=CastMix(0x5d3520,0xcc965c,.54f+.4f*q);
                 Lock(a,c,d,e,new(0,1,1),2.3f+1.1f*q,1.5f+.45f*q,tone,11);
-                if(i%3==0)Lock(a,c+Vector3.up*6,d+Vector3.up*5,e+Vector3.up*5,new(0,1,1),1.31f,.92f,0xa37243);
+                if(!b.StreetCast&&i%3==0)Lock(a,c+Vector3.up*6,d+Vector3.up*5,e+Vector3.up*5,new(0,1,1),1.31f,.92f,0xa37243);
             }
-            for(int i=0;i<24;i++){
+            for(int i=0;i<24;i+=b.StreetCast?2:1){
                 float q=Grain(i,7),k=i/23f;
                 Vector3 a=new(-34,163+31*k,63-68*k);
                 Vector3 c=new(-62,196+15*k+q*9,99-81*k);

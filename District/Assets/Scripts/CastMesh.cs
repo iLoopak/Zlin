@@ -4,6 +4,11 @@ using static UnityEngine.Mathf;
 // Sewing and sculpting helpers. Author in millimetres, bake into the same coloured
 // vertices as the rest of the rig. No extra renderer or update per hair/garment.
 sealed partial class Forms {
+    // Build one geometry tier per actor. Neither tier rebuilds while posing,
+    // zooming or drawing dialogue. Props and crowds still use the default.
+    public bool StreetCast { get; }
+    public Forms(bool streetCast=false){StreetCast=streetCast;}
+
     // Reshape soft costume geometry without affecting any animated pivot.
     public void StretchCast(Vector3 scale){
         for(int i=0;i<pos.Count;i++){
@@ -14,11 +19,20 @@ sealed partial class Forms {
     }
 
     public void CastGrid(int kind,int columns,int rows,System.Func<int,int,Vector3> at,
-            System.Func<int,int,int> pigment,bool wrap=false,bool reverse=false){
+            System.Func<int,int,int> pigment,bool wrap=false,bool reverse=false,bool resample=true){
+        int sourceColumns=columns,sourceRows=rows;
+        if(StreetCast&&resample){
+            columns=Max(Min(6,columns),(columns+1)/2);
+            rows=Max(Min(5,rows),(rows+1)/2);
+        }
         int start=pos.Count,stride=wrap?columns:columns+1;
         for(int j=0;j<=rows;j++)for(int i=0;i<stride;i++){
-            pos.Add(at(i,j)*.001f);
-            colors.Add(Ink(pigment(i,j)));
+            // Keep authored sample coordinates, seam closure and boundary points.
+            // Grid producers that carry a swept frame reinitialise it at x=0.
+            int x=columns==sourceColumns?i:i*sourceColumns/columns;
+            int y=rows==sourceRows?j:j*sourceRows/rows;
+            pos.Add(at(x,y)*.001f);
+            colors.Add(Ink(pigment(x,y)));
             props.Add(new(kind,0));
         }
         for(int j=0;j<=rows;j++)for(int i=0;i<stride;i++){
@@ -41,7 +55,7 @@ sealed partial class Forms {
     public void Stroke(int colour,int kind,float width,float depth,Vector3 a,Vector3 mid,Vector3 b,
             float end=.08f,float root=.3f,Vector3 normal=default,int segments=6){
         if(normal.magnitude<.01f)normal=Vector3.forward;
-        const int sides=8;
+        int sides=StreetCast?6:8;
         Vector3 center=default,u=default,v=default;
         Vector3 At(int i,int j){
             if(i==0){

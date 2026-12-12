@@ -15,6 +15,7 @@ public partial class District {
             sleeve=new Transform[2],arm=new Transform[2],shade=new Transform[2];
         public V previous;
         public bool ready;
+        public bool streetCast;
         public float scale,build,seed,phase,pace,weight,heading,turn;
         public Sole left,right;
         public float lean;
@@ -27,6 +28,7 @@ public partial class District {
         if(player)role=CastRole.Vojta;
         if(style==Look.Server){role=CastRole.Zanka;fabric=0x353439;}
         var f=new Figure{style=style,role=role,scale=height/1.81f,build=build,seed=id*2.39996f,phase=Repeat(.245f+id*.38197f,1)};
+        f.streetCast=role!=CastRole.Extra&&UseStreetCast();
         f.root=new GameObject(style.ToString()).transform;
         f.root.localScale=Vector3.one*f.scale;
         int skin=id%5==2?0xa56845:id%3==1?0xd3966f:0xe1aa82;
@@ -36,7 +38,7 @@ public partial class District {
         int pants=player?0x273440:style==Look.Hiker?0x435367:style==Look.Cap?0x4c4239:0x30313e;
         int shoes=style switch {Look.Courier=>0x623620,Look.Trench=>0x4c2624,Look.Hiker=>0x343a35,
             Look.Rain=>0x79503b,Look.Jersey=>0x462f2b,_=>0x272326};
-        var b=new Forms();
+        var b=new Forms(f.streetCast);
         float w=build;
         if(player)CourierShell(b);
         else{
@@ -110,17 +112,17 @@ public partial class District {
     }
     void Limbs(Figure f,int i,int fabric,int pants,int shoes,int skin,float shoulder,float sleeve){
         int side=i==0?-1:1;
-        var b=new Forms();
+        var b=new Forms(f.streetCast);
         b.Loft(pants,Cloth,(-.494f,.052f,-.042f,.047f,.038f),(-.452f,.072f,-.068f,.083f,.061f),
             (-.377f,.071f,-.061f,.081f,.059f),(-.233f,.081f,-.082f,.089f,.08f),
             (-.111f,.093f,-.115f,.098f,.091f),(.017f,.091f,-.103f,.092f,.083f),(.067f,.064f,-.056f,.067f,.052f));
         f.thigh[i]=b.Finish("Hip",f.root);
-        b=new Forms();
+        b=new Forms(f.streetCast);
         b.Loft(pants,Cloth,(-.427f,.056f,-.066f,.055f,.051f),(-.401f,.064f,-.069f,.057f,.055f),
             (-.365f,.055f,-.066f,.047f,.05f),(-.184f,.067f,-.093f,.055f,.063f),
             (-.119f,.072f,-.094f,.064f,.066f),(-.043f,.068f,-.073f,.071f,.064f),(.027f,.058f,-.06f,.061f,.057f));
         f.shin[i]=b.Finish("Knee",f.thigh[i]);f.shin[i].localPosition=Vector3.down*Upper;
-        b=new Forms();
+        b=new Forms(f.streetCast);
         bool laced=f.style==Look.Hiker||f.style==Look.Courier||f.style==Look.Jersey||f.role==CastRole.Patrik;
         int sole=f.style==Look.Hiker||f.style==Look.Jersey||f.role==CastRole.Patrik?0xad9d80:0x242123;
         b.Loft(sole,0,(-.085f,.054f,-.079f,.18f,.048f),(-.07f,.061f,-.084f,.196f,.052f),(-.054f,.061f,-.085f,.194f,.055f));
@@ -133,10 +135,10 @@ public partial class District {
                 (.191f,.071f,-.093f,.065f,.067f));
         }
         f.boot[i]=b.Finish("Ankle",f.shin[i]);f.boot[i].localPosition=Vector3.down*Lower;
-        b=new Forms();
+        b=new Forms(f.streetCast);
         b.Spot(0,0,.044f,.462f,.725f,0x100b11,.83f);
         f.shade[i]=b.Finish("Sole shadow",f.root,true);
-        b=new Forms();
+        b=new Forms(f.streetCast);
         if(f.style==Look.Courier)Raglan(b,side,false);
         else b.Loft(fabric,Cloth,(-.343f,.046f,-.046f,.043f,.042f),(-.306f,.069f,-.078f,.062f,.058f),
             (-.263f,.061f,-.073f,.057f,.056f),(-.237f,.071f,-.085f,.065f,.064f),
@@ -145,7 +147,7 @@ public partial class District {
         if(sleeve!=1)b.StretchCast(new(sleeve,1,sleeve));
         f.sleeve[i]=b.Finish("Shoulder",f.chest);
         f.sleeve[i].localPosition=new(side*.202f*f.build*shoulder,.462f,0);
-        b=new Forms();
+        b=new Forms(f.streetCast);
         if(f.style==Look.Server){
             b.Loft(skin,Skin,(-.297f,.03f,-.027f,.035f,.028f),(-.176f,.041f,-.045f,.048f,.039f),
                 (-.095f,.054f,-.054f,.065f,.052f),(.019f,.051f,-.05f,.057f,.049f));

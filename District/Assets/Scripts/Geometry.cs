@@ -44,6 +44,7 @@ sealed partial class Forms {
         Face(c,d,j,g,color,kind,glow);Face(d,a,e,j,color,kind,glow);
     }
     public void Rod(Vector3 start,Vector3 end,float r,int color,float glow=0,int sides=8,float ratio=1){
+        if(StreetCast)sides=Min(sides,6);
         Vector3 d=(end-start).normalized;
         Vector3 u=Vector3.Cross(d,Abs(d.y)>.9f?Vector3.right:Vector3.up).normalized*r,v=Vector3.Cross(d,u);
         Vector3 a=u;
@@ -58,7 +59,7 @@ sealed partial class Forms {
     }
     public void Orb(float x,float y,float z,float w,float h,float l,int color,int kind=0,float glow=0,int sides=9,int rings=6,float jitter=0){
         int first=pos.Count;
-        if(jitter==0){sides=Max(14,sides);rings=Max(9,rings);}
+        if(jitter==0&&!StreetCast){sides=Max(14,sides);rings=Max(9,rings);}
         var ring=new Vector3[sides+1];var next=new Vector3[sides+1];
         for(int j=0;j<=rings;j++){
             float lat=(j/(float)rings-.5f)*PI;
@@ -83,7 +84,7 @@ sealed partial class Forms {
     // Build a continuous shell through successive horizontal rounded-rectangle sections.
     // z0 and z1 let the front glass rake further back than the rear glass.
     public void Loft(int color,int kind,params (float y,float width,float z0,float z1,float radius)[] levels){
-        const int steps=9,N=steps*4;
+        int steps=StreetCast?4:9,N=steps*4;
         int first=pos.Count;
         for(int j=0;j<levels.Length;j++){
             var row=levels[j];float r=Min(row.radius,Min(row.width,(row.z1-row.z0)*.5f)*.999f);

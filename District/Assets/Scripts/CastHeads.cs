@@ -35,7 +35,7 @@ public partial class District {
         },(_,_)=>colour,true);
     }
     static Transform PortraitHead(Figure f){
-        var b=new Forms();
+        var b=new Forms(f.streetCast);
         var role=f.role;
         var cut=PortraitCut(role);
         int skin=cut.skin,hair=cut.hair;
@@ -138,10 +138,11 @@ public partial class District {
             return CastMix(c,0x442d28,.7f*InverseLerp(19,-3,y));
         }
         // Keep the density where the expression is, not under hat and hair.
-        const int face=96,rear=18,rows=83;
+        int face=b.StreetCast?48:96,rear=b.StreetCast?12:18,rows=b.StreetCast?43:83;
         var p=new Vector3[face+rear,rows+1];
         for(int j=0;j<=rows;j++){
-            float y=j<=70?-2+j*2.2f:152+(j-70)*73f/13;
+            float row=j*83f/rows;
+            float y=row<=70?-2+row*2.2f:152+(row-70)*73f/13;
             int k=0;
             while(k<rings.Length-2&&rings[k+1].y<y)k++;
             var a=rings[k];var r=rings[k+1];float t=InverseLerp(a.y,r.y,y);
@@ -155,7 +156,7 @@ public partial class District {
             }
         }
         b.CastGrid(Skin,face+rear,rows,(i,j)=>p[i,j],
-            (i,j)=>i>face?shadow:Tone(p[i,j].x,p[i,j].y),true);
+            (i,j)=>i>face?shadow:Tone(p[i,j].x,p[i,j].y),true,resample:false);
         Vector3 On(float x,float y,float dz=0)=>new(x,y,Depth(x,y)+dz);
         void Stroke(int c,float w,Vector3 a,Vector3 bend,Vector3 end,float r=.3f)=>
             b.Stroke(c,Skin,w,w*.69f,a,bend,end,r,r);
@@ -194,7 +195,7 @@ public partial class District {
                 return On(s*(10+49*u),y+(v-.47f)*(woman?6:10)*(1-.59f*u),.73f+1.4f*Sin(v*PI));
             },(i,j)=>CastMix(brow,shadow,.18f+.15f*Noise(i,j)+(j==4||j==0?.21f:0)),false,s<0);
             int hollow=CastMix(shadow,0x44251b,.54f);
-            if(cut.age>.3f){
+            if(!b.StreetCast&&cut.age>.3f){
                 Stroke(shadow,.86f,On(s*17,101,.62f),On(s*40,90,3),On(s*53,105,.27f));
                 for(int k=0;k<3;k++)Stroke(hollow,.45f,On(s*46,109+k*2,.36f),
                     On(s*52,108+k*2,1.6f),On(s*59,103+k*4,.5f));
@@ -202,7 +203,7 @@ public partial class District {
             Stroke(0x48251e,1.35f,On(s*cut.nose*.3f,70.3f,1),
                 On(s*cut.nose*.61f,74,1.8f),On(s*cut.nose*.87f,70.4f,.42f));
         }
-        if(role==CastRole.Zanka)for(int j=0;j<90;j++){
+        if(!b.StreetCast&&role==CastRole.Zanka)for(int j=0;j<90;j++){
             float x=Noise(j,5)*58,y=85+Noise(j,13)*10;
             if(Abs(x)<14||Abs(x)>53)continue;
             float radius=.51f+.49f*Noise(j,19);
@@ -212,7 +213,7 @@ public partial class District {
             float u=i/20f-1,x=u*span;
             return On(x,Mouth(x)+(j-1)*.86f,.34f);
         },(i,j)=>j==0?lip:j==3?0x703931:0x39211b);
-        if(cut.age>.4f)for(int j=0;j<3;j++)
+        if(!b.StreetCast&&cut.age>.4f)for(int j=0;j<3;j++)
             b.CastGrid(Skin,32,1,(i,k)=>{
                 float x=(i-16)*2.1f;
                 return On(x,137+6*j+Sin(.24f*x+j)*.62f+k*.64f+x*x*.002f,.22f);
@@ -257,12 +258,15 @@ public partial class District {
         // A stroke carries its own highlight; width is reduced before the tip.
         void Tuft(int c,float w,Vector3 start,Vector3 bend,Vector3 end,Vector3 n,int highlight){
             b.Stroke(c,Cloth,w,.71f*w,start,bend,end,.08f,.51f,n,8);
+            if(b.StreetCast)return;
             float d=Max(.5f,w*.7f);
             b.Stroke(CastMix(c,highlight,.32f),Cloth,.22f*w,.1f*w,start,bend+n*d,end+n*.39f,.04f,.4f,n,7);
         }
-        if(close||part||young){
+        // Buzz-cut grain can be represented by the skull pigment in the
+        // street tier. Keep rolls, heavy curls and the silhouette of the part.
+        if((close&&!b.StreetCast)||part||young){
             int count=close?98:67;
-            for(int i=0;i<count;i++){
+            for(int i=0;i<count;i+=b.StreetCast?2:1){
                 float a=i*2*PI/count,q=Noise(i),v=Noise(i+12),k=.53f+.19f*q;
                 Vector3 n=new(Sin(a),.3f,Cos(a));
                 var end=Hair(a,0,1.3f)-Vector3.up*(3.4f+4.4f*q);
@@ -285,14 +289,14 @@ public partial class District {
             }
             if(young){
                 // Patrik: tousled quiff, one tired cowlick across the spectacles.
-                for(int i=0;i<38;i++){
+                for(int i=0;i<38;i+=b.StreetCast?2:1){
                     float q=Noise(i+3),v=Noise(i+17),u=i/37f;
                     Vector3 a=new(48+24*q,181+19*v,55-u*104);
                     Vector3 c=new(13+57*v,241+41*q,144-109*u);
                     Vector3 tip=new(-46+21*q,144+54*u+12*v,83-96*u);
                     Tuft(CastMix(hair,0x8f6954,.22f+.19f*q),7+3*v,a,c,tip,new(0,1,.8f),0xba8454);
                 }
-                for(int i=0;i<15;i++){
+                if(!b.StreetCast)for(int i=0;i<15;i++){
                     float u=i/14f,q=Noise(i*3),v=Noise(i+5);
                     Tuft(hair,2.76f+1.25f*v,new(49+19*q,194,61),new(30-58*u,191+38*q,145),
                         new(31-72*u+17*v,138+9*q+5*u,100),new(0,.1f,1),0x926b4a);
@@ -302,7 +306,7 @@ public partial class District {
             }
             if(part){
                 // Bařina: swept back from a receding temple, silver sideburns.
-                for(int i=0;i<24;i++){
+                for(int i=0;i<24;i+=b.StreetCast?2:1){
                     float u=i/23f,q=Noise(i+23);
                     Tuft(CastMix(hair,0xbb865b,.16f+.14f*q),6.1f+q*2.7f,new(-53,176+19*u,61-81*u),
                         new(12,265+25*u+8*q,136-121*u),new(88,113+52*u,39-86*u),new(0,.85f,.55f),0xc78865);
@@ -314,13 +318,13 @@ public partial class District {
             b.CastGrid(Cloth,128,20,(i,j)=>{
                 float angle=i*2*PI/128;
                 float r=j<1?1:j<7?1.047f:j==7?1.02f:Cos((j-7)*PI/26);
-                r+=j>0&&j<19?.015f*Cos(i*PI):0;
+                r+=j>0&&j<19&&!b.StreetCast?.015f*Cos(i*PI):0;
                 float y=j<=7?j*7:49+81*Sin((j-7)*PI/26);
                 return new Vector3(102*r*Sin(angle)-18*Pow(j*.05f,4),131+y+6*Cos(angle),123*r*Cos(angle)-4-15*Pow(j*.05f,3));
-            },(i,j)=>CastMix(j>7?0x30414d:0x45535b,0x12212c,j==7?.77f:.44f*((i+1)%2)),true);
+            },(i,j)=>CastMix(j>7?0x30414d:0x45535b,0x12212c,j==7?.77f:b.StreetCast?.21f:.44f*((i+1)%2)),true);
             for(int s=-1;s<=1;s+=2){
                 b.Stroke(0x6a5646,Cloth,14,9,new(0,58,112),new(31*s,58,119),new(39*s,32,89),.37f,.55f);
-                for(int i=0;i<20;i++){
+                for(int i=0;i<20;i+=b.StreetCast?4:1){
                     int c=CastMix(0x6e5c4d,0xe2d6c3,(i*7%11)/10f);
                     float u=i/19f;
                     b.Stroke(c,Cloth,2.5f,2,new((u*21+1)*s,65,112),new((u*31+9)*s,59,132-10*u),new((u*29+12)*s,43-u*11+Noise(i*7)*4,119-u*21),.08f,.36f);
@@ -339,13 +343,13 @@ public partial class District {
             b.CastGrid(Cloth,64,16,(i,j)=>Bob(Angle(i/64f),j/16f,0),
                 (i,j)=>CastMix(0x4c403b,0xd2c7af,.42f+.32f*j/16+.14f*Sin(i*2.35f)));
             b.CastGrid(Cloth,64,16,(i,j)=>Bob(Angle(i/64f),j/16f,-2),(_,_)=>0x62564f,false,true);
-            for(int i=0;i<50;i++){
+            for(int i=0;i<50;i+=b.StreetCast?2:1){
                 float a=Angle(i/49f),q=Noise(i+12);
                 int c=CastMix(0x74665b,0xcec1aa,.51f+.45f*q);
                 var n=new Vector3(Sin(a),.3f,Cos(a));
                 Tuft(c,5.8f+q*3,Bob(a,.94f,-9),Bob(a+.06f,.49f,23+5*q),Bob(a+.1f,0,2)-Vector3.up*(7+11*q),n,0xf5eddc);
             }
-            for(int i=0;i<21;i++){
+            for(int i=0;i<21;i+=b.StreetCast?2:1){
                 float k=i/20f,q=Noise(i*8);
                 int c=CastMix(0x88766a,0xe6ddca,.52f+.43f*q);
                 Tuft(c,10+q*4,new(-37,210,56-92*k),new(79,254+25*k+8*q,145-120*k),
@@ -369,7 +373,7 @@ public partial class District {
             // Draw the wave along the scalp, turn over and taper at each loose end.
             // Front coils meet the crown instead of sticking vertically out of it.
             int tone=up?0xb36136:0xe9dac6;
-            for(int h=0;h<4;h++)for(int i=0;i<17;i++){
+            for(int h=0;h<4;h++)for(int i=0;i<17;i+=b.StreetCast?2:1){
                 float a=2*PI*(i+h*.41f)/17;
                 float z=Cos(a),x=Sin(a),q=Noise(i*3+h*9),k=Noise(i+h*14);
                 float r=up?83-h*13+7*k:92+7*q-12*h;
@@ -386,7 +390,7 @@ public partial class District {
                 Tuft(c,radius,start,p+n*(22+9*q)+Vector3.up*(34+21*k),end,n,tone);
                 Tuft(CastMix(c,0x3c2a23,.23f),radius*.82f,end,p+n*(25+15*k)-Vector3.up*(18+22*q),
                     p-side*17+Vector3.up*10,n,tone);
-                b.Stroke(c,Cloth,1.25f,.83f,start,p+n*(37+16*k)+Vector3.up*(33+28*k),end+side*12,.1f,.45f,n);
+                if(!b.StreetCast)b.Stroke(c,Cloth,1.25f,.83f,start,p+n*(37+16*k)+Vector3.up*(33+28*k),end+side*12,.1f,.45f,n);
             }
             for(int s=-1;s<=1;s+=2)for(int i=0;i<4;i++){
                 float q=Noise(i+s*12);
