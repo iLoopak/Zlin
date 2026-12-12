@@ -45,7 +45,8 @@ Tuesday night, three clients, three cars, three ways of seeing Zlín.
 
 - **Plays:** drive other people's cars, each with its own handling · keep the passenger comfortable (a smooth ride means a bigger tip and no vomiting) · in-car conversation · lose a tail.
 - **Where:** the centre (náměstí Práce), the road to Štípa, the villa quarter.
-- **Build:** náměstí Práce exists; still needs `DISTRICT · Štípa road`, `DISTRICT · villa quarter`, `MECHANIC · drive any client car`, `MECHANIC · passenger comfort`, `MECHANIC · in-car dialogue`, `MECHANIC · tail evasion`.
+- **Build:** [short playable cut](README.md#12-odvoz), three client cars and the seat interaction in `SLICE`. The long route still needs `DISTRICT · Štípa road`, `DISTRICT · villa quarter` and a physical tail.
+- **Personal:** [Pěšky](10-Pesky.md). Žanka offers Vojta coffee on her day off. His answer sets up a date or a get-together with the café crew; both get a text at the end of the shift. The meeting itself is planned.
 - **Plants:** the network's language ("ten Zapletal", "půjde to samo"); REVA's pressure on Patrik; Vojta's reflex to take the blame; the gate pillar that pays off in 5.2.
 
 ### 1.3 ZÁSILKA — the birthday parcel
@@ -56,6 +57,13 @@ Dagmar asks Vojta, through Žanka, to collect "a little something" from Kristýn
 - **Where:** Svit (Kristýna), Jižní Svahy (flat, garages), the Kudlov hill road.
 - **Build:** `DISTRICT · Jižní Svahy`, `DISTRICT · Kudlov road`, `MECHANIC · enterable interiors`, `MECHANIC · time trials`.
 - **Plants:** the parcel (reinterpreted in 3.3), the "jednatel" letter, Mrkev (which matters in 4.x and 5.3), and the garage row (demolished in Ch4).
+
+### 1.3a NAHLAS AŽ PO MOSTĚ — [Barumka](09-Barumka.md) (optional memory)
+
+In the garage the player lifts a pair of repaired headphones from Mrkev's passenger seat. Cut to 14 August: take a catering delivery around a closed street, find the radio crew among spectators on náměstí Míru, choose between covering Žanka’s stall and meeting Patrik for autographs, and try the simulator with him on the notes. When the evening stage drowns out the microphone, an unsent message survives on a separate track. Back in October, Patrik has finally sent it. Listen to what he couldn't say in 2017, then call him or write back.
+
+- **Build:** future `DISTRICT · centrum` and event crowds. The small folded-programme exchange in 1.2 is playable, not a prerequisite. Fictional people and incidents only.
+- **Echo:** the next time we stand at the town hall listening to Patrik, he has three minutes and everyone can hear him.
 
 ### 1.4 DUŠIČKY / KONEČNÁ — the candle weekend, then the terminus
 
@@ -334,6 +342,7 @@ The Svit block around Building 21 is the campaign's dramatic home, and it booken
 | Beat | Slice use |
 |---|---|
 | 1.1 Ranní | almost entirely in the slice: café, red crossover, the stop by 21, Dvacátá |
+| 1.2 Odvoz | short night shift on the existing streets; fictional service gate stands in for the villa |
 | 1.4 Sunday table and Konečná | Dagmar paying for the whole café; the arrest at the stop by 21 |
 | 2.4 | the chase ends on the Svit stretch; the party at Ranní |
 | 3.2 | the lift office in Building 21 (new interior) |

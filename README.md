@@ -17,7 +17,7 @@ Pouliční osvětlení se zapíná podle výšky slunce. Ve hře je 55 nižšíc
 | WASD pohyb podle obrazovky | W plyn, S brzdění a zpátečka |
 | Shift běh | A / D zatáčení, mezerník ruční brzda |
 | E nastoupit, vzít rozvoz u pultu, předat balík | E vystoupit po zastavení |
-| F u pultu: příběh Ranní | M městský plán |
+| F u pultu: Ranní · G: Odvoz | M městský plán |
 | P pauza a hlasitost zvuku | P pauza a hlasitost zvuku |
 | Esc ukončit (v pauze ji zavře) | Esc ukončit |
 
@@ -31,9 +31,17 @@ Od kavárny jdi doleva a dolů k červenému crossoveru. Vyjeď ze stání, zato
 
 Vejdi do kavárny Ranní a u pultu stiskni **F**. V 5:46 máš první úkol: donést tátovi kafe k trolejbusu číslo 6. Pokud ti ujede, zkus další zastávku nebo mu po chvíli čekání zavolej přes **F**. Pak tě čeká objednávka pro Dvacátou. Když s kávou poběžíš nebo prudce zabrzdíš, může se rozlít. Přijdeš ale jen o část spropitného.
 
-**E** obsluhuje rozhovory a předání. **F** ti umožní přečíst recept v kavárně nebo prozkoumat tabuli u stavby. **Mezerník** přeskočí rozhovor, ale neudělá rozhodnutí za tebe. Obálku můžeš vzít (**1**) nebo odmítnout (**2**). **Backspace** vrátí hru do volné jízdy. Uložení po ukončení hry zatím není k dispozici. Pokračování [Odvoz](Narrative/08-Script-Odvoz.md) i [další kapitoly](Narrative/03-Chapters.md) jsou zatím scénáře, ne hratelné mise.
+**E** obsluhuje rozhovory a předání. **F** ti umožní přečíst recept v kavárně nebo prozkoumat tabuli u stavby. **Mezerník** přeskočí rozhovor, ale neudělá rozhodnutí za tebe. Obálku můžeš vzít (**1**) nebo odmítnout (**2**). **Backspace** vrátí hru do volné jízdy. Uložení po ukončení hry zatím není k dispozici.
 
-**E místo F u pultu** spustí samostatný Poslední rozvoz. Začínáš ve volné hře a ani jednu z misí nemusíš přijmout.
+## Bílý kůň • druhá epizoda Odvoz
+
+U stejného pultu stiskni **G**. Není nutné předtím projít Ranní. Pokud ji dohraješ, Žanka si v téže hře pamatuje, co se stalo s obálkou. Na pozvání odpověz **1 / 2**. Potom najdi Vlastu před kavárnou, převezmi klíče a nastup do jejího auta (**E**). Dvěma stisky **E** posuň sedadlo. Jeď plynule. Když Vlasta požádá o přestávku, zkus jí na chvíli zastavit.
+
+V cíli zastav a zaparkuj (**E**). Rysku Vlastina sedadla vrátíš přes **F**, Bařinovo SUV má paměť **2** pro řidiče a **1** pro majitele. Před převzetím klíčů od Patrikova kombi si můžeš přes **F** prohlédnout program Barumky. Sleduj zrcátko a zkus si všimnout, co je na třetím autě jiné.
+
+**G** během jízdy nebo po havárii opakuje jen aktuální jízdu. **Backspace** ukončí směnu, **E** na závěrečném účtu vrátí volnou jízdu. [Delší verze Odvozu](Narrative/08-Script-Odvoz.md) a [další kapitoly](Narrative/03-Chapters.md) popisují i místa a scény, které na současné mapě nejsou.
+
+**E u pultu** spustí samostatný Poslední rozvoz. Začínáš ve volné hře a žádnou z misí nemusíš přijmout.
 
 ## Poslední rozvoz • mise, Pozornost a zvuk
 
@@ -77,6 +85,7 @@ Hráče poznáš podle okrové bundy, složené kapuce a brašny přes rameno. �
 - Otevři v Unity složku District a scénu [Zlin.unity](District/Assets/Scenes/Zlin.unity). Město vzniká při spuštění ze skriptů v [Assets/Scripts](District/Assets/Scripts). Samostatný build spustíš přímo z Finderu.
 - Se zdejším editorem a Unity CLI vytvoří nový build `./build.command`. Při zavřeném editoru trvá sestavení obvykle déle než spuštění hry.
 - `./check.command avenue 1440 833` nebo `./check.command compact 1024 640` spouští kontrolní jízdu ve skutečném desktopovém buildu. Výstupy patří do složky Checks s názvem běhu. Čtvrtý argument `-fast` zapíná zrychlenou simulaci. Běžné spuštění přes Hrat.command žádný test nespouští.
+- `./mission.command odvoz 1440 833 -odvozCheck` projde tři noční jízdy včetně opakování, volby u pultu a návratu do volné jízdy. Hledej `ODVOZ PASS`.
 - `./mission.command ranni 1440 833 -storyCheck` projde úvod přes linku 6 až po volbu u MODULu, vrátí se k pultu a zkusí zahájit běžný rozvoz. Hledej `RANNI PASS`. Spusť samostatně `./mission.command rozvoz 1440 833` pro kontrolu obou vozů, opakování a hlídky. Samostatná zkouška rozhodnutí bez Unity: `dotnet run --project Tools/StoryLab`.
 - `./check.command catalogue 1440 833 -fleet` vykreslí samostatnou kontrolní plochu v Unity. Slouží pouze k porovnání modelů za neutrálního světla. Ve městě jsou všechna tato vozidla použita přímo.
 

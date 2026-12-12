@@ -270,7 +270,7 @@ Audition lines:
 
 **In play.** Mission-giver and home base. The café is the city's gossip switchboard, so rumours there carry clues. Leads the defence in Chapter 4.
 
-**With Vojta.** Unresolved warmth. They don't kiss in this story. In the epilogue she hands him a key to the cooperative café.
+**With Vojta.** In [Pěšky](10-Pesky.md), she asks him out in 1.2. They can stay best friends or take a second chance, provided both still want to. No kiss, no lock on story content. In the epilogue she hands him a key to the cooperative café on either route.
 
 | Voice card | |
 |---|---|

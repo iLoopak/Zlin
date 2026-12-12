@@ -1,0 +1,83 @@
+# 1.3a · NAHLAS AŽ PO MOSTĚ
+
+**Volitelná vzpomínka v Zásilce. Návrh pro budoucí centrum, ne hotová trať.** Hratelný Odvoz už obsahuje její první stopu. Při další cestě přes náměstí Míru bude hráč vědět, za kterým oknem bude v prosinci stát Patrik.
+
+## Vstup · garáž na Svazích, 29. října 2026
+
+Na sedadle spolujezdce v Mrkvi leží červená sluchátka. Jeden náušník je opravený bílou páskou. Vojta je zvedne. Pod nimi najde vlastní podpis na fotografii dvou kluků v příliš velkých kombinézách. Na fotce je jeho věnování **„Budoucímu mistru republiky“**. Vojta ji zatím neotočí.
+
+Patrik poslal odkaz na jejich srpnový rozhovor pro fiktivní Rádio Dřevnice. **Poslechnout / teď ne.** Vzpomínku lze později otevřít ze zápisníku. Spuštění auta, časovka i otcova oslava jsou samostatné. Pokud hráč v Odvozu prohlédl program, Vojta jej rozevře a pozná pokyn pro zvukaře. Jinak uvidí, jak se na papír dostal, až během vzpomínky.
+
+Kabel sluchátek vede pod sedačku. Při zatažení už se táhne přes ruce kluka, který couvá davem s mikrofonem.
+
+## Páteční odpoledne · 14. srpna, náměstí Míru
+
+Hrajeme za Vojtu. Nejdřív se pěšky propleteme náměstím. Hodiny přeskočí mezi třemi bloky dne, neodpočítávají výhru. Náměstí, zázemí u tržiště a divácká zóna jsou tři propojená místa, ne tři videa.
+
+### 1 · Zbylo nám čtrnáct
+
+Kolem radnice se objevují posádky, krátké závodní hatchbacky s širokými blatníky i jedna hlučná hranatá klasika. Přes podpisové stolky se střídají děti s programy, fronta u simulátoru se dvakrát ohne kolem stánku. Kapela zkouší basu, než přehluší moderátora. Lidé stojí zády ke kapele. Zpoza radnice právě tlačí na výstavu oranžovou repliku Mrkve.
+
+**ŽANKA:** Ty ses sem přišel podívat na sebe?
+
+**VOJTA:** Ne. Já mám jiný kola.
+
+Žanka prodala všechny koláče až na čtrnáct. Ty už jsou zaplacené: čeká na ně fiktivní posádka zvukařů na druhém konci pěší zóny. Žanka sama vyjednává se dvěma pekařkami z vedlejšího stánku společný nájem kuchyně. Její zamítnutá nabídka, s výpočtem ceny jedné várky, se na jaře stane první stránkou účetnictví družstva.
+
+**Hráč** se vrátí pro přepravku do Ranní a veze ji k vyznačenému vykládacímu místu. Známá odbočka ke Gahurově je zavřená. Jindra hlásí změnu trasy šestky. Hráč si vybere pokračování po značené objížďce k dalšímu stání, nebo odstaví auto a odnese objednávku pěšky přes zázemí Pod Kaštany. Objížďka šetří ruce, pěší cesta dá čas na rozhovor u stánku. Uzávěra platí i pro hráče. Otevření kufru po jízdě je stejný pohyb jako ráno před MODULem.
+
+**Rozhodnutí:** zůstat za pultem, aby Žanka stihla schůzku v klidu, nebo přijít na podpisovku s Patrikem, jak slíbil. V prvním případě hráč skládá tři konkrétní objednávky podle hlasů v davu, v druhém přiřazuje stará startovní čísla k fotkám a zjistí, že se na snímcích vždycky podepisoval jen Vojta. Žanka má při druhé možnosti zajištěné střídání; podmínky si vyjedná v obou případech. Patrik přijde na rozhovor i sám. Volba mění, čeho jsme svědkem. Není z ní bod za náklonnost.
+
+### 2 · Naslepo
+
+U simulátoru chce moderátor zkusit, jestli by to ještě uměli. Vojta může odmítnout nebo vyjet krátký úsek **na obrazovce stánku**, s Patrikem vedle sebe. Tři zatáčky, jeden horizont, volitelně bez mapky. Fiktivní trať z oddělené časovky, ne záznam skutečné RZ. Vojta právem vzpomíná, že jeho nejlepší čas byl s Patrikem. Když hráč projede bez mapy, moderátor přečte čas i jméno navigátora. Příběh pokračuje při libovolném výsledku.
+
+U druhé zatáčky vysloví Patrik stejné číslo dvakrát. Poprvé v tempu, podruhé skoro neslyšně. Hráč může zastavit simulátor a nechat ho začít znova. Patrik zůstane se sluchátky na hlavě i potom, co skončí jízda.
+
+**KLUK S MIKROFONEM:** Kdy jste to jeli naposled spolu?
+
+**VOJTA:** Sedmnáct. Kudlov.
+
+**PATRIK:** Teď. Tady. Sme to dojeli, ne?
+
+### 3 · Noční městská zkouška
+
+Za soumraku se otevře značená pěší cesta k divácké zóně. Hráč najde podle oranžového návleku na mikrofonu kluka od rádia a předá mu druhá sluchátka. U zábrany je vidět nájezd pod lampami, rozsvícená okna, světla aut na mokrém skle stánku a děti na ramenou. Lidé se před každým průjezdem otočí po zvuku dřív, než je vidět první světlo. Po projetí motor na okamžik stáhne ostatní zvuky. Pak se vrátí hovor přesně uprostřed věty.
+
+**Hráč** vybírá mezi dvěma značenými diváckými stanovišti, nevejde na trať. U hrazení vidí průjezdy a pohyby Patrikových rukou, u pultu rádia se naučí přepnout do sluchátek mezi ruchy a blízkým mikrofonem. Obojí je možné i s titulky: ikona reproduktoru odliší vysílaný zvuk od odposlechu. Hlasitost motorů se kvůli úkolu nikdy nemusí zvýšit.
+
+Po prvním průjezdu se technik ptá, kdy zase přidat hlasitost mikrofonu pro vysílání. Patrik mu napíše na program: **„Nahlas až po mostě.“** Při dalším průjezdu začne mluvit příliš brzy. Vysílaný zvuk obsahuje jen motor. Blízká stopa se na Patrikovo přání nahrává zvlášť jako vzkaz pro Vojtu. V srpnu ji ještě neodešle.
+
+Hráč si může nechat další dvě auta projet. Není to skript, který vykopne ze závodu po poslední replice. Za zábradlím čeká Jindra s oběma rukama na papírovém tácku, aby mu vítr neodnesl ubrousek. Odejdeme s ním pěšky.
+
+## Návrat · poslech v garáži
+
+Znovu stejný průjezd. Teď už Vojta stojí u Mrkve. Hráč posune jezdec mezi veřejnou a oddělenou stopou; uprostřed zůstane půl vteřiny ticha. Lze zvolit i přepis. Z plechového nápisu na stole se odloupne odraz červených světel.
+
+**PATRIK** *(do mikrofonu, poprvé bez pražské pózy)*: Vojto. V tom Kudlově sem ti přečetl ten řádek pod tím. Já sem pak na tiskovce seděl vedle tebe. A jak ses nadechl, říkal sem si, tož teď mě práskne. A tys řekl, žes to přehnal.
+
+*Zhluboka se nadechne. Za ním už tleskají dalšímu autu.*
+
+**PATRIK:** Eště sem ti přikývl. To mě sere nejvíc. Já sem ti na to přikývl.
+
+Na rubu fotky: **„Patrikovi. Ať se mu konečně někdo podepíše.“**
+
+- **Zavolat:** „Nech to tak, jak jsi to řekl.“ V pozdější Výtahové kanceláři Vojta na nabídku nového místa v týmu odpoví „A kdo bude číst?“
+- **Napsat:** „Slyšel sem. Zítra tě vyzvednu.“ V témže rozhovoru si místo otázky vyžádá dvě židle, ne jednu. Neodpuštění ani odpuštění si hra nedomýšlí.
+
+Tahle malá pravda patří jim dvěma. Nenahrazuje Patrikovu veřejnou výpověď v prosinci. V 5.4 poprvé nečeká, až mu někdo přidá mikrofon.
+
+## Hranice první realizace
+
+- **Jedna uzavřená trasa pro NPC, dva průjezdy a volitelný třetí, dvě bezpečné divácké kapsy.** Vojta neřídí v aktivní zkoušce. Soutěžní fyzika, celý víkend a kompletní startovní pole nejsou podmínkou. Krátká časovka u stánku může být až další krok.
+- **Checkpointy:** před vykládkou, u rádia a v garáži. Při pozdním příchodu je objednávka pro další směnu. Při ztrátě rozhovoru v davu lze pustit vzkaz doma. Žádné duplikování peněz ani inventáře z října.
+- **Kontinuita:** volba v srpnu nikdy nepřepíše říjnové pozvání na [kafe se Žankou](10-Pesky.md). Kdo nevstoupí do vzpomínky, nepřijde o jediný důkaz ve věci MODULu. V prosinci se na místě podpisovky potkají sousedé mířící na zastupitelstvo.
+- **Dnešní stav:** jen program a výměna tří replik u Patrikova auta v Odvozu. Centrum, závod, dav, simulátor a nahrávka ještě nejsou hratelné.
+
+## Kde končí skutečný Zlín
+
+[Oficiální program Barum Czech Rally Zlín](https://www.czechrally.com/cs/doprovodny-program) uvádí 14. srpna 2026 na náměstí Míru slavnostní start, autogramiádu, koncert a vystavená auta se simulátory. Večer následuje městská Super RZ. Náměstí slouží ve hře jako společenské centrum; neodvozujeme z toho průjezd přes samotné náměstí.
+
+[Město Zlín popsalo v roce 2024](https://www.zlin.eu/tiskove-zpravy/barumku-letos-doprovodi-i-dve-akce-mesta-na-trzisti-pod-kastany-66bc) tržiště Pod Kaštany, uzavírku Gahurovy včetně nadjezdu a změny MHD včetně linky 6. Hra si z tohoto ročníku půjčuje situaci. Nejde o tvrzení, že v roce 2026 platila stejná trasa nebo výluka.
+
+Rozhovor, fotografie, Rádio Dřevnice, účast Ranní, soutěžní týmy, časy, objížďka, divácká místa, událost z roku 2017 i všechny postavy jsou fikce. Skutečná soutěž a její pořadatelé s fikčním dějem rodiny Přikrylových nijak nesouvisejí. Pro vlastní značky, polepy a hlasy platí [pravidla světa](07-World-Map-Mechanics.md#guardrails).

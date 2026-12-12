@@ -1,6 +1,6 @@
 # BÍLÝ KŮŇ — campaign story bible
 
-Narrative documentation for the Zlín open-world project. The scripts describe the campaign, not a feature list for the current build. Only the short cut of **1.1 RANNÍ** is implemented.
+Narrative documentation for the Zlín open-world project. The scripts describe the campaign, not a feature list for the current build. The short cuts of **1.1 RANNÍ** and **1.2 ODVOZ** are playable.
 
 > **Ve Zlíně se všichni známe. Proto nikdo nic neví.**
 
@@ -15,11 +15,13 @@ A Zlín courier and former rally driver sees his trolleybus-driver father arrest
 | 3 | [03-Chapters.md](03-Chapters.md) | Five chapters and an epilogue: goals, how each plays, 3–4 signature missions each, reversals, what carries over, build labels, verb map |
 | 4 | [04-Cast.md](04-Cast.md) | Eight principal characters and the minor cast; who owes whom; a voice-direction card with three Czech audition lines for each principal |
 | 5 | [05-Script-Ranni.md](05-Script-Ranni.md) | **Script (Czech):** the full-length opening mission *RANNÍ*. See below for the shorter playable cut. |
-| 8 | [08-Script-Odvoz.md](08-Script-Odvoz.md) | **Script (Czech):** three clients, three cars and one seat adjustment that gives a lie away. Mission 1.2, not yet implemented. |
+| 8 | [08-Script-Odvoz.md](08-Script-Odvoz.md) | **Script (Czech):** three clients, three cars and one seat adjustment that gives a lie away. Mission 1.2; the playable route stays inside the Svit block. |
 | 6 | [06-Script-Nocni-sluzebni.md](06-Script-Nocni-sluzebni.md) | **Script (Czech):** the pivotal scene *NOČNÍ SLUŽEBNÍ*, where the father's lie breaks inside an empty night trolleybus |
 | 7 | [07-World-Map-Mechanics.md](07-World-Map-Mechanics.md) | Map expansion plan by district, mechanics roadmap, combat and tone rules, notes for the weather and audio teams, real-versus-fictional guardrails, open questions |
+| 9 | [09-Barumka.md](09-Barumka.md) | **Mission treatment (Czech):** a summer rally flashback with a private recording, one missing line and the crowd in front of city hall. Planned. |
+| 10 | [10-Pesky.md](10-Pesky.md) | **Relationship arc (Czech):** Žanka and Vojta, as friends or on a second try. The invitation and reply are playable, later scenes are planned. |
 
-The scripts and audition lines are in Czech. The rest is in English so it can go to an international team and to voice casting; translation on request.
+Scripts, treatments and audition lines are in Czech. The core bible is in English.
 
 ## What plays today
 
@@ -30,6 +32,12 @@ At the Ranní counter, **F** starts the episode and jumps the sky to 05:46. **E*
 3. At the outdoor MODUL desk on Dvacátá, **F** inspects the board. **E** hands over the order. The choice changes the exchange both here and back at Ranní. The job ends in free roam.
 
 This cut uses subtitles, handheld props, a stand-in figure at the desk and the existing street simulation. The cold open in the car, full site interior, additional named cast models, voice acting, wallet and phone UI remain in the longer design. [Episode state](../District/Assets/Scripts/Ranni.cs) · [integration](../District/Assets/Scripts/RanniPlay.cs) · [street test](../District/Assets/Scripts/RanniCheck.cs) · [branch tests](../Tools/StoryLab/Program.cs).
+
+### 1.2 Odvoz
+
+**G** at the same counter starts the night shift. No prerequisite; finishing Ranní in this run changes Žanka's opening line. Accept a date or meet as friends. Take each client's keys on foot and get into their car (**E**). Find Vojta's seat position, drive, stop at the destination and park (**E**). You can stop for Vlasta, answer Bařina's call and inspect Patrik's programme before taking the keys. The third car has its own answer to who was driving.
+
+Three short routes connect the café, Dvacátá, Building 12 and a fictional service gate near Dům kultury. The last car's pursuit is a pair of lights in the HUD mirror, not a physical AI vehicle. Seat movement is conveyed by a rail indicator, sound and the characters' reactions; there is no cockpit view. **G** retries the current drive, **Backspace** cancels, **E** on the receipt returns to free roam. No wallet or save between sessions. [Episode state](../District/Assets/Scripts/Odvoz.cs) · [integration](../District/Assets/Scripts/OdvozPlay.cs) · [street test](../District/Assets/Scripts/OdvozCheck.cs) · [branch tests](../Tools/StoryLab/OdvozLab.cs).
 
 ## Build labels used throughout
 
