@@ -144,7 +144,9 @@ public partial class District {
             float t=(i-turn)/(float)(turned-turn);
             uphill[i]=V.Lerp(V.Lerp(uphill[turn],corner,t),V.Lerp(corner,uphill[turned],t),t);
         }
-        Traffic(new HillLine(uphill,System.Array.Empty<V>()),7.4f,.06f,.55f,.80f);
+        var uphillLane=new HillLine(uphill,System.Array.Empty<V>());
+        BindPodMergeLane(uphillLane);
+        Traffic(uphillLane,7.4f,.06f,.55f,.80f);
 
         // Real parking courts. Keep the usual parked body, claim and damage
         // handling; align each pair with its own local rows.

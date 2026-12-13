@@ -205,7 +205,7 @@ public partial class District : MonoBehaviour
             a.motion=V.zero;
             if(a.bus&&Stop(a))continue;
             if(a.person&&(StepWalkerImpact(a)||StepAside(a)||RestOnWalk(a)))continue;
-            bool blocked=a.bus&&BusYieldToHero(a);
+            bool blocked=a.bus&&(PodMergeWait(a)||BusYieldToHero(a));
             for(int i=0;i<3&&!blocked;i++){
                 float lead=a.person?.35f:a.half-.16f;
                 V ahead=a.At(a.travel+(a.rate<0?-1:1)*(lead+i*(a.person?.21f:.88f)));

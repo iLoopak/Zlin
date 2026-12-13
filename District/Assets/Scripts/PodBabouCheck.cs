@@ -69,6 +69,9 @@ public partial class District {
         if(delay-->0)return;
         void Failure(string why){Debug.LogError($"POD {why}");Application.Quit(2);}
         if(podFailure!=null){Failure(podFailure);return;}
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"-podMergeSweep")>=0){
+            CheckPodMerge(Failure);return;
+        }
         var a=passengerBus;
         var line=a.hill;
         float stop=line.stops[PodBayMarker];
@@ -142,5 +145,71 @@ public partial class District {
             }
             Sim(Drive(destination,5.4f));
         }
+    }
+
+    // Reproduce the narrow phase where the ordinary uphill van and line 9
+    // can otherwise hold one another despite no initial overlap. Seed once
+    // from the existing route and use untouched Sim for every following tick.
+    void CheckPodMerge(Action<string> failure){
+        var bus=passengerBus;
+        var mainline=crowd.Find(a=>a.hill==podMergeLane&&!a.bus);
+        var through=crowd.Find(a=>a.hill==podMergeLane&&a.trafficStyle==4&&!a.bus);
+        // Keep the large production van envelope even if more background
+        // actors change the order in which traffic receives its models.
+        if(through==null&&mainline!=null)through=new Agent{
+            hill=podMergeLane,rate=mainline.rate,trafficStyle=4,
+            half=profiles[4].l+.05f,width=profiles[4].w+.06f
+        };
+        if(through==null||podExchange==null){failure("missing 73/2 van or boarding platform");return;}
+        float marker=bus.hill.stops[PodBayMarker];
+        float busSpeed=bus.rate,carSpeed=through.rate;
+        float longest=0;
+        int cases=0;
+        foot=focus=PodPoint(8.7f,8.05f);
+        velocity=V.zero;
+        bool Scenario(float offset,bool rival){
+            crowd.Clear();crowd.Add(bus);
+            bus.travel=marker-.052f;bus.Place();
+            bus.since=9;bus.moved=0;bus.doors=0;bus.served=-1;bus.dwell=0;
+            if(rival){
+                through.travel=podMergeStation+offset;through.Place();
+                through.moved=through.rate;crowd.Add(through);
+            }
+            podExchange.checkedDoor=podExchange.exchanging=false;
+            podExchange.lookAway=podExchange.elapsed=0;
+            var queue=podExchange.waiting;
+            int dwell=0,frozen=0;
+            string Context()=> $"offset {offset:F2}, bus {bus.rate:F1}, van {through.rate:F1}";
+            if(AgentClips(bus)){failure("overlapping fixture: "+Context());return false;}
+            for(int i=1;i<=27*90;i++){
+                float b=bus.travel,c=through.travel;
+                Sim(default);
+                if(bus.dwell>0)dwell++;
+                if(rival){
+                    TrafficModules(bus,out var body,out _);
+                    if(MeetsTraffic(body,through,out _)){failure("traffic overlaps: "+Context());return false;}
+                    frozen=bus.dwell<=0&&bus.travel==b&&through.travel==c?frozen+1:0;
+                    if(frozen>=90){failure("merge deadlock: "+Context());return false;}
+                }
+                if(bus.travel<marker+33||rival&&through.travel<podMergeStation+34)continue;
+                if(dwell!=630||podExchange.exchanging||podExchange.waiting==queue){
+                    failure("dwell or exchange changed: "+Context());return false;
+                }
+                if(!rival&&i*Step>12.2f){failure("unopposed bus delayed");return false;}
+                longest=Max(longest,i*Step);cases++;return true;
+            }
+            failure("traffic did not clear: "+Context());return false;
+        }
+        if(!Scenario(0,false))return;
+        for(int i=0;i<49;i++)if(!Scenario(-76+1.65f*i,true))return;
+        bus.rate=5.8f;
+        foreach(float phase in new[]{-72f,-65f,-59f,-56.2f,-54.55f,-49f})
+            if(!Scenario(phase,true))return;
+        bus.rate=busSpeed;through.rate=5.8f;
+        foreach(float phase in new[]{-53f,-47f,-45f,-43f,-41f,-36f})
+            if(!Scenario(phase,true))return;
+        through.rate=carSpeed;
+        Debug.Log($"ROUTE PASS – Pod Babou merge: {cases} cases, both clear in ≤{longest:F2}s, one exchange, 7s dwell, no overlap.");
+        Application.Quit();
     }
 }

@@ -21,18 +21,20 @@ public partial class District {
             for(int i=1;i<path.Length;i++)
                 distances[i]=distances[i-1]+D(path[i],path[i-1]);
             stops=new float[flags.Length];
-            for(int k=0;k<flags.Length;k++){
-                float best=float.MaxValue;
-                for(int i=1;i<path.Length;i++){
-                    V edge=path[i]-path[i-1];
-                    float t=Clamp01(V.Dot(flags[k]-path[i-1],edge)/edge.sqrMagnitude);
-                    float r=(flags[k]-path[i-1]-edge*t).sqrMagnitude;
-                    if(r>=best)continue;
-                    best=r;
-                    // Align the front door, not the rear of the trolleybus.
-                    stops[k]=Lerp(distances[i-1],distances[i],t)-4.7f;
-                }
+            // Align the front door, not the rear of the trolleybus.
+            for(int k=0;k<flags.Length;k++)stops[k]=StationAt(flags[k])-4.7f;
+        }
+        public float StationAt(V point){
+            float along=0,best=float.MaxValue;
+            for(int i=1;i<path.Length;i++){
+                V edge=path[i]-path[i-1];
+                float t=Clamp01(V.Dot(point-path[i-1],edge)/edge.sqrMagnitude);
+                float r=(point-path[i-1]-edge*t).sqrMagnitude;
+                if(r>=best)continue;
+                best=r;
+                along=Lerp(distances[i-1],distances[i],t);
             }
+            return along;
         }
         // Keep the entire front and both poles together past each off-map
         // portal. Only the centre station wraps, never an axle or a shoe.
@@ -56,7 +58,7 @@ public partial class District {
         public float PodShift(float s){
             if(!podDock)return 0;
             float q=s-stops[PodBayMarker];
-            return 3.08f*Ramp(-22,-5.80f,q)*Ramp(20.40f,4.40f,q);
+            return 3.08f*Ramp(-22,-5.80f,q)*Ramp(PodReturnEnd,4.40f,q);
         }
         public V WireAt(float s){
             int i=System.Array.BinarySearch(distances,s);
