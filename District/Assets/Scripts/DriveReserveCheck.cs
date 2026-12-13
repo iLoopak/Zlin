@@ -51,8 +51,11 @@ public partial class District {
             Debug.Log($"DRIVE RESERVE {h.name} km/h {prior*3.6f:F1} -> {dry*3.6f:F1}; wet {wet*3.6f:F1}; S {brakeDist:F1} m; space {handDist:F1} m");
             rides.Remove(r);
         }
-        // Run the same contact probe at the fastest representative profile.
-        var fast=new Ride{label="test reserve",style=1,h=sedan};ride=fast;rides.Add(fast);alarmAt=100;
+        // The real impact path looks up a transform even with audio off.
+        // Keep this synthetic ride independent of the scene and renderer.
+        var fast=new Ride{label="test reserve",style=1,h=sedan,
+            model=new GameObject("Drive reserve contact fixture").transform};
+        ride=fast;rides.Add(fast);alarmAt=100;
         var light=new V(130,-43);RoundBase(light,.115f);
         void Toward(V p,float gap){
             fast.p=p-V.up*(CarShape(fast).half+gap);fast.yaw=0;fast.health=100;
