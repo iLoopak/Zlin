@@ -4,17 +4,41 @@ using static Forms;
 using V=UnityEngine.Vector2;
 
 public partial class District {
+    // Loaded before Survey visits either half of the same parcel, then
+    // consumed once. Keep the two original reveals if the kit cannot load.
+    Forms gateOne;
+    bool fittedGateOne;
+    void PrepareGateOne(bool baseline,bool check){
+        var art=new Forms();
+        if(!baseline&&Forms.AppendKit("GateOne",art))gateOne=art;
+        else if(!baseline)Debug.LogWarning("Brána 1: using original street frontage.");
+        if(check)Debug.Log($"GATE ONE installed={gateOne!=null} verts={gateOne?.VertexCount??0}");
+    }
     void Underpass(){
         BuildPracePassage();
-        // Bridge over the open walkway through the factory frontage.
-        var span=new Forms();
-        span.Box(204.5f,2.85f,68.1f,4.92f,3.04f,12.7f,0xac573b,Brick);
-        span.Box(204.5f,4.42f,68.1f,5.08f,.23f,12.87f,concrete,Stone);
-        foreach(float z in new[]{61.68f,74.5f}){
-            span.Box(204.5f,2.99f,z,4.5f,1.84f,.19f,glass,Window,.19f);
-            for(int i=-2;i<=2;i++)span.Box(204.5f+i*.88f,3,z,.097f,1.94f,.25f,silver);
+        // The passage through Building 1 is separate from the lower lane.
+        if(gateOne!=null){
+            gateOne.Finish("Průchod 1",null,false,false);
+            gateOne=null;fittedGateOne=true;
+            // Small, fixed contributions to the existing weather-aware field.
+            // No realtime lights. Darken only the channel and drain sockets.
+            foreach(float x in new[]{199.85f,209.15f}){
+                Dab(new(x,61.32f),3.7f,1,.49f);
+                Dab(new(x,74.77f),3.2f,1,.28f);
+            }
+            foreach(float z in new[]{62.6f,68.1f,73.6f})Dab(new(204.5f,z),3.7f,1,.56f);
+            Trace(new(202.32f,59.8f),new(206.69f,59.8f),.76f,2,.56f);
+            foreach(float x in new[]{197.95f,211.06f})Dab(new(x,61.37f),1.2f,2,.72f);
+        }else{
+            var span=new Forms();
+            span.Box(204.5f,2.85f,68.1f,4.92f,3.04f,12.7f,0xac573b,Brick);
+            span.Box(204.5f,4.42f,68.1f,5.08f,.23f,12.87f,concrete,Stone);
+            foreach(float z in new[]{61.68f,74.5f}){
+                span.Box(204.5f,2.99f,z,4.5f,1.84f,.19f,glass,Window,.19f);
+                for(int i=-2;i<=2;i++)span.Box(204.5f+i*.88f,3,z,.097f,1.94f,.25f,silver);
+            }
+            span.Finish("Průchod 1",null,false,false);
         }
-        span.Finish("Průchod 1",null,false,false);
         Block(201.97f,68, .2f,13);Block(207,68,.2f,13);
     }
     void Prace(){

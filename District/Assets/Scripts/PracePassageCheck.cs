@@ -19,8 +19,27 @@ public partial class District {
         magnification=1;orbit=desiredOrbit=0;
         Draw(2);
     }
+    // Optional real camera comparisons before the normal two-way route.
+    int gateOneView;
+    void GateOneFrames(){
+        var view=gateOneView++ switch{
+            0=>("01-jednicka",new V(204.20f,52.95f),1f,0f),
+            1=>("02-vylohy",new V(204.50f,56.35f),.63f,0f),
+            2=>("03-prah",new V(204.50f,60.30f),.73f,0f),
+            3=>("04-pruchod",new V(204.50f,68.10f),.73f,0f),
+            _=>("05-zavod",new V(204.70f,79.70f),1f,180f)
+        };
+        foot=focus=view.Item2;magnification=view.Item3;orbit=desiredOrbit=view.Item4;
+        Draw(2);
+        Debug.Log($"GATE ONE {view.Item1} tilt={tilt:F1} yaw={bearing:F1} distance={zoom:F1}");
+        CaptureFrame(System.IO.Path.Combine(folder,view.Item1+".png"));
+        delay=4;
+    }
     void PracePassageFrames(){
         if(delay-->0)return;
+        if(stage==0&&gateOneView<5&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-gateOneFrames")>=0){
+            GateOneFrames();return;
+        }
         if(stage==0){
             float steep=0,clear=99;
             for(float q=LowerSouth;q<LowerNorth-.12f;q+=.12f){

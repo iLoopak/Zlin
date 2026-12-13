@@ -57,6 +57,8 @@ public partial class District {
             atmosphere.shelters.Add(new Shelter{name="Zastávka",min=P(c.center-c.half,ground-2),max=P(c.center+c.half,ground+4.3f),
                 yaw=Angle(-Right(c.tangent)),roofObject=c.sheet.name});
         }
+        // This is the upper pedestrian gate, not the vehicular underpass.
+        if(fittedGateOne)atmosphere.shelters.Add(new Shelter{name="Průchod 1",min=new(202.1f,-4,61.65f),max=new(206.9f,1.18f,74.55f)});
         atmosphere.shelters.Add(new Shelter{name="Podchod",min=new(204,-8,-11),max=new(210,40,32)});
         RegisterLandmarkWeather();
         var args=System.Environment.GetCommandLineArgs();

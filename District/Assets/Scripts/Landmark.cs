@@ -43,6 +43,10 @@ public partial class District {
             // parapet, come from Blender. Keep a recessed backing behind the glass.
             int drawn=atlasKit&&atlas&&south&&bays==13?9:bays;
             float span=drawn<bays?drawn*pitch:len;
+            // Four display cases flanking the two mouths of Building 1.
+            // Keep the backing wall, pier lines and upper-storey RNG.
+            bool gateBay=gateOne!=null&&id==55729297&&Abs(t.x)>.99f&&len>4&&len<5
+                &&Abs((a.x+end.x)*.5f-204.5f)<6;
             bool door=entrance!=null&&entrance.edge==edge;
             float split=door?entrance.along:0;
             int face=pale?0:Brick;
@@ -65,7 +69,7 @@ public partial class District {
             int levels=store?9:market?2:hall?3:tower?16:atlas?5:id==55729303?11:id==55729298||id==741216199||id==55729307?3:deck?4:Max(1,RoundToInt((top-Grade(a.x,a.y))/3.7f));
             float storey=store?4.22f:market?5.4f:hall?4.03f:tower?3.96f:atlas?3.55f:(top-Grade((a.x+end.x)/2,(a.y+end.y)/2)-.45f)/levels;
             // Edge flashings, pilaster returns, service pipes and splash courses follow each real wall.
-            if(len>4.5f){
+            if(len>4.5f&&!gateBay){
 
                 for(int bay=0;bay<drawn;bay++){
                     float along=offset+pitch*(bay+.5f);
@@ -161,7 +165,7 @@ public partial class District {
                         float y=top-(j+.48f)*storey,h=storey*(deck?.47f:tower?.625f:.61f);
                         bool light=!deck&&Random.value<(j>levels-3?.51f:.19f);
                         float glow=light?R(.34f,1.08f):.036f;
-                        if(i>=drawn)continue; // Preserve the deterministic RNG stream outside this corner.
+                        if(i>=drawn||gateBay&&j==levels-1)continue; // Keep the deterministic RNG stream.
                         Panel(x,y,.019f,w,h,.067f,light?0xffbe71:deck?0x303342:0x668299,Window,glow);
                         Panel(x,y-h/2,.12f,w+.04f,.103f,.31f,concrete);
                         if(deck)continue;

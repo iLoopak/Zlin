@@ -102,6 +102,7 @@ public partial class District {
         var args=System.Environment.GetCommandLineArgs();
         bool check=System.Array.IndexOf(args,"-streetTest")>=0;
         referenceDistrict=check&&System.Array.IndexOf(args,"-referenceDistrict")>=0;
+        PrepareGateOne(referenceDistrict||check&&System.Array.IndexOf(args,"-gateOneBase")>=0,check);
         atlasKit=!referenceDistrict&&Forms.LoadKit("CornerKit");
         districtKit=!referenceDistrict&&Forms.LoadKit("DistrictKit");
         if(check)Debug.Log($"DISTRICT reference={referenceDistrict} Atlas={atlasKit} district={districtKit}");
