@@ -78,8 +78,14 @@ public partial class District {
             else TownCurb(curb[i],curb[i+1]);
         }
         var crowns=new System.Collections.Generic.Dictionary<int,Forms>();
-        foreach(var p in ReadSurveyPoints(f)){
+        var treePoints=ReadSurveyPoints(f);
+        var replacement=asset=="Centre"?InstallParkGrove(treePoints):null;
+        // Run the established registration and random stream unchanged.
+        // Old geometry of replaced trees is never uploaded, only built once.
+        Forms parkedCrowns=replacement!=null?new Forms():null;
+        foreach(var p in treePoints){
             if(original){Tree(p.x,p.y,R(.63f,.91f));continue;}
+            if(replacement!=null&&replacement.Contains(p)){TownTree(p,parkedCrowns);continue;}
             int key=FloorToInt(p.x/96)*100+FloorToInt(p.y/96);
             if(!crowns.TryGetValue(key,out var cluster))crowns[key]=cluster=new Forms();
             TownTree(p,cluster);
