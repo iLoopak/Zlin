@@ -12,11 +12,11 @@ public partial class District {
         public bool taken;
     }
     [Header("Volná jízda · civilní vozy")]
-    public Handling hatchback=new(){name="Hatchback",top=16,accel=8.1f,grip=63,maxYaw=116,steerRate=9,
+    public Handling hatchback=new(){name="Hatchback",top=16,roamTop=23.5f,accel=8.1f,grip=63,maxYaw=116,steerRate=9,
         engine="compact",enginePitch=1.08f,lightDoors=true};
-    public Handling sedan=new(){name="Sedan",top=18.4f,accel=7.8f,grip=47,maxYaw=100,steerRate=7.6f,
+    public Handling sedan=new(){name="Sedan",top=18.4f,roamTop=27,accel=7.8f,grip=47,maxYaw=100,steerRate=7.6f,
         engine="estate",enginePitch=1.12f,lightDoors=false,gears=new[]{4.8f,9.3f,14.4f}};
-    public Handling deliveryVan=new(){name="Dodávka",top=13.8f,accel=5.5f,brake=12,grip=38,maxYaw=84,steerRate=6.4f,
+    public Handling deliveryVan=new(){name="Dodávka",top=13.8f,roamTop=19.8f,accel=5.5f,brake=12,grip=38,maxYaw=84,steerRate=6.4f,
         engine="estate",enginePitch=.87f,lightDoors=false,gears=new[]{3.4f,6.8f,10.6f},roll=3.8f,redline=4400};
 
     readonly List<Ride> streetCars=new();

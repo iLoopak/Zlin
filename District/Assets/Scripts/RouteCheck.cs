@@ -44,6 +44,7 @@ public partial class District {
         impactProof=impactCheck&&System.Array.IndexOf(args,"-impactFrames")>=0;
         contactCheck=System.Array.IndexOf(args,"-contactCheck")>=0;
         benchCheck=System.Array.IndexOf(args,"-benchCheck")>=0;benchFrames=benchCheck&&System.Array.IndexOf(args,"-benchFrames")>=0;
+        benchFast=benchCheck&&System.Array.IndexOf(args,"-benchFast")>=0;
         galleryCheck=System.Array.IndexOf(args,"-sidearmCheck")>=0;
         ConfigureShellCheck(args);
         if(shellCheck||contactFidelity||impactCheck)return;

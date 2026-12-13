@@ -6,7 +6,7 @@ using V=UnityEngine.Vector2;
 // ./check.command bench 1440 833 -fast -benchCheck -batchmode
 // Add -benchFrames for the same Park Komenského camera before and after.
 public partial class District {
-    bool benchCheck,benchFrames;
+    bool benchCheck,benchFrames,benchFast;
     int benchFrame,benchDelay;
     V benchApproach;
     V benchStart;
@@ -58,7 +58,7 @@ public partial class District {
     void StrongBenchContact(StreetBench a,StreetBench neighbor){
         var r=ride;
         int n=collisions;
-        r.p=benchStart;r.yaw=Angle(benchApproach);r.vel=benchApproach*14.5f;
+        r.p=benchStart;r.yaw=Angle(benchApproach);r.vel=benchApproach*(benchFast?PlayerTop(r.h):14.5f);
         for(int i=0;i<4&&!a.detached;i++){
             clock+=Step;
             DriveStep(r,new Controls{axes=V.up});

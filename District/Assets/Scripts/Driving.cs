@@ -11,7 +11,8 @@ using V=UnityEngine.Vector2;
 [System.Serializable]
 public class Handling {
     public string name="Auto";
-    [Tooltip("Nejvyšší rychlost vpřed, m/s")] public float top=15;
+    [Tooltip("Nejvyšší rychlost vpřed při příběhové jízdě a ve cvičném dvoře, m/s")] public float top=15;
+    [Tooltip("Nejvyšší rychlost vpřed při volné jízdě, m/s (0 = použít běžný limit)")] public float roamTop=0;
     [Tooltip("Nejvyšší rychlost vzad, m/s")] public float reverse=6;
     [Tooltip("Zrychlení s plynem, m/s²")] public float accel=7.6f;
     [Tooltip("Navíc při rozjezdu (0 = rovnoměrně)")] public float launch=0;
@@ -38,11 +39,11 @@ public class Handling {
 
 public partial class District {
     [Header("Řízení · laditelné i během hry")]
-    public Handling crossover=new(){name="Crossover",engine="compact",enginePitch=.84f,lightDoors=false,launch=.15f,grip=75};
-    public Handling compact=new(){name="Kompakt",top=15.2f,accel=8.8f,launch=.45f,brake=15,coast=5.2f,handbrake=17,
+    public Handling crossover=new(){name="Crossover",roamTop=22.8f,engine="compact",enginePitch=.84f,lightDoors=false,launch=.15f,grip=75};
+    public Handling compact=new(){name="Kompakt",top=15.2f,roamTop=21.9f,accel=8.8f,launch=.45f,brake=15,coast=5.2f,handbrake=17,
         grip=58,handGrip=3.2f,handYaw=1.75f,steerRate=10,yawPerSpeed=25,maxYaw=128,fastSteer=.78f,scrub=.34f,
         fragility=1.18f,restitution=.34f,roll=2.8f,engine="compact",idleRpm=900,redline=6300,gears=new[]{4.1f,7.6f,11.4f},lightDoors=true};
-    public Handling estate=new(){name="Kombi",top=17.4f,accel=6.4f,launch=.2f,brake=13,coast=4.1f,handbrake=14,
+    public Handling estate=new(){name="Kombi",top=17.4f,roamTop=26.1f,accel=6.4f,launch=.2f,brake=13,coast=4.1f,handbrake=14,
         grip=34,handGrip=2.2f,handYaw=1.4f,steerRate=7,yawPerSpeed=19,maxYaw=96,fastSteer=.6f,scrub=.22f,
         fragility=.82f,restitution=.22f,roll=3.4f,engine="estate",idleRpm=800,redline=4600,gears=new[]{4.8f,9.2f,13.8f},lightDoors=false};
 
@@ -123,18 +124,27 @@ public partial class District {
     }
     bool Free(Ride self,V p,float heading)=>Blocked(self,p,heading,out _)==0;
     bool CanDrive(V p,float heading)=>Free(ride,p,heading);
+    bool OpenDrive=>!driveYard&&!driveFeelLegacy&&job==Job.None&&!ranni.Active&&!odvoz.Active
+        &&!RallyActive&&!ServiceActive&&!ArchiveActive&&!KilnActive&&!StoryTalking;
+    float PlayerTop(Handling h)=>OpenDrive?Max(h.top,h.roamTop):h.top;
     void DriveStep(Ride r,Controls c){
         var h=r.h;
         float gas=r.Alive?c.axes.y:0;bool hand=c.brake;
         V fwd=F(r.yaw),side=Right(fwd);
         float fs=V.Dot(r.vel,fwd),ls=V.Dot(r.vel,side),was=fs;
-        float top=h.top*(r.health<30?.55f+.015f*r.health:1);
+        float cap=PlayerTop(h),condition=r.health<30?.55f+.015f*r.health:1;
+        float top=cap*condition;
+        float reserve=cap>h.top?Ramp(h.top,cap,fs):0;
         float target=gas>0?top:gas<0?-h.reverse:0;
-        float launch=1+h.launch*(1-Clamp01(Abs(fs)/(top*.55f)));
-        float rate=gas*fs<0?h.brake:gas==0?h.coast:h.accel*launch;
+        // The extra speed rolls in above the old cap. The parking, reverse and
+        // lower-speed launch curves are unchanged, including damaged cars.
+        float launch=1+h.launch*(1-Clamp01(Abs(fs)/(h.top*condition*.55f)));
+        float rate=gas*fs<0?h.brake*(1+reserve*.28f):gas==0?h.coast:
+            h.accel*launch*(1-reserve*.42f);
         if(!hand)fs=MoveTowards(fs,target,rate*Step);
         r.steer=DriveSteer(r.steer,c.axes.x,h.steerRate);
         float authority=Min(h.maxYaw,Abs(fs)*h.yawPerSpeed)*Lerp(1,h.fastSteer,Clamp01(Abs(fs)/h.top));
+        authority*=1-reserve*.55f;
         if(hand)authority*=h.handYaw;
         float turn=r.steer*Sign(fs)*authority;
         float next=r.yaw+turn*Step;
@@ -149,7 +159,7 @@ public partial class District {
             vel=Turn(reference,kept)*mag;
         }
         // Locked wheels brake the whole slide, so a handbrake turn bleeds speed in any direction.
-        if(hand)vel=V.MoveTowards(vel,V.zero,h.handbrake*Step);
+        if(hand)vel=V.MoveTowards(vel,V.zero,h.handbrake*(1+reserve*.16f)*Step);
         if(vel.sqrMagnitude<1e-4f)vel=V.zero;
         r.yawRate=turn;r.accel=Lerp(r.accel,(fs-was)/Step,.2f);
         AdvanceRide(r,vel,next);

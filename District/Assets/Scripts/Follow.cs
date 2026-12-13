@@ -85,7 +85,8 @@ public partial class District {
         vehicle=Lerp(vehicle,driving?1:0,blend);
         V motion=driving?ride.vel:velocity;
         bool arch=Abs(Target.x-204.5f)<3&&Target.y>57&&Target.y<79;
-        V aim=motion*(driving?.91f:.34f);
+        V cameraMotion=driving?V.ClampMagnitude(motion,ride.h.top+3):motion;
+        V aim=cameraMotion*(driving?.91f:.34f);
         if(driving&&!reduceShake&&!Application.isMobilePlatform&&!matched&&!StoryTalking&&!paused&&!atlasOpen&&desk==DeskPage.Play
            &&!below&&!arch&&viewedRoom==null&&interior<.08f){
             aim+=CurveLead(ride)*Ramp(.34f,.06f,overhead);
@@ -94,7 +95,10 @@ public partial class District {
         V rest=V.Lerp(Relative(new V(-.76f,2.62f)),new V(-1.3f,.7f),interior);
         focus=V.Lerp(focus,Target+lead+rest*(1-vehicle),1-Exp(-dt*7.8f));
         float z=matched?Lerp(38.1f,22.4f,interior):Lerp(25.9f,20.8f,interior);
-        zoom=Lerp(zoom,Lerp(z,(matched?44:36)+Abs(speed)*.98f,vehicle)*magnification,blend);
+        float pace=Abs(speed);
+        // Keep the car on screen; the extra forward speed is not extra zoom.
+        if(pace>ride.h.top)pace=ride.h.top+(pace-ride.h.top)*.4f;
+        zoom=Lerp(zoom,Lerp(z,(matched?44:36)+pace*.98f,vehicle)*magnification,blend);
         float view=orbit+Lerp(13,5,Max(interior,vehicle));
         Shader.SetGlobalFloat("_Under",below?1:0);
         Shader.SetGlobalFloat("_Arch",arch?1:0);

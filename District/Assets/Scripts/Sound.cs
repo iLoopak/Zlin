@@ -244,6 +244,9 @@ public partial class District {
         float v=Abs(speed);
         int gear=0;while(gear<h.gears.Length&&v>h.gears[gear])gear++;
         float lo=gear==0?0:h.gears[gear-1],hi=gear<h.gears.Length?h.gears[gear]:h.top*1.08f;
+        float max=PlayerTop(h);
+        float overdrive=h.top*1.035f;
+        if(max>overdrive&&v>overdrive){lo=overdrive;hi=max*1.035f;}
         float frac=Clamp01((v-lo)/Max(.1f,hi-lo));
         float floor=gear==0?h.idleRpm:Lerp(h.idleRpm,h.redline,.36f);
         float target=Lerp(floor,h.redline*.9f,frac);
