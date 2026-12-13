@@ -55,13 +55,26 @@ public partial class District {
         }
         foreach(var row in siteTotals)Note($"PROP AUDIT {row.Key}: park benches {row.Value.reachable}/{row.Value.n} accessible");
         Note($"PROP AUDIT slat seats {seatMobile}/{seat}, bins {binMobile}/{bin}, spatial cells {looseCells.Count}, props {looseByWall.Count} with collision");
-        Expect(n==135&&siteTotals.Count==6,"all free wood-seat registration paths are represented");
-        foreach(var (site,total,reach) in new (LooseSite,int,int)[]{
+        // A commissioned terrain tile brings measured benches along with
+        // it, without a second static footprint. Assert each phase, including
+        // the original city with both gates to the expanded survey disabled.
+        var audited=new List<(LooseSite site,int total,int reach)>{
             (LooseSite.Site,10,10),(LooseSite.North,7,7),(LooseSite.Centre,89,87),
-            (LooseSite.Slope,21,12),(LooseSite.Backdrop,7,0),(LooseSite.Ranni,1,1)})
+            (LooseSite.Slope,21,slunecnaBlock?13:12),(LooseSite.Backdrop,7,slunecnaBlock?6:0),
+            (LooseSite.Ranni,1,1)};
+        if(slunecnaBlock)audited.Add((LooseSite.SlunecnaRunout,8,okruzniBlock?8:0));
+        if(okruzniBlock)audited.Add((LooseSite.OkruzniVista,14,0));
+        int expectedTotal=0,expectedReach=0;
+        foreach(var (site,total,reach) in audited){
+            expectedTotal+=total;expectedReach+=reach;
             Expect(siteTotals.TryGetValue(site,out var s)&&s.n==total&&s.reachable==reach,$"{site}: exact audited survey count and playable bounds");
-        Expect(seat==11&&seatMobile==10&&bin==5&&binMobile==5,"eleven fitted slat seats counted including inaccessible decor; five loose bins");
-        Expect(bounds&&exactlyOne&&noDuplicate&&n+seat+bin==looseAnchors.Count&&looseByWall.Count==117+seatMobile+binMobile,
+        }
+        Expect(n==expectedTotal&&siteTotals.Count==audited.Count,"all free wood-seat registration paths are represented");
+        // The eastern slat seat at the original Slunečná stop is playable
+        // once S1 opens; no second seat, flag, or planted approach is added.
+        Expect(seat==11&&seatMobile==(slunecnaBlock?11:10)&&bin==5&&binMobile==5,
+            "eleven fitted slat seats respect the current play boundary; five loose bins");
+        Expect(bounds&&exactlyOne&&noDuplicate&&n+seat+bin==looseAnchors.Count&&looseByWall.Count==expectedReach+seatMobile+binMobile,
             "each accessible fixture has one upright owner and every background fixture has zero gameplay blockers");
         Expect(looseWalkway.Count>0&&transitCovers.Count==11&&transitStops.Length==13,
             "built walking lanes and the unchanged transit shelters are present");

@@ -106,7 +106,9 @@ public partial class District {
             c.Value.Drape(Grade);c.Value.Finish(asset+" • stromy "+c.Key);
         }
         LooseSite source=asset switch{
-            "North"=>LooseSite.North,"Centre"=>LooseSite.Centre,"Slope"=>LooseSite.Slope,_=>LooseSite.Backdrop
+            "North"=>LooseSite.North,"Centre"=>LooseSite.Centre,"Slope"=>LooseSite.Slope,
+            "SlunecnaRunout"=>LooseSite.SlunecnaRunout,"OkruzniVista"=>LooseSite.OkruzniVista,
+            _=>LooseSite.Backdrop
         };
         foreach(var p in ReadSurveyPoints(f))RegisterBench(p,source);
         V start=Chart(new(f.ReadInt32(),f.ReadInt32()));

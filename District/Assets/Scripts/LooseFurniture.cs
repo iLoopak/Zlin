@@ -6,7 +6,7 @@ using V=UnityEngine.Vector2;
 
 public partial class District {
     enum LooseKind { ParkBench, ShelterSeat, LitterBin }
-    enum LooseSite { Site, North, Centre, Slope, Backdrop, Ranni, Transit, Street }
+    enum LooseSite { Site, North, Centre, Slope, Backdrop, Ranni, Transit, Street, SlunecnaRunout, OkruzniVista }
     // A profile describes the same little prop for art, collision, car wear
     // and motion. Hard structural objects never enter this registry.
     sealed class LooseProfile {
