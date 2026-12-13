@@ -81,10 +81,10 @@ sealed partial class Forms {
 }
 
 public partial class District {
-    static readonly bool cityBodies=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-cityBodies")>=0;
+    static readonly bool cityBodies=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-classicCityBodies")<0;
     readonly Dictionary<int,Forms.CityBody> citySkins=new();
 
-    // Opt in just the ordinary two-colour fleet, not the rally cars, patrol,
+    // Replace just the ordinary two-colour fleet, not the rally cars, patrol,
     // rooftop delivery signs or story-specific cars that use the same style.
     int CityShell(Forms b,int style,int paint,Body f,bool moving,int[] lamps){
         if(!cityBodies||(paint!=colors[style]&&paint!=alternate[style]))return -1;

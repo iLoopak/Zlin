@@ -1,9 +1,9 @@
-# Civilní karoserie: pilot `-cityBodies`
+# Civilní karoserie: hatchback, sedan a dodávka
 
-Bez parametru se používá původní vozový park. S parametrem se mění jen běžný
-hatchback (0), sedan (1) a dodávka (4) v obou městských barvách. Ostatní profily
-a speciální laky zůstávají na svých stávajících modelech. Není třeba přepínat
-scénu ani zasahovat do uložené hry. Přepínač se načte při spuštění.
+Ve výchozí hře se mění jen běžný hatchback (0), sedan (1) a dodávka (4)
+v obou městských barvách. Ostatní profily a speciální laky zůstávají na původních
+modelech. Pro A/B lze při spuštění použít `-classicCityBodies` pro původní
+karoserie. Uložené hry se nemění.
 
 ## Původ a výroba
 
@@ -60,13 +60,13 @@ stojící 2, pojízdný 4 včetně stínu. Nejde o měření GPU ani draw calls.
 ## Nativní přejímka po sestavení přehrávače
 
 ```sh
-./check.command city-before 1440 833 -fleet
-./check.command city-after 1440 833 -fleet -cityBodies
-./drive.command -bodyWearCheck -cityBodies
-./drive.command -parkedWearCheck -cityBodies
-./check.command city-transfer 1280 720 -rideTransferCheck -cityBodies
-open -n Build/Zlin-Rain.app --args -cityBodies -atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause
-open -n Build/Zlin-Rain.app --args -cityBodies -atmoTime 23 -atmoWeather rain -atmoWet 1 -atmoPause
+./check.command city-before 1440 833 -fleet -classicCityBodies -batchmode
+./check.command city-after 1440 833 -fleet -batchmode
+./drive.command -bodyWearCheck
+./drive.command -parkedWearCheck
+./check.command city-transfer 1280 720 -rideTransferCheck -batchmode
+./check.command city-dry 1440 833 -signalCheck -atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
+./check.command city-night 1440 833 -signalCheck -atmoTime 23 -atmoWeather rain -atmoWet 1 -atmoPause -batchmode
 ```
 
 Porovnej `fleet.png` v obou výstupech. V logu nesmí být návrat na původní model
