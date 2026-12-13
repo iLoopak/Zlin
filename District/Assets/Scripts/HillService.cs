@@ -11,6 +11,7 @@ public partial class District {
         readonly float[] distances;
         public readonly float[] stops;
         public float Length=>distances[^1];
+        bool podDock;
         public HillLine(V[] points,V[] flags){
             path=points;
             distances=new float[path.Length];
@@ -32,11 +33,24 @@ public partial class District {
         }
         // Keep the entire front and both poles together past each off-map
         // portal. Only the centre station wraps, never an axle or a shoe.
-        public V At(float s){
+        // A small lateral fit at one station. Keep the six original markers,
+        // station-clock, polyline lengths, traffic arcs and wire path intact.
+        public void EnablePodDock()=>podDock=true;
+        public float PodShift(float s){
+            if(!podDock)return 0;
+            float q=s-stops[PodBayMarker];
+            return 3.08f*Ramp(-22,-5.80f,q)*Ramp(20.40f,4.40f,q);
+        }
+        public V WireAt(float s){
             int i=System.Array.BinarySearch(distances,s);
             if(i>=0)return path[i];
             i=Max(1,Min(~i,path.Length-1));
             return path[i-1]+(path[i]-path[i-1])*((s-distances[i-1])/(distances[i]-distances[i-1]));
+        }
+        public V WireDirection(float s)=>(WireAt(s+3.4f)-WireAt(s-3.4f)).normalized;
+        public V At(float s){
+            float d=PodShift(s);
+            return WireAt(s)+(d>0?Right(WireDirection(s))*d:V.zero);
         }
         public V Direction(float s)=>(At(s+3.4f)-At(s-3.4f)).normalized;
     }
@@ -120,6 +134,7 @@ public partial class District {
         }
         // Append after the old cast. No random phase, no change to the
         // timetable, type or indexing of the original 6 and 55.
+        if(HasPodBay)line.EnablePodDock();
         var service=new Agent{hill=line,bus=true,rate=8.6f,travel=line.stops[1]-32};
         service.Place();
         crowd.Add(service);

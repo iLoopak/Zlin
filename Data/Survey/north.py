@@ -97,7 +97,7 @@ def chunks(cells,surface):
         window=surface.intersection(box(x-4,z-4,r+4,b+4))
         yield from get_parts(shapely.intersection(chunk,window))
 
-def bake(name,extent,relief,buildings,layers,curbs,trees,benches,chart,offset,paving_inset=None):
+def bake(name,extent,relief,buildings,layers,curbs,trees,benches,chart,offset,paving_inset=None, road_inset=None):
     """Write all grade-clipped surfaces to the same triangulation used by Grade()."""
     x0,z0,x1,z1 = map(int,extent.bounds)
     cells = []
@@ -125,9 +125,10 @@ def bake(name,extent,relief,buildings,layers,curbs,trees,benches,chart,offset,pa
             # A grade-separated entry well shares chart semantics with its
             # pavements but must not share triangles across a vertical edge.
             patches=(surface,)
-            if index==1 and paving_inset is not None:
-                assert paving_inset.difference(surface).area<1e-5
-                patches=surface.difference(paving_inset),paving_inset
+            inset=road_inset if index==0 else paving_inset if index==1 else None
+            if inset is not None:
+                assert inset.difference(surface).area<1e-5
+                patches=surface.difference(inset),inset
             pieces=(g for patch in patches for g in chunks(cells,patch))
             points(q for part in pieces if part.area>1e-6 for q in triangles(part))
         points(p for g in get_parts(segmentize(curbs,1.1)) if g.geom_type=='LineString'

@@ -61,6 +61,7 @@ public partial class District {
         vrsavaProof=System.Array.IndexOf(args,"-vrsavaProof")>=0;
         transitTest=System.Array.IndexOf(args,"-transitCheck")>=0;
         passengerTest=System.Array.IndexOf(args,"-passengerCheck")>=0;
+        podBabouTest=System.Array.IndexOf(args,"-podBabouCheck")>=0;
         signalTest=System.Array.IndexOf(args,"-signalCheck")>=0;
         centreTest=System.Array.IndexOf(args,"-centre")>=0;
         gahurovaCheck=System.Array.IndexOf(args,"-gahurovaCheck")>=0;
@@ -125,6 +126,7 @@ public partial class District {
         if(galleryCheck){CheckGallery();return;}
         if(transitTest){TransitFrames();return;}
         if(passengerTest){PassengerFrames();return;}
+        if(podBabouTest){PodBabouFrames();return;}
         if(signalTest){SignalFrames();return;}
         if(gahurovaCheck){GahurovaFrames();return;}
         if(pracePassageCheck){PracePassageFrames();return;}

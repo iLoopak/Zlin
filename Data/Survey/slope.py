@@ -8,6 +8,7 @@ from shapely import contains_xy, get_parts, union_all
 from centre import (prepare,write,read,city_buildings,layers_for,CENTRE,
                     NORTH,CITY,base,Point,LineString,Polygon,box,bake,raster)
 from gahurova import travnik
+import pod_babou
 from joins import boarding_aprons,kerb_frontage,flush_crossings
 from north import triangles,RES,ET,xy,tags,Transformer,gps
 
@@ -134,6 +135,12 @@ def generate():
     curbs=flush_crossings(ways,layers,curbs)
     curbs=curbs.difference(court.buffer(.12)).difference(garage.buffer(.12))
     layers[1]=kerb_frontage('Slope',box(-144,552,668,1412),*layers,pts['tree']+pts['canopy'])
+    # Let the published verge/driveway rules finish unchanged. Redress just
+    # the outer kerb that ceases to be a boundary when the new bay joins it.
+    base_layers=layers[:]
+    layers[0],layers[1],bay,tactile,apron=pod_babou.build(ways,layers[0],layers[1])
+    seam=bay.buffer(.003)
+    curbs=curbs.difference(seam).union(layers[0].boundary.intersection(seam))
     upper=box(-124,552,646,NORTH_CAP)
     bridge=LineString([(bridge_x(z),z)for z in (312,570)]).buffer(9.87,cap_style='flat')
     # The west footway bends away before the old straight corridor
@@ -150,12 +157,21 @@ def generate():
     # intact, but never paint their roofs as buildings on the walk layer.
     canopies=(1220000549,1220000550,1220000556,1220000557)
     enclosed=[p for p in buildings if p[0] not in canopies]
-    chart=raster(shape,[layers[0].union(primary.buffer(6.42,cap_style='flat')),layers[1].union(bridge.intersection(box(360,326,400,544))).union(corner),layers[2]],enclosed,
-                 (-135,326),(1606,2148))
+    def bake_chart(surfaces):
+        return raster(shape,[surfaces[0].union(primary.buffer(6.42,cap_style='flat')),
+            surfaces[1].union(bridge.intersection(box(360,326,400,544))).union(corner),
+            surfaces[2]],enclosed,(-135,326),(1606,2148))
+    # Preserve the existing quantized plan beyond the physical patch; a
+    # union might otherwise change rounding on the same distant edge.
+    from PIL import Image,ImageDraw
+    def coords(g):return [(round((x+135)*2),round((z-326)*2))for x,z in g.coords]
+    chart=bake_chart(base_layers)
+    local=Image.new('L',chart.size)
+    for p in get_parts(bay.union(apron).buffer(.52)):
+        ImageDraw.Draw(local).polygon(coords(p.exterior),255)
+    chart.paste(bake_chart(layers),(0,0),local)
     # Render the two sides of the bridge, the precise Dřevnice polygon and
     # the rail bundle in the plan as context, not false connections.
-    from PIL import ImageDraw
-    def coords(g):return [(round((x+135)*2),round((z-326)*2))for x,z in g.coords]
     pen=ImageDraw.Draw(chart)
     for g in get_parts(river.difference(bridge.buffer(1))):
         pen.polygon(coords(g.exterior),88)
@@ -163,7 +179,9 @@ def generate():
         for g in get_parts(LineString(ways[i][1]).difference(bridge.buffer(1))):
             pen.line(coords(g),35,2)
     # Isolate north face of the bridge from private factory access on the plan.
-    bake('Slope',EDGE,relief,buildings,layers,curbs,pts['tree']+pts['canopy'],pts['bench'],chart,(-135,326))
+    bake('Slope',EDGE,relief,buildings,layers,curbs,pts['tree']+pts['canopy'],pts['bench'],chart,(-135,326),
+         paving_inset=tactile,road_inset=bay)
+    pod_babou.write(RES/'PodBabou.bytes',bay,tactile)
     with (RES/'SlopeDetail.bytes').open('wb') as f:
         f.write(b'ZD01')
         def write_points(values):
