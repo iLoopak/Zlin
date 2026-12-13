@@ -54,6 +54,25 @@ referencí také [město Zlín](https://zlin.eu/kostel-a-stredisko-mladeze-zlin-
 o vzhledu dveří, vnitřních prostorech ani autorství virtuální budovy
 tento odkaz nic netvrdí.
 
+## Povrch hřiště
+
+Nativní záběr u jižního plotu odhalil prosvítání ostrůvků původního
+terénu. Příčina nebyla ve světle: dlouhé trojúhelníky hřiště počítaly
+jinou diagonálu než terén pod nimi. Ponecháváme původní 24 × 15
+barevné pásy, každý rozdělený na 3 × 3 jemnějších buněk. Bílá linka
+je přímo součástí tohoto povrchu. Po obvodu je tenký lem zapuštěný
+do terénu, takže okraj nevypadá jako plovoucí deska. Nemění se
+půdorys plotu, výška podloží, schůdnost ani jeden pixel terénního
+balíčku.
+
+`check-okruzni.py` zkouší skutečné průniky rovin horního povrchu a
+terénu, včetně bodů uvnitř obou trojúhelníků a řezu po obvodu.
+Původní povrch místy klesal 184 mm pod podklad; po opravě má v každém
+takovém bodě odstup nejméně 21 mm a viditelný lem je vysoký
+49–131 mm. Stejná kamera k porovnání je `03-nad-hristem.png`
+při zapnutém S2, před opravou a po ní (referenční S2 vypnuté není
+srovnáním této opravy).
+
 ## Kontrola před pokračováním do S3
 
 ```sh

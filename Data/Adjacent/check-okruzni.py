@@ -7,6 +7,8 @@ import numpy as np
 from shapely import contains_xy
 from okruzni import (RES, MASK, S2, S1, VISTA, FULL, RESTORE, WALL,
                      area_layers, box, Point, LineString, Polygon, union_all, unpack)
+from check_okruzni_pitch import verify_pitch
+
 ROOT=RES.parents[2]
 Tile=run_path(str(ROOT/'Data/Survey/check-north.py'))['Tile']
 
@@ -73,6 +75,7 @@ def main():
         print(name+': '+', '.join(parts)+' m unmatched.')
 
     chart,welded,field,wall,lamps,bins,racks,axis=use_packed()
+    verify_pitch(field,west,apron,east)
     az=LineString(axis)
     whole=box(774,884,900,1082).union(S1)
     building=union_all([site[0] for site in welded.values()]+

@@ -373,23 +373,57 @@ public partial class District {
         OkruzniCourtPitch();
     }
 
+    const int PitchColumns=24,PitchRows=15,PitchSubdivision=3;
+    const float PitchLift=.187f,PitchEdgeBottom=-.096f,PitchStripeWidth=.082f;
+
+    static void OkruzniPitchSurface(Forms g,V[] poly){
+        V a=poly[0],b=poly[1],c=poly[2],d=poly[3];
+        int columns=PitchColumns*PitchSubdivision,rows=PitchRows*PitchSubdivision;
+        float lineHalf=PitchStripeWidth/(D(a,b)+D(d,c));
+        float west=.5f-lineHalf,east=.5f+lineHalf;
+        var marks=new float[columns+3];
+        for(int i=0,k=0;i<=columns;i++){
+            if(i==columns/2)marks[k++]=west;
+            marks[k++]=(float)i/columns;
+            if(i==columns/2)marks[k++]=east;
+        }
+
+        // Separate the 24 x 15 paint bands from their terrain tessellation.
+        // Match all shared edges, including the line itself. A few nearly
+        // horizontal chords across the bare DMR let pieces of the older
+        // terrain mesh show through even though every corner cleared it.
+        V At(float u,float v)=>V.Lerp(V.Lerp(a,b,u),V.Lerp(d,c,u),v);
+        void Edge(V p,V q){
+            // Short buried trim seals the entire visible apron edge, so the
+            // finish does not expose a gap from a low camera under the fence.
+            g.Triangle(P(p,PitchLift),P(p,PitchEdgeBottom),P(q,PitchEdgeBottom),0x876651,Stone);
+            g.Triangle(P(p,PitchLift),P(q,PitchEdgeBottom),P(q,PitchLift),0x876651,Stone);
+        }
+        for(int i=1;i<marks.Length;i++){
+            float u=marks[i-1],v=marks[i];
+            int column=FloorToInt((u+v)*.5f*PitchColumns);
+            bool line=u>=west&&v<=east;
+            for(int j=0;j<rows;j++){
+                int row=j/PitchSubdivision;
+                float lo=(float)j/rows,hi=(j+1f)/rows;
+                V A=At(u,lo),B=At(v,lo),C=At(v,hi),D=At(u,hi);
+                bool apron=row==0||row==PitchRows-1||column==0||column==PitchColumns-1;
+                int color=line?0xb8b8a4:apron?0x9a7260:((row+column)%7==1?0x718365:0x768765);
+                int material=line?Paint:apron?Stone:Grass;
+                g.Triangle(P(A,PitchLift),P(B,PitchLift),P(C,PitchLift),color,material);
+                g.Triangle(P(A,PitchLift),P(C,PitchLift),P(D,PitchLift),color,material);
+                if(j==0)Edge(A,B);
+                if(j==rows-1)Edge(C,D);
+                if(i==1)Edge(D,A);
+                if(i==marks.Length-1)Edge(B,C);
+            }
+        }
+    }
+
     void OkruzniCourtPitch(){
         var g=new Forms();
         var poly=okruzni.field;
-        V a=poly[0],b=poly[1],c=poly[2],d=poly[3];
-        int bands=24;
-        for(int i=0;i<bands;i++){
-            V p=V.Lerp(a,b,(float)i/bands),q=V.Lerp(a,b,(i+1f)/bands);
-            V r=V.Lerp(d,c,(float)i/bands),s=V.Lerp(d,c,(i+1f)/bands);
-            for(int j=0;j<15;j++){
-                V A=V.Lerp(p,r,j/15f),B=V.Lerp(q,s,j/15f),C=V.Lerp(q,s,(j+1)/15f),D=V.Lerp(p,r,(j+1)/15f);
-                int color=j<1||j>13||i<1||i>22?0x9a7260:((j+i)%7==1?0x718365:0x768765);
-                int material=j<1||j>13||i<1||i>22?Stone:Grass;
-                g.Triangle(P(A,.147f),P(B,.147f),P(C,.147f),color,material);
-                g.Triangle(P(A,.147f),P(C,.147f),P(D,.147f),color,material);
-            }
-        }
-        Stripe(V.Lerp(a,b,.5f),V.Lerp(d,c,.5f),.082f,0xb8b8a4,.176f,.016f);
+        OkruzniPitchSurface(g,poly);
         for(int i=0;i<4;i++){
             V p=poly[i],q=poly[(i+1)%4],t=(q-p).normalized,n=Right(t);
             float span=D(p,q),height=i%2==0?2.1f:2.81f;
