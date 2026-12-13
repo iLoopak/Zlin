@@ -32,6 +32,7 @@ public partial class District {
         chartBytes=null;
         chart=new Texture2D(mapW,mapH,TextureFormat.RGBA32,true);
         chart.SetPixels32(pixels);chart.Apply(true,true);chart.wrapMode=TextureWrapMode.Clamp;
+        BuildVrsavaChart();
         Texture2D Symbol(bool circle){
             var tex=new Texture2D(72,72,TextureFormat.RGBA32,true);
             for(int y=0;y<72;y++)for(int x=0;x<72;x++){
@@ -136,16 +137,17 @@ public partial class District {
     bool atlasOpen;
     void Map(float w,float h){
         bool full=atlasOpen;
-        float width=full?Min(w-114,(h-148)*mapW/mapH):208;
-        float height=full?width*mapH/mapW:139;
+        float planW=PlanWidth,planH=PlanHeight;
+        float width=full?Min(w-114,(h-148)*planW/planH):208;
+        float height=full?width*planH/planW:139;
         float x=full?(w-width)/2:23,y=full?(h-height)/2+6:h-height-47;
         float sidebar=full&&StoryGuideLayout(w,h)?Min(286,w*.33f):0;
         var area=StoryGuideMapRect(w,new Rect(x,y,width,height),sidebar);
         x=area.x;y=area.y;width=area.width;height=area.height;
         V focus=Chart(Target);
-        float span=full?mapW:driving?469:337;
+        float span=full?planW:driving?469:337;
         float ratio=width/span;
-        float left=Clamp(focus.x-span*.5f,0,mapW-span),bottom=Clamp(focus.y-height*.5f/ratio,0,Max(0,mapH-height/ratio));
+        float left=Clamp(focus.x-span*.5f,0,planW-span),bottom=Clamp(focus.y-height*.5f/ratio,0,Max(0,planH-height/ratio));
         V At(V p){var v=Chart(p);return new(x+(v.x-left)*ratio,y+height-(v.y-bottom)*ratio);}
         bool Visible(V t)=>t.x>=x+7&&t.x<=x+width-7&&t.y>=y+7&&t.y<=y+height-7;
         V pos=At(Target);
@@ -160,7 +162,7 @@ public partial class District {
             }
         }
         Fill(new(x-2,y-2,width+4,height+4),dark);
-        GUI.DrawTextureWithTexCoords(new(x,y,width,height),chart,new(left/mapW,bottom/mapH,span/mapW,height/ratio/mapH));
+        DrawMapSheets(area,left,bottom,ratio);
         void Point(V coord,Color32 c,string name,bool onLeft=false){
             V t=At(coord);
             if(!Visible(t))return;
@@ -204,6 +206,12 @@ public partial class District {
         Point(new(495,1240),paper,"Družstevní",true);
         Point(new(607,979),amber,"Slunečná");
         if(okruzniBlock)Point(new(835,966),paper,"Okružní");
+        if(vrsava!=null){
+            Point(new(901,1032),paper,"Pěšky k Vršavě",true);
+            Point(new(1510,1374.5f),paper,"Centrální park",true);
+            Point(new(1955.9f,1489.4f),paper,"Pohádkový les",true);
+            Point(new(2611.95f,1254.49f),paper,"Horní Vršava IV",true);
+        }
         if(!compact){
             Point(new(45,40),paper,"21");
             Point(new(150,101),paper,"12");

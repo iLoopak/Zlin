@@ -6,6 +6,7 @@ using V=UnityEngine.Vector2;
 public partial class District {
     // Surface categories come from the same clipped polygons as the collision survey.
     int Surface(V p){
+        int trail=TrailInk(p);if(trail!=0)return trail;
         V uv=Chart(p);
         if(uv.x<0||uv.x>=mapW||uv.y<0||uv.y>=mapH)return -1;
         return chartBytes[4*((int)uv.y*mapW+(int)uv.x)];

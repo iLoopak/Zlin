@@ -58,6 +58,7 @@ public partial class District {
         slopeTest=System.Array.IndexOf(args,"-svahy")>=0;
         slunecnaProof=System.Array.IndexOf(args,"-slunecnaProof")>=0;
         okruzniProof=System.Array.IndexOf(args,"-okruzniProof")>=0;
+        vrsavaProof=System.Array.IndexOf(args,"-vrsavaProof")>=0;
         transitTest=System.Array.IndexOf(args,"-transitCheck")>=0;
         passengerTest=System.Array.IndexOf(args,"-passengerCheck")>=0;
         signalTest=System.Array.IndexOf(args,"-signalCheck")>=0;
@@ -127,6 +128,7 @@ public partial class District {
         if(signalTest){SignalFrames();return;}
         if(gahurovaCheck){GahurovaFrames();return;}
         if(pracePassageCheck){PracePassageFrames();return;}
+        if(vrsavaProof){VrsavaFrames();return;}
         if(okruzniProof){OkruzniFrames();return;}
         if(slunecnaProof){SlunecnaFrames();return;}
         if(slopeTest){SlopeFrames();return;}

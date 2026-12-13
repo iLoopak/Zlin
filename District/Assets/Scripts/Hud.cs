@@ -33,7 +33,7 @@ public partial class District {
         if(point.y>328)place=VillaGrounds(point)?"Vila Tomáše Bati":HillsideName(point);
         return place;
     }
-    string DistrictName=>Target.y>803?"JIŽNÍ SVAHY":Target.y>328?"ČEPKOV":Target.x>=CentreJoin?"CENTRUM":Target.y>145?"SVIT":Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
+    string DistrictName=>OnVrsavaTrail(Target)&&Target.x>=1981?"VRŠAVA":Target.y>803?"JIŽNÍ SVAHY":Target.y>328?"ČEPKOV":Target.x>=CentreJoin?"CENTRUM":Target.y>145?"SVIT":Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
     string StreetName=>TowerElevated?(tower.lift.Busy?"Výtah · Jednadvacítka":TowerStopNames[tower.lift.Floor]):
         DepartmentRaised?"Obchodní dům · galerie":PlaceLabel(Target,Inside,PlayerUnderpass);
 
@@ -93,8 +93,15 @@ public partial class District {
         if(RallyActive){RallyHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         if(odvoz.Talking&&!paused){OdvozHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         if(ranni.Talking&&!paused){RanniHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
-        float border=Target.y>328&&Target.y<552?float.PositiveInfinity:ZoneEdge(Target);
-        if(job!=Job.Active&&!ranni.Active&&!odvoz.Active&&border<(driving?20:8))Type(new(w/2-120,33,240,26),"Hranice mapy · "+CeilToInt(border)+" m",16,amber,true,TextAnchor.MiddleCenter);
+        float border=Target.y>328&&Target.y<552?float.PositiveInfinity:driving?BaseZoneEdge(Target):ZoneEdge(Target);
+        if(job!=Job.Active&&!ranni.Active&&!odvoz.Active&&border<(driving?20:8)){
+            bool trailWalk=!driving&&OnVrsavaTrail(Target);
+            bool trailCar=driving&&vrsava!=null&&Target.x>881&&Target.x<901&&Target.y>1029&&Target.y<1066;
+            if(trailCar)Type(new(w/2-170,33,340,26),"Dál k Vršavě pěšky",16,amber,true,TextAnchor.MiddleCenter);
+            else if(trailWalk&&Target.x>2604&&D(Target,new V(2611.95f,1254.49f))<10)
+                Type(new(w/2-156,33,312,26),"Konec pěšího úseku",16,amber,true,TextAnchor.MiddleCenter);
+            else if(!trailWalk)Type(new(w/2-120,33,240,26),"Hranice mapy · "+CeilToInt(border)+" m",16,amber,true,TextAnchor.MiddleCenter);
+        }
         if(atlasOpen&&!paused&&job!=Job.Results){Map(w,h);GUI.matrix=Matrix4x4.identity;return;}
         StreetHeading(w);
         Map(w,h);

@@ -329,6 +329,18 @@ Shader "District/Dusk" {
           if(k==19)spec*=.52;
        }else spec+=.1*env+.28*glint;
     }
+    // Woodland-only materials. Authored, band-limited duff and soil,
+    // no city paving, atlased pools, or straight shader stripes on trails.
+    if(k==26||k==27){
+       float duff=grain(g*.79),leaf=grain(g*float2(6.7,8.9));
+       float clusters=smoothstep(.35,.76,.53*duff+.31*grit+.16*leaf);
+       float pebbles=lerp(.5,grain(g*float2(17,21)),1-smoothstep(.016,.052,pixel));
+       float wet=AtmoFilm(AtmoWetness());
+       base*=lerp(half3(.72,.76,.68),half3(1.19,1.09,.92),clusters);
+       base*=(.92+.19*pebbles)*(1-.19*wet);
+       if(k==27)base+=half3(.019,.012,.006)*smoothstep(.59,.84,leaf)*(.38+.62*duff);
+       contact=0;pool=0;
+    }
     if(k==9){
        float moss=grain(uv*.125)*.6+.26*broad+.14*grit;
        base*=lerp(half3(.49,.65,.68),half3(1.36,1.14,.73),moss);

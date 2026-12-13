@@ -17,6 +17,7 @@ public partial class District {
         return Lerp(ground,Max(ground,h),Ramp(330,336,z)*Ramp(544,536,z));
     }
     static string HillsideName(V p){
+        if(OnVrsavaTrail(p))return TrailPlace(p);
         if(okruzniBlock&&p.x>=778&&p.x<OkruzniEast&&p.y>=OkruzniSouth&&p.y<=OkruzniNorth)
             return OkruzniZoneName(p);
         if(slunecnaBlock&&p.x>646&&p.y>=SlunecnaSouth&&p.y<=SlunecnaNorth)return "Okružní · za Slunečnou";

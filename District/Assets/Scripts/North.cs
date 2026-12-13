@@ -146,6 +146,7 @@ public partial class District {
         SurveyTile("Slunecna");
         FinishSlunecna();
         FinishOkruzni();
+        FindVrsavaTrail();BuildVrsavaTrail();
         LoadSlopeDetail();
         BuildGahurovaPassage();
         TravnikCourt();

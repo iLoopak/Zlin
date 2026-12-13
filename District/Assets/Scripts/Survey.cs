@@ -41,6 +41,7 @@ public partial class District {
     }
     static float TerrainHeight(float x,float z){
         if(terrain==null)return 0;
+        if(ForestGrade(x,z,out float h))return h;
         // A wider surveyed tile on the hill does not extend the eastern
         // valley's samples. Preserve the old clamp on all other rows.
         int maxX=okruzniBlock&&z>=OkruzniGradeSouth&&z<=OkruzniGradeNorth?OkruzniGradeEast:SurveyEast;
@@ -74,7 +75,7 @@ public partial class District {
             for(int i=0;i<pts.Length;i++)pts[i]=new(f.ReadSingle(),f.ReadSingle());
             return pts;
         }
-        deckLevels=null;
+        deckLevels=null;vrsava=null;
         terrain=new float[GradeWidth,GradeHeight];
         for(int j=0;j<90;j++)for(int i=0;i<129;i++)terrain[i,j]=f.ReadSingle();
         for(int count=f.ReadInt32();count>0;count--){
