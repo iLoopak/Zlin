@@ -9,6 +9,7 @@ public partial class District {
     }
     void BuildGahurovaPassage(){
         var g=new Forms();
+        bool renewed=!GhFabricReference;
         const int teal=0x32616a,cream=0xe6daba,metal=0xa9b8b4,cement=0x9a958c;
         const float stairLeft=397.41f-1.4f,stairRight=397.41f+1.4f;
         V Edge(float x,float side)=>new(x,GhAxis(x)+side);
@@ -21,20 +22,25 @@ public partial class District {
         }
         foreach(var (a,b) in new[]{(372f,GhWest),(GhWest,GhEast),(GhEast,400f)}){
             bool under=a==GhWest;
-            Band(a,b,-GhWidth,GhWidth,.1f,under?0x716e69:0xbbafa0,under?Road:Stone);
+            if(renewed)GhLandingSurface(g,a,b,under,b==GhWest);
+            else Band(a,b,-GhWidth,GhWidth,.1f,under?0x716e69:0xbbafa0,under?Road:Stone);
             foreach(int s in new[]{-1,1}){
                 float off=s*GhWidth;
                 // A contrasting plinth, porcelain course and exposed
                 // concrete wing walls, opened at the stair T junction.
                 void Wall(float x,float y){
+                    if(under&&renewed){GhCoveredWall(g,x,y,off);return;}
                     if(s==1)(x,y)=(y,x);
                     Vector3 Top(float u)=>under?P(Edge(u,off),-8.28f):Ground(Edge(u,off),.26f);
                     Vector3 L(float u,float h)=>Floor(u,off,h);
                     var t=Top(x);var v=Top(y);
                     if(!under){
                         t.y=Max(t.y,GhFloor(x)+.37f);v.y=Max(v.y,GhFloor(y)+.37f);
-                        GhFace(g,L(x,.08f),L(y,.08f),v,t,cement,Stone);
-                        g.Rod(t,v,.068f,cement,0,6);
+                        if(renewed)GhOutsideWall(g,x,y,off,t,v);
+                        else{
+                            GhFace(g,L(x,.08f),L(y,.08f),v,t,cement,Stone);
+                            g.Rod(t,v,.068f,cement,0,6);
+                        }
                         return;
                     }
                     GhFace(g,L(x,.08f),L(y,.08f),L(y,.46f),L(x,.46f),0x6a6d69,Stone);
@@ -48,6 +54,13 @@ public partial class District {
                 else if(a==GhEast){Wall(a,396);Wall(396,400);}
                 else Wall(a,b);
             }
+        }
+        if(renewed){
+            GhStationFlags(g);
+            GhStationShoulders(g);
+            GhEastBank(g);
+            GhFormerShop(g,GhWest+2.10f,1,true);
+            GhFormerShop(g,GhWest+2.72f,-1,false);
         }
         // Short roof return to the west crest. The upper survey remains
         // continuous from x=376 across both footways and the arterial.
@@ -65,6 +78,7 @@ public partial class District {
         GhFace(g,P(Edge(GhWest,-GhWidth),-8.32f),P(Edge(GhEast,-GhWidth),-8.32f),
             P(Edge(GhEast,GhWidth),-8.32f),P(Edge(GhWest,GhWidth),-8.32f),0xb3ada1,Stone);
         foreach(float x in new[]{GhWest,GhEast}){
+            if(renewed){GhPortalFabric(g,x,x==GhWest);continue;}
             float z=GhAxis(x),sgn=x==GhWest?-1:1;
             g.Box(x,-7.97f,z,.32f,.74f,3.54f,cement,Stone);
             g.Box(x+sgn*.17f,-7.91f,z,.04f,.33f,3.22f,teal,Metal);
@@ -83,8 +97,10 @@ public partial class District {
             float x=Lerp(GhWest,GhEast,(i+.5f)/5);
             for(int s=-1;s<=1;s+=2){
                 float z=GhAxis(x)+s*1.31f;
-                g.Box(x,-9.08f,z,1.44f,.14f,.22f,teal,Metal,0,-4.93f);
-                g.Box(x,-9.04f,z-s*.07f,1.22f,.09f,.14f,0xffebbc,Metal,.79f,-4.93f);
+                g.Box(x,-9.08f,z,1.44f,.14f,.22f,renewed?0x676f61:teal,Metal,0,-4.93f);
+                g.Box(x,-9.04f,z-s*.07f,1.22f,.09f,.14f,renewed&&i>=3?0xefead0:0xffebbc,Metal,.79f,-4.93f);
+                if(renewed)for(int j=-1;j<=1;j+=2)
+                    g.Box(x+j*.57f,-9.083f,z-s*.076f,.028f,.098f,.155f,0x899083,Metal,0,-4.93f);
             }
         }
         // Two flights, one landing. Both collision and visible edges use
@@ -93,10 +109,10 @@ public partial class District {
         for(int i=0;i<2*GhFlight;i++){
             float a=GhStepZ(i),b=GhStepZ(i+1),h=GhStepY(i)+.1f,k=GhStepY(i+1)+.1f;
             Vector3 Corner(float z,float x,float y)=>P(Side(z,x),y);
-            GhFace(g,Corner(a,-1.4f,h),Corner(b,-1.4f,h),Corner(b,1.4f,h),Corner(a,1.4f,h),0xc7bdac,Stone);
-            GhFace(g,Corner(b,-1.4f,h),Corner(b,-1.4f,k),Corner(b,1.4f,k),Corner(b,1.4f,h),0x817c76,Stone);
+            GhFace(g,Corner(a,-1.4f,h),Corner(b,-1.4f,h),Corner(b,1.4f,h),Corner(a,1.4f,h),renewed?(i==13?0xc1bba8:i<8?0xb4afa0:0xa7a496):0xc7bdac,renewed?0:Stone);
+            GhFace(g,Corner(b,-1.4f,h),Corner(b,-1.4f,k),Corner(b,1.4f,k),Corner(b,1.4f,h),renewed&&i==13?0x948f82:0x817c76,Stone);
             bool warning=i%GhFlight==0||i%GhFlight==GhFlight-1;
-            g.Box(GhStair(b),h+.005f,b-.028f,2.77f,.013f,.055f,warning?0xecaf53:0x877e71,Metal);
+            g.Box(GhStair(b),h+.005f,b-.028f,2.77f,.013f,.055f,warning?(renewed?0xcaab74:0xecaf53):0x877e71,Metal);
             for(int s=-1;s<=1;s+=2){
                 float offset=s*1.4f;
                 var m=Ground(Side(a,offset),.27f);var n=Ground(Side(b,offset),.27f);
@@ -104,16 +120,17 @@ public partial class District {
                 var p=Corner(a,offset,h-.17f);var q=Corner(b,offset,k-.17f);
                 if(s<0)GhFace(g,p,m,n,q,cement,Stone);
                 else GhFace(g,q,n,m,p,cement,Stone);
-                g.Rod(m,n,.055f,teal,0,6);
+                g.Rod(m,n,.055f,renewed?GhCast:teal,0,6);
                 float r=s*1.25f;
                 var u=Corner(a,r,h+1f);var v=Corner(b,r,k+1f);
                 g.Rod(u,v,.038f,metal,0,8);
-                if(i%4==0||i==13)g.Rod(Corner(a,r,h),u,.041f,teal,0,6);
-                if(i==25)g.Rod(Corner(b,r,k),v,.041f,teal,0,6);
+                if(i%4==0||i==13)g.Rod(Corner(a,r,h),u,.041f,renewed?0x827b6e:teal,0,6);
+                if(i==25)g.Rod(Corner(b,r,k),v,.041f,renewed?0x827b6e:teal,0,6);
             }
         }
         void Fence(float x,float a,float b){
             Block(x,(a+b)*.5f,.14f,b-a);
+            if(renewed){GhPicketRail(g,x,a,b,x==376);return;}
             V q=new(x,a);
             for(int i=0;i<=6;i++){
                 V p=new(x,Lerp(a,b,i/6f));

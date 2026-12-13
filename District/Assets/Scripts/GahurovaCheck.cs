@@ -1,10 +1,13 @@
 using UnityEngine;
+using System.IO;
 using static UnityEngine.Mathf;
 using V=UnityEngine.Vector2;
 
 public partial class District {
     bool gahurovaCheck;
     int ghLeg,ghTicks;
+    int ghSurfaceShot;
+    static readonly bool GhSurfaceFrames=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-gahurovaFabricFrames")>=0;
     static readonly V[] ghWaypoints={
         new(398,253),new(397.7f,GhStepZ(13)+.31f),new(397.41f,GhEndZ),
         new(387.58f,GhAxis(387.58f)),new(369.7f,262.61f),new(397.41f,GhEndZ),
@@ -27,7 +30,20 @@ public partial class District {
             }
             Checkpoint(stage==0?"01-gahurova":"02-most-travnik");return;
         }
+        if(stage==2&&GhSurfaceFrames&&ghSurfaceShot<3){
+            var (mark,where,turn,lower)=ghSurfaceShot switch{
+                0=>("08-z106-nadrazi",new V(368.95f,262.55f),62f,false),
+                1=>("09-z106-vychod",new V(402.24f,264.95f),-110f,false),
+                _=>("10-z106-chodba",new V(378.2f,GhAxis(378.2f)),63f,true)
+            };
+            driving=false;below=lower;foot=focus=where;velocity=walkMotion=V.zero;
+            magnification=.76f;orbit=desiredOrbit=turn;Draw(2);
+            Debug.Log($"Z106 FABRIC {(GhFabricReference?"reference":"fabric")} {mark}");
+            CaptureFrame(Path.Combine(folder,mark+".png"));
+            ghSurfaceShot++;delay=4;return;
+        }
         if(stage==2){
+            below=false; // the lower preview camera never carries the floor into the route
             for(float z=255;z<270;z+=.2f){
                 V upper=new(387.58f,z);
                 if(DriveLimit(upper)||OnGhLevel(upper,false)||!PassageClear(upper,.35f)){
@@ -38,6 +54,7 @@ public partial class District {
                 GhFail("road vehicle allowed in foot tunnel");return;
             }
             driving=below=false;
+            magnification=1;orbit=desiredOrbit=0;
             motionless(ghWaypoints[3],0); // car is on the road directly above the walker
             velocity=walkMotion=V.zero;foot=focus=new(398.02f,251.77f);
             Draw(2);Checkpoint("03-schody-od-zamku");return;
