@@ -113,26 +113,32 @@ public partial class District {
     void Limbs(Figure f,int i,int fabric,int pants,int shoes,int skin,float shoulder,float sleeve){
         int side=i==0?-1:1;
         var b=new Forms(f.streetCast);
-        b.Loft(pants,Cloth,(-.494f,.052f,-.042f,.047f,.038f),(-.452f,.072f,-.068f,.083f,.061f),
+        bool fitted=f.role==CastRole.Vojta&&VojtaFit.Active;
+        if(fitted)VojtaFit.Denim(b,side,false);
+        else b.Loft(pants,Cloth,(-.494f,.052f,-.042f,.047f,.038f),(-.452f,.072f,-.068f,.083f,.061f),
             (-.377f,.071f,-.061f,.081f,.059f),(-.233f,.081f,-.082f,.089f,.08f),
             (-.111f,.093f,-.115f,.098f,.091f),(.017f,.091f,-.103f,.092f,.083f),(.067f,.064f,-.056f,.067f,.052f));
         f.thigh[i]=b.Finish("Hip",f.root);
         b=new Forms(f.streetCast);
-        b.Loft(pants,Cloth,(-.427f,.056f,-.066f,.055f,.051f),(-.401f,.064f,-.069f,.057f,.055f),
+        if(fitted)VojtaFit.Denim(b,side,true);
+        else b.Loft(pants,Cloth,(-.427f,.056f,-.066f,.055f,.051f),(-.401f,.064f,-.069f,.057f,.055f),
             (-.365f,.055f,-.066f,.047f,.05f),(-.184f,.067f,-.093f,.055f,.063f),
             (-.119f,.072f,-.094f,.064f,.066f),(-.043f,.068f,-.073f,.071f,.064f),(.027f,.058f,-.06f,.061f,.057f));
         f.shin[i]=b.Finish("Knee",f.thigh[i]);f.shin[i].localPosition=Vector3.down*Upper;
         b=new Forms(f.streetCast);
-        bool laced=f.style==Look.Hiker||f.style==Look.Courier||f.style==Look.Jersey||f.role==CastRole.Patrik;
-        int sole=f.style==Look.Hiker||f.style==Look.Jersey||f.role==CastRole.Patrik?0xad9d80:0x242123;
-        b.Loft(sole,0,(-.085f,.054f,-.079f,.18f,.048f),(-.07f,.061f,-.084f,.196f,.052f),(-.054f,.061f,-.085f,.194f,.055f));
-        b.Loft(shoes,Leather,(-.061f,.061f,-.083f,.191f,.058f),(-.027f,.06f,-.08f,.184f,.056f),
-            (-.006f,.057f,-.078f,.149f,.054f),(.033f,.056f,-.073f,.067f,.052f),(.081f,.058f,-.07f,.054f,.051f));
-        if(laced)for(int j=0;j<3;j++)
-            b.Box(0,.038f-j*.009f,.069f+.018f*j,.063f,.009f,.011f,0x9f8465);
-        if(f.style==Look.Trench||f.style==Look.Rain){
-            b.Loft(shoes,Leather,(.02f,.058f,-.079f,.066f,.055f),(.174f,.069f,-.09f,.061f,.063f),
-                (.191f,.071f,-.093f,.065f,.067f));
+        if(fitted)VojtaFit.Boot(b);
+        else{
+            bool laced=f.style==Look.Hiker||f.style==Look.Courier||f.style==Look.Jersey||f.role==CastRole.Patrik;
+            int sole=f.style==Look.Hiker||f.style==Look.Jersey||f.role==CastRole.Patrik?0xad9d80:0x242123;
+            b.Loft(sole,0,(-.085f,.054f,-.079f,.18f,.048f),(-.07f,.061f,-.084f,.196f,.052f),(-.054f,.061f,-.085f,.194f,.055f));
+            b.Loft(shoes,Leather,(-.061f,.061f,-.083f,.191f,.058f),(-.027f,.06f,-.08f,.184f,.056f),
+                (-.006f,.057f,-.078f,.149f,.054f),(.033f,.056f,-.073f,.067f,.052f),(.081f,.058f,-.07f,.054f,.051f));
+            if(laced)for(int j=0;j<3;j++)
+                b.Box(0,.038f-j*.009f,.069f+.018f*j,.063f,.009f,.011f,0x9f8465);
+            if(f.style==Look.Trench||f.style==Look.Rain){
+                b.Loft(shoes,Leather,(.02f,.058f,-.079f,.066f,.055f),(.174f,.069f,-.09f,.061f,.063f),
+                    (.191f,.071f,-.093f,.065f,.067f));
+            }
         }
         f.boot[i]=b.Finish("Ankle",f.shin[i]);f.boot[i].localPosition=Vector3.down*Lower;
         b=new Forms(f.streetCast);
@@ -172,11 +178,14 @@ public partial class District {
                 Detail(b,0x282e33,new(-50,-268,6),3,16,16,Metal);
             }
         }
-        b.Loft(skin,Skin,(-.397f,.018f,.008f,.061f,.017f),(-.377f,.028f,-.012f,.066f,.024f),
-            (-.329f,.032f,-.034f,.058f,.029f),(-.268f,.026f,-.029f,.036f,.025f));
-        b.Orb(-side*.026f,-.328f,.051f,.017f,.033f,.018f,skin,Skin);
-        for(int j=0;j<4;j++)b.Rod(new(-side*.006f,-.372f,-.004f+j*.018f),
-            new(-side*.014f,-.396f-.009f*Sin(PI*j/3),.007f+j*.017f),.012f,skin,0,6,.83f);
+        if(fitted)VojtaFit.Hand(b,side);
+        else{
+            b.Loft(skin,Skin,(-.397f,.018f,.008f,.061f,.017f),(-.377f,.028f,-.012f,.066f,.024f),
+                (-.329f,.032f,-.034f,.058f,.029f),(-.268f,.026f,-.029f,.036f,.025f));
+            b.Orb(-side*.026f,-.328f,.051f,.017f,.033f,.018f,skin,Skin);
+            for(int j=0;j<4;j++)b.Rod(new(-side*.006f,-.372f,-.004f+j*.018f),
+                new(-side*.014f,-.396f-.009f*Sin(PI*j/3),.007f+j*.017f),.012f,skin,0,6,.83f);
+        }
         f.arm[i]=b.Finish("Elbow",f.sleeve[i]);f.arm[i].localPosition=Vector3.down*.301f;
     }
 }

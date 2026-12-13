@@ -40,6 +40,7 @@ public partial class District {
     };
 
     static void CourierKit(Forms b){
+        if(VojtaFit.Active){VojtaFit.Kit(b);return;}
         const int canvas=0x24333a,webbing=0x181f23,turn=0xedddbc;
         // A single load-bearing strap. Its front edge starts at the opposite hip;
         // the raised right shoulder rolls over the collapsed hood and into the bag.

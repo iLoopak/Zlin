@@ -64,3 +64,25 @@ V desktopovém buildu 1440 × 833 prošla řízená zkouška nástupu, okruhu, p
 ## Meze
 
 Kostra používá tvarované pohyblivé díly bez simulace látky a bez trvalého ukotvení nohy k terénu. Při prudkém obratu nebo na obrubníku může bota krátce sklouznout. Lem dlouhého kabátu, popruhy a lokty mohou při pohybu místy projít sousedním dílem. Deštník nepřidává kolizi. Při nejbližším pohledu na vchod na okamžik zakryje část postavy původní markýza. Nástup a výstup z auta je jako dřív okamžitý.
+
+### Vojta: zkouška střihu
+
+Volitelná varianta `-vojta-fit` se načte při spuštění, nikoli do uložené hry. Bez přepínače se použije původní model. Po buildu spusť z kořene projektu:
+
+```sh
+open -n ./Build/Zlin-Rain.app --args -vojta-fit
+```
+
+[Střih a brašna](District/Assets/Scripts/VojtaAtelier.cs) vycházejí z téže kostry. Prošitý polstrovaný popruh drží světlý vracák z obou stran. V podpaží a v ohybu lokte je měkký překryv. [Denim, boty a prsty](District/Assets/Scripts/VojtaStride.cs) nemění opěrné body chodidel. Vojtova [hlava](District/Assets/Scripts/Vojta.cs) má variantu s tvarovaným boltcem bez přilepených obloučků a s vlasovým podkladem odvozeným z lebky. Žádné externí modely ani další materiály.
+
+Srovnání po novém sestavení (vždy tentýž úhel a rozlišení v páru):
+
+```sh
+./check.command fit-base 1440 833 -lineup -batchmode
+./check.command fit-detail 1440 833 -lineup -vojta-fit -batchmode
+./check.command fit-street 1440 833 -lineup -street-cast -vojta-fit -batchmode
+./check.command fit-walk-base 1440 833 -castCheck -atmoTime 12:40 -atmoWeather dry -atmoWet 0 -batchmode
+./check.command fit-walk 1440 833 -castCheck -atmoTime 12:40 -atmoWeather dry -atmoWet 0 -batchmode -vojta-fit
+```
+
+Ve `vojta.png` porovnat spánek, linii vlasů, výraz a dosednutí popruhu na rameno. Ve `spawn.png` a `run.png` hodnotit čitelnost světlé zatáčky a pohyb prstů podél brašny, ne obličej. Ve `principals-back.png` zkontrolovat lem kapuce a měřítko brašny. `-street-cast` vynutí herní geometrii i pod studiovou kamerou.

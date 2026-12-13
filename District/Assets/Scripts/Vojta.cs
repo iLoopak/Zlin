@@ -92,6 +92,13 @@ public partial class District {
         static int Pigment(float x,float y,bool street){
             float q=Abs(x),dy=y-Eye(x),dm=y-Mouth(x);
             float grain=Grain(x,y),plane=.09f*Sin(.44f*x+.17f*y)+.037f*Sin(.81f*y+.61f*x);
+            if(VojtaFit.Active){
+                // Pigment follows the wrap into the cheek instead of stretching
+                // one stipple across several centimetres of the side of the jaw.
+                float wrap=InverseLerp(30,67,q);
+                grain=Grain(q+.64f*wrap*(96-Depth(x,y)),y)*.73f;
+                plane*=.57f;
+            }
             if(street){grain*=.32f;plane*=.68f;}
             int c=CastMix(0xc98e69,0x71443a,.13f+plane+grain*.074f);
             c=CastMix(c,0xaf5740,.29f*Mark(q,y,46,83,31,20)+.38f*Mark(q,y,2,77,16,8));
@@ -107,7 +114,13 @@ public partial class District {
             float beard=SmoothStep(0,1,InverseLerp(edge+8,edge-11,y));
             beard=Max(beard,.68f*Mark(q,y+q*.38f,9,62,24,14));
             beard=Max(beard,Mark(q,y,67,70,13,44));
-            c=CastMix(c,0x39322a,(.42f+.18f*grain+.24f*plane)*beard);
+            if(VojtaFit.Active){
+                float side=SmoothStep(0,1,InverseLerp(54,75,q));
+                grain*=.84f-.39f*side;
+                beard=Max(beard,.87f*Mark(q,y,70,88,10,35));
+                c=CastMix(c,0x663723,.31f*Mark(q,y,57,58,18,30)+.12f*side);
+                c=CastMix(c,0x312c29,(.49f+.24f*grain+.27f*plane)*beard);
+            }else c=CastMix(c,0x39322a,(.42f+.18f*grain+.24f*plane)*beard);
             float lip=Falloff((dm+.65f)/(8.6f*Max(0,1-q*q/915)+.02f))*Clamp01((30-q)*.42f);
             c=CastMix(c,dm<0?0xc9765a:0x7d4138,lip*.92f);
             c=CastMix(c,0x35201b,Mark(q,dm,14,0,23,1.9f)+.84f*Mark(q,dm,26,-1,6,5));
@@ -123,15 +136,25 @@ public partial class District {
                 float y=row<9?-3+row*2:row<106?15+(row-9)*1.5f:160.5f+(row-106)*3.175f;
                 float r=At(y,1),center=At(y,17);
                 for(int i=0;i<face+back;i++){
-                    if(i<=face)p[i,j]=On(r*(i*2f/face-1),y,0);
+                    if(i<=face){
+                        float t=i*2f/face-1;
+                        if(VojtaFit.Active)t=Lerp(t,Sin(t*PI*.5f),.81f);
+                        p[i,j]=On(r*t,y,0);
+                    }
                     else{
                         float a=(i-face)*PI/back;
                         p[i,j]=new(r*Cos(a),y,center+(At(y,2)-center)*Sin(a));
                     }
                 }
             }
-            b.CastGrid(Skin,face+back,rows,(i,j)=>p[i,j],
-                (i,j)=>i>face?0x9d694e:Pigment(p[i,j].x,p[i,j].y,b.StreetCast),true,resample:false);
+            int Complexion(int i,int j){
+                Vector3 v=p[i,j];
+                if(i<=face)return Pigment(v.x,v.y,b.StreetCast);
+                if(!VojtaFit.Active)return 0x9d694e;
+                float nape=SmoothStep(0,1,InverseLerp(6,-21,v.z));
+                return CastMix(Pigment(v.x,v.y,true),CastMix(0x865538,0xb27550,.46f+.22f*Sin(v.y*.072f)),nape);
+            }
+            b.CastGrid(Skin,face+back,rows,(i,j)=>p[i,j],Complexion,true,resample:false);
             foreach(int s in new[]{-1,1}){
                 // Gaze back towards the viewer. The wetline, iris and sclera lie on
                 // one bulging surface under the hooded lid, never separate beads.
@@ -145,6 +168,11 @@ public partial class District {
                     float dx=pt.x-s*32-4.1f,dy=pt.y-Eye(pt.x)-.24f;
                     float r=Sqrt(dx*dx+dy*dy);
                     int c=r>6.1f?0xaa8e78:r>5?0x26272a:r>2.65f?0x52626c:0x121417;
+                    if(VojtaFit.Active){
+                        float f=InverseLerp(-4,3,dy);
+                        c=r>6.1f?CastMix(0xbcb19c,0x785643,f):r>5?0x20242a
+                            :r>2.65f?CastMix(0x64838a,0x354558,f):0x0c1218;
+                    }
                     if(j>=10||i==0||i==36)c=0x291913;
                     if(j==0)c=0x733a30;
                     if(Abs(dx-1.95f)<1f&&Abs(dy-1.85f)<1f)c=0xf3e9d8;
@@ -178,7 +206,7 @@ public partial class District {
                 // Visible nostril opening, tapered into the wing.
                 b.Stroke(0x3e231d,Skin,1.51f,.79f,On(s*5,70,1.12f),
                     On(s*10,74,1.38f),On(s*15,70,.46f),.14f,.32f);
-                Ear(b,s);
+                if(VojtaFit.Active)FoldedEar(b,s);else Ear(b,s);
             }
             if(!b.StreetCast)for(int i=0;i<3;i++){
                 float y=138+i*5;
@@ -194,11 +222,17 @@ public partial class District {
             // Several moles on the near cheek and irregular flecks in the beard.
             if(!b.StreetCast)foreach(var m in new[]{(52,87,1.4f),(48,69,1.12f),(42,80,.72f),(58,76,.88f),(-54,87,1.1f)})
                 Detail(b,0x74422d,On(m.Item1,m.Item2,.35f),m.Item3,m.Item3,m.Item3);
-            if(!b.StreetCast)for(int i=0;i<200;i++){
+            if(!b.StreetCast)for(int i=0;i<(VojtaFit.Active?322:200);i++){
                 float x=Sin(i*429.75f)*63;
                 float y=8+34*(1+Sin(i*131.14f))*.5f+.54f*Abs(x);
                 if(Abs(x)>At(y,1)-2||y>32+.58f*Abs(x)||Mark(x,y,0,45,38,12)>.03f)continue;
                 int c=CastMix(0x483126,0xb87f5a,.3f+.23f*Grain(i,x));
+                if(VojtaFit.Active){
+                    float slope=x*.018f+.25f*Grain(x,y),len=1.6f+.71f*Grain(y,x);
+                    b.Stroke(c,Skin,.26f,.22f,On(x,y,.21f),On(x-.32f*slope,y-len*.5f,.39f),
+                        On(x-.52f*slope,y-len,.01f),.1f,.56f,default,2);
+                    continue;
+                }
                 b.Stroke(c,Skin,.36f,.26f,On(x,y,.23f),On(x-.45f,y-1.8f,.42f),
                     On(x+.09f,y-2.9f,0),.1f,.56f,default,2);
             }
@@ -207,6 +241,47 @@ public partial class District {
             var head=b.Finish("Head",f.chest);
             head.localPosition=new(.007f,.624f,.048f);
             return head;
+        }
+        // A single rolled shell from tragus through helix into the temple. The
+        // old supporting strokes would appear detached from the ear in profile.
+        static void FoldedEar(Forms b,int s){
+            int steps=b.StreetCast?26:44,rows=b.StreetCast?12:22;
+            float radius=0,u=0,v=0,well=0,rim=0,fold=0;
+            Vector3 Cartilage(int i,int j){
+                float a=i*2*PI/steps,t=j/(float)rows;
+                radius=Sin(.008f+PI*.5f*Min(1,t*1.375f));
+                u=Cos(a)*radius;v=Sin(a)*radius;
+                float back=InverseLerp(.724f,1,t);
+                well=Mark(u+.19f*v,v,.09f,-.08f,.43f,.36f)+.45f*Mark(u,v,.24f,.25f,.31f,.29f);
+                rim=Falloff((radius-.827f)/.184f)*SmoothStep(0,1,InverseLerp(-.69f,.22f,v-u*.25f));
+                float line=-.384f-.19f*Sin(v*5-.34f);
+                fold=Mark(u,v,line,.02f,.22f,.75f)+.87f*Mark(u-.65f*v,v,-.485f,.35f,.2f,.24f)
+                    +.69f*Mark(u,v,.49f,-.11f,.19f,.23f);
+                float y=94+v*(28+2.6f*v)+u*1.7f;
+                float z=21+u*(16+3*v)-5*v+2*Mark(u,v,-.72f,-.51f,.44f,.42f);
+                float x=81.3f+5.9f*v-6*u-2.1f*radius*radius+3.7f*rim
+                    +2.6f*fold-3.1f*well+1.5f*Mark(u,v,0,-.7f,.44f,.30f);
+                return new(s*(x-19*back*back),y-v*4*back,z+1.6f*rim-u*2*back);
+            }
+            b.CastGrid(Skin,steps,rows,Cartilage,(i,j)=>{
+                int c=CastMix(0xaf6b50,0x4c281d,.86f*well+.37f*Falloff((radius-.66f)/.19f));
+                return CastMix(c,0xecac7c,.31f*rim+.24f*fold+.11f*Max(-v,0));
+            },true,s<0,false);
+        }
+
+        // Follow the same control sections as the forehead. The previous
+        // ellipsoid cap allowed scalp-coloured slits between distinct locks.
+        static Vector3 HairBase(float a,float t,float lift){
+            float x=Sin(a),z=Cos(a);
+            float start=72+87*SmoothStep(0,1,InverseLerp(-.60f,.71f,z));
+            start+=3*Sin(7*a)+2*Sin(13*a)-32*Mark(Abs(x),z,.90f,.44f,.14f,.155f)
+                +4*Mark(Abs(x),z,.991f,.125f,.10f,.22f);
+            float y=Lerp(start,223.9f,Sin(t*PI*.5f));
+            float width=At(y,1),h=width*x;
+            float depth=z>=0?Depth(h,y):At(y,17)+(At(y,2)-At(y,17))*(-z);
+            float r=lift+2.6f+4.3f*Sin(PI*t*.75f);
+            float up=InverseLerp(155,226,y);
+            return new(h+x*r+5*t, y+r*up,depth+z*r);
         }
         public static void Ear(Forms b,int s,float offset=0,int skin=0){
             // A pinna turns back against the mastoid. The front rim buries into
@@ -247,6 +322,7 @@ public partial class District {
             // Underpainting never reaches the forehead. Locks sweep from the left
             // part over the right temple and taper to a close trim behind the ear.
             Vector3 Cap(float a,float t,float lift){
+                if(VojtaFit.Active)return HairBase(a,t,lift);
                 float x=Sin(a),z=Cos(a);
                 float fringe=164-9*x*x-4*Sin(a*6)+3*Sin(17*a);
                 float start=Lerp(62,fringe,SmoothStep(0,1,InverseLerp(-.65f,.8f,z)))+6*Sin(a*8);
@@ -288,7 +364,7 @@ public partial class District {
                 if(Cos(a)>.76f)continue;
                 float q=Grain(i,4),p=Grain(i,10),t=.46f+.22f*p;
                 Vector3 n=new(Sin(a),.3f,Cos(a));
-                var end=Cap(a+.04f*q,0,1)-Vector3.up*(3.8f+4.4f*q);
+                var end=Cap(a+.04f*q,0,1)-Vector3.up*((VojtaFit.Active?1.8f:3.8f)+4.4f*q);
                 int tone=CastMix(0x513527,0x97633c,.47f+.44f*q);
                 Lock(Cap(a-.19f,t,-3),Cap(a-.12f,t*.63f,7+q*4),Cap(a-.01f,t*.37f,5+3*p),
                     end,n,5+p*3,3+q,tone,6);
@@ -335,12 +411,30 @@ public partial class District {
                 Lock(a,c,d,e,new(0,1,1),2.3f+1.1f*q,1.5f+.45f*q,tone,11);
                 if(!b.StreetCast&&i%3==0)Lock(a,c+Vector3.up*6,d+Vector3.up*5,e+Vector3.up*5,new(0,1,1),1.31f,.92f,0xa37243);
             }
+            if(VojtaFit.Active){
+                // Directional wisps break up the temple cut without running behind
+                // the ear. The crown and fringe keep Vojta's familiar loose part.
+                foreach(int s in new[]{-1,1})for(int i=0;i<13;i+=b.StreetCast?2:1){
+                    float t=i/12f,q=Grain(i,7),a=s*(.88f+.22f*t);
+                    var end=new Vector3(s*(65+7*t+1.6f*q),127-19*t+7*q,55-14*t+1.6f*q);
+                    var n=new Vector3(s,.08f,.51f);
+                    Lock(Cap(a-.2f*s,.38f,-4),Cap(a-.12f*s,.24f,6),Cap(a,.045f,3),
+                        end,n,2.1f+q,1.3f+.64f*q,0x764b32,8);
+                }
+                if(!b.StreetCast)for(int i=0;i<16;i++){
+                    float t=i/15f,q=Grain(i,13);
+                    Lock(new(-33+3*q,175+27*t,62-45*t),new(-27+22*t,203+20*t+10*q,116-76*t),
+                        new(13+57*t,181+49*t+14*q,110-61*t),new(22+55*t,153+32*t+12*q,103-93*t),
+                        new(0,1,1),.98f,.54f,CastMix(0x7d5230,0xcc945a,.40f+.34f*q),12);
+                }
+            }
             for(int i=0;i<24;i+=b.StreetCast?2:1){
                 float q=Grain(i,7),k=i/23f;
                 Vector3 a=new(-34,163+31*k,63-68*k);
                 Vector3 c=new(-62,196+15*k+q*9,99-81*k);
                 Vector3 d=new(-88-9*q,175+16*k,69-111*k);
                 Vector3 e=new(-80,118+58*k+q*22,33-87*k);
+                if(VojtaFit.Active)e.y=Max(145+7*q,e.y);
                 Lock(a,c,d,e,new(-1,.35f,.2f),6+3*q,3+2*k,0x77523e);
             }
         }

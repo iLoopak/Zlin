@@ -11,6 +11,7 @@ public partial class District {
     // Washed mustard canvas. The sleeves are separate shells in elbow/shoulder
     // space so the animator carries cloth folds and side seams with the limb.
     static void Raglan(Forms b,int s,bool elbow){
+        if(VojtaFit.Active){VojtaFit.Sleeve(b,s,elbow);return;}
         float[] r=elbow?new float[]{45,55,61,65,58,66,72,76,71,68}
             :new float[]{54,64,69,75,71,78,79,79,77,64,48,19,3};
         float lo=elbow?-257:-336,hi=elbow?28:80;
@@ -43,6 +44,7 @@ public partial class District {
     }
 
     static void CourierShell(Forms b){
+        if(VojtaFit.Active){VojtaFit.Jacket(b);return;}
         // Upper jacket under the zipped front. The collar is carried by the chest;
         // it must sit clear of the ear when the head turns.
         float[] width={184,195,191,180,171,168,173,187,198,204,217,180,85};
