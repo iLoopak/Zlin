@@ -253,17 +253,22 @@ def skin(source):
 
 
 def hand(source):
-    # Taper from the rolled sleeve to a relaxed wrist. Follow the little
-    # finger with a light curl; never curl the thumb through the palm.
+    # Leave the sleeve, wrist and tattoo envelope in the same position.
+    # Close the fan of the existing digit loops a little, then let the ring
+    # and little fingers curl more deeply than the index. The thumb has its
+    # own lead and does not fold into the palm with the four other digits.
     data=np.load(source)
     raw,f=data['arm'],data['arm_faces']
     u,d,w=raw.T
     reach=-d
     wrist=fade(reach,50,175)
-    curl=fade(reach,239,359)*fade(w,51,9)
-    x=(u+8+4.4*wrist)*(.97-.055*wrist)-15.25*curl
-    y=-(reach+93)*.916+8*curl
-    z=(w-14+30*wrist)*.89-5*curl
+    palm=fade(reach,196,259)
+    curl=fade(reach,239,349)*fade(w,58,18)
+    ulnar=fade(w,15,-69)
+    thumb=fade(reach,231,275)*fade(w,44,74)
+    x=(u+8+4.4*wrist)*(.97-.055*wrist)-(10.3+7.5*ulnar)*curl+3.6*thumb
+    y=-(reach+93)*.916+(4.4+5.9*ulnar)*curl
+    z=(w-14+30*wrist)*.89-5*curl-.16*(w+9.5)*palm
     under_cuff=.76+.24*fade(-y,3,46)
     v=np.c_[x*under_cuff,y,z*under_cuff]
     n=normals(v,f)

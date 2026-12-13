@@ -68,10 +68,14 @@ def material(title,roughness,specular):
         incidence=scalar('MAXIMUM',0,scalar('MULTIPLY',-1,vec('DOT_PRODUCT',normal,geo.outputs['Incoming'])))
         rim=scalar('POWER',scalar('SUBTRACT',1,incidence),3)
         skin=title.startswith('Soft skin')
+        hair=title.startswith('Copper fibre')
         hemi=(.64,.58,.55) if skin else (.55,.60,.66)
         light=vec('ADD',hemi,vec('SCALE',(.66,.59,.52),facing))
         light=vec('ADD',light,vec('SCALE',(.16,.19,.24),bounce))
-        rgb=vec('ADD',vec('MULTIPLY',base,light),vec('SCALE',(.021,.025,.038),rim))
+        edge=(.012,.006,.003) if hair else (.021,.025,.038)
+        rgb=vec('ADD',vec('MULTIPLY',base,light),vec('SCALE',edge,rim))
+        if hair:
+            rgb=vec('ADD',rgb,vec('SCALE',base,scalar('ADD',.09,scalar('MULTIPLY',.13,rim))))
         if args.cafe_proof:
             # Dusk.shader at the server’s real local origin (16,.146,-10.65)
             # modulo 4 m. Neutral fine/aggregate and no atmosphere/grading.
@@ -96,10 +100,10 @@ def material(title,roughness,specular):
             fill=prod(plus(.52,prod(1.02,hot)),plus(.8,prod(.23,dot(normal,(0,0,1)))))
             lamp=scale((1,.57,.275),prod(fill,plus(.59,prod(.69,nl))))
             refl=vec('REFLECT',scale(ray,-1.),normal)
-            spec=scalar('POWER',sat(dot(geo.outputs['Incoming'],refl)),26)
+            spec=scalar('POWER',sat(dot(geo.outputs['Incoming'],refl)),14 if hair else 26)
             rim=scalar('POWER',scalar('SUBTRACT',1,sat(dot(geo.outputs['Incoming'],normal))),3)
             matte=title.startswith('Matte')
-            sheen=scale((1,.58,.21),prod(.19 if matte or skin else .43,spec))
+            sheen=scale((1,.54,.24) if hair else (1,.58,.21),prod(.044 if hair else .19 if matte or skin else .43,spec))
             rgb=scale(add(vec('MULTIPLY',base,lamp),sheen),.95)
             if matte or skin:
                 rgb=add(rgb,vec('MULTIPLY',base,(.092,.10,.138)))
@@ -107,12 +111,16 @@ def material(title,roughness,specular):
                 rgb=add(scale(rgb,.995),add(scale(base,plus(.09,prod(.18,rim))),scale((.047,.051,.07),rim)))
             if skin:
                 rgb=add(rgb,add(vec('MULTIPLY',base,(.19,.132,.093)),scale((.046,.046,.046),rim)))
+            if hair:
+                soft=scalar('POWER',scalar('SUBTRACT',1,sat(dot(geo.outputs['Incoming'],normal))),2.6)
+                rgb=add(rgb,vec('MULTIPLY',base,(.089,.078,.073)))
+                rgb=add(rgb,add(scale(base,plus(.09,prod(.13,soft))),scale((.012,.006,.003),soft)))
         lit=nd.new('ShaderNodeEmission')
         ln.new(rgb,lit.inputs[0]);ln.new(lit.outputs[0],mix.inputs[1])
     return m
 
 mats=[material('Matte garment and copper tresses',.82,.22),material('Soft skin',.69,.27),
-      material('Aged brass and wood',.70,.29)]
+      material('Aged brass and wood',.70,.29), material('Copper fibre',.94,.085)]
 
 def panel(name,pos,watts,size,color):
     bpy.ops.object.light_add(type='AREA',location=pos)
@@ -146,7 +154,7 @@ def figure(path):
             good=np.all(ind!=np.roll(ind,-1,axis=1),axis=1)
             ind=ind[good]
             kinds=arr['c'][ind[:,0],3]
-            groups.extend(np.where(kinds==17,1,np.where((kinds==10)|(kinds==8),2,0)).tolist())
+            groups.extend(np.where(kinds==23,3,np.where(kinds==17,1,np.where((kinds==10)|(kinds==8),2,0))).tolist())
             fs.extend((ind[:,[0,2,1]]+len(p)).tolist())
             p.extend(arr['p'][:,[0,2,1]].tolist())
             ns.extend(arr['n'][:,[0,2,1]].tolist())
@@ -181,6 +189,9 @@ views={
     'portrait':('stand',-15,4,2.72,.487,(0,.016,1.59),(612,640)),
     'profile':('stand',78,4,2.72,.450,(0,-.012,1.60),(530,590)),
     'apron':('cafe40',-18,14,3.1,1.215,(0,0,1.23),(610,680)),
+    'counter-hands':('intro612',-15,10,2.4,.558,(0,.24,1.085),(738,364)),
+    'palm-side':('stand',-68,7,2.7,.295,(-.20,.045,.838),(402,460)),
+
     'after-hours':('evening',28,14,3.1,1.215,(0,0,1.23),(610,680)),
     'walk':('turn52',-15,34.8,25.9,None,(0,0,.92),(1440,833)),
     'side':('turn128',47,34.8,25.9,None,(0,0,.92),(1440,833)),

@@ -167,6 +167,7 @@ sealed partial class Forms {
     // The exported face uses the current head pivot, not another animation
     // system. Only the cervical ring blends between chest and head.
     public sealed class ZankaPortrait {
+        const int MatteHair=23; // ZP02/Dusk; reserved for this alternate groom.
         static readonly Vector3 pivot=new(0,.616f,.041f);
         readonly Mesh mesh;
         readonly Forms arm;
@@ -235,7 +236,7 @@ sealed partial class Forms {
                     float t=r.ReadByte()/255f;
                     if(head){
                         if(!(Abs(a.x)<.22f&&a.y>-.11f&&a.y<.34f&&Abs(a.z)<.22f))return false;
-                        if(tag!=15&&tag!=17&&tag!=Metal&&tag!=Wood)return false;
+                        if(tag!=15&&tag!=17&&tag!=Metal&&tag!=Wood&&tag!=MatteHair)return false;
                         p[i]=a;norm[i]=b/mag;col[i]=dye;tex[i]=new Vector2(tag,0);
                         weights[i]=t>=.5f
                             ?new BoneWeight{boneIndex0=1,boneIndex1=0,weight0=t,weight1=1-t}

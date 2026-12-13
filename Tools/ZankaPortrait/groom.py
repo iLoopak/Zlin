@@ -3,6 +3,9 @@ from sculpt import (np, pi, sin, cos, sqrt, abs, gauss, clamp, fade, rgb, mix, u
                     section, Part, join, normals, quads, CubicSpline)
 from detail import tube
 
+# Slot exclusive to this optional groom, not the eyebrows or pencil.
+MATTE_HAIR=23
+
 
 def shell(fine):
     # The boundary disappears into temple, hairline and nape. Rolls laid
@@ -24,8 +27,8 @@ def shell(fine):
     x=r*sin(sweep)*(76+15*bulk+wave)+.5*sin(6*phi)+4*t
     y=128+sin(phi)*(94+12*bulk+wave*r)
     z=r*cos(sweep)*(94+12*bulk+wave)+2-22*t
-    cols=mix(0x301914,0x793420,.15+.17*comb+.15*cos(10*sweep+t*7)+.26*t)
-    return Part('03 — Podklad kadeří',np.stack([x,y,z],axis=-1),quads(along,around,True),cols,m=15)
+    cols=mix(0x321c18,0x783c28,.18+.12*comb+.11*cos(10*sweep+t*7)+.26*t)
+    return Part('03 — Podklad kadeří',np.stack([x,y,z],axis=-1),quads(along,around,True),cols,m=MATTE_HAIR)
 
 
 def compose(fine):
@@ -60,10 +63,11 @@ def compose(fine):
         # Back of the curl goes deeper chestnut. Keep bundle edges lit, parting dark.
         outer=unit(center-np.asarray(focus))
         halo=np.sum(unit(p-center[:,None,:])*outer[:,None,:],axis=-1)
-        hue=gold*(.59+.32*ridge+.18*band+.16*cos(4.41*t[:,None]+phase)+.29*halo)
-        hue*=.57+.43*fade(t[:,None],0,.23)
-        cols=mix(0x261514,0xb2562a,hue)
-        pieces.append(Part('Lokna',p,quads(count,rings,True),cols,m=15))
+        # Move the copper into the broad midtone, not a row of hot ridges.
+        hue=gold*(.67+.19*ridge+.11*band+.14*cos(4.41*t[:,None]+phase)+.17*halo)
+        hue*=.62+.38*fade(t[:,None],0,.23)
+        cols=mix(0x2a1817,0xa95633,hue)
+        pieces.append(Part('Lokna',p,quads(count,rings,True),cols,m=MATTE_HAIR))
         if not (main and fly):return
         # Narrow secondary locks share roots but wander over the silhouette.
         # Rotate most along the outer surface rather than into the skull.
@@ -80,10 +84,10 @@ def compose(fine):
             rise=(.84 if not thin else 1.072)+ripple+.17*cos(t*8.15+q)
             trace=center+radius[:,None]*rise[:,None]*side
             trace+=v*((.54+i*.32)*sin(t*pi*4.77+q))[:,None]
-            color=mix(0x4b2218 if i!=1 else 0x27100e,0xd3652c if i%3!=1 else 0x86391c,
-                      gold*(.96 if thin else .78)+.24*sin(t*11+q)+.13*sin(t*7))
+            color=mix(0x44221a if i!=1 else 0x2d1714,0xaa502b if i%3!=1 else 0x814127,
+                      gold*(.9 if thin else .71)+.17*sin(t*11+q)+.087*sin(t*7))
             r=radius*(.21 if not thin else .025)+.085
-            pieces.append(tube('Odlesk',trace,r,color,4 if not thin else 3,.71,fn=None))
+            pieces.append(tube('Vlákno',trace,r,color,4 if not thin else 3,.71,m=MATTE_HAIR))
     # From the part: brush to her right, off the brow, then fold back.
     lock([(10,174,79),(-6,201,101),(-41,204,102),(-68,171,89),(-81,146,60),(-91,143,24),(-82,177,-26)],14.5,.65,gold=.56,fly=3)
     lock([(18,178,81),(-13,195,104),(-43,181,99),(-55,148,94),(-74,128,86),(-94,107,48),(-80,85,42)],10,.59,gold=.68,fly=3)

@@ -38,8 +38,8 @@ SHA-256 (source and outputs):
 ```text
 811f43accbb31a88266d932f8f5563b2d13586fca0ba2693aad1f5fe582b3515  human-base-meshes-bundle-v1.4.1.zip
 3c121505651140ceb4d69fd1d8923f7788ffadd81672f5be14845a5f2c75c137  human_base_meshes_bundle.blend
-f65ec392bbe1d6f8b27f2959ad15fd207de3f3764a88f9ccb95267be2a513663  ZankaPortrait.bytes
-b411f1fcf77fe9b37461928fa5f6f76c57fe04933f52fcfd088ff0581c61801c  ZankaPortraitStreet.bytes
+1bdeb8aba48e52dd1d5db9bd7ab75fbda20bf3538525368fafe1c657eea311eb  ZankaPortrait.bytes
+506df6c84ec3589611df9737fbee0ee99a0a390c664c505fa362570fea063395  ZankaPortraitStreet.bytes
 ```
 
 ## Mesh and motion budgets
@@ -60,6 +60,32 @@ The original fallback also handles malformed or missing ZP02 data.
 Neither the visual benefit nor the cost of skinning has yet been confirmed
 on the target GPU. Check the actual counter shot and ordinary walking scale
 before considering any switch of defaults.
+
+## Matte finish follow-up from `fbd883d`
+
+Only the optional groom vertices use Dusk's material slot 23. The exact
+existing copper curl silhouette, head positions, indices, normals, skin
+mesh and weights are preserved. The alternate finish spreads the café
+highlight (exponent 26 → 14, peak coefficient .19 → .044) and uses a
+pigment-tinted rim instead of the cool cloth rim in daylight. Materials
+for skin, cloth, other heads and the pencil still follow the old path.
+
+The thinner natural fan is sculpted after the wrist instead of changing
+an elbow or wrist transform. The original signed index buffer, cuffs,
+forearms, stance and pose remain. Maximum finger surface displacement is
+13.2 mm in Close. Both mesh budgets are unchanged.
+
+Use `python3 Tools/ZankaPortrait/finish_check.py <directory-of-original-bytes>`
+to verify scope, stable face/groom geometry, original wrist and triangle
+integrity against the two assets from `fbd883d`. For a matched Blender
+comparison rerender the old and new **opt-in** mesh dumps separately, with
+`compare.py --views portrait,profile,palm-side --matte-proof` and
+`--views counter,turn,counter-hands --cafe-proof`. The latter approximates
+the in-game overhead lamps but is not a Unity frame. The gameplay
+walk/back/café views stay at 1:1 pixel crops. Comparing the old and new
+opt-in arguments in different native builds is required to verify shader
+import and the actual counter light. The no-flag model is still the usual
+stock control, not the pre-finish alternate.
 
 ## Reproduce
 

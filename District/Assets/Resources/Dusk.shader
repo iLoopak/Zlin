@@ -404,7 +404,12 @@ Shader "District/Dusk" {
        float edge=.59+.41*saturate(nearWall*1.16);
        light*=lerp(1,edge*(.59+.69*cosLight),cafe);
        float highlight=pow(saturate(dot(normalize(_WorldSpaceCameraPos-world),reflect(-lampDir,n))),26);
-       spec+=cafe*half3(1,.58,.21)*highlight*(k==10?.43:.19);
+       if(k==23){
+           // Only the opt-in Žanka groom uses this tag. A broad, soft
+           // copper reflection replaces the sharp pinpoint carried over from cloth.
+           float fibre=pow(saturate(dot(normalize(_WorldSpaceCameraPos-world),reflect(-lampDir,n))),14);
+           spec+=cafe*half3(1,.54,.24)*fibre*.044;
+       }else spec+=cafe*half3(1,.58,.21)*highlight*(k==10?.43:.19);
        if(k==7)base*=.81+.14*grit+.18*fine;
     }
     float2 gate=p.xz-float2(11,-8.6);p=world;
@@ -425,9 +430,17 @@ Shader "District/Dusk" {
     if(k==6)rgb+=base*max(0,n.y)*(.11+.27*grit);
     if(k==3||k==9)rgb*=.84;
     if(k==15||k==17)rgb+=base*half3(.092,.10,.138);
+    if(k==23)rgb+=base*half3(.089,.078,.073);
     rgb=lerp(rgb,AtmoHazeColor(),smoothstep(AtmoHazeStart(),104,length(_WorldSpaceCameraPos-p)-_Lift)*AtmoHazeAmount());
     if(_Studio>0){
         rgb=base*(half3(.57,.61,.68)*(.86+.14*n.y)+half3(.68,.61,.48)*facing+glow)+spec*.58;
+    }
+    if(k==23){
+        float3 v=normalize(_WorldSpaceCameraPos-p);
+        float softEdge=pow(1-saturate(dot(n,v)),2.6);
+        // Keep depth between the existing locks. Tint the silhouette light
+        // with the pigment instead of putting a blue-grey halo on dark roots.
+        rgb+=base*(.09+.13*softEdge)+half3(.012,.006,.003)*softEdge;
     }
     if(k>=15 && k<=17){
         float3 v=normalize(_WorldSpaceCameraPos-p);
