@@ -1,10 +1,12 @@
 """Small, surveyed segregated cycle approaches at Březnická.
 
-The nearby footways/road are unchanged. Keep this art on the exact Site
-receiver triangles; a rectangular strip on a chart pixel can spill on grass.
+Keep this art on the exact Site receivers. Two measured apron flares
+meet the stripe alignment instead of ending in the adjacent turf.
 """
 from math import hypot, sin, cos, pi
 from kit import Part, STONE, PAINT, mix
+from breznicka_alignment import (WEST_JOIN, EAST_JOIN, MARK_HALF, MARK_OFFSET,
+                                 middle, halfwidth, stations)
 
 # Two approaches at OSM crossing nodes 493786495 / 430249745.
 # Source references and date limits are in Checks/Visuals/Breznicka.md.
@@ -103,7 +105,7 @@ def approach(site, name, axis, centre, east):
         for u,v in zip(stops,stops[1:]):
             p.face(ink,at(u,a,lift),at(v,a,lift),at(v,b,lift),at(u,b,lift))
 
-    a,b = axis[0][0],axis[-1][0]
+    a,b = (EAST_JOIN,axis[-1][0]) if east else (axis[0][0],WEST_JOIN)
     split = 154.88 if east else b
     def border(x):
         if not east:
@@ -160,23 +162,40 @@ def approach(site, name, axis, centre, east):
     return p.part.finish()
 
 
+def connecting_banks(site):
+    # Split the dark track at the real triangles of each approach. The
+    # stripe alignment continues between them only as markings on asphalt.
+    p = Patch(site, 'Březnická | continuous cycle banks', 3, (109.8,-17.35,143.0,-11.65))
+    for a,b in ((WEST_JOIN,119.25),(135.84,EAST_JOIN)):
+        keys = list(stations(a,b))
+        for u,v in zip(keys,keys[1:]):
+            zu,zv=middle(u),middle(v)
+            wu,wv=halfwidth(u),halfwidth(v)
+            p.face((CYCLE,STONE,0),(u,zu-wu,.109),(v,zv-wv,.109),
+                   (v,zv+wv,.109),(u,zu+wu,.109))
+            p.face((BED,STONE,0),(u,zu+wu,.111),(v,zv+wv,.111),
+                   (v,zv+wv+.182,.111),(u,zu+wu+.182,.111))
+            p.face((SETT,STONE,0),(u,zu+wu+.012,.115),(v-.012,middle(v-.012)+halfwidth(v-.012)+.012,.115),
+                   (v-.012,middle(v-.012)+halfwidth(v-.012)+.169,.115),(u,zu+wu+.169,.115))
+    return p.part.finish()
+
+
 def lane_links(site):
-    """Keep the big crossing/lights. Seat its adjacent two rows on asphalt."""
-    p = Patch(site, 'Březnická | cycle carriageway', 1, (116.9,-16.45,138.6,-14.12))
-    for j,z in enumerate((-14.61,-16.13)):
-        # Don't draw a square over the landscaped tip. Fixed local fits:
-        # x increases normally, the eastern curb of the southern row
-        # lies further west. Margins leave the actual kerb face clear.
-        a,b = (118.79,137.35) if j==0 else (118.58,136.43)
-        n = round((b-a)/.937)
-        for i in range(n+1):
-            x = a+(b-a)*i/n
-            p.face(STOPWHITE,(x-.205,z-.177,.121),(x+.205,z-.177,.121),
-                             (x+.205,z+.177,.121),(x-.205,z+.177,.121))
+    """Two dashed sides of the actual continuous bike channel, clear of the zebra."""
+    p = Patch(site, 'Březnická | cycle carriageway', 1, (116.20,-16.55,138.38,-14.07))
+    for side in (-MARK_OFFSET,MARK_OFFSET):
+        for i in range(24):
+            x = 117.19+i*.916
+            if x>138.04:break
+            a,b=x-.191,x+.191
+            u,v=middle(a)+side,middle(b)+side
+            p.face(STOPWHITE,(a,u-MARK_HALF,.121),(b,v-MARK_HALF,.121),
+                             (b,v+MARK_HALF,.121),(a,u+MARK_HALF,.121))
     return p.part.finish()
 
 
 def cycle_treatments(site):
     yield approach(site, 'Březnická | west segregated path', WEST, WEST_CROSS, False)
     yield approach(site, 'Březnická | east segregated path', EAST, EAST_CROSS, True)
+    yield connecting_banks(site)
     yield lane_links(site)

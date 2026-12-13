@@ -1,5 +1,9 @@
 """One-off district cut. Python 3, Shapely 2.2, Pillow and pyproj."""
 from align import *
+import sys
+sys.path.insert(0,str(base.parent/'CornerKit'))
+from breznicka_alignment import apron_poly, gate_poly, WEST_JOIN, EAST_JOIN
+
 from joins import SVIT_DRIVES,forecourts,stefanikova,prace_frontage,kerb_frontage,boarding_aprons
 from shapely import constrained_delaunay_triangles as cdt,union_all,get_parts,segmentize,orient_polygons
 import struct
@@ -66,6 +70,10 @@ aprons,lots=forecourts()
 walk.extend(aprons)
 walk.append(prace_frontage())
 walk.extend(boarding_aprons('Site',ways))
+# Paired cycle crossing supported by the mapped crossing and surveyed
+# approach photographs. Two small flares, not a new paved island.
+brez_aprons=[Polygon(apron_poly(WEST_JOIN,119.25)),Polygon(apron_poly(135.84,EAST_JOIN))]
+
 parking.extend(lots)
 island=Polygon([(79,3),(81,4.6),(99,6.6),(101,6.1),(101,.4),(99,.1),(81,2.1)])
 square=Polygon([(35,40),(35,34),(37,30),(37,19),(54,19),(54,29),(56,34),(56,40)])
@@ -79,6 +87,9 @@ bound=bound.difference(slot(-31,-11)).difference(slot(32,41))
 trees=[nodes[int(n.get('id'))] for n in features.values() if tags(n).get('natural')=='tree']
 layers[3]=kerb_frontage('Site',bound.intersection(box(-144,-176,336,148)),
                         layers[1],layers[3],layers[4],trees,[layers[0],layers[2]])
+# Keep the calibrated site-wide grass cleanup intact; these measured
+# flares are only its explicit, local cross-join to the old pavement.
+layers[3]=layers[3].union(union_all(brez_aprons))
 # Keep the already baked frontage and bring just the missing paving
 # under Building 1 into its measured slot. Do not feed this patch into
 # the general curb-generation or rasterize its new ring over other walks.
@@ -103,6 +114,10 @@ for layer in surfaces:
 layers[3]=survey_walk
 # Avoid curbs at access crossings and flush platforms.
 edges=layers[1].difference(refuge).boundary.difference(union_all([box(203,92,212,97),box(115,-76,123,-68),box(265,79,269,90),box(-96,15,-85,18.3),box(-5,11,5,14),box(99,93,112,97),box(86,76,91,89),box(-122,16,30,50),box(-130,73,100,98),box(-130,100,100,150)]))
+# Flush only the cycle approaches at the two asphalt mouths; retaining
+# all other kerbs, zebra landings and vehicle lanes in the survey.
+brez_gates=union_all([Polygon(gate_poly(116.17,119.02)),Polygon(gate_poly(135.64,138.5))])
+edges=edges.difference(brez_gates)
 points([p for g in get_parts(segmentize(edges,1.1)) for a,b in zip(g.coords,g.coords[1:]) for p in (a,b)])
 for key,value in [('natural','tree'),('amenity','bench'),('highway','street_lamp'),('power','catenary_mast')]:
  points([nodes[int(n.get('id'))] for n in features.values() if tags(n).get(key)==value and area.contains(Point(nodes[int(n.get('id'))]))])
