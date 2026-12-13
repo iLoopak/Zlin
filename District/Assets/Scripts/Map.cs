@@ -9,20 +9,25 @@ public partial class District {
     const int mapW=(EastLimit+146)*2,mapH=(NorthLimit+192)*2;
     static V Chart(V p)=>new(270+p.x*2,360+p.y*2);
     void BakeChart(){
+        // Match the dispatch ink in linear IMGUI. Convert each survey index
+        // once, not every texel. 213 is a map edge, not a highlighted route.
+        var palette=new Color32[256];
+        for(int i=0;i<palette.Length;i++){
+            Color colour=Ink(i switch{
+                0 or 16=>0x0e1921,88=>0x338599,35=>0x3e4c54,27=>0x22423e,56=>0x405058,54=>0x405350,
+                137=>0x99acac,50=>0x354b46,80=>0x1b2b36,164=>0x824333,213=>0x5b797b,_=>0xecaf62},237);
+            palette[i]=colour.linear;
+        }
+        Color32 rim=((Color)Ink(0x789394,166)).linear;
         var pixels=new Color32[mapW*mapH];
-        for(int i=0;i<pixels.Length;i++)pixels[i]=new(chartBytes[4*i],chartBytes[4*i+1],chartBytes[4*i+2],255);
-        chartBytes=null;
         for(int i=0;i<pixels.Length;i++){
             int u=i%mapW,v=i/mapW;
-            pixels[i]=Ink(pixels[i].r switch{
-                0=>0x0e1921,16=>0x0e1921,88=>0x338599,35=>0x3e4c54,27=>0x22423e,56=>0x405058,54=>0x405350,
-                137=>0x99acac,50=>0x354b46,80=>0x1b2b36,164=>0x824333,_=>0xecaf62});
             float dx=Min(u,mapW-u),dy=Min(v,mapH-v);
             float edge=17-new V(Max(0,17-dx),Max(0,17-dy)).magnitude;
             if(edge<0)pixels[i]=Color.clear;
-            else if(edge<2)pixels[i]=Ink(0xffead1,166);
-            else pixels[i].a=237;
+            else pixels[i]=edge<2?rim:palette[chartBytes[4*i]];
         }
+        chartBytes=null;
         chart=new Texture2D(mapW,mapH,TextureFormat.RGBA32,true);
         chart.SetPixels32(pixels);chart.Apply(true,true);chart.wrapMode=TextureWrapMode.Clamp;
         Texture2D Symbol(bool circle){
@@ -39,7 +44,7 @@ public partial class District {
     void Icon(Texture2D tex,V p,float size,Color32 col,float angle=0){
         var old=GUI.matrix;
         GUI.matrix=old*Matrix4x4.TRS(p,Quaternion.Euler(0,0,angle),Vector3.one);
-        GUI.color=col;GUI.DrawTexture(new Rect(-size/2,-size/2,size,size),tex);GUI.color=Color.white;
+        GUI.color=((Color)col).linear;GUI.DrawTexture(new Rect(-size/2,-size/2,size,size),tex);GUI.color=Color.white;
         GUI.matrix=old;
     }
     // The survey stays at its native aspect. Keep the two margins available
@@ -90,29 +95,39 @@ public partial class District {
     readonly System.Collections.Generic.List<Rect> atlasInk=new(48);
     readonly System.Collections.Generic.List<(V dot,string text,Color32 color,bool left)> atlasPoints=new(36);
     void AtlasLabel(Rect area,V dot,string text,Color32 color,bool left=false,bool key=false,bool urgent=false){
-        float width=14+text.Length*8.6f;
-        const float height=22;
+        float width=key?18+text.Length*9.8f:14+text.Length*8.6f;
+        float height=key?28:22;
         bool Try(float x,float y){
             if(x<area.x+2||x+width>area.xMax-2||y<area.y+2||y+height>area.yMax-2)return false;
             var box=new Rect(x,y,width,height);
             foreach(var r in atlasInk)
                 if(box.x<r.xMax+2&&r.x<box.xMax+2&&box.y<r.yMax+2&&r.y<box.yMax+2)return false;
+            if(key){
+                // Link even an offset label to its station, never to the
+                // neighbouring passport mark. This is a label, not a road.
+                float dx=Clamp(dot.x,box.x,box.xMax)-dot.x;
+                float dy=Clamp(dot.y,box.y,box.yMax)-dot.y;
+                var stem=new Rect(dot.x+Min(0,dx)-2.5f,dot.y+Min(0,dy)-2.5f,Abs(dx)+5,Abs(dy)+5);
+                atlasInk.Add(stem);
+                Fill(stem,deskInk);
+                Fill(new(stem.x+1,stem.y+1,stem.width-2,stem.height-2),deskBrass);
+            }
             atlasInk.Add(box);
             Fill(box,key?deskBrass:Ink(0x0b181e,234));
-            Caption(box,text,13,key?deskInk:color,true);
+            Caption(box,text,key?16:14,key?deskInk:color,true);
             return true;
         }
-        float dx=key?15:urgent?12:9;
+        float dx=key?23:urgent?12:9;
         float a=left?dot.x-dx-width:dot.x+dx,b=left?dot.x+dx:dot.x-dx-width;
-        if(Try(a,dot.y-11)||Try(b,dot.y-11))return;
+        if(Try(a,dot.y-height*.5f)||Try(b,dot.y-height*.5f))return;
         float centre=Clamp(dot.x-width*.5f,area.x+2,area.xMax-width-2);
         if(Try(centre,dot.y-height-dx)||Try(centre,dot.y+dx))return;
         if(!key&&!urgent)return;
         // The player can stand on the selected stop. Make room for the
         // heading arrow rather than painting its label across the player.
-        for(float space=21;space<=43;space+=11){
+        for(float space=key?29:21;space<=51;space+=11){
             if(Try(centre,dot.y-height-space)||Try(centre,dot.y+space))return;
-            if(Try(dot.x+space,dot.y-11)||Try(dot.x-width-space,dot.y-11))return;
+            if(Try(dot.x+space,dot.y-height*.5f)||Try(dot.x-width-space,dot.y-height*.5f))return;
         }
     }
 
@@ -185,6 +200,7 @@ public partial class District {
         Point(new(88,981),paper,"Pod Babou");
         Point(new(495,1240),paper,"Družstevní",true);
         Point(new(607,979),amber,"Slunečná");
+        if(okruzniBlock)Point(new(835,966),paper,"Okružní");
         if(!compact){
             Point(new(45,40),paper,"21");
             Point(new(150,101),paper,"12");
@@ -199,7 +215,7 @@ public partial class District {
             Point(new(876,-41),paper,"Divadlo",true);
             Point(new(509,14),paper,"Park");
         }
-        float pulse=.5f+.5f*Sin(clock*5);
+        float pulse=reduceShake?.5f:.5f+.5f*Sin(clock*5);
         if(odvoz.Active&&Visible(At(OdvozGoal))){
             Icon(disc,At(OdvozGoal),15+pulse*7,Ink(0xffbd60,110));
             if(!full)Point(OdvozGoal,amber,"Odvoz");
@@ -226,7 +242,7 @@ public partial class District {
             Icon(disc,goal,10,Ink(0x0c1721));Icon(disc,goal,7,amber);
         }
         if(patrol!=null&&Visible(At(patrol.p))){
-            bool blink=FloorToInt(clock*4)%2==0&&!patrol.leaving;
+            bool blink=!patrol.leaving&&(reduceShake||FloorToInt(clock*4)%2==0);
             Icon(disc,At(patrol.p),8,Ink(0x0c1721));Icon(disc,At(patrol.p),6,blink?Ink(0xff5a3c):Ink(0x3fd2e0));
         }
         if(full){
@@ -249,14 +265,26 @@ public partial class District {
         if(full||PassActive)PassportMap(At,area,full);
         if(full)foreach(var entry in atlasPoints)
             AtlasLabel(area,entry.dot,entry.text,entry.color,entry.left);
+        bool together=false;
         if(sidebar>0||!full&&StoryGuidePinned){
             V story=At(full?StoryAnchor(storyStop):StoryStreetGoal(storyPin));
-            if(Visible(story))StorySeal(story,full?19:13);
+            if(Visible(story)){
+                // The first two stops share the café. At street scale the
+                // player arrow can cover the whole seal. Keep its outer ring.
+                together=(story-pos).sqrMagnitude<(full?121:64);
+                if(together){
+                    float d=full?35:27;
+                    Icon(disc,story,d+5,deskInk);
+                    Icon(disc,story,d,deskBrass);
+                    Icon(disc,story,d-7,deskInk);
+                }else StorySeal(story,full?19:13);
+            }
             if(full)StoryGuideCard(new Rect(area.xMax+Min(57,w-area.xMax-sidebar-26),y,sidebar,height));
         }
         if(full&&PassActive)PassportItinerary(area,w);
         float angle=driving?yaw:facing;
-        Icon(arrow,pos,full?34:27,dark,angle);Icon(arrow,pos,full?25:20,paper,angle);
+        Icon(arrow,pos,together?(full?26:21):(full?34:27),dark,angle);
+        Icon(arrow,pos,together?(full?21:16):(full?25:20),paper,angle);
         Icon(disc,new(x+width-20,y+20),32,dark);
         Icon(arrow,new(x+width-20,y+20),22,amber,21.801f);
         if(full)Caption(new(x+width-63,y+9,24,24),"S",13,paper,true);
