@@ -183,7 +183,7 @@ public partial class District {
         bool alive=r.Alive;
         if(kind!=4){
             collisions++;
-            HurtBody(r,hit.face.bench==null?impact:BenchBodyClosing(hit.face.bench,impact),kind,hit.point);
+            HurtBody(r,hit.face.prop==null?impact:LooseDamage(hit.face.prop,impact),kind,hit.point);
             if(hit.other is Ride other)
                 HurtBody(other,impact*.64f,kind,CarShape(other).ContactPoint(hit.normal,hit.point));
         }
@@ -198,7 +198,7 @@ public partial class District {
         else if(kind==2&&impact>4)Reckless(.55f);
         else if(kind==5&&impact>4)Reckless(.4f);
         if(hit.face.lamp!=null)ToppleLamp(hit);
-        if(hit.face.bench!=null)TipBench(hit.face.bench,-hit.normal,impact);
+        if(hit.face.prop!=null)TipLooseProp(hit.face.prop,-hit.normal,impact);
         Note($"IMPACT {r.label} {impact:F1} m/s kind {kind} health {r.health:F0} attention {attention:F2}");
     }
 

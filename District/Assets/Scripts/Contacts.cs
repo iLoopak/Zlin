@@ -136,15 +136,15 @@ public partial class District {
         public readonly Agent agent;
         public readonly Ride body;
         public readonly StreetLamp lamp;
-        public readonly StreetBench bench;
+        public readonly LooseProp prop;
         public readonly Rect? wall;
-        public Contact(int kind,V normal,Agent agent=null,Ride body=null,int parcel=-1,Rect? wall=null,StreetLamp lamp=null,StreetBench bench=null){
+        public Contact(int kind,V normal,Agent agent=null,Ride body=null,int parcel=-1,Rect? wall=null,StreetLamp lamp=null,LooseProp prop=null){
             this.kind=kind;this.normal=normal;this.agent=agent;this.body=body;this.parcel=parcel;
-            this.wall=wall;this.lamp=lamp;this.bench=bench;
+            this.wall=wall;this.lamp=lamp;this.prop=prop;
         }
         public bool SameFace(Contact b){
             if(lamp!=null||b.lamp!=null)return lamp==b.lamp;
-            if(bench!=null||b.bench!=null)return bench==b.bench;
+            if(prop!=null||b.prop!=null)return prop==b.prop;
             return kind==b.kind&&agent==b.agent&&body==b.body&&parcel==b.parcel&&wall==b.wall&&
                 (agent!=null||body!=null||parcel>=0||wall.HasValue||V.Dot(normal,b.normal)>.7f);
         }
@@ -246,7 +246,7 @@ public partial class District {
         ContactFor(self,BodyShape(self.style,p,F(heading),margin));
 
     // Read-only footprint query. A null owner excludes no vehicle.
-    Contact ContactFor(Ride self,Footprint box,StreetBench omitBench=null){
+    Contact ContactFor(Ride self,Footprint box,LooseProp omitProp=null){
         V p=box.p;
         for(int i=0;i<8;i++){
             V point=box.Corner(i);
@@ -258,15 +258,15 @@ public partial class District {
             if(!box.Near(b))continue;
             if(parkedBodies.TryGetValue(b,out var car)){
                 if(car!=self&&!car.bay.taken&&box.Meets(CarShape(car),out n))return new(2,n,body:car);
+            }else if(looseByWall.TryGetValue(b,out var prop)){
+                if(prop!=omitProp&&box.Meets(prop.standing,out n))return new(1,n,wall:b,prop:prop);
             }else if(roundBases.Contains(b)?box.Meets(b.center,b.width*.5f,out n):box.Meets(b,out n)){
                 lampsByBase.TryGetValue(b,out var lamp);
-                benchesByWall.TryGetValue(b,out var bench);
-                if(bench!=null&&bench==omitBench)continue;
-                return new(parked.Contains(b)?2:1,n,wall:b,lamp:lamp,bench:bench);
+                return new(parked.Contains(b)?2:1,n,wall:b,lamp:lamp);
             }
         }
         if(HitsFallenLamp(box,out var fallen,out n))return new(1,n,lamp:fallen);
-        if(HitsDetachedBench(box,out var tipped,out n,omitBench))return new(1,n,bench:tipped);
+        if(HitsLooseProp(box,out var tipped,out n,omitProp))return new(1,n,prop:tipped);
         foreach(var a in crowd){
             if(a.person){
                 if(box.Near(a.p,PersonReach(a))&&box.Meets(PedestrianBody(a,a.p),out n))return new(4,n,a);
@@ -308,7 +308,7 @@ public partial class District {
     bool MatchStillClose(Footprint box,Contact hit){
         if(hit.lamp!=null)return hit.lamp.broken?LampMeets(hit.lamp,box,out _):
             box.Meets(hit.lamp.p,hit.lamp.baseRadius,out _);
-        if(hit.bench!=null)return box.Meets(BenchShape(hit.bench),out _);
+        if(hit.prop!=null)return box.Meets(LooseHull(hit.prop),out _);
         if(hit.agent!=null)return hit.agent.person?box.Meets(PedestrianBody(hit.agent,hit.agent.p),out _):MeetsTraffic(box,hit.agent,out _);
         if(hit.body!=null)return box.Meets(CarShape(hit.body),out _);
         if(hit.wall is Rect wall)
@@ -328,7 +328,7 @@ public partial class District {
         }
     }
     V HitNear(Contact hit,Footprint box,V n){
-        if(hit.bench!=null)return BenchShape(hit.bench).Nearest(box.p);
+        if(hit.prop!=null)return LooseHull(hit.prop).Nearest(box.p);
         if(hit.lamp!=null&&hit.lamp.broken)return LampNearest(hit.lamp,box.p);
         if(hit.body!=null)return CarShape(hit.body).Nearest(box.p);
         if(hit.agent!=null){
@@ -356,7 +356,7 @@ public partial class District {
             if(hit.agent!=null&&impact>.7f)Evade(hit.agent,r);
         }else if(impact>0){
             V tangent=rel+impact*n;
-            float bounce=hit.bench==null?r.h.restitution:hit.bench.detached?.09f:.15f;
+            float bounce=hit.prop==null?r.h.restitution:LooseBounce(hit.prop);
             vel=other+impact*bounce*n+tangent*Lerp(.94f,.55f,Clamp01(impact/9));
         }
         var box=CarShape(r);
@@ -380,7 +380,7 @@ public partial class District {
         return Clips(front,a)||n==2&&Clips(rear,a);
     }
     bool Clips(Footprint box,Agent a){
-        if(HitsFallenLamp(box,out _,out _)||HitsDetachedBench(box,out _,out _))return true;
+        if(HitsFallenLamp(box,out _,out _)||HitsLooseProp(box,out _,out _))return true;
         if(box.Near(foot,.32f)&&ApproachesHero(a.p)&&box.Meets(foot,.32f,out _))return true;
         if(porterOn&&box.Meets(porterAt,.29f,out _))return true;
         foreach(var r in rides)if(box.Near(r.p,r.half+r.width)&&box.Meets(CarShape(r),out _))return true;
@@ -401,7 +401,7 @@ public partial class District {
             V q=body.d*span;
             if(Solid(p-q,body.width*.9f)||Solid(p+q,body.width*.9f))return false;
         }
-        if(!sidestep&&(HitsFallenLamp(p,PersonRadius(a))||HitsDetachedBench(p,PersonRadius(a))))return false;
+        if(!sidestep&&(HitsFallenLamp(p,PersonRadius(a))||HitsLooseProp(p,PersonRadius(a))))return false;
         if(porterOn&&body.Meets(porterAt,.29f,out _))return false;
         foreach(var r in rides)if(body.Near(r.p,r.half+r.width)&&body.Meets(CarShape(r),out _))return false;
         foreach(var b in crowd)if(b!=a){

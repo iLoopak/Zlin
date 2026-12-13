@@ -43,7 +43,7 @@ public partial class District {
 
     void BeginJob(bool retry){
         below=false;atlasOpen=false;doorStart=-10;
-        ResetStreetLamps();ResetBenches();
+        ResetStreetLamps();ResetLooseProps();
         ResetWalkerImpacts();
         RestoreStreetCars();
         foreach(var r in rides)Repair(r);

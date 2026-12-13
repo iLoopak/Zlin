@@ -117,6 +117,7 @@ public partial class District {
         foreach(var b in walls){
             if(!view.Overlaps(b))continue;
             if(parkedBodies.TryGetValue(b,out var car))ContactHull(CarShape(car),contactBoundary);
+            else if(looseByWall.TryGetValue(b,out var prop))ContactHull(prop.standing,contactBoundary);
             else if(roundBases.Contains(b))ContactRing(b.center,b.width*.5f,contactBoundary);
             else ContactRect(b.center,V.up,b.height*.5f,b.width*.5f,contactBoundary);
         }
@@ -126,7 +127,7 @@ public partial class District {
             if(l.branch.width>0)ContactHull(l.branch,contactBoundary);
             if(l.head.width>0)ContactHull(l.head,contactBoundary);
         }
-        foreach(var b in detachedBenches)if(view.Overlaps(b.pose.hull.Bounds))ContactHull(b.pose.hull,contactBoundary);
+        foreach(var b in detachedProps)if(view.Overlaps(b.pose.hull.Bounds))ContactHull(b.pose.hull,contactBoundary);
         foreach(var r in streetCars)if(!r.bay.taken&&view.Contains(r.p))DebugBody(r.p,F(r.yaw),r.style);
         foreach(var r in rides)if(view.Contains(r.p)){
             ContactHull(CarShape(r),contactBoundary);

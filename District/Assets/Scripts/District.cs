@@ -96,6 +96,7 @@ public partial class District : MonoBehaviour
         float x=Clamp(p.x,b.xMin,b.xMax)-p.x,z=Clamp(p.y,b.yMin,b.yMax)-p.y;
         if(x*x+z*z>=r*r)return false;
         if(parkedBodies.TryGetValue(b,out var auto))return !auto.bay.taken&&CarShape(auto).Meets(p,r,out _);
+        if(looseByWall.TryGetValue(b,out var prop))return prop.standing.Meets(p,r,out _);
         if(!roundBases.Contains(b))return true;
         float reach=r+b.width*.5f;
         return (b.center-p).sqrMagnitude<reach*reach;
@@ -110,7 +111,7 @@ public partial class District : MonoBehaviour
         if(Outside(p,r))return true;
         if(HitsParcels(p,r))return true;
         foreach(var b in walls)if(Hits(p,r,b))return true;
-        return HitsFallenLamp(p,r)||HitsDetachedBench(p,r);
+        return HitsFallenLamp(p,r)||HitsLooseProp(p,r);
     }
     bool Occupied(V p,float r,Agent skip=null,bool belowStreet=false){
         foreach(var a in crowd)if(a!=skip&&(!RallyActive||!rallyHidden.Contains(a))&&(!ServiceActive||!serviceHidden.Contains(a))&&(!a.person||NearPerson(a,p,r))){
@@ -206,7 +207,7 @@ public partial class District : MonoBehaviour
             if(!blocked)AdvanceAgent(a);
             a.moved=Lerp(a.moved,Abs(a.travel-was)/Step,.08f);
         }
-        StepBenches();AttentionStep();MissionStep();
+        StepLooseProps();AttentionStep();MissionStep();
         if(ranni.Active)RanniStep(c);
         if(odvoz.Active)OdvozStep(c);
         if(!TowerElevated&&!DepartmentRaised)PassportStep();

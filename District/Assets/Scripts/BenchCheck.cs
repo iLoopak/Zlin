@@ -10,11 +10,11 @@ public partial class District {
     int benchFrame,benchDelay;
     V benchApproach;
     V benchStart;
-    StreetBench benchSubject;
+    LooseProp benchSubject;
     static readonly V parkBenchStart=new(545.71f,67.45f);
     static readonly V parkBenchNext=new(549.05f,66.12f);
-    StreetBench FindBench(V p){
-        foreach(var b in benchesByWall.Values)if((b.p-p).sqrMagnitude<.0016f)return b;
+    LooseProp FindBench(V p){
+        foreach(var b in looseByWall.Values)if(b.profile.kind==LooseKind.ParkBench&&(b.p-p).sqrMagnitude<.0016f)return b;
         return null;
     }
     void CheckBench(){
@@ -28,13 +28,13 @@ public partial class District {
             // Use the real swept hull to select a clear start near the
             // occupied bench; the fixture doesn't change map geometry.
             r.yaw=heading;
-            V start=a.p-aim*(CarShape(r).half+BenchShape(a).Radius(-aim)+.09f);
+            V start=a.p-aim*(CarShape(r).half+LooseHull(a).Radius(-aim)+.09f);
             float run=0;
             for(;run<.90f;run+=.035f){
                 V p=start+aim*run;
                 var hit=ContactAt(r,p,heading);
                 if(hit.kind==0)continue;
-                if(hit.bench==a&&run>0){benchStart=p-aim*.047f;benchApproach=aim;}
+                if(hit.prop==a&&run>0){benchStart=p-aim*.047f;benchApproach=aim;}
                 break;
             }
             if(benchApproach!=V.zero)break;
@@ -49,20 +49,20 @@ public partial class District {
         Expect(collisions==n+1&&!a.detached,"holding the same gentle contact does not stack damage");
         r.p-=benchApproach*.55f;AdvanceRide(r,V.zero,r.yaw);r.p=benchStart;r.vel=V.zero;
         r.health=100;
-        Expect(!CarShape(r).Meets(BenchShape(a),out _),"valid separation and original hull before strong contact");
+        Expect(!CarShape(r).Meets(LooseHull(a),out _),"valid separation and original hull before strong contact");
         if(benchFrames){benchFrame=1;BenchFrame();return;}
         StrongBenchContact(a,neighbor);
         BenchResetCheck(a,neighbor);
         FinishBenchCheck();
     }
-    void StrongBenchContact(StreetBench a,StreetBench neighbor){
+    void StrongBenchContact(LooseProp a,LooseProp neighbor){
         var r=ride;
         int n=collisions;
         r.p=benchStart;r.yaw=Angle(benchApproach);r.vel=benchApproach*(benchFast?PlayerTop(r.h):14.5f);
         for(int i=0;i<4&&!a.detached;i++){
             clock+=Step;
             DriveStep(r,new Controls{axes=V.up});
-            StepBenches();
+            StepLooseProps();
         }
         Expect(a.detached&&!walls.Contains(a.upright)&&!neighbor.detached&&walls.Contains(neighbor.upright),
             "strong contact tips only the one struck bench and retires its old solid");
@@ -72,7 +72,7 @@ public partial class District {
         for(int i=0;i<85;i++){
             clock+=Step;
             if(r.vel!=V.zero)DriveStep(r,default);
-            StepBenches();
+            StepLooseProps();
             if(a.detached)clipped|=CarShape(r).Meets(a.pose.hull,out _);
         }
         Expect(a.detached&&a.progress>=.99f&&D(a.p,a.pose.origin)>.4f&&D(a.p,a.pose.origin)<1.33f&&Abs(a.pose.tip)>72,
@@ -82,10 +82,10 @@ public partial class District {
         Expect(!neighbor.detached&&Solid(neighbor.p,.11f)&&Free(r,r.p,r.yaw),"adjacent bench and car separation survive");
         Note($"BENCH TEST old {a.p} settled {a.pose.hull.p} health {r.health:F1} impacts {collisions-n}");
     }
-    void BenchResetCheck(StreetBench a,StreetBench neighbor){
+    void BenchResetCheck(LooseProp a,LooseProp neighbor){
         var old=a.pose.hull.p;
-        ResetBenches();ResetBenches();
-        Expect(!a.detached&&!neighbor.detached&&detachedBenches.Count==0&&movingBenches.Count==0&&
+        ResetLooseProps();ResetLooseProps();
+        Expect(!a.detached&&!neighbor.detached&&detachedProps.Count==0&&movingProps.Count==0&&
             walls.FindAll(w=>w==a.upright).Count==1&&Solid(a.p,.10f)&&!Solid(old,.08f),
             "retry/reset restores exactly one upright bench and retires fallen collision");
     }

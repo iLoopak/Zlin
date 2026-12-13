@@ -104,7 +104,10 @@ public partial class District {
         foreach(var c in crowns){
             c.Value.Drape(Grade);c.Value.Finish(asset+" • stromy "+c.Key);
         }
-        foreach(var p in ReadSurveyPoints(f))Bench(p.x,p.y);
+        LooseSite source=asset switch{
+            "North"=>LooseSite.North,"Centre"=>LooseSite.Centre,"Slope"=>LooseSite.Slope,_=>LooseSite.Backdrop
+        };
+        foreach(var p in ReadSurveyPoints(f))RegisterBench(p,source);
         V start=Chart(new(f.ReadInt32(),f.ReadInt32()));
         int width=f.ReadInt32(),height=f.ReadInt32();
         for(int j=0;j<height;j++){

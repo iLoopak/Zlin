@@ -102,7 +102,7 @@ public partial class District {
         for(int i=0;i<curb.Length;i+=2)Trace(curb[i],curb[i+1],.94f,2);
         for(int i=0;i<curb.Length;i+=2)Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
         foreach(var p in Read())Tree(p.x,p.y,R(.63f,1.02f));
-        foreach(var p in Read())Bench(p.x,p.y);
+        foreach(var p in Read())RegisterBench(p,LooseSite.Site);
         foreach(var p in Read()){
             bool north=Abs(p.y-BusZ(p.x))<Abs(p.y-EastZ(p.x));
             float adjacent=north?BusZ(p.x):EastZ(p.x);

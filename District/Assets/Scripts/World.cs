@@ -61,7 +61,7 @@ public partial class District {
         if(Showroom())return;
         Survey();Streets();Prace();StreetCraft();InfillLighting();NorthernStreets();RallyBoard();town.Drape(Grade);pools.Drape(Grade);
         town.Finish("Street furniture");pools.Finish("Patches of light",null,true);
-        FinishLampChunks();FinishBenches();
+        FinishLampChunks();FinishLooseProps();
 
         pools=new Forms();Cafe();FinishLight();
         hero=Dress(Look.Courier,ochre,0);human=hero.root;Fleet();
@@ -81,7 +81,7 @@ public partial class District {
         }
     }
     void Draw(float dt){
-        DrawFallenLamps();DrawBenches();
+        DrawFallenLamps();DrawLooseProps();
         Board(dt);
         foreach(var r in rides)PlaceRide(r,dt);
         foreach(var a in crowd){
