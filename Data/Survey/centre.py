@@ -3,6 +3,7 @@ import argparse
 import gzip
 import json
 from pathlib import Path
+from gahurova import passage
 from joins import (boarding_aprons,kerb_frontage,terminal_walk,centre_corner,shopfronts,
                    flush_crossings,town_lanes,south_landing,TERMINAL_LOOP,LOOP_WIDTH)
 import numpy as np
@@ -135,7 +136,7 @@ def generate():
     # Castle exterior only. Interpret the recessed inner court in the roof mesh.
     castle=poly(33891034)
     buildings.append((33891034,*ways[33891034][2:4],orient_polygons(castle,exterior_cw=True)))
-    roads,paths,parking=layers_for(ways,EDGE,skip=(33888259,67485766),join=336,widths={1333562671:6,40430022:12.9,TERMINAL_LOOP:LOOP_WIDTH})
+    roads,paths,parking=layers_for(ways,EDGE,skip=(33888259,67485766,37289446,37976993,65644994),join=336,widths={1333562671:6,40430022:12.9,TERMINAL_LOOP:LOOP_WIDTH})
     turn,walk,through,apron=centre_corner(ways)
     roads.append(turn)
     paths.extend([apron,terminal_walk()])
@@ -153,7 +154,9 @@ def generate():
                (846,40.5,10),(771.6,-160.3,7)]]
     # Svit terminal continues to the north-east seam. Do not pave the park.
     parking.append(box(330,262,361,342))
+    inset=passage(ways,relief,paths)
     layers=[union_all(group).simplify(.045) for group in (roads,paths,parking)]
+    layers[1]=layers[1].union(inset)
     curbs=layers[0].boundary.intersection(EDGE).difference(box(335,-180,336.02,349))
     curbs=flush_crossings(ways,layers,curbs,[walk],through)
     layers[1]=kerb_frontage('Centre',EDGE,*layers,points['tree']+points['canopy'])
@@ -163,7 +166,7 @@ def generate():
     # Zarámí: a continuous curb here cut off a mapped parking strip.
     curbs=curbs.difference(poly(66889143).buffer(.12))
     chart=raster(CITY,layers,buildings,(333,-180),(1168,1040))
-    bake('Centre',EDGE,relief,buildings,layers,curbs,points['tree']+points['canopy'],points['bench'],chart,(333,-180))
+    bake('Centre',EDGE,relief,buildings,layers,curbs,points['tree']+points['canopy'],points['bench'],chart,(333,-180),paving_inset=inset)
 
 if __name__=='__main__':
     args=argparse.ArgumentParser()

@@ -7,6 +7,7 @@ from PIL import Image
 from shapely import contains_xy, get_parts, union_all
 from centre import (prepare,write,read,city_buildings,layers_for,CENTRE,
                     NORTH,CITY,base,Point,LineString,Polygon,box,bake,raster)
+from gahurova import travnik
 from joins import boarding_aprons,kerb_frontage,flush_crossings
 from north import triangles,RES,ET,xy,tags,Transformer,gps
 
@@ -116,9 +117,11 @@ def generate():
     relief[0]=read(NORTH)[0][-1][:120]+read(CENTRE)[0][-1][:84]
     assert len(relief[0])==204
     excluded=(67025866,1220197393,1421340791,*SHELTERS)
-    buildings=city_buildings(ways,EDGE,excluded)
     river=Polygon(ways[RIVER][1]).buffer(0)
-    roads,paths,parking=layers_for(ways,EDGE,skip=(BRIDGE,*WATER_FOOT,26343082,55971412,55971401))
+    roads,paths,parking=layers_for(ways,EDGE,skip=(BRIDGE,*WATER_FOOT,26343082,55971412,55971401,
+        38303995,38303996,67026070,67026071,67028097))
+    court,garage=travnik(ways,roads,paths,parking)
+    buildings=city_buildings(ways,EDGE,excluded)
     approach,walks=landing(ways)
     roads.append(approach)
     paths.extend(walks)
@@ -129,6 +132,7 @@ def generate():
     layers=[union_all(group).simplify(.056) for group in (roads,paths,parking)]
     curbs=layers[0].boundary.intersection(EDGE).difference(box(-145,346,669,348.05))
     curbs=flush_crossings(ways,layers,curbs)
+    curbs=curbs.difference(court.buffer(.12)).difference(garage.buffer(.12))
     layers[1]=kerb_frontage('Slope',box(-144,552,668,1412),*layers,pts['tree']+pts['canopy'])
     upper=box(-124,552,646,NORTH_CAP)
     bridge=LineString([(bridge_x(z),z)for z in (312,570)]).buffer(9.87,cap_style='flat')

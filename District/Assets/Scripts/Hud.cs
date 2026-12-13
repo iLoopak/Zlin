@@ -24,7 +24,7 @@ public partial class District {
     float HudScale=>Clamp(Min(Screen.width/1250f,Screen.height/760f),.48f,2.1f);
     static string PlaceLabel(V point,bool inside=false,bool underground=false){
         if(inside)return "Kavárna Ranní";
-        if(underground)return "Podchod · náměstí Práce";
+        if(underground)return AtGahurova(point)?"Podchod · Gahurova":"Podchod · náměstí Práce";
         string place=point.y<14?(point.x>129?"Štefánikova":point.x>118&&point.y<0?"Březnická":"třída Tomáše Bati"):point.x>101&&point.x<110&&point.y>88?"Dvacátá":Abs(point.y-84)<10?"J. A. Bati":point.y>99?"Areál Svit":point.x>0?"Baťův mrakodrap":"Areál Svit";
         if(point.y< -22)place=point.x<129&&point.y> -76?"Březnická":point.x<157&&point.y< -121?"Velké kino":point.x>222&&point.y< -82?"Obchodní dům":point.x>224&&point.y> -62?"Tržnice":"náměstí Práce";
         else if(point.x>193)place=point.y>91?(point.x<214?"Desátá":point.x>302?"Trávník":"Dům kultury"):point.y>79?"J. A. Bati":point.y>Street(point.x)+5?"náměstí Práce":point.y>EastZ(point.x)+8?"třída Tomáše Bati":point.y<EastZ(point.x)-4?"náměstí Práce":"Štefánikova";

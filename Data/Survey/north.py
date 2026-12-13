@@ -97,7 +97,7 @@ def chunks(cells,surface):
         window=surface.intersection(box(x-4,z-4,r+4,b+4))
         yield from get_parts(shapely.intersection(chunk,window))
 
-def bake(name,extent,relief,buildings,layers,curbs,trees,benches,chart,offset):
+def bake(name,extent,relief,buildings,layers,curbs,trees,benches,chart,offset,paving_inset=None):
     """Write all grade-clipped surfaces to the same triangulation used by Grade()."""
     x0,z0,x1,z1 = map(int,extent.bounds)
     cells = []
@@ -119,10 +119,16 @@ def bake(name,extent,relief,buildings,layers,curbs,trees,benches,chart,offset):
             write('ifi',i,top-227,levels)
             points(poly.exterior.coords[:-1]); points(triangles(poly))
         rest=extent
-        for layer in [*layers,extent]:
+        for index,layer in enumerate([*layers,extent]):
             surface=rest.intersection(layer)
             rest=rest.difference(layer)
-            pieces=chunks(cells,surface)
+            # A grade-separated entry well shares chart semantics with its
+            # pavements but must not share triangles across a vertical edge.
+            patches=(surface,)
+            if index==1 and paving_inset is not None:
+                assert paving_inset.difference(surface).area<1e-5
+                patches=surface.difference(paving_inset),paving_inset
+            pieces=(g for patch in patches for g in chunks(cells,patch))
             points(q for part in pieces if part.area>1e-6 for q in triangles(part))
         points(p for g in get_parts(segmentize(curbs,1.1)) if g.geom_type=='LineString'
                for pair in zip(g.coords,g.coords[1:]) for p in pair)

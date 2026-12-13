@@ -47,6 +47,7 @@ public partial class District {
         return StairSouth+(SouthSill-StairSouth)*(FloorToInt(u*steps)+.5f)/steps;
     }
     static float LowLevel(float x,float z){
+        if(x>369&&x<403&&z>251&&z<269)return GhLow(x,z);
         if(!StepSide(x,z))return LaneGround(x,z);
         float tread=StairTread(z),side=x-Axis(z);
         return StairHeight(side,tread);
@@ -57,6 +58,7 @@ public partial class District {
     static bool WalkingPortal(V p)=>p.y<=LowerSouth||p.y>=LowerNorth||
         p.y<=StairSouth&&Abs(Across(p))>=MouthBore;
     bool PassageClear(V p,float r){
+        if(AtGahurova(p))return GhClear(p,r);
         if(below){
             if(WalkingPortal(p))return true;
             if(!Slot(p)||Abs(Across(p))>=Bore(p.y)-.31f-r)return false;

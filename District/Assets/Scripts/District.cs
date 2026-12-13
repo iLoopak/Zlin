@@ -117,14 +117,14 @@ public partial class District : MonoBehaviour
     bool Occupied(V p,float r,Agent skip=null,bool belowStreet=false){
         foreach(var a in crowd)if(a!=skip&&(!RallyActive||!rallyHidden.Contains(a))&&(!ServiceActive||!serviceHidden.Contains(a))&&(!a.person||NearPerson(a,p,r))){
             bool hits=a.person?PedestrianBody(a,a.p).Meets(p,r,out _):HitsTraffic(p,r,a);
-            if(hits&&Abs(Footing(a.p)-(belowStreet&&Slot(p)?LowLevel(p.x,p.y)+.11f:Footing(p)))<1.29f)return true;
+            if(hits&&Abs(Footing(a.p)-(belowStreet&&(Slot(p)||OnGhLevel(p,true))?LowLevel(p.x,p.y)+.11f:Footing(p)))<1.29f)return true;
         }
         if(porterOn&&D(porterAt,p)<r+.31f)return true;
         return false;
     }
     bool CanWalk(V p,float r=.32f){
         if(!PassageClear(p,r)||RallyActive&&RallyBlocked(p,r)||ServiceActive&&ServicePropBlocks(p,r))return false;
-        if(below&&Slot(p)&&Grade(p.x,p.y)-LowLevel(p.x,p.y)>1.35f)
+        if(below&&(Slot(p)||OnGhLevel(p,true))&&Grade(p.x,p.y)-LowLevel(p.x,p.y)>1.35f)
             return !HitsRide(p,r,belowStreet:true);
         return !Solid(p,r)&&!HitsRide(p,r,belowStreet:below)&&!Occupied(p,r,belowStreet:below);
     }
@@ -155,7 +155,7 @@ public partial class District : MonoBehaviour
             if(!CanWalk(p,.44f))continue;
             if(!below&&Solid(V.Lerp(car,p,.68f),.34f))continue;
             if(below && (!Slot(p)||Abs(LowLevel(p.x,p.y)-LaneGround(car.x,car.y))>.87f))continue;
-            if(!below&&Slot(p)&&Mouth(p))continue;
+            if(!below&&(Slot(p)&&Mouth(p)||GhOpen(p)))continue;
             if(best==null||job==Job.Active&&HitsCar(p,1.4f,car,d,ride.half,ride.width)&&D(p,porterAt)<D(best.Value,porterAt))best=p;
             if(job!=Job.Active)break;
         }
@@ -173,7 +173,7 @@ public partial class District : MonoBehaviour
         if(HeroCanWalk(foot+dz))foot+=dz;
         if(!TowerElevated){
             DepartmentStep();
-            if(!DepartmentRaised)below=Slot(foot)&&(below||Mouth(foot));
+            if(!DepartmentRaised)below=OnGhLevel(foot,below)||Slot(foot)&&(below||Mouth(foot));
         }
         if(velocity.sqrMagnitude>.02f)facing=MoveTowardsAngle(facing,Angle(velocity),Step*720);
         walkMotion=(foot-start)/Step;

@@ -64,6 +64,9 @@ public partial class District {
             var v=ReadSurveyPoints(f);
             for(int i=0;i<v.Length;i+=3){
                 if(original&&!BeforeCentre(v,i))continue;
+                // The independent stair and landing meshes occupy the exact
+                // pavement islands set aside in Data/Survey/gahurova.py.
+                if(asset=="Centre"&&layer.Item2==Stone&&ReplaceGhPaving((v[i]+v[i+1]+v[i+2])/3))continue;
                 int key=FloorToInt(v[i].x/96)*100+FloorToInt(v[i].y/96);
                 if(!ground.TryGetValue(key,out var g))ground[key]=g=new Forms();
                 g.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
@@ -71,8 +74,15 @@ public partial class District {
         }
         foreach(var chunk in ground)chunk.Value.Finish(asset+" • ČÚZK DMR 5G / OSM "+chunk.Key,null,false,false);
         var curb=ReadSurveyPoints(f);
+        Forms lowerKerbs=null;
         for(int i=0;i<curb.Length;i+=2){
             if(original&&!ClipCurb(ref curb[i],ref curb[i+1]))continue;
+            // The Trávník kerbs belong to the street underneath. Clipping
+            // them to the deck, or drawing them with Grade(), projects an
+            // imaginary intersection onto the bridge.
+            if(asset=="Slope"&&curb[i].y>=348&&curb[i].y<405&&Abs(curb[i].x-BridgeX(curb[i].y))<13){
+                LowerKerb(lowerKerbs??=new Forms(),curb[i],curb[i+1]);continue;
+            }
             // Clip ends at the physical deck face, not the first vertex
             // of a 1.1 m curb segment (its direction is not guaranteed).
             if(Abs(curb[i].x-BridgeX(curb[i].y))<11){
@@ -89,6 +99,7 @@ public partial class District {
             if(original)Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
             else TownCurb(curb[i],curb[i+1]);
         }
+        lowerKerbs?.Finish("Trávník • obrubníky pod mostem");
         var crowns=new System.Collections.Generic.Dictionary<int,Forms>();
         var treePoints=ReadSurveyPoints(f);
         var replacement=asset=="Centre"?InstallParkGrove(treePoints):null;
@@ -136,6 +147,8 @@ public partial class District {
         FinishSlunecna();
         FinishOkruzni();
         LoadSlopeDetail();
+        BuildGahurovaPassage();
+        TravnikCourt();
         Random.state=state;
     }
 

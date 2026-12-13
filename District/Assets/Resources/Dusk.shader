@@ -65,6 +65,9 @@ Shader "District/Dusk" {
     float3 p=i.p,n=SafeNormalize((float3)i.n);
     float2 g=p.xz;
     if(_Under>.5 && p.z>=-11 && p.z<=32 && abs(p.x-207.36+.055*p.z)<3 && p.y>-.18)discard;
+    // 65644991: open only the skin above the covered pedestrian lane;
+    // the lower floor, lamps and pedestrian below the soffit remain visible.
+    if(_Under>.5 && p.x>=373.18 && p.x<=395.42 && abs(p.z-262.869-(p.x-373.4099)*.08627)<1.50 && p.y> -8.67)discard;
     if(_Arch>.5 && p.z>61 && p.z<75 && abs(p.x-204.5)<2.51 && p.y>1.17)discard;
     int k=(int)round(i.info.x);
     float glow=i.info.y;

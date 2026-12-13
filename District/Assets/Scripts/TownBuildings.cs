@@ -13,6 +13,7 @@ sealed partial class Forms {
 public partial class District {
     static readonly int[] renderColours={0xd8be9f,0xe8dfce,0xbd8668,0xd8c19a,0xe6d6aa,0xb19278,0xb4bfbd,0xccc6bc};
     void TownParcel(int id,float top,int levels,V[] ring,V[] triangles){
+        if(id==38303995){TravnikGarage(top,ring,triangles);return;}
         if(id==70679826){PrintShop();return;}
         if(id is 1220000549 or 1220000550 or 1220000556 or 1220000557)return; // Open transit shelters, see TransitStops.cs
         parcels.Add(ring);

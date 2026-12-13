@@ -240,7 +240,7 @@ public partial class District {
     static float PersonRadius(Agent a)=>PedestrianBody(a,a.p).width+.01f;
     bool ApproachesHero(V p)=>!driving&&!below&&!TowerElevated&&!DepartmentRaised&&
         Abs(HeroFooting(foot)-Footing(p))<1.29f;
-    static bool DriveLimit(V q)=>Outside(q,0)||(Slot(q)&&Mouth(q))||(Abs(q.x-204.5f)<3&&q.y>60&&q.y<76);
+    static bool DriveLimit(V q)=>Outside(q,0)||GhOpen(q,.12f)||(Slot(q)&&Mouth(q))||(Abs(q.x-204.5f)<3&&q.y>60&&q.y<76);
 
     Contact ContactAt(Ride self,V p,float heading,float margin=0)=>
         ContactFor(self,BodyShape(self.style,p,F(heading),margin));
@@ -407,7 +407,7 @@ public partial class District {
     bool WalkerFits(Agent a,V p,bool sidestep){
         var body=PedestrianBody(a,p);
         if(ApproachesHero(p)&&body.Meets(foot,.32f,out _))return false;
-        if(sidestep&&(Solid(p,PersonRadius(a))||Slot(p)&&Mouth(p)))return false;
+        if(sidestep&&(Solid(p,PersonRadius(a))||GhOpen(p,.32f)||Slot(p)&&Mouth(p)))return false;
         if(a.bump is {down:true}&&a.bump.lean>.06f){
             float span=Max(0,body.half-body.width*.53f);
             V q=body.d*span;

@@ -61,6 +61,9 @@ public partial class District {
         if(fittedGateOne)atmosphere.shelters.Add(new Shelter{name="Průchod 1",min=new(202.1f,-4,61.65f),max=new(206.9f,1.18f,74.55f)});
         atmosphere.shelters.Add(new Shelter{name="Podchod",min=new(204,-8,-11),max=new(210,40,32)});
         RegisterLandmarkWeather();
+        // Shelter only below the soffit: the Gahurova carriageway stays wet.
+        atmosphere.shelters.Add(new Shelter{name="Podchod Gahurova",yaw=-4.93f,
+            min=new(GhWest-.04f,-12,263.808f-GhWidth),max=new(GhEast+.04f,-8.32f,263.808f+GhWidth)});
         var args=System.Environment.GetCommandLineArgs();
         if(System.Array.IndexOf(args,"-streetTest")>=0)atmosphere.paused=true;
         matched=System.Array.IndexOf(args,"-bench")>=0;
