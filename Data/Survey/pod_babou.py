@@ -72,9 +72,13 @@ def build(ways,road,walk):
 
 
 def write(path,bay,tactile):
+    write_rings(path,b'PB01',bay,tactile)
+
+
+def write_rings(path,magic,*rings):
     with path.open('wb') as f:
-        f.write(b'PB01')
-        for p in (bay,tactile):
+        f.write(magic)
+        for p in rings:
             # World floats are accurate to about 0.06 mm here. Remove
             # sub-millimetre duplicate vertices before the f32 conversion.
             disk=set_precision(p,.0005)

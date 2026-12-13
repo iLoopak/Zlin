@@ -43,7 +43,7 @@ public partial class District {
                 float x=v.x+5.73f;
                 // The stop pull-in is vehicle-only. The pole still reaches
                 // the surveyed wire, not a second invisible wire above the bay.
-                float side=line?.PodShift(s)??0;
+                float side=line?.DockShift(s)??0;
                 float contact=side>0?s-2.407f-Sqrt(5.733f*5.733f-side*side):s-8.14f;
                 Vector3 shoe=line!=null?Ground(line.WireAt(contact)+Right(line.WireDirection(contact))*(j==0?-.39f:.39f),5.1f):
                     street?Ground(new(x,BusZ(x)+(j==0?-.39f:.39f)),5.1f):new(v.x,5.1f,v.z-5.73f);

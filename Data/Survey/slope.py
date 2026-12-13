@@ -8,7 +8,7 @@ from shapely import contains_xy, get_parts, union_all
 from centre import (prepare,write,read,city_buildings,layers_for,CENTRE,
                     NORTH,CITY,base,Point,LineString,Polygon,box,bake,raster)
 from gahurova import travnik
-import pod_babou
+import pod_babou,cepkov_bay
 from joins import boarding_aprons,kerb_frontage,flush_crossings
 from north import triangles,RES,ET,xy,tags,Transformer,gps
 
@@ -139,7 +139,9 @@ def generate():
     # the outer kerb that ceases to be a boundary when the new bay joins it.
     base_layers=layers[:]
     layers[0],layers[1],bay,tactile,apron=pod_babou.build(ways,layers[0],layers[1])
-    seam=bay.buffer(.003)
+    layers[0],layers[1],cepkov,cepkov_apron=cepkov_bay.build(ways,layers[0],layers[1])
+    bays=bay.union(cepkov)
+    seam=bays.buffer(.003)
     curbs=curbs.difference(seam).union(layers[0].boundary.intersection(seam))
     upper=box(-124,552,646,NORTH_CAP)
     bridge=LineString([(bridge_x(z),z)for z in (312,570)]).buffer(9.87,cap_style='flat')
@@ -167,7 +169,7 @@ def generate():
     def coords(g):return [(round((x+135)*2),round((z-326)*2))for x,z in g.coords]
     chart=bake_chart(base_layers)
     local=Image.new('L',chart.size)
-    for p in get_parts(bay.union(apron).buffer(.52)):
+    for p in get_parts(union_all((bays,apron,cepkov_apron)).buffer(.52)):
         ImageDraw.Draw(local).polygon(coords(p.exterior),255)
     chart.paste(bake_chart(layers),(0,0),local)
     # Render the two sides of the bridge, the precise Dřevnice polygon and
@@ -180,8 +182,9 @@ def generate():
             pen.line(coords(g),35,2)
     # Isolate north face of the bridge from private factory access on the plan.
     bake('Slope',EDGE,relief,buildings,layers,curbs,pts['tree']+pts['canopy'],pts['bench'],chart,(-135,326),
-         paving_inset=tactile,road_inset=bay)
+         paving_inset=tactile,road_inset=bays)
     pod_babou.write(RES/'PodBabou.bytes',bay,tactile)
+    cepkov_bay.write(RES/'CepkovBay.bytes',cepkov)
     with (RES/'SlopeDetail.bytes').open('wb') as f:
         f.write(b'ZD01')
         def write_points(values):

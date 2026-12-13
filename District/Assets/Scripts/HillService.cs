@@ -11,7 +11,7 @@ public partial class District {
         readonly float[] distances;
         public readonly float[] stops;
         public float Length=>distances[^1];
-        bool podDock;
+        bool podDock,cepkovDock;
         public HillLine(V[] points,V[] flags){
             path=points;
             distances=new float[path.Length];
@@ -36,6 +36,14 @@ public partial class District {
         // A small lateral fit at one station. Keep the six original markers,
         // station-clock, polyline lengths, traffic arcs and wire path intact.
         public void EnablePodDock()=>podDock=true;
+        public void EnableCepkovDock()=>cepkovDock=true;
+        public float DockShift(float s){
+            if(cepkovDock){
+                float q=s-stops[CepkovBayMarker];
+                if(q> -28f&&q<27.6f)return 5.28f*Ramp(-28,-7.2f,q)*Ramp(27.6f,6.8f,q);
+            }
+            return PodShift(s);
+        }
         public float PodShift(float s){
             if(!podDock)return 0;
             float q=s-stops[PodBayMarker];
@@ -49,7 +57,7 @@ public partial class District {
         }
         public V WireDirection(float s)=>(WireAt(s+3.4f)-WireAt(s-3.4f)).normalized;
         public V At(float s){
-            float d=PodShift(s);
+            float d=DockShift(s);
             return WireAt(s)+(d>0?Right(WireDirection(s))*d:V.zero);
         }
         public V Direction(float s)=>(At(s+3.4f)-At(s-3.4f)).normalized;
@@ -135,6 +143,7 @@ public partial class District {
         // Append after the old cast. No random phase, no change to the
         // timetable, type or indexing of the original 6 and 55.
         if(HasPodBay)line.EnablePodDock();
+        if(HasCepkovBay)line.EnableCepkovDock();
         var service=new Agent{hill=line,bus=true,rate=8.6f,travel=line.stops[1]-32};
         service.Place();
         crowd.Add(service);

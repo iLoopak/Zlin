@@ -59,7 +59,7 @@ public partial class District {
                 TownParcel(id,top,levels,ring,triangles);
         }
         bool original=asset=="North";
-        if(asset=="Slope")ReadPodBabou();
+        if(asset=="Slope"){ReadPodBabou();ReadCepkovBay();}
         var ground=new System.Collections.Generic.Dictionary<int,Forms>();
         foreach(var layer in new[]{(0x494850,Road),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
             var v=ReadSurveyPoints(f);
@@ -70,7 +70,11 @@ public partial class District {
                 if(asset=="Centre"&&layer.Item2==Stone&&ReplaceGhPaving((v[i]+v[i+1]+v[i+2])/3))continue;
                 int key=FloorToInt(v[i].x/96)*100+FloorToInt(v[i].y/96);
                 if(!ground.TryGetValue(key,out var g))ground[key]=g=new Forms();
-                int ink=asset=="Slope"?PodInk((v[i]+v[i+1]+v[i+2])/3,layer.Item1,layer.Item2):layer.Item1;
+                int ink=layer.Item1;
+                if(asset=="Slope"){
+                    V mid=(v[i]+v[i+1]+v[i+2])/3;
+                    ink=CeBayInk(mid,PodInk(mid,ink,layer.Item2),layer.Item2);
+                }
                 g.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),ink,layer.Item2);
             }
         }
@@ -100,6 +104,7 @@ public partial class District {
             Trace(curb[i],curb[i+1],.94f,2);
             if(original)Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
             else if(asset=="Slope"&&PodBoardingKerb(curb[i],curb[i+1]))PodKerb(curb[i],curb[i+1]);
+            else if(asset=="Slope"&&CeBayKerb(curb[i],curb[i+1]))BayKerb(curb[i],curb[i+1],ceRoad,ceOut,6.42f,7.31f);
             else TownCurb(curb[i],curb[i+1]);
         }
         lowerKerbs?.Finish("Trávník • obrubníky pod mostem");
