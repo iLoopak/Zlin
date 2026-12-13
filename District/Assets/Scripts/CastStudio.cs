@@ -5,6 +5,7 @@ using static UnityEngine.Mathf;
 // Inspection only. Same wearable meshes, chair geometry and poses as the street and café.
 public partial class District {
     bool castStudio;
+    static readonly bool zankaProof=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-zanka-proof")>=0;
     void StudioCast(Forms floor){
         castStudio=true;
         RenderSettings.sun.transform.rotation=Quaternion.Euler(43,-31,0);
@@ -28,6 +29,9 @@ public partial class District {
             float yaw=i==0?153:i%2==0?164:202;
             Stand(CastFigure((CastRole)i),30+(i-3.5f)*.81f,yaw);
         }
+        // A separate inspection mark keeps the neighbouring actors out of
+        // the profile lens. No extra actor in the regular lineup or street.
+        if(zankaProof)Stand(CastFigure(CastRole.Zanka),44,202);
         floor.Finish("Studio");
         cam.fieldOfView=16;
     }
@@ -52,7 +56,10 @@ public partial class District {
             case 40:Frame(new(1.54f,.975f,0),new(.12f,.292f,-6.27f),"seating");break;
             case 50:Frame(new(30,1.105f,0),new(0,.8f,-8.14f),"principals");break;
             case 60:Frame(new(30,1.105f,0),new(0,4.52f,7.26f),"principals-back");break;
+            case 64 when zankaProof:Frame(new(44,1.735f,0),new(-.219f,.125f,-1.784f),"zanka-portrait");break;
+            case 67 when zankaProof:Frame(new(44,1.735f,0),new(-1.772f,.125f,.313f),"zanka-profile");break;
             case 70:Frame(new(27.17f,1.789f,-.044f),new(-.153f,.091f,-1.47f),"vojta");break;
+            case 75 when zankaProof:Frame(new(44,1.182f,0),new(-1.42f,1.51f,-5.34f),"zanka-apron");break;
             case 80:Debug.Log("ROUTE PASS – cast lineup");Application.Quit();break;
         }
     }
