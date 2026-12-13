@@ -20,9 +20,7 @@ public partial class District {
         public float phase,z,across,lift,pitch,slope;
     }
 
-    // Return the highest hip that can still reach this ankle. Both legs are
-    // solved against the same pelvis, including on the café ramp.
-    float TargetSole(ref Sole shoe,Figure f,int side,V position,V ahead,float ground,
+    void TargetSole(ref Sole shoe,Figure f,int side,V position,V ahead,float ground,
                      float cycle,float stance,float run,float hip,bool reset,float deck){
         float u=Repeat(f.phase+(side<0?0:.5f),1);
         float contact=Clamp01(u/stance);
@@ -63,6 +61,10 @@ public partial class District {
         float incline=Atan2(Floor(sole-.138f*ahead)-Floor(sole+.138f*ahead),.276f)*Rad2Deg;
         shoe.lift=rise+shoe.slope;
         shoe.pitch=pitch+arc*(18+22*run)*Cos(PI*swing)*f.weight+incline*(1-arc);
+    }
+
+    // Highest reachable hip; both legs still share one pelvis.
+    static float SoleReach(Sole shoe){
         const float span=Upper+Lower-.001f;
         return .085f+shoe.lift+Sqrt(Max(.01f,span*span-shoe.z*shoe.z-shoe.across*shoe.across));
     }
@@ -91,8 +93,18 @@ public partial class District {
         f.shade[i].localPosition=new(ankle.x,.016f,ankle.z);
         f.shade[i].localScale=Vector3.one*Lerp(1,.17f,Ramp(.01f,.23f,lift));
     }
+    struct WalkPose {
+        public V point;
+        public float heading,ground,time,walk,run,beat,sway,pelvis,rest,hip,lean,turn;
+        public Sole left,right;
+        public bool fresh;
+    }
     void StepPose(Figure f,V position,float heading,float dt,float localTravel=-1,float deck=0){
         if(dt<=0)return;
+        var pose=SolveWalkPose(f,position,heading,dt,localTravel,deck,false);
+        DrawWalkPose(f,pose,dt);
+    }
+    WalkPose SolveWalkPose(Figure f,V position,float heading,float dt,float localTravel,float deck,bool fixedHero){
         float travel=(localTravel>=0?localTravel:D(f.previous,position))/f.scale;
         bool first=!f.ready||travel>1.3f;
         f.ready=true;
@@ -100,7 +112,7 @@ public partial class District {
         if(first){f.pace=f.weight=f.turn=f.lean=0;travel=0;}
         f.previous=position;f.heading=heading;
         float ground=PoseFloor(f,position)+deck;
-        f.root.SetPositionAndRotation(P(position,ground),Quaternion.Euler(0,heading,0));
+
         float rate=travel/dt,prior=f.pace;
         f.pace=Lerp(f.pace,rate,1-Exp(-dt*17));
         f.lean=Lerp(f.lean,Clamp((f.pace-prior)/dt*.06f,-1,1),1-Exp(-dt*9));
@@ -119,15 +131,25 @@ public partial class District {
         float hip=(-.023f*Cos(beat)+.013f*f.turn)*walk;
         V ahead=F(heading);
         bool reset=first||Abs(delta)>32||dt>.12f||localTravel>=0;
-        float left=TargetSole(ref f.left,f,-1,position,ahead,ground,cycle,stance,run,hip,reset,deck);
-        float right=TargetSole(ref f.right,f,1,position,ahead,ground,cycle,stance,run,hip,reset,deck);
-        pelvis=Clamp(Min(left,right),pelvis-.064f,pelvis);
+        var oldLeft=f.left;var oldRight=f.right;
+        TargetSole(ref f.left,f,-1,position,ahead,ground,cycle,stance,run,hip,reset,deck);
+        TargetSole(ref f.right,f,1,position,ahead,ground,cycle,stance,run,hip,reset,deck);
+        if(fixedHero)SettleHeroSoles(f,position,ahead,ground,hip,rate,reset,oldLeft,oldRight);
+        pelvis=Clamp(Min(SoleReach(f.left),SoleReach(f.right)),pelvis-.064f,pelvis);
+        return new WalkPose{point=position,heading=heading,ground=ground,time=t,walk=walk,run=run,beat=beat,sway=sway,
+            pelvis=pelvis,rest=rest,hip=hip,lean=f.lean,turn=f.turn,left=f.left,right=f.right,fresh=first};
+    }
+    void DrawWalkPose(Figure f,in WalkPose pose,float dt){
+        if(footFeelCheck&&f==hero)footProofPose=pose;
+        f.root.SetPositionAndRotation(P(pose.point,pose.ground),Quaternion.Euler(0,pose.heading,0));
+        float t=pose.time,walk=pose.walk,run=pose.run,beat=pose.beat,sway=pose.sway;
+        float pelvis=pose.pelvis,rest=pose.rest,hip=pose.hip,lean=pose.lean,turn=pose.turn;
         f.chest.localPosition=new(hip+.008f*rest,pelvis+.004f*Sin(t),0);
-        f.chest.localRotation=Quaternion.Euler(2+walk*(4+9*run)+.72f*rest+4*f.lean,-sway*(6+4*run)+f.turn*9,1.9f*sway-5*f.turn);
-        f.head.localRotation=Quaternion.Euler(-2-walk*6+Sin(t*.69f)*2-3*f.lean,Cos(t*.84f)*6*(1-walk)+f.turn*12+sway*3,-sway*1.5f);
+        f.chest.localRotation=Quaternion.Euler(2+walk*(4+9*run)+.72f*rest+4*lean,-sway*(6+4*run)+turn*9,1.9f*sway-5*turn);
+        f.head.localRotation=Quaternion.Euler(-2-walk*6+Sin(t*.69f)*2-3*lean,Cos(t*.84f)*6*(1-walk)+turn*12+sway*3,-sway*1.5f);
         for(int i=0;i<2;i++){
             int side=i==0?-1:1;
-            var shoe=i==0?f.left:f.right;
+            var shoe=i==0?pose.left:pose.right;
             Plant(f,i,pelvis,shoe.z,shoe.lift,shoe.pitch,hip:hip,across:shoe.across);
             var shade=f.shade[i].localPosition;shade.y=.018f+shoe.slope;f.shade[i].localPosition=shade;
             float pump=side*Sin(beat+.093f*Sin(f.seed))*(20+run*19)*walk;
@@ -140,7 +162,7 @@ public partial class District {
                 f.umbrella.position=f.arm[i].TransformPoint(-.011f,-.327f,.045f);
             }
         }
-        if(f.outfit.Active)PasserbyPose(f,dt,first);
+        if(f.outfit.Active)PasserbyPose(f,dt,pose.fresh);
         PoseCarriedSvit(f,sway,run);
     }
 }

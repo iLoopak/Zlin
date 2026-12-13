@@ -178,6 +178,7 @@ public partial class District : MonoBehaviour
         if(velocity.sqrMagnitude>.02f)facing=MoveTowardsAngle(facing,Angle(velocity),Step*720);
         walkMotion=(foot-start)/Step;
         stride+=D(start,foot)*4.3f;
+        SampleHeroGait();
     }
     void Sim(Controls c){
         if(KilnActive){KilnStep(c);return;}

@@ -52,7 +52,8 @@ public partial class District {
         civilianAudioCheck=System.Array.IndexOf(args,"-civilianAudioCheck")>=0;
         journeyCheck=System.Array.IndexOf(args,"-journeyCheck")>=0;
         if(journeyCheck)missionTest=true;
-        if(journeyCheck||shellCheck||contactFidelity||impactCheck)return;
+        footFeelCheck=System.Array.IndexOf(args,"-footFeelCheck")>=0;
+        if(footFeelCheck||journeyCheck||shellCheck||contactFidelity||impactCheck)return;
         ConfigureAtlasCheck(args);
         slopeTest=System.Array.IndexOf(args,"-svahy")>=0;
         slunecnaProof=System.Array.IndexOf(args,"-slunecnaProof")>=0;
@@ -114,6 +115,7 @@ public partial class District {
         if(contactFidelity){ContactFidelityFrame();return;}
         if(journeyCheck){JourneyFrames();return;}
         if(civilianAudioCheck){CheckCivilianAudio();return;}
+        if(footFeelCheck){FootFeelFrames();return;}
         if(shellCheck){CheckShell();return;}
         if(impactCheck){CheckImpact();return;}
         if(contactCheck){CheckContacts();return;}

@@ -81,7 +81,8 @@ public partial class District {
         if(ServiceAboard){
             StepPose(hero,foot,facing,dt,serviceWalk,serviceDeck);
             if(dt>0)serviceWalk=0;
-        }else if(!driving)StepPose(hero,foot,facing,dt);
+            ResetHeroGait();
+        }else if(!driving)DrawHeroGait(dt);
         if(u<1){
             float sit=driving?Ramp(.02f,.72f,u):1-Ramp(0,.65f,u);
             V seat=car+Right(F(yaw))*doorSide*.43f+F(yaw)*.16f;
@@ -90,7 +91,7 @@ public partial class District {
             if(driving)human.rotation=Quaternion.Euler(0,Angle(seat-depart),0);
             hero.chest.localRotation=(driving?Quaternion.identity:hero.chest.localRotation)*Quaternion.Euler(28*Sin(u*PI),0,0);
         }
-        if(driving)hero.ready=false;
+        if(driving){hero.ready=false;ResetHeroGait();}
 
     }
 }
