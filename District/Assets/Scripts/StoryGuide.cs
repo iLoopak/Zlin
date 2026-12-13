@@ -23,7 +23,7 @@ public partial class District {
     int storyStop,storyPin=-1,storySeen;
 
     // These are hints, not unlocks. The actual chapter code decides whether
-    // a start is possible, and all five starts can be visited out of order.
+    // a start is possible, and all six starts can be visited out of order.
     static V StoryAnchor(int stop)=>stop switch{2=>rallyEntry,3=>archiveEntry,4=>ServiceEntry,5=>kilnEntry,_=>counter};
     static V StoryDoor=>new(-7.7f,39.85f);
     V StoryStreetGoal(int stop)=>stop<2&&!Inside?StoryDoor:StoryAnchor(stop);
@@ -96,19 +96,37 @@ public partial class District {
     }
     void StoryGuideCard(Rect box){
         var s=storyStops[storyStop];
-        float x=box.x+16,y=box.y,w=box.width-32;
+        float x=box.x,y=box.y,w=box.width;
         bool pinned=storyPin==storyStop,seen=(storySeen&(1<<storyStop))!=0;
-        DispatchCard(box,storyInk);
-        Ledger(new(x,y+9,w,23),"STOPY PŘÍBĚHU",12,storyInk);
-        Caption(new(x,y+9,w,23),$"{storyStop+1} / {storyStops.Length}",12,dim,true,TextAnchor.MiddleRight);
-        Type(new(x,y+37,w,29),s.Name,23,paper,true);
-        Caption(new(x,y+67,w,22),s.Place,14,paper,true,TextAnchor.MiddleLeft);
-        Caption(new(x,y+92,w-47,25),s.Approach,13,dim,false,TextAnchor.MiddleLeft);
-        DispatchKey(new(x+w-30,y+92,30,25),s.Key,storyInk);
-        Fill(new(x,y+126,w,1),Ink(0x415059));
-        Ledger(new(x,y+134,w,18),pinned?"OZNAČENO":seen?"PŘEHRÁNO":storyStop==NextStoryStop()?"DOPORUČENÁ STOPA":"VOLITELNÁ STOPA",10,storyInk);
-        Caption(new(x,y+156,w,20),"↑ / ↓   Projít stopy",13,paper,false,TextAnchor.MiddleLeft);
-        Caption(new(x,y+179,w,21),pinned?"Enter   Odebrat značku":"Enter   Označit na plánu",14,storyInk,true,TextAnchor.MiddleLeft);
+        bool list=box.height>=500;
+        if(list){
+            Display(new(x,y-8,w,61),"Stopy příběhu",41,chalk);
+            float step=Min(49,(box.height-270)/storyStops.Length);
+            float first=y+73;
+            Fill(new(x+12,first,2,step*(storyStops.Length-1)),Ink(0x9caeaa,150));
+            for(int i=0;i<storyStops.Length;i++){
+                float top=first+i*step;
+                bool selected=i==storyStop;
+                Station(new(x+13,top),selected,(storySeen&(1<<i))!=0);
+                if(selected)Fill(new(x+25,top-1,10,2),deskBrass);
+                Caption(new(x+42,top-21,w-43,42),storyStops[i].Name,selected?23:19,selected?deskBrass:chalk,selected,TextAnchor.MiddleLeft);
+                if(i==storyPin)Ledger(new(x+w-56,top-13,56,26),"CÍL",13,deskBrass,TextAnchor.MiddleRight);
+            }
+            y=first+storyStops.Length*step+4;
+        }else{
+            Ledger(new(x,y,w,24),"STOPY PŘÍBĚHU  "+(storyStop+1)+" / "+storyStops.Length,14,deskBrass);
+            Display(new(x,y+21,w,49),s.Name,32,chalk);
+            y+=70;
+        }
+        Ledger(new(x,y,w,24),pinned?"OZNAČENO":seen?"PŘEHRÁNO":storyStop==NextStoryStop()?"DOPORUČENÁ STOPA":"VOLITELNÁ STOPA",14,deskBrass);
+        Caption(new(x,y+29,w,26),s.Place,16,chalk,true,TextAnchor.MiddleLeft);
+        Caption(new(x,y+56,w,24),s.Approach,15,smoke,false,TextAnchor.MiddleLeft);
+        Caption(new(x,y+88,w,24),"Na místě stiskni",15,smoke,false,TextAnchor.MiddleLeft);
+        DispatchKey(new(x+127,y+88,27,24),s.Key,deskBrass);
+
+        float action=box.yMax-26;
+        Caption(new(x,action-41,w,31),"↑  /  ↓     Vybrat stopu",15,chalk,false,TextAnchor.MiddleLeft);
+        KeyHint(x,action,"Enter",pinned?"Odebrat značku":"Označit na plánu",w-70);
     }
     void StoryGuideTrail(float w,float h){
         if(!StoryGuidePinned||AtStoryStop(storyPin)||w<560||h<380)return;

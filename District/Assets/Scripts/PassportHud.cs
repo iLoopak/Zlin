@@ -21,14 +21,34 @@ public partial class District {
             PassSeal(p,next?17:11,s.found&&!next);
             if(!full||!next)continue;
             string name=(s==passDesk?"Cíl":s==circuit.a?"A":"B")+" · "+s.label;
-            float size=26+name.Length*7.8f;
-            var r=new Rect(Clamp(p.x-size/2,area.x+3,area.xMax-size-3),p.y>area.y+43?p.y-38:p.y+14,size,20);
-            Fill(r,dark);Caption(r,name,12,passInk,true);
+            AtlasLabel(area,p,name,passInk,urgent:true);
         }
-        if(full&&area.width>610){
-            string tip=PassActive?(passMask==3?"Zpět do Ranní":"A + B, pak zpět do Ranní"):"J  ·  u prvního stolu v Ranní";
-            Caption(new(area.center.x-128,area.y-49,338,44),$"PAS  {stampCount}/{stamps.Count}   /   {tip}",13,passInk,true);
+    }
+
+    // Use the itinerary margin when a two-stop outing replaces the story
+    // guide. It also names each destination if the two symbols coincide.
+    void PassportItinerary(Rect area,float w){
+        if(!PassportAllowed||!PassActive||paused||w-area.xMax<338||area.height<487)return;
+        float x=area.xMax+Min(57,w-area.xMax-312),y=area.y;
+        Display(new(x,y-8,286,61),"Zlínský pas",41,chalk);
+        Caption(new(x,y+64,286,36),circuit.name,22,chalk,true,TextAnchor.MiddleLeft);
+        Caption(new(x,y+102,286,27),passMask==3?"Vrať se k prvnímu stolu v Ranní.":"Obě místa v libovolném pořadí.",16,smoke,false,TextAnchor.MiddleLeft);
+        float line=y+178;
+        Fill(new(x+12,line,2,146),Ink(0x9caeaa,150));
+        void Stop(Stamp stop,string tag,bool collected){
+            bool active=Wanted(stop);
+            Station(new(x+13,line),active,collected);
+            Ledger(new(x+42,line-25,244,23),tag+(collected?"  /  HOTOVO":""),14,active?deskBrass:smoke);
+            Caption(new(x+42,line-2,244,31),stop.label,18,active?chalk:smoke,true,TextAnchor.MiddleLeft);
+            line+=73;
         }
+        Stop(circuit.a,"A",(passMask&1)!=0);
+        Stop(circuit.b,"B",(passMask&2)!=0);
+        Stop(passDesk,"CÍL",false);
+        int record=circuit.Best(passDrove);
+        Ledger(new(x,area.yMax-101,286,28),(passDrove?"S AUTEM":"PĚŠKY")+"    "+PassTime(PassElapsed),16,passInk);
+        Caption(new(x,area.yMax-69,286,27),record>0?"Rekord bez nárazu: "+PassTime(record):"Do rekordů jen bez nárazu.",15,smoke,false,TextAnchor.MiddleLeft);
+        KeyHint(x,area.yMax-26,"J",passMask==3?"U stolu ukončit okruh":"Na místě získat razítko",244);
     }
 
     // One world marker: the nearest uncollected visit. M shows both, either order works.
@@ -64,7 +84,7 @@ public partial class District {
             else if(driving||below||s!=passDesk&&s.found||D(s.p,Target)>10)continue;
             if(target==null||D(s.p,Target)<D(target.p,Target))target=s;
         }
-        if(target!=null&&target!=near)PassDirection(target,w,h,scale);
+        if(!legend&&target!=null&&target!=near)PassDirection(target,w,h,scale);
         void Row(float y,string line,int size,Color32 col)=>Caption(new(mid-207,y,414,21),line,size,col,true);
         if(PassActive){
             string left=(passMask&1)!=0?"A hotovo":"A · "+circuit.a.label;

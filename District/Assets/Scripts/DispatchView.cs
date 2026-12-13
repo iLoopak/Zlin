@@ -4,10 +4,8 @@ using static Forms;
 using V=UnityEngine.Vector2;
 
 public partial class District {
-    static readonly Color32 deskInk=Ink(0x1f2c29),deskRust=Ink(0x824832),deskNote=Ink(0x515e53),
-        deskLine=Ink(0x9b624c,128),deskDust=Ink(0xcbc8aa),deskBrass=Ink(0xe5b455);
+    static readonly Color32 deskInk=Ink(0x102126),deskBrass=Ink(0xffac55);
     static Font dispatchTitle,dispatchMono,dispatchBody,dispatchBold;
-    static Texture2D dispatchPaper,dispatchRing;
     static bool dispatchFonts;
     static void GetDispatchFonts(){
         if(dispatchFonts)return;
@@ -29,123 +27,150 @@ public partial class District {
         =>Caption(r,s,size,color,false,anchor,dispatchMono);
     void Display(Rect r,string s,int size,Color32 color)
         =>Caption(r,s,size,color,true,TextAnchor.MiddleLeft,dispatchTitle);
-    Color32 ShellPaper=>Ink(0xf3e7c7);
-    void TinyRule(Rect box,Color32 line){
-        Fill(new(box.x,box.y,box.width,1),line);
-    }
-    void FrameLine(Rect box,Color32 line){
-        Fill(new(box.x,box.y,box.width,1),line);
-        Fill(new(box.x,box.yMax-1,box.width,1),line);
-        Fill(new(box.x,box.y,1,box.height),line);
-        Fill(new(box.xMax-1,box.y,1,box.height),line);
-    }
-    void DispatchCard(Rect box,Color32 signal){
+    void DispatchCard(Rect box,Color32 stripe){
         Fill(new(box.x+2,box.y+3,box.width,box.height),Ink(0x091416,112));
         Fill(box,dark);
-        FrameLine(box,Ink(0x829184,145));
-        Fill(new(box.x,box.y,3,box.height),signal);
+        Fill(new(box.x,box.y,3,box.height),stripe);
     }
     void DispatchKey(Rect box,string key,Color32 accent){
         Fill(box,accent);
         Caption(box,key,13,deskInk,true);
     }
+    // A single left-facing scrim over the moving city. The same mask is
+    // mirrored behind the map; don't frame the world like another widget.
+    static Texture2D dispatchShade,dispatchHorse,dispatchCorner;
+    static readonly Color32 chalk=Ink(0xfff3d9),smoke=Ink(0xc0caca);
     static void DeskTextures(){
-        if(dispatchPaper)return;
-        const int pw=432,ph=672;
-        dispatchPaper=new Texture2D(pw,ph,TextureFormat.RGBA32,false){name="Dispečink / lístek",wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontSave};
-        var pixels=new Color32[pw*ph];
-        uint seed=2106;
-        float Dust(){
-            seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;
-            return (seed&65535u)/65535f;
+        if(dispatchShade)return;
+        Texture2D Mask(string label,int width,int height,Color32[] data,bool mip){
+            var t=new Texture2D(width,height,TextureFormat.RGBA32,mip){
+                name="Noční dispečink / "+label,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontSave
+            };
+            t.SetPixels32(data);t.Apply(mip,true);
+            return t;
         }
-        for(int y=0;y<ph;y++)for(int x=0;x<pw;x++){
-            float u=(float)y/(ph-1),margin=pw-1-x;
-            float diff=(Dust()-.5f)*3.1f+(Dust()>.994f?-16:0);
-            pixels[y*pw+x]=new Color32((byte)(231+u*13+diff),(byte)(219+u*14+diff),(byte)(185+u*16+diff),
-                (byte)(255*Clamp01(Min(y,ph-1-y)+margin-16)));
+        var fade=new Color32[128];
+        for(int i=0;i<fade.Length;i++)
+            fade[i]=Ink(0xffffff,(byte)RoundToInt(255*SmoothStep(1,0,i/127f)));
+        dispatchShade=Mask("stín",128,1,fade,false);
+
+        var corner=new Color32[128*64];
+        for(int y=0;y<64;y++)for(int x=0;x<128;x++){
+            float a=SmoothStep(1,0,InverseLerp(42,127,x))*SmoothStep(0,1,InverseLerp(0,37,y));
+            corner[y*128+x]=Ink(0xffffff,(byte)RoundToInt(255*a));
         }
-        dispatchPaper.SetPixels32(pixels);dispatchPaper.Apply(false,true);
-        const int side=112;
-        dispatchRing=new Texture2D(side,side,TextureFormat.RGBA32,false){name="Dispečink / razítko",wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontSave};
-        pixels=new Color32[side*side];
-        for(int y=0;y<side;y++)for(int x=0;x<side;x++){
-            float u=x-55.5f,v=y-55.5f,rad=Sqrt(u*u+v*v);
-            float a=1-Clamp01((Abs(rad-49)-.52f)*.8f);
-            if(Sin(Atan2(v,u)*80)>-.25f)a=Max(a,1-Clamp01((Abs(rad-43)-.25f)*1.1f));
-            var c=deskRust;c.a=(byte)(a*(128+LiftDust(Dust())));pixels[y*side+x]=c;
+        dispatchCorner=Mask("nároží",128,64,corner,false);
+
+        // A chess knight cut from one piece of stencil. Scan once at 2x;
+        // the eye and the slash behind the cheek are unprinted paper.
+        const int n=256;
+        var pixels=new Color32[n*n];
+        for(int i=0;i<pixels.Length;i++)pixels[i]=Ink(0xffffff,0);
+        void Cut(byte alpha,params V[] path){
+            var paint=Ink(0xffffff,alpha);
+            var crosses=new float[path.Length];
+            for(int y=0;y<n;y++){
+                float scan=(y+.5f)*.5f;
+                int count=0;
+                V a=path[path.Length-1];
+                foreach(V b in path){
+                    if((a.y>scan)!=(b.y>scan))crosses[count++]=a.x+(scan-a.y)*(b.x-a.x)/(b.y-a.y);
+                    a=b;
+                }
+                System.Array.Sort(crosses,0,count);
+                for(int i=1;i<count;i+=2)
+                    for(int x=CeilToInt(2*crosses[i-1]-.5f);x<2*crosses[i]-.5f;x++)pixels[(n-y-1)*n+x]=paint;
+            }
         }
-        dispatchRing.SetPixels32(pixels);dispatchRing.Apply(false,true);
+        Cut(255,new V(3,60),new(42,23),new(69,18),new(71,3),new(84,17),new(99,7),new(95,26),
+            new(123,62),new(118,78),new(103,84),new(83,68),new(71,67),new(58,88),new(87,119),
+            new(9,119),new(23,87),new(48,62),new(10,83),new(42,44));
+        Cut(0,new V(77,34),new(91,37),new(83,43));
+        Cut(0,new V(75,63),new(40,100),new(52,74));
+        dispatchHorse=Mask("jezdec",n,n,pixels,true);
     }
-    static float LiftDust(float value)=>value*100;
+    void Knight(float x,float y,float side,Color32 color){
+        DeskTextures();
+        GUI.color=((Color)color).linear;
+        GUI.DrawTexture(new(x,y,side,side),dispatchHorse);
+        GUI.color=Color.white;
+    }
+    void CornerShade(Rect r,bool right=false,bool bottom=false){
+        DeskTextures();
+        GUI.color=((Color)Ink(0x071318,213)).linear;
+        GUI.DrawTextureWithTexCoords(r,dispatchCorner,new Rect(right?1:0,bottom?1:0,right?-1:1,bottom?-1:1));
+        GUI.color=Color.white;
+    }
+    // Timetable marks: an empty station, a completed one, or a larger
+    // double ring. The shape identifies focus even without the amber ink.
+    void Station(V p,bool selected,bool filled=false){
+        Icon(disc,p,selected?23:12,selected?deskBrass:smoke);
+        Icon(disc,p,selected?16:7,deskInk);
+        if(selected||filled)Icon(disc,p,selected?9:5,selected?deskBrass:smoke);
+    }
 
     Rect DeskSheet(float w,float h){
-        bool start=!shiftOpen;
-        float width=Clamp(w*.367f,426,535);
-        float height=start?Min(692,h-82):Min(637,h-102);
-        return new Rect(Max(32,w*.035f),(h-height)*.5f,width,height);
+        float margin=Clamp(w*.06f,45,138),height=Min(h-34,695);
+        return new Rect(margin,(h-height)*.5f,Min(w-margin*2,548),height);
     }
     float RowY(Rect r)=>desk switch{
-        DeskPage.Boot or DeskPage.Title=>r.y+235,
-        DeskPage.Controls=>r.yMax-124,
-        DeskPage.Confirm=>r.y+265,
-        _=>r.y+159
+        DeskPage.Title=>r.y+263,DeskPage.Confirm=>r.y+294,
+        DeskPage.Controls=>r.yMax-164,_=>r.y+165
     };
     float RowStep(Rect r){
-        if(!shiftOpen&&(desk==DeskPage.Title||desk==DeskPage.Boot))return 57;
-        return desk switch{
-            DeskPage.Confirm=>61,DeskPage.Controls=>32,
-            _=>Min(53,(r.yMax-119-RowY(r))/Max(1,deskRows.Count))
+        float step=desk switch{
+            DeskPage.Title=>60,DeskPage.Confirm=>63,DeskPage.Save or DeskPage.Load=>81,_=>56
         };
+        return Min(step,(r.yMax-119-RowY(r))/Max(1,deskRows.Count));
     }
-    Rect DeskRowRect(Rect panel,int i)=>new(panel.x+25,RowY(panel)+i*RowStep(panel),panel.width-50,RowStep(panel)-3);
+    Rect DeskRowRect(Rect panel,int i)=>new(panel.x,RowY(panel)+i*RowStep(panel),panel.width,RowStep(panel));
+    Rect DeskOptionRect(Rect row,bool plus)=>new(row.xMax-(plus?36:206),row.center.y-17,34,34);
 
-    void DrawDesk(float w,float h,float scale){
+    void DrawDesk(float w,float h){
         GetDispatchFonts();DeskTextures();
         var r=DeskSheet(w,h);
-        Fill(new(0,0,w,h),Ink(0x15282b,!shiftOpen?(byte)111:(byte)171));
-        if(!shiftOpen)CityWindow(r,w,h,scale);
-        else if(desk!=DeskPage.Loading)PauseTicket(r,w,h);
-        var shadow=r;shadow.x+=7;shadow.y+=8;
-        GUI.color=((Color)Ink(0x091718,208)).linear;GUI.DrawTexture(shadow,dispatchPaper);GUI.color=Color.white;
-        GUI.DrawTexture(r,dispatchPaper);
-        FrameLine(new(r.x+16,r.y+16,r.width-32,r.height-32),deskLine);
+        float x=r.x,y=r.y,span=r.width;
+        bool title=desk==DeskPage.Boot||desk==DeskPage.Title;
+        var shade=Ink(0x071318,245);
+        Fill(new(0,0,w,h),Ink(0x081721,shiftOpen?(byte)144:(byte)52));
+        float cutoff=r.xMax-209;
+        Fill(new(0,0,cutoff,h),shade);
+        GUI.color=((Color)shade).linear;
+        GUI.DrawTexture(new(cutoff,0,Max(520,w*.43f),h),dispatchShade);
+        GUI.color=Color.white;
 
-        float left=r.x+29,right=r.xMax-29;
-        Fill(new(left,r.y+28,7,21),deskRust);
-        Ledger(new(left+15,r.y+24,r.width-92,30),"NOČNÍ DISPEČINK",14,deskRust);
-        Ledger(new(left,r.y+24,r.width-58,30),"LIST "+(desk switch{
-           DeskPage.Save or DeskPage.Load=>"03",DeskPage.Settings or DeskPage.Controls=>"04",DeskPage.Pause or DeskPage.Confirm=>"02",_=>"01"
-        }),13,deskRust,TextAnchor.MiddleRight);
-        TinyRule(new(left,r.y+63,right-left,1),deskLine);
-        if(desk==DeskPage.Boot||desk==DeskPage.Title){
-            Display(new(left,r.y+56,r.width-58,130),"ZLÍN",102,deskInk);
-            Ledger(new(left+4,r.y+172,r.width-66,31),"POD JEDNADVACÍTKOU",18,deskRust);
-            Stamp21(right-53,r.y+130);
-            TinyRule(new(left,r.y+210,right-left,1),deskLine);
+        Knight(x,y+15,42,deskBrass);
+        Ledger(new(x+58,y+16,span-62,40),"ZLÍN   /   NOČNÍ DISPEČINK",16,chalk);
+        if(title){
+            Display(new(x-5,y+46,span+15,198),"BÍLÝ KŮŇ",151,chalk);
         }else{
-            Display(new(left,r.y+68,r.width-58,61),desk switch{
-                DeskPage.Pause=>"Přestávka", DeskPage.Settings=>"Nastavení", DeskPage.Controls=>"Ovládání",
+            Display(new(x-2,y+52,span+4,98),desk switch{
+                DeskPage.Pause=>"Přestávka",DeskPage.Settings=>"Nastavení",DeskPage.Controls=>"Ovládání",
                 DeskPage.Save=>"Uložit hru",DeskPage.Load=>"Načíst hru",
                 DeskPage.Loading=>"Přepínám směnu",_=>"Potvrdit změnu"
-            },46,deskInk);
-            Ledger(new(left+2,r.y+127,right-left,23),desk switch{
-                DeskPage.Settings=>"HLADINY ZVUKU   /   OBRAZ",DeskPage.Pause=>"SMĚNA JE POZASTAVENA",
-                DeskPage.Save=>"KNIHA JÍZD   /   MÍSTNÍ POZICE",DeskPage.Load=>"KNIHA JÍZD   /   MÍSTNÍ POZICE",
-                DeskPage.Controls=>"KLÁVESNICE A MYŠ",DeskPage.Confirm=>"PŘED POKRAČOVÁNÍM",_=>"OTVÍRÁM MĚSTO"
-            },11,deskRust);
+            },68,chalk);
+        }
+        if(!shiftOpen){
+            // Complement the city camera without hiding the tower or its illuminated windows.
+            CornerShade(new(w-535,h-154,535,154),true,true);
+            Ledger(new(w-390,h-96,342,36),"21   /   BAŤŮV MRAKODRAP",16,chalk,TextAnchor.MiddleRight);
+            Caption(new(w-390,h-61,342,26),"© OpenStreetMap contributors · ČÚZK",13,smoke,false,TextAnchor.MiddleRight);
+        }else if(desk!=DeskPage.Loading){
+            CornerShade(new(w-500,0,500,164),true);
+            if(atmosphere)Ledger(new(w-435,41,390,24),Zlin.Atmosphere.AtmosphereState.Clock(atmosphere.HourOfDay),16,deskBrass,TextAnchor.MiddleRight);
+            Caption(new(w-435,67,390,38),StreetName,23,chalk,true,TextAnchor.MiddleRight);
         }
         if(desk==DeskPage.Boot){
-            float y=r.y+276;
-            Ledger(new(left,y-38,right-left,27),"PŘÍJEM HLÁŠENÍ",12,deskNote);
-            var prompt=new Rect(left,y,right-left,84);
-            Fill(prompt,dark);
-            Fill(new(left,y,4,84),deskBrass);
-            Caption(new(left+16,y+11,right-left-32,32),"Stiskni libovolnou klávesu",23,ShellPaper,true,TextAnchor.MiddleLeft);
-            Caption(new(left+17,y+44,right-left-32,23),"Můžeš také kliknout.",15,deskDust,false,TextAnchor.MiddleLeft);
-            BreakBand(r,y+145);
-            Ledger(new(left,y+166,right-left,19),"ZLÍN   /   SEKTOR SVIT",13,deskRust);
-            Caption(new(left,y+189,right-left,48),"Město je vzhůru. Směna začíná u Ranní.",17,deskInk,false,TextAnchor.MiddleLeft);
+            float yy=r.yMax-113;
+            var p=new V(x+15,yy);
+            if(!reduceShake)Icon(disc,p,33+7*Sin(deskClock*3),Ink(0xffb05c,45));
+            Station(p,true);
+            Caption(new(x+47,yy-23,span-47,46),"Stiskni libovolnou klávesu nebo klikni",22,chalk,true,TextAnchor.MiddleLeft);
+            return;
+        }
+        if(desk==DeskPage.Loading){
+            Caption(new(x,r.y+166,span,45),"Ještě chvilku…",20,smoke,false,TextAnchor.MiddleLeft);
+            return;
         }
         if(desk==DeskPage.Controls)ControlLedger(r);
         if(desk==DeskPage.Confirm){
@@ -157,79 +182,84 @@ public partial class District {
                 _=>"Rozvoz skončí. Ve volné jízdě můžeš pokračovat."
             };
             bool wrap=textStyle.wordWrap;textStyle.wordWrap=true;
-            Caption(new(left,r.y+158,right-left,88),reason,18,deskNote,false,TextAnchor.UpperLeft);
+            Caption(new(x+3,y+164,span-33,107),reason,20,chalk,false,TextAnchor.UpperLeft);
             textStyle.wordWrap=wrap;
         }
-        if(desk==DeskPage.Loading)
-            Caption(new(left,r.y+168,right-left,42),"Ještě chvilku…",19,deskNote,false,TextAnchor.MiddleLeft);
+
+        if(deskRows.Count>1){
+            float first=DeskRowRect(r,0).center.y,last=DeskRowRect(r,deskRows.Count-1).center.y;
+            Fill(new(x+14,first,2,last-first),Ink(0x9caeaa,150));
+        }
         for(int i=0;i<deskRows.Count;i++)DrawDeskRow(r,deskRows[i],i);
 
-        float yBottom=r.yMax-53;
-        BreakBand(r,r.yMax-80);
-        if(!string.IsNullOrEmpty(deskMessage))
-            Caption(new(left,r.yMax-111,right-left,27),deskMessage,14,deskRust,true,TextAnchor.MiddleLeft);
-        if(desk==DeskPage.Boot)Ledger(new(left,yBottom-8,right-left,25),"00   /   ÚVOD",13,deskRust);
-        else if(desk!=DeskPage.Loading){
-            Ledger(new(left,yBottom-13,right-left,20),desk==DeskPage.Settings?"W/S VÝBĚR   A/D ZMĚNA   ESC ZPĚT":"W/S VÝBĚR   ENTER POTVRDIT   ESC ZPĚT",12,deskInk);
-            Caption(new(left,yBottom+8,right-left,22),"Ovládat můžeš i šipkami, tabulátorem a myší.",13,deskNote,false,TextAnchor.MiddleLeft);
+        float bottom=r.yMax;
+        string feedback=deskMessage;
+        if(string.IsNullOrEmpty(feedback)&&deskRows.Count>0&&(desk==DeskPage.Title||desk==DeskPage.Pause))
+            feedback=deskRows[deskIndex].note;
+        if(!string.IsNullOrEmpty(feedback))
+            Caption(new(x+2,bottom-110,span,40),feedback,16,string.IsNullOrEmpty(deskMessage)?smoke:deskBrass,false,TextAnchor.MiddleLeft);
+
+        KeyHint(x+2,bottom-42,"W/S","Výběr");
+        if(desk==DeskPage.Settings){
+            KeyHint(x+125,bottom-42,"A/D","Změna");
+            KeyHint(x+255,bottom-42,"Enter","Zvolit");
+            KeyHint(x+394,bottom-42,"Esc","Zpět");
+        }else{
+            KeyHint(x+139,bottom-42,"Enter","Potvrdit");
+            KeyHint(x+303,bottom-42,"Esc",desk==DeskPage.Title?"Ukončit":desk==DeskPage.Pause?"Pokračovat":"Zpět");
         }
     }
-    void BreakBand(Rect r,float y){
-        for(float x=r.x+28;x<r.xMax-30;x+=8)Fill(new(x,y,3,1),deskLine);
+    void KeyHint(float x,float y,string key,string text,float width=115){
+        float keyWidth=Max(25,12+key.Length*9);
+        Fill(new(x,y,keyWidth,24),Ink(0xdfe4d8));
+        Ledger(new(x,y,keyWidth,24),key,14,deskInk,TextAnchor.MiddleCenter);
+        Caption(new(x+keyWidth+10,y-2,width,28),text,15,chalk,false,TextAnchor.MiddleLeft);
     }
-    void Stamp21(float x,float y){
-        var old=GUI.matrix;
-        GUI.matrix=old*Matrix4x4.TRS(new Vector3(x,y,0),Quaternion.Euler(0,0,-12),Vector3.one);
-        GUI.DrawTexture(new Rect(-53,-53,106,106),dispatchRing);
-        Ledger(new(-50,-37,100,21),"VÝJEZD",10,deskRust,TextAnchor.MiddleCenter);
-        TinyRule(new(-27,-15,54,1),deskLine);
-        Caption(new(-50,-20,100,41),"21",34,deskRust,true,TextAnchor.MiddleCenter,dispatchTitle);
-        TinyRule(new(-27,20,54,1),deskLine);
-        Ledger(new(-50,20,100,18),"SVIT",10,deskRust,TextAnchor.MiddleCenter);
-        GUI.matrix=old;
-    }
-    Rect DeskOptionRect(Rect row,bool plus)=>new(row.xMax-(plus?40:150),row.y+(row.height-26)*.5f,26,26);
     void DrawDeskRow(Rect panel,DeskRow row,int i){
         var r=DeskRowRect(panel,i);
-        bool selected=i==deskIndex&&row.enabled,note=!string.IsNullOrEmpty(row.note);
-        if(selected){
-            Fill(r,dark);
-            Fill(new(r.x,r.y,4,r.height),deskBrass);
-        }else TinyRule(new(r.x,r.yMax,r.width,1),deskLine);
-        var main=selected?ShellPaper:row.enabled?deskInk:deskNote;
-        var sub=selected?deskDust:deskNote;
+        bool selected=i==deskIndex&&row.enabled;
         bool option=IsOption(row.key);
-        if(!option)Ledger(new(r.x+12,r.y+(note?1:0),25,note?28:r.height),(i+1).ToString("00"),12,selected?deskBrass:deskRust);
-        float x=r.x+(option?13:44),end=r.xMax-(option?157:34);
-        Caption(new(x,r.y+(note?0:1),end-x,note?31:r.height-2),row.title,
-            desk==DeskPage.Title?23:desk==DeskPage.Settings?16:21,main,true,TextAnchor.MiddleLeft);
-        if(note&&r.height>37)Caption(new(x,r.y+27,r.xMax-x-7,r.height-27),row.note,13,sub,false,TextAnchor.MiddleLeft);
-        else if(note&&!row.enabled&&r.height>31)
-            Caption(new(x,r.y+22,r.xMax-x-7,r.height-22),row.note,11,sub,false,TextAnchor.MiddleLeft);
-        if(option&&row.enabled){
-            float y=r.y+(r.height-26)*.5f;
-            var minus=DeskOptionRect(r,false);var plus=DeskOptionRect(r,true);
-            Fill(minus,selected?deskBrass:Ink(0xddcfaa));Fill(plus,selected?deskBrass:Ink(0xddcfaa));
-            Ledger(minus,"-",15,deskInk,TextAnchor.MiddleCenter);Ledger(plus,"+",15,deskInk,TextAnchor.MiddleCenter);
-            string value=row.key switch {
-                DeskKey.Window=>(windowChoice<0?Screen.fullScreen:windowChoice==1)?"Celá plocha":"Okno",
-                DeskKey.Shake=>reduceShake?"Vypnuté":"Zapnuté",
-                _=>$"{RoundToInt(bus[(int)row.key-(int)DeskKey.Master]*100)} %"
-            };
-            bool volume=row.key<=DeskKey.Ambience;
-            Ledger(new(r.xMax-120,y-(volume?2:0),76,26),value,12,main,TextAnchor.MiddleCenter);
-            if(volume){
-                Fill(new(r.xMax-111,y+25,58,2),selected?Ink(0x465b56):Ink(0xc5ac86));
-                Fill(new(r.xMax-111,y+25,58*bus[(int)row.key-(int)DeskKey.Master],2),selected?deskBrass:deskRust);
-            }
-        }else if(selected)Ledger(new(r.xMax-28,r.y,20,r.height),"›",19,deskBrass,TextAnchor.MiddleCenter);
+        bool slot=row.key>=DeskKey.Slot1&&row.key<=DeskKey.Slot3;
+        bool inline=!row.enabled&&desk==DeskPage.Title;
+        bool detail=slot||!row.enabled&&!inline&&!string.IsNullOrEmpty(row.note);
+        var main=selected?deskBrass:row.enabled?chalk:Ink(0x9caaa8);
+        float x=r.x+45,y=r.center.y;
+        Station(new(r.x+15,y),selected);
+        if(selected){
+            Fill(new(r.x+27,y-1,12,2),deskBrass);
+            x+=5;
+        }
+        float end=r.xMax-(option&&row.enabled?214:inline?305:0);
+        int size=desk==DeskPage.Title?selected?32:25:option?20:22;
+        Caption(new(x,y-(detail?27:23),end-x,detail?31:46),row.title,size,main,selected||slot,TextAnchor.MiddleLeft);
+        if(detail)
+            Caption(new(x,y+2,r.xMax-x,22),row.note,15,smoke,false,TextAnchor.MiddleLeft);
+        if(inline)Caption(new(end+5,y-14,296,28),row.note,15,smoke,false,TextAnchor.MiddleLeft);
+        if(!option||!row.enabled)return;
+        var minus=DeskOptionRect(r,false);var plus=DeskOptionRect(r,true);
+        void Change(Rect button,string sign){
+            Fill(button,selected?deskBrass:Ink(0x354548));
+            Ledger(button,sign,24,selected?deskInk:chalk,TextAnchor.MiddleCenter);
+        }
+        Change(minus,"-");Change(plus,"+");
+        string value=row.key switch {
+            DeskKey.Window=>(windowChoice<0?Screen.fullScreen:windowChoice==1)?"Celá plocha":"Okno",
+            DeskKey.Shake=>reduceShake?"Vypnuté":"Zapnuté",
+            _=>$"{RoundToInt(bus[(int)row.key-(int)DeskKey.Master]*100)} %"
+        };
+        bool volume=row.key<=DeskKey.Ambience;
+        Ledger(new(minus.xMax,y-(volume?20:15),plus.x-minus.xMax,30),value,16,main,TextAnchor.MiddleCenter);
+        if(volume){
+            Fill(new(minus.xMax+17,y+12,102,3),Ink(0x495757));
+            Fill(new(minus.xMax+17,y+12,102*bus[(int)row.key-(int)DeskKey.Master],3),selected?deskBrass:chalk);
+        }
     }
     void ControlLedger(Rect r){
-        float x=r.x+30,y=r.y+159;
+        float x=r.x+2,y=r.y+166;
         void Entry(string k,string action){
-            Ledger(new(x,y,127,23),k,12,deskRust);
-            Caption(new(x+127,y,r.width-186,23),action,15,deskInk,false,TextAnchor.MiddleLeft);
-            y+=28;
+            Ledger(new(x,y,152,28),k,15,deskBrass);
+            Caption(new(x+152,y,r.width-155,28),action,17,chalk,false,TextAnchor.MiddleLeft);
+            y+=29;
         }
         Entry("W A S D","Chůze / jízda a řízení");
         Entry("SHIFT","Běh");
@@ -239,50 +269,9 @@ public partial class District {
         Entry("J","Zlínský pas");
         Entry("PRAVÁ MYŠ","Otáčení; kolečko přibližuje");
         Entry("R / M","Srovnat kameru / městský plán");
+        Entry("V","Vytáhnout / schovat světelnou pistoli");
         Entry("K / Q","Světelné terče / dobít");
         Entry("P / ESC","Pauza / zpět");
         Entry("H / F9","Nápověda / skrýt rozhraní");
-    }
-    void CityWindow(Rect paperPanel,float w,float h,float scale){
-        float x=paperPanel.xMax+33,y=paperPanel.y+3;
-        var view=new Rect(x,y,w-x-paperPanel.x,h-y-paperPanel.y);
-        if(view.width<210)return;
-        var line=Ink(0xcdc6a9,101);
-        FrameLine(view,line);
-        Fill(new(view.x,view.y,view.width,32),dark);
-        Fill(new(view.x,view.yMax-37,view.width,37),dark);
-        Icon(disc,new V(view.x+16,view.y+16),8,deskBrass);
-        Ledger(new(view.x+28,view.y+1,view.width-49,31),"OBRAZ Z MĚSTA",13,deskBrass);
-        Ledger(new(view.x+14,view.y+1,view.width-28,31),"SVIT  /  01",12,ShellPaper,TextAnchor.MiddleRight);
-        float top=view.y+44,btm=view.yMax-49;
-        for(float yy=top;yy<btm;yy+=49)Fill(new(view.x+13,yy,view.width-26,1),Ink(0xe1d8b8,15));
-        for(float xx=view.x+14;xx<view.xMax-13;xx+=49)Fill(new(xx,top,1,btm-top),Ink(0xe1d8b8,15));
-        void Corner(float xx,float yy,int dirX,int dirY){
-            Fill(new(dirX>0?xx:xx-13,yy,13,1),ShellPaper);
-            Fill(new(xx,dirY>0?yy:yy-13,1,13),ShellPaper);
-        }
-        Corner(view.x+13,top,1,1);Corner(view.xMax-14,top,-1,1);
-        Corner(view.x+13,btm,1,-1);Corner(view.xMax-14,btm,-1,-1);
-        var point=cam.WorldToScreenPoint(Ground(new V(48,38),8));
-        float sx=point.x/scale,sy=h-point.y/scale;
-        if(point.z>0&&sx>view.x+26&&sx<view.xMax-123&&sy>top+18&&sy<btm-26){
-            Icon(disc,new V(sx,sy),10,dark);Icon(disc,new V(sx,sy),6,deskBrass);
-            Fill(new(sx,sy+4,1,13),ShellPaper);Fill(new(sx,sy+17,19,1),ShellPaper);
-            Fill(new(sx+18,sy+8,92,20),dark);
-            Ledger(new(sx+24,sy+8,79,20),"BUDOVA 21",11,ShellPaper);
-        }
-        Ledger(new(view.x+15,view.yMax-37,view.width-30,37),"01   BAŤŮV MRAKODRAP",13,ShellPaper);
-        if(view.width>=480)Caption(new(view.x+15,view.yMax-37,view.width-30,37),"© OpenStreetMap contributors · ČÚZK",11,deskDust,false,TextAnchor.MiddleRight);
-    }
-    void PauseTicket(Rect panel,float w,float h){
-        var ticket=new Rect(w-235,panel.y+12,203,62);
-        DispatchCard(ticket,deskBrass);
-        Ledger(new(ticket.x+15,ticket.y+5,ticket.width-26,22),"STAV   /   PAUZA",12,deskBrass);
-        Caption(new(ticket.x+14,ticket.y+27,ticket.width-24,27),PlaceLabel(Target,Inside,PlayerUnderpass),17,paper,true,TextAnchor.MiddleLeft);
-        if(atmosphere){
-            var footnote=new Rect(w-234,h-63,202,29);
-            Fill(footnote,dark);
-            Ledger(footnote,"ZLÍN  /  "+Zlin.Atmosphere.AtmosphereState.Clock(atmosphere.HourOfDay),12,deskDust,TextAnchor.MiddleCenter);
-        }
     }
 }
