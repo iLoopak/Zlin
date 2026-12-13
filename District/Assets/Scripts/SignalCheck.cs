@@ -6,6 +6,19 @@ public partial class District {
     bool signalTest;
     int signalTicks,signalWaitEast,signalWaitWest,signalSeen;
     Agent signalCar,signalBus;
+    bool signalSurveySampled;
+    float signalOffRoadAt=float.NaN;
+
+    // The survey chart is raw only during district construction. At runtime
+    // the map keeps the baked and non-readable texture, not the 4-channel array.
+    void PrepareSignalSurveyCheck(){
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-signalCheck")<0)return;
+        signalSurveySampled=chartBytes!=null;
+        if(!signalSurveySampled)return;
+        for(float x=68;x<=128;x+=.25f)
+            if(Surface(new(x,ThroughCarZ(x)))!=137){signalOffRoadAt=x;return;}
+    }
+
 
     // Leave all vehicles at their normal spawns and run the actual street
     // loop. The only staging is a spectator on the pavement for the camera.
@@ -28,8 +41,8 @@ public partial class District {
             signalCar=crowd.Find(a=>a.boulevard&&a.row==0&&!a.patrol&&a.rate>0&&a.p.x<0);
             signalBus=crowd.Find(a=>a.bus&&a.hill==null&&a.rate<0&&a.p.x>200);
             if(referenceDistrict||signalCar==null||signalBus==null){FailCheck("missing through traffic or signal set");return;}
-            for(float x=68;x<=128;x+=.25f)
-                if(Surface(new(x,ThroughCarZ(x)))!=137){FailCheck($"path off road at {x}");return;}
+            if(!signalSurveySampled){FailCheck("missing raw survey sample");return;}
+            if(!float.IsNaN(signalOffRoadAt)){FailCheck($"path off road at {signalOffRoadAt}");return;}
         }
         for(int tick=0;tick<27;tick++){
             Sim(default);

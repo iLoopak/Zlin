@@ -27,6 +27,7 @@ public partial class District {
             if(edge<0)pixels[i]=Color.clear;
             else pixels[i]=edge<2?rim:palette[chartBytes[4*i]];
         }
+        PrepareSignalSurveyCheck();
         chartBytes=null;
         chart=new Texture2D(mapW,mapH,TextureFormat.RGBA32,true);
         chart.SetPixels32(pixels);chart.Apply(true,true);chart.wrapMode=TextureWrapMode.Clamp;
