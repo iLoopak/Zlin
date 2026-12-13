@@ -74,13 +74,14 @@ public partial class District {
             }
             return;
         }
-        if(stage<=7){
+        if(stage<=7||(stage==8&&TrailFlag("-vrsavaLandingFrame"))){
             var views = new[]{
                 ("01-napojs2",vrsava.legs[0].keys[3],285f),
                 ("02-prechod",vrsava.legs[3].keys[0],287f),
                 ("03-z-parkove-cesty",vrsava.legs[14].keys[0],225f),
                 ("04-vstup-do-lesa",vrsava.legs[19].keys[0],241f),
-                ("05-les-horni-vrsava",vrsava.legs[^1].keys[^1],66f)
+                ("05-les-horni-vrsava",vrsava.legs[^1].keys[^1],66f),
+                ("06-navaznost-dlazby",new V(1072f,1161.91f),317f)
             };
             var shot=views[stage-3];foot=focus=shot.Item2;velocity=V.zero;
             magnification=1.03f;orbit=desiredOrbit=shot.Item3;hideHud=true;

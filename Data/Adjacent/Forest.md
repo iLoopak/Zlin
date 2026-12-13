@@ -51,6 +51,15 @@ světel u Středové není součástí tohoto dílu.
   dosavadní **nehratelný** dojezd sleduje skutečné odbočení na Středovou
   (65625160) dál od trasy. 6 zastavení a dostupnost stávající vozovky se
   nemění. Nejde o nový spoj, grafikon ani sjízdný zkrat skrz les.
+- U Středové zasahoval za konec asfaltového přechodu technický
+  zaoblený výběžek [286856356](https://www.openstreetmap.org/way/286856356)
+  do dlažby [286856355](https://www.openstreetmap.org/way/286856355) a
+  [33878402](https://www.openstreetmap.org/way/33878402). Zůstává
+  skutečný asfalt po společný uzel, za ním pokračuje doložená dlažba.
+  ČÚZK [Ortofoto ČR](https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO/MapServer)
+  sloužilo jen k vizuální kontrole; žádný snímek není součástí herních
+  dat. Úprava znovu rozděluje 3,00 m² stávajícího povrchu bez změny
+  kolizí, OSM os nebo výšky.
 - U ústí do Horní Vršavy IV je tok [81892627](https://www.openstreetmap.org/way/81892627)
   na povrchu. Navazující [1116027702](https://www.openstreetmap.org/way/1116027702),
   [1116027703](https://www.openstreetmap.org/way/1116027703) a
@@ -87,6 +96,7 @@ python3 Data/Adjacent/check-forest.py
 ./build.command
 ./check.command vrsava 1440 833 -vrsavaProof -batchmode
 ./check.command vrsava-base 1440 833 -vrsavaProof -vrsavaBase -batchmode
+./check.command vrsava-stredova 1440 833 -vrsavaProof -vrsavaLandingFrame -atmoTime 12 -atmoWeather dry -atmoWet 0 -batchmode
 ./check.command vrsava-hill 1440 833 -svahy -batchmode
 ./check.command vrsava-okruzni 1440 833 -okruzniProof -batchmode
 ```

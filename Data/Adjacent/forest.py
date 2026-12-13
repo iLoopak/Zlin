@@ -306,6 +306,22 @@ def tessellate(surface, g):
     cs=chunks(surface,g)
     return [p for q in cs if q.geom_type=='Polygon' and q.area>1e-6 for p in triangles(q)]
 
+def trim_stredova_landing(layers):
+    # OSM 286856356 is the asphalt crossing, not the paved park apron.
+    # Its terminal point is shared with paved link 286856355. Intersect
+    # only the cap beyond that point with the already surveyed paving.
+    approach, end = (1064.0611, 1170.6039), (1074.0083, 1164.2656)
+    s = LineString([approach, end])
+    rounded = s.buffer(1.4, quad_segs=4)
+    flat = s.buffer(1.4, quad_segs=4, cap_style='flat')
+    cap = min(get_parts(rounded.difference(flat)), key=lambda g: g.distance(Point(end)))
+    overlap = cap.intersection(layers[FOOT]).intersection(layers[STONE])
+    # Do not silently relocate the intersection after an updated survey.
+    assert 2.98 < cap.area < 3.03 and cap.difference(overlap).area < .001, \
+        'Středová: review the paved park landing after the survey changed'
+    layers[FOOT] = layers[FOOT].difference(overlap)
+
+
 def pack():
     H, spec, _ = json.loads(gzip.decompress(SURVEY.read_bytes()))
     x0,z0,x1,z1=spec['bounds']
@@ -316,6 +332,7 @@ def pack():
     apron,play,closed,wood,water=map(make,[spec[k]for k in ('apron','play','closed','woods','water')])
     lots=[(i,v,h,n,g) for i,v,h,n,s in spec['lots'] for g in get_parts(make(s))]
     layers={**{int(i):make(g)for i,g in spec['layers']},WOOD:wood,WATER:water}
+    trim_stredova_landing(layers)
     priority = WATER,ROAD,FOOT,STONE,SOIL,WOOD,GRASS
     remaining=apron
     partitions={}

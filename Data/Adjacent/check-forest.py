@@ -35,7 +35,7 @@ with (RES/'VrsavaTrail.bytes').open('rb') as f:
     closed=union_all([Polygon(coords())for _ in range(read('i')[0])])
     tiles,all_tri,tree,lot={},0,[],set()
     soup=[]
-    creek=[];asphalt=[]
+    creek=[];asphalt=[];landing={4:[],5:[]}
     for _ in range(read('i')[0]):
         x,z=read('2i')
         assert (x,z) not in tiles and x%64==0 and z%64==0
@@ -50,6 +50,7 @@ with (RES/'VrsavaTrail.bytes').open('rb') as f:
             nondeg=m[np.abs(cross)>.00002]
             layers.append(nondeg)
             if i==7:creek.extend(nondeg)
+            if (x,z)==(1024,1152) and i in landing:landing[i].extend(nondeg)
             if i==6 and 2560<=x<=2660 and 1216<=z<=1280:asphalt.extend(nondeg)
             all_tri+=len(m)
         soup.extend(layers)
@@ -102,6 +103,13 @@ for p0 in (Point(2628.638,1252.055),Point(2636.041,1249.029)):
 visible=Point(2604.210,1305.600) # open stream: OSM 81892627
 assert blue.covers(visible)
 print('Culvert PASS: both Horní Vršava IV crossings are dry road; open 81892627 remains.')
+stredova = {kind:union_all(polygons(m)) for kind,m in landing.items()}
+for p0 in (Point(1074.1,1164.384),Point(1074.615,1164.54),Point(1074.9,1163.7)):
+    assert stredova[4].covers(p0) and not stredova[5].covers(p0),p0
+for p0 in (Point(1073.4,1164.7),Point(1073.6,1164.5)):
+    assert stredova[5].covers(p0) and not stredova[4].covers(p0),p0
+assert stredova[4].covers(Point(1072.58,1162.29))
+print('Středová PASS: terminal cap no longer paints asphalt over pavers; real crossing stays.')
 assert set(lot).isdisjoint(i for tile in old for i,*_ in tile[2])
 for (a,b,c,d),oldG,*_ in old:
     u,v,bb,tt=max(a,x0),min(c,x1),max(b,z0),min(d,z1)
