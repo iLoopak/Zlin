@@ -141,5 +141,6 @@ public partial class District {
             }
         }
         if(f.outfit.Active)PasserbyPose(f,dt,first);
+        PoseCarriedSvit(f,sway,run);
     }
 }

@@ -349,9 +349,9 @@ public partial class District : MonoBehaviour
         if(!driving)c.axes=Relative(c.axes);
         accumulator+=dt;
         while(accumulator>=Step){c.use=interact;interact=false;Sim(c);accumulator-=Step;}
-        Draw(dt);if(!TowerElevated&&!DepartmentRaised)GalleryFrame(k,mouse);
         if(k.vKey.wasPressedThisFrame&&!k.kKey.wasPressedThisFrame&&!k.eKey.wasPressedThisFrame&&!k.mKey.wasPressedThisFrame)
             ToggleCarriedSvit();
+        Draw(dt);if(!TowerElevated&&!DepartmentRaised)GalleryFrame(k,mouse);
         Mix(dt);
     }
 }
