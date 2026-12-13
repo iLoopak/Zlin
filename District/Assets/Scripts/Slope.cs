@@ -17,6 +17,7 @@ public partial class District {
         return Lerp(ground,Max(ground,h),Ramp(330,336,z)*Ramp(544,536,z));
     }
     static string HillsideName(V p){
+        if(slunecnaBlock&&p.x>646&&p.y>=SlunecnaSouth&&p.y<=SlunecnaNorth)return "Okružní · za Slunečnou";
         if(p.y<552)return "Most přes Dřevnici";
         if(p.y<750)return p.x>436?"Čepkov":p.x< -24?"Mladcovská":"Gahurova · Čepkov";
         if(p.x<195)return p.y<941?"K Pasekám":"Pod Babou";
@@ -172,5 +173,6 @@ public partial class District {
         }
         WireAndMark(hillAxis,false);WireAndMark(hillDown,true);
         AddHillService();
+        SlunecnaWalkers();
     }
 }

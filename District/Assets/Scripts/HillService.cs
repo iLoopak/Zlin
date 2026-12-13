@@ -76,6 +76,8 @@ public partial class District {
         }
         int exit=route.Count-1;
         route.AddRange(new V[]{new(685,976.2f),new(712.8f,980.2f),new(747.3f,986.4f)});
+        if(slunecnaBlock)route.AddRange(new V[]{new(782.3f,996.13f),new(831.1f,1011.99f),
+            new(875.3f,1029.95f),new(910.8f,1046.38f)});
         var line=new HillLine(route.ToArray(),new V[]{
             new(587.4f,129),new(397,245.5f),hillStops[0],hillStops[2],hillStops[5],hillStops[6]
         });

@@ -16,7 +16,10 @@ public partial class District {
         float fan=Clamp((p.y-544)/8,0,1);
         float east=9.87f+.8f*Max(0,336-p.y);
         float bridge=Min(Min(east-dx,9.87f+dx+fan*(1.2f+4.8f*fan)),Min(p.y-312,570-p.y));
-        float hillside=Min(Min(646-p.x,p.x+124),Min(p.y-552,NorthLimit-p.y));
+        float eastHill=646-p.x;
+        if(slunecnaBlock)
+            eastHill=Max(eastHill,Min(SlunecnaFrontier-p.x,Min(p.y-SlunecnaSouth,SlunecnaNorth-p.y)));
+        float hillside=Min(Min(eastHill,p.x+124),Min(p.y-552,NorthLimit-p.y));
         return Max(centre,Max(bridge,hillside));
     }
 

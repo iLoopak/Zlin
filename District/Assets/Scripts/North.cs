@@ -55,7 +55,7 @@ public partial class District {
             if(asset=="North"){
                 parcels.Add(ring);
                 SurveyBlock(id,top,levels,ring,triangles);
-            }else TownParcel(id,top,levels,ring,triangles);
+            }else if(!slunecnaBlock||!IsSlunecnaLot(id))TownParcel(id,top,levels,ring,triangles);
         }
         bool original=asset=="North";
         var ground=new System.Collections.Generic.Dictionary<int,Forms>();
@@ -124,10 +124,12 @@ public partial class District {
             if(site.Read(chartBytes,4*mapW*(j+38),4*OriginalWidth)!=4*OriginalWidth)throw new EndOfStreamException();
         var state=Random.state;
         Random.InitState(141523);
+        FindSlunecna();
         SurveyTile("North");
         SurveyTile("Centre");
         SurveyTile("Slope");
-        SurveyTile("Slunecna"); // camera apron only, no minimap or movement extension
+        SurveyTile("Slunecna");
+        FinishSlunecna();
         LoadSlopeDetail();
         Random.state=state;
     }

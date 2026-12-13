@@ -87,7 +87,7 @@ public partial class District {
                 }
                 Debug.Log($"SVAHY static {(walk?"foot":path==driveUp?"up":"down")} {length:F1} m");
             }
-            if(Grade(747,989)<42|| !Solid(new(652,976),.36f)||Solid(new(638,976),1.1f)){
+            if(Grade(747,989)<42|| !Solid(new(slunecnaBlock?779:652,976),.36f)||Solid(new(638,976),1.1f)){
                 Debug.LogError("SVAHY east apron or playable edge");Application.Quit(2);return;
             }
             if(Grade(381.5f,470)-TerrainHeight(381.5f,470)<11 || !Solid(new(363,470),.36f)
