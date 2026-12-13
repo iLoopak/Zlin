@@ -83,8 +83,54 @@ public partial class District {
         YardReset();
         Expect(skin.sharedMesh==clean&&r.wear==null&&PlayerLamps().x==0&&PlayerLamps().y==0,"reset repairs all marks and beams on this car only");
         Destroy(other.model.gameObject);
+        CheckCoachwork();
         if(parking)CheckParkedWear();
         if(failures==0)Debug.Log("BODY WEAR PASS");else Debug.LogError($"BODY WEAR FAIL {failures}");
         Application.Quit(failures==0?0:2);
+    }
+
+    // Exercise every new shell through the real constructor, including
+    // individual lit contours. One bank going dark must not mask its neighbour.
+    void CheckCoachwork(){
+        foreach(int style in new[]{2,3,5}){
+            Body f=profiles[style];
+            int begin=axles.Count;
+            var car=Vehicle(style,colors[style],true,damageable:true);
+            var view=car.GetComponent<MeshFilter>();
+            var shell=car.GetComponent<CarWearMesh>();
+            var clean=view.sharedMesh;
+            var vertices=clean.vertices;
+            var lit=clean.uv;
+            bool wheels=axles.Count==begin+2;
+            for(int i=begin;i<axles.Count;i++){
+                var wheel=axles[i];
+                wheels&=wheel.spin.parent==car&&wheel.radius==f.r&&
+                    wheel.spin.localPosition==new Vector3(0,f.r,i==begin?f.front:f.rear);
+            }
+            Expect(wheels&&vertices.Length<16000&&System.Array.TrueForAll(vertices,p=>
+                Mathf.Abs(p.x)<=f.w+.22f&&Mathf.Abs(p.z)<=f.l+.056f&&p.y>=0&&p.y<=f.height+.42f),
+                f.name+" shell stays within fitting envelope and preserves both axle pivots");
+
+            bool isolated=true;
+            foreach(int s in new[]{-1,1})foreach(int end in new[]{-1,1}){
+                var wear=new BodyWear();
+                wear.Apply(11,1,s*f.w*.87f,end*f.l*.94f,f.w,f.l);
+                shell.Paint(wear);
+                var finish=view.sharedMesh.uv;
+                int off=0;
+                for(int i=0;i<lit.Length;i++){
+                    if(lit[i].y<=0)continue;
+                    var p=vertices[i];
+                    bool corner=p.x*s>0&&p.z*end>f.l*.72f&&p.y<f.belt;
+                    isolated&=(finish[i].y==0)==corner;
+                    if(corner)off++;
+                }
+                isolated&=off>0;
+            }
+            shell.Restore();
+            Expect(isolated&&view.sharedMesh==clean,f.name+" independent lit corners and repair");
+            axles.RemoveRange(begin,axles.Count-begin);
+            Destroy(car.gameObject);
+        }
     }
 }

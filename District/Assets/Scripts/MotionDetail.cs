@@ -22,8 +22,10 @@ public partial class District {
         }
     }
     readonly List<WheelPair> axles=new();
-    void Rolling(Transform t,float w,float z,float r,int trim,int spokes){
-        var b=new Forms();Axle(b,w,0,r,trim,spokes,false);
+    void Rolling(Transform t,float w,float z,float r,int trim,int spokes,int coachStyle=-1){
+        var b=new Forms();
+        if(coachStyle>=0)Coachwork.Wheels(b,coachStyle,w,0,r);
+        else Axle(b,w,0,r,trim,spokes,false);
         var pivot=new GameObject("Náprava").transform;pivot.SetParent(t,false);
         pivot.localPosition=new(0,r,z);b.Finish("Kola",pivot).localPosition=Vector3.down*r;
         axles.Add(new WheelPair{spin=pivot,radius=r});
