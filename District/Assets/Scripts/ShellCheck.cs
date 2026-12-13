@@ -57,15 +57,30 @@ public partial class District {
                     DeskBack();Need(desk==DeskPage.Settings&&deskRows[deskIndex].key==DeskKey.Controls,"back restores focus");
                     DeskBack();Need(desk==DeskPage.Title&&deskRows[deskIndex].key==DeskKey.Settings,"back from settings");
                     DeskChoose(DeskKey.New);Need(desk==DeskPage.Play&&shiftOpen&&!paused,"new game enters normal HUD");
+                    Need(carriedSvit&&!SvitInHand&&SvitAvailable,"new game equips the holstered SVIT");
+                    ToggleCarriedSvit();
+                    Need(SvitInHand&&!gallery.active,"draw without starting the gallery");
+                    ToggleCarriedSvit();
+                    Need(!SvitInHand&&!gallery.active,"second press holsters");
                     Frame("03-gameplay");break;
                 case 4:
+                    ToggleCarriedSvit();
                     proof.speed=Time.timeScale;PauseShift();
+                    ReconcileCarriedSvit();ToggleCarriedSvit();
+                    Need(!SvitInHand&&!SvitAvailable,"pause stows and blocks SVIT");
                     Need(paused&&Time.timeScale==0&&desk==DeskPage.Pause,"pause freezes runtime");
                     float t=clock;DeskIdle(.045f);Need(t==clock,"pause holds simulation clock");
                     ResumeShift();
                     Need(!paused&&desk==DeskPage.Play&&Time.timeScale==proof.speed,"resume restores clock");
-                    driving=true;PauseShift();Need(!deskRows.Find(r=>r.key==DeskKey.Save).enabled,"no in-car save");
-                    ResumeShift();driving=false;ranni.Start();PauseShift();
+                    Need(!SvitInHand,"resume never redraws SVIT");
+                    ToggleCarriedSvit();driving=true;
+                    ReconcileCarriedSvit();ToggleCarriedSvit();
+                    Need(!SvitInHand&&!SvitAvailable,"vehicle stows and blocks SVIT");
+                    PauseShift();Need(!deskRows.Find(r=>r.key==DeskKey.Save).enabled,"no in-car save");
+                    ResumeShift();driving=false;ToggleCarriedSvit();ranni.Start();
+                    ReconcileCarriedSvit();ToggleCarriedSvit();
+                    Need(!SvitInHand&&!SvitAvailable,"story stows and blocks SVIT");
+                    PauseShift();
                     Need(!deskRows.Find(r=>r.key==DeskKey.Save).enabled,"no active mission save");
                     ResumeShift();ranni.RestoreCheckpoint(true,false,true,true);
                     PauseShift();Need(SaveRestriction()==null,"outdoor free roam save");
@@ -104,6 +119,7 @@ public partial class District {
                     break;
                 case 7:
                     Need(desk==DeskPage.Play&&shiftOpen&&!paused,"loaded scene enters play");
+                    Need(carriedSvit&&!SvitInHand&&SvitAvailable,"load restores default equipment holstered");
                     Need((foot-proof.savedAt).sqrMagnitude<.0001f&&Mathf.Abs(facing-proof.heading)<.001f,"saved pose restored");
                     Need(ranni.Completed&&ranni.TookEnvelope==false&&ranni.ReadRecipe&&ranni.ReadBoard&&!ranni.Active,"only completed story flags restored");
                     Need(Time.timeScale==proof.speed,"no pause leaked across reload");

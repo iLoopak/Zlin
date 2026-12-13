@@ -302,6 +302,7 @@ public partial class District {
     }
     void OpenShift(bool load,ShiftCheckpoint cp){
         if(streetClip>0)cam.farClipPlane=streetClip;
+        PrepareCarriedSvit();
         shiftOpen=true;paused=false;shiftStarted=clock;accumulator=0;interact=atlasOpen=false;deskMessage=null;
         if(load){
             var requested=new V(cp.x,cp.z);

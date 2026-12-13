@@ -309,6 +309,10 @@ public partial class District : MonoBehaviour
         PrepareDispatch();
     }
     void Update(){
+        TickDistrict();
+        ReconcileCarriedSvit();
+    }
+    void TickDistrict(){
         if(driveYard){YardFrame();return;}
         if(showroom){Catalogue();return;}
         if(testing&&Application.isBatchMode){RunTest();return;}
@@ -345,6 +349,9 @@ public partial class District : MonoBehaviour
         if(!driving)c.axes=Relative(c.axes);
         accumulator+=dt;
         while(accumulator>=Step){c.use=interact;interact=false;Sim(c);accumulator-=Step;}
-        Draw(dt);if(!TowerElevated&&!DepartmentRaised)GalleryFrame(k,mouse);Mix(dt);
+        Draw(dt);if(!TowerElevated&&!DepartmentRaised)GalleryFrame(k,mouse);
+        if(k.vKey.wasPressedThisFrame&&!k.kKey.wasPressedThisFrame&&!k.eKey.wasPressedThisFrame&&!k.mKey.wasPressedThisFrame)
+            ToggleCarriedSvit();
+        Mix(dt);
     }
 }

@@ -21,6 +21,8 @@ Pouliční osvětlení se zapíná podle výšky slunce. Ve hře je 55 nižšíc
 | P / Esc pauza a nastavení | P / Esc pauza a nastavení |
 | Esc zpět v menu nebo na mapě | Esc zpět v menu nebo na mapě |
 
+**SVIT** má Vojta od začátku v pouzdře. Pěšky venku mimo mise ho klávesou **V** vytáhneš a dalším stiskem zase schováš. Při vstupu do auta či budovy, spuštění mise, otevření mapy nebo pauze ho schová sám. Jde o světelnou pistoli: mimo samostatnou hru na terče (**K**) je jen rekvizitou. Po načtení hry zůstane v pouzdře.
+
 ## Noční dispečink
 Po spuštění stiskni libovolnou klávesu nebo klikni. Menu u živého pohledu na Jednadvacítku ovládáš myší, šipkami, W/S nebo tabulátorem; Enter potvrdí a Esc se vrací. **P / Esc** zastaví rozehranou hru, **Pokračovat ve hře** ji pustí. Z hlavního menu **Pokračovat** otevírá nejnovější platný záznam, **Načíst hru** nabízí všechny tři. **Nastavení** má čtyři nezávislé hlasitosti, režim okna/celé plochy, chvění kamery a přehled ovládání. Volby se ukládají lokálně; režim okna se uplatní v samostatné aplikaci.
 

@@ -62,6 +62,14 @@ public partial class District {
         ShowGallery();
     }
 
+    static Transform MakeSvitLight(Transform parent){
+        var lamp=new Forms();
+        lamp.Box(0,0,0,.115f,.135f,.26f,0xff893e,0,.34f);
+        lamp.Box(0,0,.123f,.13f,.144f,.045f,0x153844);
+        lamp.Orb(0,0,.158f,.062f,.062f,.056f,0x83ffec,0,2.4f);
+        return lamp.Finish("Světelná pistolka",parent,false,false);
+    }
+
     // Reusable luminous props, no physics components or event handlers.
     void MakeGallery(){
         galleryRoot=new GameObject("SVIT / terče").transform;
@@ -78,11 +86,7 @@ public partial class District {
             Ring(-.080f,.105f,0xff7648,2);
             signs[i]=b.Finish("Terč "+(i+1),galleryRoot,false,false);
         }
-        var lamp=new Forms();
-        lamp.Box(0,0,0,.115f,.135f,.26f,0xff893e,0,.34f);
-        lamp.Box(0,0,.123f,.13f,.144f,.045f,0x153844);
-        lamp.Orb(0,0,.158f,.062f,.062f,.056f,0x83ffec,0,2.4f);
-        projector=lamp.Finish("Světelná pistolka",galleryRoot,false,false);
+        projector=MakeSvitLight(galleryRoot);
         var beam=new Forms();
         beam.Box(0,0,.5f,.031f,.031f,1,0x94ffea,0,3.8f);
         trace=beam.Finish("Světelná stopa",galleryRoot,false,false);
