@@ -2,11 +2,13 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 using static Forms;
 
-// A/B costume for Vojta only. All distances are mm in the existing bone spaces.
+// Fitted costume for Vojta only. All distances are mm in the existing bone spaces.
 // The same pattern generates both tiers at dress time; no per-frame mesh work.
 public partial class District {
     static partial class VojtaFit {
-        internal static readonly bool Active=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-vojta-fit")>=0;
+        // Old -vojta-fit invocations still get the fitted costume. Explicit
+        // rollback wins if both flags are present. No save data depends on this.
+        internal static readonly bool Active=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-vojta-legacy")<0;
         const int Thread=0xe1b76a,Trim=0x613720,Tooth=0xb99860,Oil=0x35251f,Asphalt=0x19262b;
         static float Press(float value,float radius){
             float f=Clamp01(1-value*value/(radius*radius));
