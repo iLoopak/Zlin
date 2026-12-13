@@ -19,6 +19,9 @@ public partial class District {
         float eastHill=646-p.x;
         if(slunecnaBlock)
             eastHill=Max(eastHill,Min(SlunecnaFrontier-p.x,Min(p.y-SlunecnaSouth,SlunecnaNorth-p.y)));
+        if(okruzniBlock)
+            eastHill=Max(eastHill,Min(Min(p.x-OkruzniStart,OkruzniEast-p.x),
+                                      Min(p.y-OkruzniSouth,OkruzniNorth-p.y)));
         float hillside=Min(Min(eastHill,p.x+124),Min(p.y-552,NorthLimit-p.y));
         return Max(centre,Max(bridge,hillside));
     }

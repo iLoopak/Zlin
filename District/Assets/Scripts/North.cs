@@ -7,7 +7,7 @@ using V=UnityEngine.Vector2;
 public partial class District {
     // All bounds are local metres, in the same frame as the old Site and chart.
     const int NorthLimit=1388, SurveyTop=1412, NorthJoin=148;
-    const int GradeWidth=(SurveyEast+144)/4+1, GradeHeight=(SurveyTop+176)/4+1;
+    const int GradeWidth=(OkruzniGradeEast+144)/4+1, GradeHeight=(SurveyTop+176)/4+1;
     const int OriginalWidth=960, OriginalHeight=636;
 
     static string NorthName(V p) {
@@ -55,7 +55,8 @@ public partial class District {
             if(asset=="North"){
                 parcels.Add(ring);
                 SurveyBlock(id,top,levels,ring,triangles);
-            }else if(!slunecnaBlock||!IsSlunecnaLot(id))TownParcel(id,top,levels,ring,triangles);
+            }else if((!slunecnaBlock||!IsSlunecnaLot(id))&&(!okruzniBlock||!okruzniWeld.Contains(id)))
+                TownParcel(id,top,levels,ring,triangles);
         }
         bool original=asset=="North";
         var ground=new System.Collections.Generic.Dictionary<int,Forms>();
@@ -125,11 +126,13 @@ public partial class District {
         var state=Random.state;
         Random.InitState(141523);
         FindSlunecna();
+        FindOkruzni();
         SurveyTile("North");
         SurveyTile("Centre");
         SurveyTile("Slope");
         SurveyTile("Slunecna");
         FinishSlunecna();
+        FinishOkruzni();
         LoadSlopeDetail();
         Random.state=state;
     }
