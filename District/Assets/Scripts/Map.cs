@@ -31,6 +31,7 @@ public partial class District {
         PrepareSignalSurveyCheck();
         PreparePodBabouAudit();
         PrepareCepkovBayAudit();
+        PrepareCastleFitAudit();
         chartBytes=null;
         chart=new Texture2D(mapW,mapH,TextureFormat.RGBA32,true);
         chart.SetPixels32(pixels);chart.Apply(true,true);chart.wrapMode=TextureWrapMode.Clamp;

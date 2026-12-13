@@ -4,6 +4,8 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector2;
 
 public partial class District {
+    const int CastleFitMarker=1;
+    const float CastleFitStart=-31,CastleFitFlatIn=-4.5f,CastleFitFlatOut=3,CastleFitEnd=30,CastleFitSide=2.20f;
     // Positive stationing in metres. The other services still use westbound
     // x, but x is ambiguous on the hairpin and almost constant on the bridge.
     sealed class HillLine {
@@ -12,6 +14,7 @@ public partial class District {
         public readonly float[] stops;
         public float Length=>distances[^1];
         bool podDock,cepkovDock;
+        public bool CastleDock {get; private set;}
         public HillLine(V[] points,V[] flags){
             path=points;
             distances=new float[path.Length];
@@ -37,7 +40,13 @@ public partial class District {
         // station-clock, polyline lengths, traffic arcs and wire path intact.
         public void EnablePodDock()=>podDock=true;
         public void EnableCepkovDock()=>cepkovDock=true;
+        public void EnableCastleDock()=>CastleDock=true;
         public float DockShift(float s){
+            if(CastleDock){
+                float q=s-stops[CastleFitMarker];
+                if(q>CastleFitStart&&q<CastleFitEnd)
+                    return CastleFitSide*Ramp(CastleFitStart,CastleFitFlatIn,q)*Ramp(CastleFitEnd,CastleFitFlatOut,q);
+            }
             if(cepkovDock){
                 float q=s-stops[CepkovBayMarker];
                 if(q> -28f&&q<27.6f)return 5.28f*Ramp(-28,-7.2f,q)*Ramp(27.6f,6.8f,q);
@@ -142,6 +151,9 @@ public partial class District {
         }
         // Append after the old cast. No random phase, no change to the
         // timetable, type or indexing of the original 6 and 55.
+        // U Zámku already has a usable kerb and walk. Only the boarding
+        // vehicle fits its body laterally within the existing uphill lane.
+        line.EnableCastleDock();
         if(HasPodBay)line.EnablePodDock();
         if(HasCepkovBay)line.EnableCepkovDock();
         var service=new Agent{hill=line,bus=true,rate=8.6f,travel=line.stops[1]-32};

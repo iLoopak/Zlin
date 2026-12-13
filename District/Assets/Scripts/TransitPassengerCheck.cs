@@ -19,6 +19,8 @@ public partial class District {
     void PassengerFrames(){
         if(delay-->0)return;
         bool ceProof=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-cepkovBayCheck")>=0;
+        bool castleProof=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-uZamkuFitCheck")>=0;
+        if(castleProof&&castleFitFailure!=null){PassengerFailure("U Zámku 112/2: "+castleFitFailure);return;}
         if(ceProof&&ceCheckFailure!=null){PassengerFailure("Čepkov 24/2: "+ceCheckFailure);return;}
         var a=passengerBus;
         if(a==null||a.hill.stops.Length!=6||!a.rig.doorA||!a.rig.doorB){
@@ -29,16 +31,18 @@ public partial class District {
             foreach(var b in passengerBays)mask|=1<<b.marker;
             bool paved=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-passengerAprons")>=0;
             int ce=HasCepkovBay?1:0;
-            if(passengerServed!=63||!(mask==(57|(ce<<CepkovBayMarker))&&passengerTransfers==6+ce||
-               !paved&&ce==0&&mask==33&&passengerTransfers==3)){
+            int castle=a.hill.CastleDock?1:0;
+            if(passengerServed!=63||!(mask==(57|(ce<<CepkovBayMarker)|(castle<<CastleFitMarker))&&
+               passengerTransfers==6+ce+castle||!paved&&ce==0&&castle==0&&mask==33&&passengerTransfers==3)){
                 PassengerFailure($"served={passengerServed}, platform mask={mask}, pairs={passengerTransfers}");return;
             }
             Debug.Log($"ROUTE PASS – line 9: six stops, {passengerTransfers} passenger pairs, blocked queue and second arrival");
             Application.Quit();return;
         }
         int i=passengerRun<6?passengerRun:0;
-        bool ceRun=ceProof&&passengerRun==CepkovBayMarker;
-        bool blocked=passengerRun==6,film=passengerRun==0||passengerRun==5||ceRun;
+        bool ceRun=ceProof&&passengerRun==CepkovBayMarker,castleRun=castleProof&&passengerRun==CastleFitMarker;
+        bool rejoin=ceRun||castleRun;
+        bool blocked=passengerRun==6,film=passengerRun==0||passengerRun==5||rejoin;
         if(passengerTicks==0){
             float s=a.hill.stops[i];
             a.travel=s-.82f;a.since=9;a.dwell=0;a.doors=0;a.served=-1;a.Place();
@@ -53,7 +57,7 @@ public partial class District {
             passengerDwell=passengerShot=passengerOut=passengerIn=0;
         }
         for(int tick=0;tick<24;tick++){
-            if(++passengerTicks>90*(ceRun?21:13)){PassengerFailure("timeout "+outboundStops[i]);return;}
+            if(++passengerTicks>90*(rejoin?21:13)){PassengerFailure("timeout "+outboundStops[i]);return;}
             Sim(default);
             if(film&&passengerTicks%3==0)Draw(3*Step);
             if(a.dwell>0){
@@ -86,11 +90,11 @@ public partial class District {
                             PassengerFailure("figure not at the door or queue");return;
                         }
                     }
-                    Checkpoint((i==0?"miru-":i==CepkovBayMarker?"cepkov-":"slunecna-")+(passengerShot+1)+"-"+passengerTitles[passengerShot]);
+                    Checkpoint((i==0?"miru-":castleRun?"uzamku-":ceRun?"cepkov-":"slunecna-")+(passengerShot+1)+"-"+passengerTitles[passengerShot]);
                     passengerShot++;
                     return;
                 }
-            }else if(passengerDwell>0&&a.travel>a.hill.stops[i]+(ceRun?29f:.7f)){
+            }else if(passengerDwell>0&&a.travel>a.hill.stops[i]+(castleRun?CastleFitEnd+1:ceRun?29f:.7f)){
                 if(Abs(passengerDwell*Step-7)>.023f||film&&passengerShot!=4){PassengerFailure("dwell/frames");return;}
                 int pairs=0;
                 for(int k=0;k<passengerBays.Count;k++){
@@ -105,7 +109,7 @@ public partial class District {
                 if(passengerRun<6)passengerTransfers+=pairs;
                 Debug.Log($"PASSENGERS run={passengerRun} {outboundStops[i]} dwell={passengerDwell*Step:F2} pairs={pairs} blocked={blocked}");
                 passengerTicks=0;passengerRun++;
-                if(ceRun){Draw(2);Checkpoint("cepkov-5-navrat");}
+                if(rejoin){Draw(2);Checkpoint(castleRun?"uzamku-5-navrat":"cepkov-5-navrat");}
                 return;
             }
         }
