@@ -211,6 +211,7 @@ public partial class District : MonoBehaviour
         if(ranni.Active)RanniStep(c);
         if(odvoz.Active)OdvozStep(c);
         if(!TowerElevated&&!DepartmentRaised)PassportStep();
+        StepPassengers();
     }
     // Trolleybuses dwell at kerbside stops: doors open, chime, doors close, pull away.
     static readonly float[] stops={47.5f,-44};
@@ -297,7 +298,7 @@ public partial class District : MonoBehaviour
         BuildWorld();
         if(showroom){cam.gameObject.AddComponent<AudioListener>();return;}
         if(startAtLink)car=new(139.5f,89.3f);
-        BuildMission();BakeChart();BeginTest();
+        BuildMission();BuildPassengers();BakeChart();BeginTest();
         BuildPassport();
         if(!testing||missionTest)InitSound();else cam.gameObject.AddComponent<AudioListener>();
         Draw(1);

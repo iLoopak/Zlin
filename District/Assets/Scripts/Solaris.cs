@@ -18,7 +18,11 @@ public partial class District {
             (hinge-Ground(new(p.x+9,BusZ(p.x+9)),hinge.y-Grade(hinge.x,hinge.z))).normalized;
     }
     sealed class BusRig {
-        public Transform body,joint;
+        public Transform body,joint,doorA,doorB;
+        // The chime starts at 1.9 s remaining; the motor follows 0.8 s later.
+        // This is a follower, never a second timetable or a passenger hold.
+        public static float Opening(Agent vehicle)=>vehicle==null||vehicle.doors==0?0:
+            vehicle.doors==1?Ramp(6.2f,5.76f,vehicle.dwell):Ramp(.59f,1.10f,vehicle.dwell);
         public Transform[] poles=new Transform[2];
         public void Place(V p,bool street=true,Agent vehicle=null){
             var line=vehicle?.hill;
@@ -28,6 +32,12 @@ public partial class District {
                 body.SetPositionAndRotation(Ground(p),Quaternion.LookRotation(forward));
                 if(joint)joint.rotation=Quaternion.LookRotation(rear);
             }else body.SetPositionAndRotation(P(p,.078f),Quaternion.identity);
+            if(doorA){
+                float open=Opening(vehicle);
+                float slide=.605f*open,release=.054f*Ramp(0,.27f,open);
+                doorA.localPosition=new(release,0,-slide);
+                doorB.localPosition=new(release,0,slide);
+            }
             for(int j=0;j<2;j++){
                 Transform arm=poles[j];Vector3 v=arm.position;
                 float x=v.x+5.73f;
@@ -117,7 +127,11 @@ public partial class District {
                     b.Box(driver+side*.19f,1.85f,seat+.047f,.093f,.021f,.139f,vest,Cloth);
                 }
             }
-            float[] doors=rear?new[]{a+1.086f,z-1.11f}:articulated?new[]{a+3.09f,z-1.279f}:new[]{a+1.11f,z-6.02f,z-1.279f};
+            // Only the rigid 9 has a surveyed passenger service. Batch all
+            // split leaves by direction; retain the dark reveal behind them.
+            Forms[] sliders=hill&&!articulated?new Forms[]{new(),new()}:null;
+            float[] doors=rear?new[]{a+1.086f,z-1.11f}:articulated?new[]{a+3.09f,z-1.279f}:
+                sliders==null?new[]{a+1.11f,z-6.02f,z-1.279f}:new[]{RearDoor,MiddleDoor,FrontDoor};
             foreach(int side in new[]{-1,1}){
                 float x=1.285f*side;
                 void Windows(float start,float end){
@@ -167,9 +181,14 @@ public partial class District {
                     b.Box(x,.242f,d,.06f,.103f,1.411f,yellow);
                     b.Box(x,1.451f,d,.056f,2.336f,1.366f,rubber);
                     foreach(int leaf in new[]{-1,1}){
-                        b.Box(1.317f,1.488f,d+leaf*.325f,.014f,2.078f,.541f,pane,13);
-                        b.Box(1.328f,1.322f,d+leaf*.328f,.012f,.056f,.562f,black);
-                        b.Box(1.329f,1.167f,d+leaf*.112f,.013f,.41f,.029f,0xb7af89);
+                        var panel=sliders==null?b:sliders[leaf<0?0:1];
+                        panel.Box(1.317f,1.488f,d+leaf*.325f,.014f,2.078f,.541f,pane,13);
+                        panel.Box(1.328f,1.322f,d+leaf*.328f,.012f,.056f,.562f,black);
+                        panel.Box(1.329f,1.167f,d+leaf*.112f,.013f,.41f,.029f,0xb7af89);
+                        if(sliders!=null){
+                            panel.Box(1.333f,1.483f,d+leaf*.032f,.024f,2.1f,.048f,black);
+                            panel.Box(1.324f,.414f,d+leaf*.323f,.028f,.078f,.605f,yellow);
+                        }
                     }
                 }
                 Windows(start,z-.248f);
@@ -237,6 +256,10 @@ public partial class District {
                 }
             }
             var part=b.Finish(rear?"Zadní článek":articulated?"27Tr • 451":"26Tr • "+number);
+            if(sliders!=null){
+                rig.doorA=sliders[0].Finish("Dveře 9 • A",part);
+                rig.doorB=sliders[1].Finish("Dveře 9 • B",part);
+            }
             if(!rear){
                 if(!cabGlass)cabGlass=new Material(Resources.Load<Shader>("Glazing"));
                 glazing.Finish("Skla kabiny",part,false,false).GetComponent<Renderer>().sharedMaterial=cabGlass;

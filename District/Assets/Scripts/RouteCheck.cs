@@ -53,6 +53,7 @@ public partial class District {
         ConfigureAtlasCheck(args);
         slopeTest=System.Array.IndexOf(args,"-svahy")>=0;
         transitTest=System.Array.IndexOf(args,"-transitCheck")>=0;
+        passengerTest=System.Array.IndexOf(args,"-passengerCheck")>=0;
         centreTest=System.Array.IndexOf(args,"-centre")>=0;
         parkProof=System.Array.IndexOf(args,"-parkProof")>=0;
         northTest=System.Array.IndexOf(args,"-north")>=0;
@@ -108,6 +109,7 @@ public partial class District {
         if(furnitureCheck){CheckFurniture();return;}
         if(galleryCheck){CheckGallery();return;}
         if(transitTest){TransitFrames();return;}
+        if(passengerTest){PassengerFrames();return;}
         if(slopeTest){SlopeFrames();return;}
         if(marketProbe){MarketFrames();return;}
         if(parkProof){ParkGroveFrames();return;}
