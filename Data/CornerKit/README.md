@@ -18,10 +18,11 @@ blender -b --factory-startup --python-exit-code 1 --python Data/CornerKit/build.
   --blend Checks/CornerKit/Zlin.blend --preview Checks/CornerKit
 ```
 
-Volitelný `.blend` obsahuje 40 pojmenovaných objektů seskupených podle místa. Pro trvalé úpravy měň zdrojové profily a rozmístění v Pythonu. Exportér nečte ruční změny z dříve uloženého `.blend`. V Unity nejsou potřeba Blender ani Python.
+Volitelný `.blend` obsahuje 42 pojmenovaných objektů seskupených podle místa. Pro trvalé úpravy měň zdrojové profily a rozmístění v Pythonu. Exportér nečte ruční změny z dříve uloženého `.blend`. V Unity nejsou potřeba Blender ani Python.
 
 - [atlas.py](atlas.py): čtyři západní pole jižního průčelí Atlasu (OSM 55729300). Skutečná ostění, přesah parapetů a římsy, tři okenní díly, světlíky, rolety, sokl s větráním a svod. Zbytek fasády včetně portálu zůstává v Unity. Za novými poli počítá model s podkladem zapuštěným o 0,50 m, na východě se napojuje na zachovaný pilíř.
-- [crossings.py](crossings.py): přechody u Atlasu, Dvacáté, přes cyklostezku a dvě části přechodu na Březnické. Čáry i dlažba se dělí na trojúhelnících výškopisu ze Survey.cs. Malba je 21 mm nad vozovkou; varovné pásy nestojí v jízdní dráze. Modely nemění kolize.
+- [crossings.py](crossings.py): přechody u Atlasu, Dvacáté a dvě části přechodu na Březnické. Čáry i dlažba se dělí na trojúhelnících výškopisu ze Survey.cs. Malba je 21 mm nad vozovkou; varovné pásy nestojí v jízdní dráze. Modely nemění kolize.
+- [cycle_lanes.py](cycle_lanes.py): oddělené příjezdové cyklopruhy na obou stranách Březnické, dva krátké přechody přímo přes cyklostezku a sousední vodorovné značky na vozovce. Plochy klipuje na skutečné trojúhelníky herního podkladu; [doložení a trasa kontroly](../../Checks/Visuals/Breznicka.md).
 - [roofs.py](roofs.py): pilové a sedlové světlíky, ventilátory a vzduchotechnika na deseti půdorysech. Nižší střechy Desáté a Domu kultury mají vybavení na hraně viditelné z ulice. Technika na vysokých budovách je pro nadhled, ze země ji většinou neuvidíš.
 
 [preview.py](preview.py) vytváří sedm kontrolních záběrů a jeden detail v odstínech šedi (Cycles, 1440 × 832). Jsou to záběry **geometrie s pomocnými nečleněnými hmotami**, nikoli screenshoty hotové hry. Bez provozu, stromů, procedurálních detailů a shaderů Unity. Při porovnání v běžícím klientu nech kameru ustálit pěšky bez otáčení a pohybu. Výchozí rameno je 25,9 m, směr 13°, svislý zorný úhel 38°. Zohledněn je i režim plného zdvihu kvůli budově za postavou (03, 04); stromy mohou záběr ve hře ještě změnit.
@@ -37,7 +38,7 @@ Osmý záběr slouží ke kontrole celé sestavy Atlasu ze strany, nepoužívá 
 
 ## Přenos do Unity
 
-[kit.py](kit.py) trianguluje výsledné meshe z Blenderu. Orientaci XYZ převádí na XZY, obrací pořadí vrcholů, sdílí shodné vrcholy včetně normál a materiálů. `CornerKit.bytes` nese Atlas a přilehlý přechod (5 301 trojúhelníků). `DistrictKit.bytes` nese zbytek (7 004). Pozice jsou již v metrech světa Unity, terén se na ně podruhé neaplikuje. Formát little-endian:
+[kit.py](kit.py) trianguluje výsledné meshe z Blenderu. Orientaci XYZ převádí na XZY, obrací pořadí vrcholů, sdílí shodné vrcholy včetně normál a materiálů. `CornerKit.bytes` nese Atlas a přilehlý přechod (5 301 trojúhelníků). `DistrictKit.bytes` nese zbytek (8 724). Pozice jsou již v metrech světa Unity, terén se na ně podruhé neaplikuje. Formát little-endian:
 
 1. Čtyři ASCII bajty `ZCK1`, dva int32 (počet vrcholů, počet indexů).
 2. Vrchol o 32 bajtech: šest float32 (pozice a normála), čtyři uint8 (R, G, B, kód materiálu Forms), float32 (svit).

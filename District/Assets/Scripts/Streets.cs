@@ -86,7 +86,8 @@ public partial class District {
             Stripe(new(111,-4.9f),new(110.3f,7),.38f);
             Stripe(new(141,11.8f),new(140,18.3f),.38f);
         }
-        for(int i=0;i<5;i++)Stripe(new(149+i*.62f,-16.9f),new(150+i*.62f,-14.5f),.36f);
+        if(referenceDistrict) // only the explicit old-art comparison
+            for(int i=0;i<5;i++)Stripe(new(149+i*.62f,-16.9f),new(150+i*.62f,-14.5f),.36f);
         for(int j=0;j<9;j++)Stripe(new(142.7f,80.4f+.69f*j),new(142.7f,81.09f+.69f*j),.34f,j%2==0?0xe1bb58:iron,.139f,.074f);
         foreach(var row in new[]{(-47,27.9f,13),(-47,17.45f,14),(-86,27.9f,11),(-101,77.6f,12),(7,130.3f,26),(57,89.32f,10),(114,89.32f,10),(144,89.32f,15)}){
             for(int i=0;i<row.Item3;i++){

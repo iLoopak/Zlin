@@ -116,22 +116,18 @@ public partial class District {
         if(!giveWay)Border(.304f,.12f,0xf7ba24);
     }
 
+    // Shared by rendering and the native test's wheel-to-paint check.
+    static readonly (V a,V b)[] breznickaBars={
+        (new(eastBar+.49f,-5.95f),new(eastBar-.17f,1.84f)),
+        (new(westBar+.96f,11.06f),new(westBar-.07f,18.05f)),
+        (new(126.86f,-17.22f),new(135.36f,-18.54f))
+    };
+
     void BreznickaPaint(){
         const int white=0xe6e1d4;
-        // Front edges, skewed to each actual approach (not the world axes).
-        Stripe(new(eastBar+.49f,-5.95f),new(eastBar-.17f,1.84f),.392f,white);
-        Stripe(new(westBar+.96f,11.06f),new(westBar-.07f,18.05f),.392f,white);
-        Stripe(new(126.86f,-17.22f),new(135.36f,-18.54f),.392f,white);
-
-        // Separate cycle crossing beside the existing split zebra by
-        // DistrictKit. The two rows terminate a little inside the kerbs.
-        for(int j=0;j<2;j++){
-            float z=-14.62f-j*1.52f;
-            for(int k=0;k<19;k++){
-                V a=new(118.46f-.62f*j+.973f*k,z);
-                Stripe(a-V.right*.213f,a+V.right*.213f,.384f,white);
-            }
-        }
+        foreach(var (a,b) in breznickaBars)Stripe(a,b,.392f,white);
+        // DistrictKit owns seated cycle paint and the two segregated
+        // landings. Without the kit leave the lane and stop bars intact.
 
         // Two separators keep three game lanes inside the tapered west arm.
         for(int k=0;k<2;k++){
