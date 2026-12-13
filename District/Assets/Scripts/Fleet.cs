@@ -61,8 +61,9 @@ public partial class District {
         s?.Spot(0,.042f,0,w*3.94f,l*3.24f,0x0b0913,.99f);
         foreach(float at in new[]{f.rear,f.front})s?.Spot(0,.039f,at,4.82f*w,1.944f,0x0b0810,.87f);
         bool coach=style==2||style==3||style==5;
+        int rim=coach?style:CityShell(b,style,paint,f,moving,lamps);
         if(coach)new Coachwork(b,f,style,paint,moving,lamps).Build();
-        else StandardShell(b,f,style,paint,moving,lamps);
+        else if(rim<0)StandardShell(b,f,style,paint,moving,lamps);
         foreach(int end in new[]{-1,1})
             if(moving&&!damageable)s?.Spot(0,.039f,end*(l+.61f),3.7f,3.8f,end>0?0xffdc98:0xff3118,.14f);
         var t=b.Finish(f.name,parkedBodySource?parkedBodySource.parent:null,readable:damageable);
@@ -72,7 +73,7 @@ public partial class District {
         }
         s?.Finish("Contact",t,true);
         if(damageable)t.gameObject.AddComponent<CarWearMesh>().Configure(lamps,w,l,y);
-        if(moving)foreach(float at in new[]{f.front,f.rear})Rolling(t,w,at,f.r,trim,style+5,coach?style:-1);
+        if(moving)foreach(float at in new[]{f.front,f.rear})Rolling(t,w,at,f.r,trim,style+5,rim);
         else if(!damageable&&!parkedBodySource)parkedModels[(style,paint)]=t;
         return t;
     }

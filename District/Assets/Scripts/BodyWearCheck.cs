@@ -92,7 +92,7 @@ public partial class District {
     // Exercise every new shell through the real constructor, including
     // individual lit contours. One bank going dark must not mask its neighbour.
     void CheckCoachwork(){
-        foreach(int style in new[]{2,3,5}){
+        foreach(int style in cityBodies?new[]{0,1,2,3,4,5}:new[]{2,3,5}){
             Body f=profiles[style];
             int begin=axles.Count;
             var car=Vehicle(style,colors[style],true,damageable:true);
