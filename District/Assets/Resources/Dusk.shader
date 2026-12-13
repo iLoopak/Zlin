@@ -79,6 +79,7 @@ Shader "District/Dusk" {
     float fine=lerp(.5,grain(uv*31),1-smoothstep(.017,.077,pixel));
     float grit=grain(uv*3.4);
     float3 spec=0;
+    float roofRain=0;
     float2 atlas=(g+float2(144,176))/max(_StreetExtent.xy,1.0);
     float4 site=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas);
     float4 direction=SAMPLE_TEXTURE2D(_StreetDirections,sampler_StreetDirections,atlas);
@@ -97,7 +98,9 @@ Shader "District/Dusk" {
        float ripple=lerp(.5,grain(uv*float2(2.4,11.8)),1-smoothstep(.034,.096,footprint.y));
        float basin=broad*.40+grain(uv*float2(.45,.96))*.26+grain(uv*1.14)*.17+grit*.12+.05*fine;
        float drain=site.b;
-       float wet=AtmoSurfaceWet(p),damp=AtmoFilm(wet),shift=AtmoPuddleShift(wet);
+       float wet,rain;AtmoGroundWater(p,wet,rain);
+       rain*=smoothstep(.55,.82,n.y);
+       float damp=AtmoFilm(wet),shift=AtmoPuddleShift(wet);
        float water=smoothstep(.647+shift,.726+shift,basin+.25*drain+.035*tracks)*damp;
        float film=saturate(water+.14*tracks*damp+.43*drain*damp);
        // Surveyed roads and aprons are both Road: 494850 / 53515a for
@@ -124,14 +127,24 @@ Shader "District/Dusk" {
        base*=(1-.12*tracks*damp-.32*water-.31*drain)*AtmoDryLift(damp);
        float streak=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas+float2((ripple-.5)*.002,3.8/max(_StreetExtent.y,1.0))).g*AtmoLamps();
        float gloss=lerp(1,.66,apron);
-       spec+=half3(.059,.078,.099)*AtmoSkyTint()*film*(.385+.36*ripple+.06*gritStone)*gloss;
+       // Rain breaks the sky reflection in the shallow film. Let it return
+       // toward the grazing view, not form white islands from overhead.
+       float grazing=1-saturate(dot(n,SafeNormalize(_WorldSpaceCameraPos-p)));
+       float skyFilm=lerp(1,.24+.43*grazing*grazing,rain);
+       spec+=half3(.059,.078,.099)*AtmoSkyTint()*film*(.385+.36*ripple+.06*gritStone)*gloss*skyFilm;
        // Lamps still illuminate dry asphalt, but only the film carries
        // a reflection. Roll off the wettest hotspots without tinting the road.
-       float spark=(.25*streak+.12*pool+glimmer*1.93)*(.085*damp+film)*(.13+ripple*ripple*1.76);
+       float lampRipple=lerp(ripple*ripple,.235,rain*.63);
+       float spark=(.25*streak+.12*pool+glimmer*1.93)*(.085*damp+film)*(.13+lampRipple*1.76)*(1-.18*rain);
        spec+=half3(1,.51,.19)*(spark/(1+.58*spark));
        spec+=half3(.042,.051,.056)*saturate(gritStone+.11)*damp*(.08+film)*gloss;
        if(k==11)spec*=.32;
-       spec+=AtmoRainSpec(p,n,water,pool);
+       // Open asphalt absorbs most impacts; standing water and the wet
+       // gutter show a small moving contrast. Paint remains legible.
+       float standing=(.12*damp+.88*water+.17*drain*damp)*lerp(1,.68,apron);
+       float wave=AtmoRainRipple(g,n.y,standing,rain,length(fwidth(g)));
+       base*=1+.105*wave;
+       spec+=lerp(half3(.026,.029,.035),half3(.057,.036,.018),saturate(pool))*max(0,wave);
        // Heading-locked cones, with broken elongated hot spots toward the viewer.
        float2 towards=normalize(_WorldSpaceCameraPos.xz-g+.0001);
        float2 sideways=float2(towards.y,-towards.x);
@@ -183,7 +196,9 @@ Shader "District/Dusk" {
        float2 slab=paving*courses;
        float2 span=fwidth(slab);
        float slabAA=1-smoothstep(.31,.77,max(span.x,span.y));
-       float wetness=AtmoFilm(AtmoSurfaceWet(p));
+       float wet,rain;AtmoGroundWater(p,wet,rain);
+       float wetness=AtmoFilm(wet);
+       float wave=0;
        float patch=0;
        if(pavingTop){
           // Offset concrete flags. A 9 mm gap and 8 mm chamfers on either
@@ -210,6 +225,7 @@ Shader "District/Dusk" {
           float wick=jointCoverage(slab,span,(.052+.034*grit)*courses)*slabAA;
           patch=smoothstep(.57,.84,.59*broad+.26*grit+.15*fine+.145*wick);
           base*=1-.19*wick*wetness;
+          wave=AtmoRainRipple(g,n.y,wetness*(.10+.18*wick),rain,length(fwidth(g)));
        }else if(k==4){
           // Rolled sheets: long standing seams, very little diffuse mottling.
           float seamCover=jointCoverage(slab,span,.026*courses);
@@ -219,6 +235,7 @@ Shader "District/Dusk" {
           base*=.88+.093*draw+(.072*(hash(floor(slab))-.5)-.28*seamCover
              +.13*rim-.064*smoothstep(.40,.49,edge))*slabAA;
           patch=smoothstep(.57,.84,.59*broad+.26*grit+.15*fine);
+          roofRain=rain;
        }else{
           // This tag also covers render, concrete piers, sills and parapets.
           // No pavement grid or reflected pools climbing the building.
@@ -226,14 +243,15 @@ Shader "District/Dusk" {
           float dampFoot=1-smoothstep(.04,.31,h+.058*(grit-.5));
           base*=(.915+.071*form+.041*(fine-.5))*(1-(.10+.17*wetness)*dampFoot);
        }
-       spec+=half3(.042,.054,.072)*wetness*patch;
+       base*=1+.103*wave;
+       spec+=half3(.042,.054,.072)*wetness*patch*(1-.38*rain)
+          +half3(.021,.024,.029)*max(0,wave);
        // The street field is projected from above: don't paint the lamps
        // onto the tops of tall buildings or up vertical concrete panels.
        float receive=saturate(1-h*.129)*smoothstep(.55,.82,n.y);
        spec+=half3(.83,.46,.17)*glimmer*(.06+patch)*wetness*(.17+.91*grit*grit)*receive;
        spec+=pool*half3(.14,.059,.02)*(.13+patch)*receive;
        base*=AtmoDryLift(wetness)*(1-.18*patch*wetness);
-       spec+=AtmoRainSpec(p,n,0,pool*receive);
     }
     if(k==5){
        float2 panes=float2(2.1,2.5);
@@ -352,7 +370,7 @@ Shader "District/Dusk" {
     if(k<1||(k>4&&k!=11))rgb*=.88+.14*grit;
     if(k==0)rgb*=.82+.13*fine+.21*broad;
     if(k==5)rgb*=.87;
-    if(k==4)rgb+=half3(.054,.074,.104)*AtmoWetness()*smoothstep(.54,.73,.68*broad+.23*grit+.09*fine);
+    if(k==4)rgb+=half3(.054,.074,.104)*AtmoWetness()*smoothstep(.54,.73,.68*broad+.23*grit+.09*fine)*(1-.48*roofRain);
     if(k==6)rgb+=base*max(0,n.y)*(.11+.27*grit);
     if(k==3||k==9)rgb*=.84;
     if(k==15||k==17)rgb+=base*half3(.092,.10,.138);
