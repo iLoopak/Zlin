@@ -3,7 +3,8 @@ import argparse
 import gzip
 import json
 from pathlib import Path
-from joins import boarding_aprons,kerb_frontage,terminal_walk,centre_corner,flush_crossings,town_lanes,south_landing,TERMINAL_LOOP,LOOP_WIDTH
+from joins import (boarding_aprons,kerb_frontage,terminal_walk,centre_corner,shopfronts,
+                   flush_crossings,town_lanes,south_landing,TERMINAL_LOOP,LOOP_WIDTH)
 import numpy as np
 from PIL import Image
 from shapely import contains_xy, get_parts, orient_polygons, union_all
@@ -156,6 +157,7 @@ def generate():
     curbs=layers[0].boundary.intersection(EDGE).difference(box(335,-180,336.02,349))
     curbs=flush_crossings(ways,layers,curbs,[walk],through)
     layers[1]=kerb_frontage('Centre',EDGE,*layers,points['tree']+points['canopy'])
+    curbs=shopfronts(ways,layers,curbs,through)
     # Dropped kerb at the start of the pedestrian-only street.
     curbs=curbs.difference(LineString(ways[1566622917][1]).buffer(1.55))
     # Zarámí: a continuous curb here cut off a mapped parking strip.

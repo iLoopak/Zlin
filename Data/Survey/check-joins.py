@@ -55,6 +55,48 @@ def elevations(a,b,axis,station,lo,hi):
     lo,hi=lo+(-lo)%4,hi-hi%4
     return np.array_equal(row(a),row(b))
 
+def check_shopfronts(centre,ways,failures):
+    """Both sides of the reported path: measure up to the actual walls."""
+    from shapely import Point,distance,intersection,length,linestrings
+    from shapely.ops import nearest_points
+    path=LineString(ways[766709270][1][:12])
+    walls=union_all([p for group in centre.parcels.values() for p in group if path.distance(p)<3])
+    samples=[path.interpolate(d) for d in np.arange(.10,path.length,.25)]
+    rays=linestrings([(p.coords[0],nearest_points(p,walls)[1].coords[0]) for p in samples])
+    field=path.buffer(5)
+    paving=surface(centre,'P',field)
+    lawn=surface(centre,'G',field)
+    if not np.all(length(rays)<2.5):failures.append("Centrum: no contiguous frontage")
+    gap=max(length(intersection(rays,lawn)))
+    other=max(length(rays)-length(intersection(rays,paving)))
+    print(f'Centrum → Zarámí: {len(samples)} wall checks; max grass {gap:.3f} m, max unpaved {other:.3f} m')
+    if other>.01:failures.append('Centrum → Zarámí: broken shopfront or driveway paving')
+
+    # The inside shoulder must not jump at the drop kerb, even if a car
+    # fits the centreline. Retain the drive and clearance to each entry.
+    elbow=box(599,196,610,203)
+    bend=surface(centre,'R',elbow).intersection(elbow)
+    edge=[bend.intersection(LineString([(599,z),(610,z)])).bounds[2]
+          for z in np.arange(196.9,202.9,.25)]
+    jog=max(abs(np.diff(edge)))
+    print(f'Centrum inside: max kerb motion per 25 cm {jog:.3f} m')
+    if not np.isfinite(jog) or jog>.16:failures.append('Centrum: stepped inside kerb')
+    lane=LineString(ways[33888259][1][-2:]).buffer(1.95)
+    if not surface(centre,'R',lane).covers(lane):failures.append('Centrum: narrowed bend')
+    axis=LineString(ways[67413450][1])
+    curbs=linestrings(centre.curbs)
+    if distance(curbs,LineString(ways[67485766][1])).min()<1.9:
+        failures.append('Centrum: obstructed approach')
+    for i in [67146343,67146348]:
+        drive=ways[i][1]
+        q=Point(drive[0])
+        entry=axis.interpolate(axis.project(q))
+        trace=LineString([entry.coords[0],*drive])
+        if distance(curbs,trace).min()<1.8:failures.append(f'Zarámí: obstructed gate {i}')
+        # A flush passage, not a severed asphalt stub on either side.
+        walk=trace.difference(axis.buffer(2.68))
+        if not paving.covers(walk):failures.append(f'Zarámí: road tooth at {i}')
+
 def check_frontage(tiles,ways,failures):
     """Check selected reports against actual terrain, not nominal widths."""
     import csv
@@ -131,7 +173,7 @@ def check_frontage(tiles,ways,failures):
     # Komenského and u náměstí Míru and the divided carriageway uphill.
     for name,points in [
         ('Site',[(161,-3),(213,13.8),(222,14.4),(202,30)]),
-        ('Centre',[(437,63),(546,74),(541,85),(442,53),(733,118),(771,118)]),
+        ('Centre',[(437,63),(546,74),(541,85),(442,53),(733,118),(771,118),(594.5,194.7)]),
         ('Slope',[(86,985)])]:
         for p in points:
             grass=surface(tiles[name],'G',Point(p))
@@ -266,6 +308,7 @@ def check(resources):
                 failures.append(f'{name}: unpaved or obstructed apron at {q}')
         print(f'{name}: checked {len(gates)} shared-node footway/service aprons')
     check_frontage(tiles,ways,failures)
+    check_shopfronts(tiles["Centre"],ways,failures)
     if failures:raise SystemExit('FAIL: '+'; '.join(failures))
     print('PASS: shared grades, material boundaries, approach widths, deck and walks')
 

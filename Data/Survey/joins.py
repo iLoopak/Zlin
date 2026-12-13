@@ -150,6 +150,45 @@ def centre_corner(ways):
         (607.4,212.50)]))
     return road.union(turn),walk,road,apron
 
+def shopfronts(ways,layers,curbs,through):
+    """Continue footway 766709270 to the walls and over three short drives."""
+    from math import cos,hypot,pi,sin
+    from shapely import union_all
+    # The unbroken inside frontage follows the surveyed path within 2.3 m.
+    # Extend on the building side only; do not broaden across gardens,
+    # displace the opposite parking strip, or change the carriageway.
+    path=LineString(ways[766709270][1][:12])
+    front=path.buffer(2.5,single_sided=True)
+    half=SERVICE_WIDTH/2
+    # Both Zarámí drives end against facades. Retain the drop kerb, but
+    # return the walk to the street edge instead of leaving two disconnected
+    # asphalt caps. Protect the full 5.2 m through street.
+    street=LineString(ways[67413450][1]).buffer(2.6,quad_segs=5)
+    gates=union_all([LineString(ways[i][1]).buffer(half+.08)
+                     for i in (67146343,67146348)]).difference(street)
+    # At the south elbow, fit the bevel to the lane edge. Cutting with
+    # a constant-width stencil round the footway left an asphalt tooth.
+    drive=ways[67485766][1]
+    x,z=drive[0]
+    dx,dz=drive[1][0]-x,drive[1][1]-z
+    dist=hypot(dx,dz)
+    def local(s,t):
+        return x+(s*dx-t*dz)/dist,z+(s*dz+t*dx)/dist
+    lip=LineString([local(0,half),local(dist,half)]).intersection(through).length
+    assert half<lip<dist-1.6
+    radius=.85
+    arc=[local(lip-radius*(1-cos(t*pi/10)),-half+radius*(1-sin(t*pi/10)))
+         for t in range(6)]
+    entry=Polygon([local(lip,half),*arc,local(lip-radius,-3),
+                   local(dist+3,-3),local(dist+3,3),local(lip,3)])
+    # Local operation after district-wide simplification: no other
+    # junctions or public routes are reprofiled.
+    entry=entry.intersection(LineString(drive).buffer(half+.08))
+    mask=gates.union(entry.difference(through))
+    layers[1]=union_all([layers[1],front,layers[0].intersection(mask)])
+    layers[0]=layers[0].difference(mask)
+    return curbs.difference(mask.buffer(.10))
+
 def driveway_aprons(ways,extra=()):
     """Identify *through* pavements across public service drives by shared
     surveyed nodes. No geometry inferred from mere 2-D overlaps, path ends,
