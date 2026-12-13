@@ -179,7 +179,8 @@ def prepare(src, old):
             woods.append((i,polygon(coords)))
         if t.get('natural')=='water' or t.get('waterway') in ('riverbank','ditch','stream'):
             p = polygon(coords) if t.get('natural')=='water' or t.get('waterway')=='riverbank' else g.buffer(.48)
-            ponds.append((i,p))
+            underground=t.get('tunnel','no')!='no' or t.get('layer','0').strip().startswith('-')
+            ponds.append((i,p,underground))
         if t.get('barrier') in ('fence','wall'):
             fences.append((i,g))
         if i in PARKS or t.get('amenity') in ('school','kindergarten') or t.get('leisure') in ('pitch','swimming_pool'):
@@ -230,7 +231,10 @@ def prepare(src, old):
     wood = union_all([p.intersection(vista) for _,p in woods if not p.is_empty])
     assert MAIN_HOLLOWS <= {i for i,p in woods if not p.is_empty}
     layer = {i: union_all(ds).intersection(apron) for i,ds in layers.items()}
-    water = union_all([p for _,p in ponds]).intersection(apron)
+    water = union_all([p for _,p,underground in ponds if not underground]).intersection(apron)
+    # Reserve the same canopy slots from the original metadata for this
+    # surgical surface correction: no replanting along the buried creek.
+    riparian=union_all([p for _,p,_ in ponds]).intersection(apron)
     close = union_all(legal)
     # Restrict nearby off-trail polygons explicitly. A mapped public path
     # may brush a tagged park facility boundary but never enters its fenced
@@ -243,7 +247,7 @@ def prepare(src, old):
     play=close.difference(denied)
     shade=wood.buffer(.8).intersection(apron)
     plantFree=apron.difference(union_all([*(v.buffer(1.05) for v in layer.values()),
-                                          *(p.buffer(1.4) for _,_,_,_,p in lots),water.buffer(1.7)]))
+                                          *(p.buffer(1.4) for _,_,_,_,p in lots),riparian.buffer(1.7)]))
     rough=union_all([LineString(ps) for i,_,_,ps in axes if i in (178943506,58723862,111734652)])
     # Stratified jittered points with DMP plausibility, mixed ages and a
     # gradually thinned verge. Selection and size derive from coordinates

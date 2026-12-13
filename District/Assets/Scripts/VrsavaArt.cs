@@ -37,7 +37,7 @@ public partial class District {
     }
     // Keep distinct from Tržnice (21,22) and the department store (24).
     const int TrailDuff=26,TrailLitter=27;
-    static int TrailMaterial(int k)=>k switch{1=>TrailLitter,2=>TrailDuff,3=>Grass,4=>Stone,5=>Road,6=>Road,7=>Window,_=>0};
+    static int TrailMaterial(int k)=>k switch{1=>TrailLitter,2=>TrailDuff,3=>Grass,4=>Stone,5=>Road,6=>Road,7=>0,_=>0};
 
     void BuildVrsavaTrail(){
         if(vrsava==null)return;

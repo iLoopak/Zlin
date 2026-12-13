@@ -48,6 +48,12 @@ světel u Středové není součástí tohoto dílu.
   dosavadní **nehratelný** dojezd sleduje skutečné odbočení na Středovou
   (65625160) dál od trasy. 6 zastavení a dostupnost stávající vozovky se
   nemění. Nejde o nový spoj, grafikon ani sjízdný zkrat skrz les.
+- U ústí do Horní Vršavy IV je tok [81892627](https://www.openstreetmap.org/way/81892627)
+  na povrchu. Navazující [1116027702](https://www.openstreetmap.org/way/1116027702),
+  [1116027703](https://www.openstreetmap.org/way/1116027703) a
+  [1116027701](https://www.openstreetmap.org/way/1116027701) jsou v mapě
+  vedeny v tunelu pod terénem; jejich průsečíky s ulicí se tedy kreslí
+  jako suchá vozovka. Otevřený potok zůstává, bez efektu okenních tabulí.
 
 ## Zdroje, reprodukce a kontroly
 

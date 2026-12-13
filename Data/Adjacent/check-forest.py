@@ -35,6 +35,7 @@ with (RES/'VrsavaTrail.bytes').open('rb') as f:
     closed=union_all([Polygon(coords())for _ in range(read('i')[0])])
     tiles,all_tri,tree,lot={},0,[],set()
     soup=[]
+    creek=[];asphalt=[]
     for _ in range(read('i')[0]):
         x,z=read('2i')
         assert (x,z) not in tiles and x%64==0 and z%64==0
@@ -48,6 +49,8 @@ with (RES/'VrsavaTrail.bytes').open('rb') as f:
             assert (cross<.00025).all() # clockwise toward Unity sky, with tiny float slack
             nondeg=m[np.abs(cross)>.00002]
             layers.append(nondeg)
+            if i==7:creek.extend(nondeg)
+            if i==6 and 2560<=x<=2660 and 1216<=z<=1280:asphalt.extend(nondeg)
             all_tri+=len(m)
         soup.extend(layers)
         for _ in range(read('i')[0]):
@@ -90,6 +93,15 @@ assert path.difference(oldShapes.union(apron)).length<.001
 assert closed.distance(path)>.75
 assert woods.intersection(LineString(legs[-1][-1])).length>560
 assert path.distance(Point(bus.coords[-1]))>120
+# DIBAVOD 408280001000: 1116027703/1116027701 cross the road only below
+# grade. Test the final serialized material triangles, not just tags.
+blue=union_all(polygons(np.asarray(creek)))
+dry=union_all(polygons(np.asarray(asphalt)))
+for p0 in (Point(2628.638,1252.055),Point(2636.041,1249.029)):
+    assert blue.distance(p0)>.49 and dry.covers(p0),p0
+visible=Point(2604.210,1305.600) # open stream: OSM 81892627
+assert blue.covers(visible)
+print('Culvert PASS: both Horní Vršava IV crossings are dry road; open 81892627 remains.')
 assert set(lot).isdisjoint(i for tile in old for i,*_ in tile[2])
 for (a,b,c,d),oldG,*_ in old:
     u,v,bb,tt=max(a,x0),min(c,x1),max(b,z0),min(d,z1)
