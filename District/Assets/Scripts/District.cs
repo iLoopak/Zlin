@@ -110,7 +110,7 @@ public partial class District : MonoBehaviour
         if(Outside(p,r))return true;
         if(HitsParcels(p,r))return true;
         foreach(var b in walls)if(Hits(p,r,b))return true;
-        return HitsFallenLamp(p,r);
+        return HitsFallenLamp(p,r)||HitsDetachedBench(p,r);
     }
     bool Occupied(V p,float r,Agent skip=null,bool belowStreet=false){
         foreach(var a in crowd)if(a!=skip&&(!RallyActive||!rallyHidden.Contains(a))&&(!ServiceActive||!serviceHidden.Contains(a))&&(!a.person||NearPerson(a,p,r))){
@@ -206,7 +206,7 @@ public partial class District : MonoBehaviour
             if(!blocked)AdvanceAgent(a);
             a.moved=Lerp(a.moved,Abs(a.travel-was)/Step,.08f);
         }
-        AttentionStep();MissionStep();
+        StepBenches();AttentionStep();MissionStep();
         if(ranni.Active)RanniStep(c);
         if(odvoz.Active)OdvozStep(c);
         if(!TowerElevated&&!DepartmentRaised)PassportStep();

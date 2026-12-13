@@ -50,19 +50,5 @@ public partial class District {
         for(int i=0;i<48;i++)
             town.Box(x+R(-2,2),.16f,z+R(-2,2),.091f,.016f,.153f,col,0,0,R(0,180));
     }
-    void Bench(float x,float z){
-        Block(x,z,2,.61f);
-        foreach(int side in new[]{1,-1})town.Box(x+side*.77f,.32f,z,.13f,.61f,.52f,iron);
-        for(int i=-1;i<=1;i++){
-            town.Box(x,.64f,z+i*.17f,2,.077f,.15f,0x9b5432,Wood);
-            town.Box(x,.96f+i*.16f,z+.26f,2,.13f,.069f,0x945336,Wood);
-        }
-        foreach(int side in new[]{-1,1}){
-            float u=x+side*.81f;
-            town.Rod(new(u,.27f,z+.22f),new(u,1.23f,z+.32f),.038f,iron);
-            town.Rod(new(u,.61f,z-.19f),new(u,.884f,z-.19f),.037f,iron);
-            town.Rod(new(u,.884f,z-.19f),new(u,.884f,z+.235f),.046f,iron);
-        }
-        pools.Spot(x,.166f,z,3.7f,1.8f,0x110e15,.54f);
-    }
+    void Bench(float x,float z)=>RegisterBench(new(x,z));
 }

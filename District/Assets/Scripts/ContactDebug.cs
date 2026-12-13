@@ -126,6 +126,7 @@ public partial class District {
             if(l.branch.width>0)ContactHull(l.branch,contactBoundary);
             if(l.head.width>0)ContactHull(l.head,contactBoundary);
         }
+        foreach(var b in detachedBenches)if(view.Overlaps(b.pose.hull.Bounds))ContactHull(b.pose.hull,contactBoundary);
         foreach(var r in streetCars)if(!r.bay.taken&&view.Contains(r.p))DebugBody(r.p,F(r.yaw),r.style);
         foreach(var r in rides)if(view.Contains(r.p)){
             ContactHull(CarShape(r),contactBoundary);

@@ -80,8 +80,8 @@ public partial class District {
     void DisposeLampLighting(){
         if(streetField)Destroy(streetField);if(streetDirections)Destroy(streetDirections);
         if(lampPatchA)Destroy(lampPatchA);if(lampPatchB)Destroy(lampPatchB);
-        foreach(var c in lampChunks.Values){ReleaseLampModel(c.bodies);ReleaseLampModel(c.halos);}
-        foreach(var l in brokenLamps)ReleaseLampModel(l.fallen);
+        foreach(var c in lampChunks.Values){RetireStreetProp(c.bodies);RetireStreetProp(c.halos);}
+        foreach(var l in brokenLamps)RetireStreetProp(l.fallen);
     }
     void FlushLampLight(){
         if(dirtyLampLight.Count==0)return;

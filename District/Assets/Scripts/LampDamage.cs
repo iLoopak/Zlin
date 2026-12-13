@@ -46,7 +46,7 @@ public partial class District {
         if(lamp.road)RoadLampModel(forms,p,lamp.arm,reach,false,lit);
         else PedLampModel(forms,p,lit);
     }
-    static void ReleaseLampModel(Transform model){
+    static void RetireStreetProp(Transform model){
         if(!model)return;
         model.gameObject.SetActive(false);
         var filter=model.GetComponent<MeshFilter>();
@@ -58,7 +58,7 @@ public partial class District {
         foreach(var l in cell.lights)if(!l.broken){
             LampModel(model,l,l.p,l.reach,true);LampHalo(halos,l.Head,l.road);present=true;
         }
-        ReleaseLampModel(cell.bodies);ReleaseLampModel(cell.halos);
+        RetireStreetProp(cell.bodies);RetireStreetProp(cell.halos);
         if(!present){cell.bodies=cell.halos=null;return;}
         model.Drape(Grade);halos.Drape(Grade);
         cell.bodies=model.Finish("Lampy • ulice");
@@ -214,7 +214,7 @@ public partial class District {
         foreach(var l in brokenLamps){
             l.broken=l.settled=false;l.poseAt=float.NaN;l.shaft=l.branch=l.head=default;
             walls.Add(l.upright);roundBases.Add(l.upright);
-            ReleaseLampModel(l.fallen);l.fallen=null;
+            RetireStreetProp(l.fallen);l.fallen=null;
             dirtyLampChunks.Add(l.chunk);dirtyLampLight.Add(l);
         }
         brokenLamps.Clear();
