@@ -23,13 +23,20 @@ for j,row in enumerate(grid):
    h+=(y-h)*ramp(12,1,max(0,x0-x,x-x1,z0-z,z-z1))
   write('f',h)
 # heights expressed relative to 227 Bpv
+# The surveyed foot route 58761619 passes through the frontage at the
+# level of the two plazas, not through the underground north/south
+# slot nearer Tomáš Bati. Match both jambs of the existing opening.
+gate_cut=box(202.1,57,206.9,78)
+gate_walk=Polygon([(201.98,60.61),(207.02,60.61),(206.9,61.17),
+                   (206.9,75.15),(207.1,75.74),(201.89,75.74),
+                   (202.1,75.15),(202.1,61.17)])
 tops={34334173:64,227337152:7.7,55729298:12.9,741216199:12.35,55729303:35.8,55729300:17.2,55729301:15,55729305:13,593826361:16,37977005:9.2,55729307:12.7,55729281:2.7,55729297:4.2,770879978:14,55729288:15,55729289:14,38070208:22,71289004:7.4,67145110:6,67145103:2.6,33903934:13.9,33903936:44.2,36994962:23.8,463269983:5.8,463269987:12.9}
 write('i',len(tops)+1)
 for id,top in tops.items():
  poly=orient_polygons(Polygon(ways[id][0]),exterior_cw=True).simplify(.05)
  if id==37977005:poly=poly.intersection(box(100,50,190,80)) # south part is landscaped above parking
  # Open the mapped public passage under building 1.
- if id==55729297:poly=poly.difference(box(202.1,57,206.9,78))
+ if id==55729297:poly=poly.difference(gate_cut)
  for body in get_parts(poly):
   write('if',id,top);points(body.exterior.coords[:-1]);points(list(tris(body)))
 def way(i):return LineString(ways[i][0])
@@ -72,6 +79,11 @@ bound=bound.difference(slot(-31,-11)).difference(slot(32,41))
 trees=[nodes[int(n.get('id'))] for n in features.values() if tags(n).get('natural')=='tree']
 layers[3]=kerb_frontage('Site',bound.intersection(box(-144,-176,336,148)),
                         layers[1],layers[3],layers[4],trees,[layers[0],layers[2]])
+# Keep the already baked frontage and bring just the missing paving
+# under Building 1 into its measured slot. Do not feed this patch into
+# the general curb-generation or rasterize its new ring over other walks.
+survey_walk=layers[3]
+layers[3]=survey_walk.union(gate_walk)
 surfaces=[]
 for layer in layers:
  surfaces.append(bound.intersection(layer));bound=bound.difference(layer)
@@ -85,6 +97,7 @@ for x in range(-144,368,4):
 for layer in surfaces:
  pieces=get_parts(shapely.intersection(cells,layer))
  points([v for p in pieces if p.area>1e-6 for v in tris(p)])
+layers[3]=survey_walk
 # Avoid curbs at access crossings and flush platforms.
 edges=layers[1].difference(refuge).boundary.difference(union_all([box(203,92,212,97),box(115,-76,123,-68),box(265,79,269,90),box(-96,15,-85,18.3),box(-5,11,5,14),box(99,93,112,97),box(86,76,91,89),box(-122,16,30,50),box(-130,73,100,98),box(-130,100,100,150)]))
 points([p for g in get_parts(segmentize(edges,1.1)) for a,b in zip(g.coords,g.coords[1:]) for p in (a,b)])
@@ -109,6 +122,11 @@ for lay,col in [(layers[4],'#384d5a'),(layers[3],'#365259'),(layers[1],'#89a5ac'
   for r,v in [(poly.exterior,255)]+[(r,0) for r in poly.interiors]:
    ImageDraw.Draw(mask).polygon([((x+135)*2,(z+161)*2) for x,z in r.coords],v)
  chart.paste(col,(0,0,*chart.size),mask)
+gate_chart=chart.copy()
+ImageDraw.Draw(gate_chart).polygon([((x+135)*2,(z+161)*2) for x,z in gate_walk.exterior.coords],'#365259')
 for i in tops:shape(Polygon(ways[i][0]).intersection(area),'#506777' if i!=33903936 else '#a4664e')
+gate_mask=Image.new('L',chart.size)
+ImageDraw.Draw(gate_mask).polygon([((x+135)*2,(z+161)*2) for x,z in gate_cut.exterior.coords],255)
+chart.paste(gate_chart,(0,0),gate_mask)
 pen.line([((x+135)*2,(z+161)*2) for x,z in area.exterior.coords],'#d5a969',2)
 with out.open('ab') as stream:stream.write(chart.convert('RGBA').tobytes())
