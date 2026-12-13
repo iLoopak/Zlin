@@ -51,10 +51,15 @@ public partial class District {
     Transform carDoor;
     float doorStart=-10,doorSide;
     V depart;
+    bool scriptedDoor;
     void BeginDoor(V source){
+        bool quick=clock-doorStart<.14f;
         depart=source;doorStart=clock;
         doorSide=Sign(V.Dot(source-car,Right(F(yaw))));
         if(carDoor)carDoor.gameObject.SetActive(false);
+        scriptedDoor=(odvoz.Active||ServiceActive||rideTransferBase)&&!reduceShake;
+        BeginRideTransfer(source,scriptedDoor||quick);
+        if(!scriptedDoor&&handoff.door<=0){carDoor=null;return;}
         carDoor=ride.door;
         if(!carDoor){
             var b=new Forms();
@@ -69,15 +74,19 @@ public partial class District {
         var body=profiles[ride.style];
         carDoor.localPosition=new((body.w-.011f)*doorSide,body.belt-.05f,body.cowl-.23f);
         carDoor.localScale=new(1,body.height/profiles[3].height,1);
-        carDoor.gameObject.SetActive(true);
+        carDoor.localRotation=Quaternion.identity;
+        carDoor.gameObject.SetActive(scriptedDoor);
     }
     void Board(float dt){
-        float u=ServiceActive?1:Clamp01((clock-doorStart)/.48f);
-        if(carDoor&&carDoor.gameObject.activeSelf){
-            carDoor.localRotation=Quaternion.Euler(0,-doorSide*49*Sin(PI*u),0);
-            if(u>=1)carDoor.gameObject.SetActive(false);
+        float u=scriptedDoor&&!ServiceActive&&!reduceShake?Clamp01((clock-doorStart)/.48f):1;
+        var frame=ReadRideTransfer();
+        if(carDoor){
+            float swing=scriptedDoor?49*Sin(PI*u):frame.door;
+            bool showing=scriptedDoor?u<1:swing>.25f;
+            if(showing)carDoor.localRotation=Quaternion.Euler(0,-doorSide*swing,0);
+            if(carDoor.gameObject.activeSelf!=showing)carDoor.gameObject.SetActive(showing);
         }
-        human.gameObject.SetActive(!driving||u<.66f);
+        human.gameObject.SetActive(!driving||u<.66f||frame.show);
         if(ServiceAboard){
             StepPose(hero,foot,facing,dt,serviceWalk,serviceDeck);
             if(dt>0)serviceWalk=0;
@@ -93,5 +102,6 @@ public partial class District {
         }
         if(driving){hero.ready=false;ResetHeroGait();}
 
+        DrawTransferPose(frame);
     }
 }

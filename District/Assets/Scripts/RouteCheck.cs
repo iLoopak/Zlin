@@ -21,6 +21,8 @@ public partial class District {
         if(i<0)return;
         ConfigureCapture(args);
         realtime=System.Array.IndexOf(args,"-realtime")>=0;testing=true;folder=args[i+1];Directory.CreateDirectory(folder);delay=10;
+        rideTransferCheck=System.Array.IndexOf(args,"-rideTransferCheck")>=0;
+        if(rideTransferCheck)return;
         recordEdge=System.Array.IndexOf(args,"-recordEdge")>=0;walkingTest=recordEdge||System.Array.IndexOf(args,"-walkEast")>=0;
         proof=System.Array.IndexOf(args,"-proof")>=0;
         benchmark=proof||System.Array.IndexOf(args,"-bench")>=0;
@@ -127,6 +129,7 @@ public partial class District {
         if(transitTest){TransitFrames();return;}
         if(passengerTest){PassengerFrames();return;}
         if(podBabouTest){PodBabouFrames();return;}
+        if(rideTransferCheck){RideTransferFrames();return;}
         if(signalTest){SignalFrames();return;}
         if(gahurovaCheck){GahurovaFrames();return;}
         if(pracePassageCheck){PracePassageFrames();return;}
