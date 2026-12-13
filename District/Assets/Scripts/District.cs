@@ -123,8 +123,9 @@ public partial class District : MonoBehaviour
     }
     bool CanWalk(V p,float r=.32f){
         if(!PassageClear(p,r)||RallyActive&&RallyBlocked(p,r)||ServiceActive&&ServicePropBlocks(p,r))return false;
-        if(below&&Slot(p)&&!Mouth(p))return true;
-        return !Solid(p,r)&&!HitsRide(p,r)&&!Occupied(p,r,belowStreet:below);
+        if(below&&Slot(p)&&Grade(p.x,p.y)-LowLevel(p.x,p.y)>1.35f)
+            return !HitsRide(p,r,belowStreet:true);
+        return !Solid(p,r)&&!HitsRide(p,r,belowStreet:below)&&!Occupied(p,r,belowStreet:below);
     }
     void Warn(string s){warning=s; warned=clock+(s.Length>24?2.6f:1.6f);}
     void Use(){
@@ -141,6 +142,8 @@ public partial class District : MonoBehaviour
     }
     bool LeaveCar(){
         if(ride.vel.sqrMagnitude>1.3f*1.3f){Warn("Nejdřív zabrzdi");return false;}
+        bool oldBelow=below;
+        below=ride.inPracePassage&&Slot(car);
         V d=F(yaw);
         // First free door side, as before. During a delivery the free spot nearest the doorway wins.
         V? best=null;
@@ -149,12 +152,13 @@ public partial class District : MonoBehaviour
         foreach(float offset in new[]{.25f,-.7f,1.3f,-1.5f,-end,end}){
             V p=car+Right(d)*side*1.73f+d*offset;
             if(!CanWalk(p,.44f))continue;
-            if(Solid(V.Lerp(car,p,.68f),.34f))continue;
-            if(Slot(p)&&Mouth(p))continue;
+            if(!below&&Solid(V.Lerp(car,p,.68f),.34f))continue;
+            if(below && (!Slot(p)||Abs(LowLevel(p.x,p.y)-LaneGround(car.x,car.y))>.87f))continue;
+            if(!below&&Slot(p)&&Mouth(p))continue;
             if(best==null||job==Job.Active&&HitsCar(p,1.4f,car,d,ride.half,ride.width)&&D(p,porterAt)<D(best.Value,porterAt))best=p;
             if(job!=Job.Active)break;
         }
-        if(best==null){Warn("U dveří není místo");return false;}
+        if(best==null){below=oldBelow;Warn("U dveří není místo");return false;}
         BeginDoor(best.Value);foot=best.Value;facing=Angle(foot-car);driving=false;ride.vel=V.zero;ride.steer=0;
         LeaveWith(ride);Alighted(ride);
         return true;

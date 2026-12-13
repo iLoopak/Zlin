@@ -73,8 +73,8 @@ layers=[union_all([island,refuge,Polygon([(132,-3),(136,-8),(142,-4)])]),union_a
 # Clip each surface to the two planes of each height cell. No hidden flat second ground.
 import shapely
 bound=box(-144,-40,368,180).union(box(60,-176,368,-40))
-def slot(z0,z1):
- return Polygon([(207.36-.055*z+w,z) for z,w in [(z0,-3),(z0,3),(z1,3),(z1,-3)]])
+def slot(z0,z1,half=3):
+ return Polygon([(207.36-.055*z+w,z) for z,w in [(z0,-half),(z0,half),(z1,half),(z1,-half)]])
 bound=bound.difference(slot(-31,-11)).difference(slot(32,41))
 trees=[nodes[int(n.get('id'))] for n in features.values() if tags(n).get('natural')=='tree']
 layers[3]=kerb_frontage('Site',bound.intersection(box(-144,-176,336,148)),
@@ -84,6 +84,9 @@ layers[3]=kerb_frontage('Site',bound.intersection(box(-144,-176,336,148)),
 # the general curb-generation or rasterize its new ring over other walks.
 survey_walk=layers[3]
 layers[3]=survey_walk.union(gate_walk)
+# The extra length belongs only to the game's low-speed central lane.
+# Apply it after the verified general frontage and boarding apron bake.
+bound=bound.difference(slot(-45,-31,1.845))
 surfaces=[]
 for layer in layers:
  surfaces.append(bound.intersection(layer));bound=bound.difference(layer)

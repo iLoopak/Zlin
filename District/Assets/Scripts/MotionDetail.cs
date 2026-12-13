@@ -86,7 +86,7 @@ public partial class District {
             float sit=driving?Ramp(.02f,.72f,u):1-Ramp(0,.65f,u);
             V seat=car+Right(F(yaw))*doorSide*.43f+F(yaw)*.16f;
             V spot=V.Lerp(driving?depart:foot,seat,sit);
-            human.position=Ground(spot,.104f-.41f*sit);
+            human.position=P(spot,FloorAt(spot,ride.inPracePassage)+.104f-.41f*sit);
             if(driving)human.rotation=Quaternion.Euler(0,Angle(seat-depart),0);
             hero.chest.localRotation=(driving?Quaternion.identity:hero.chest.localRotation)*Quaternion.Euler(28*Sin(u*PI),0,0);
         }

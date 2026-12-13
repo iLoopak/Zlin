@@ -247,10 +247,16 @@ public partial class District {
 
     // Read-only footprint query. A null owner excludes no vehicle.
     Contact ContactFor(Ride self,Footprint box,LooseProp omitProp=null){
-        V p=box.p;
+        V p=box.p;bool lower=InLower(self,box);
+        if(lower&&LowerFrameContact(box,out V rail))return new(1,rail);
         for(int i=0;i<8;i++){
             V point=box.Corner(i);
-            if(DriveLimit(point))return new(1,(p-point).normalized);
+            if(lower?Outside(point,0):DriveLimit(point))return new(1,(p-point).normalized);
+        }
+        if(lower&&LowerIsolated(self,box)){
+            foreach(var r in rides)
+                if(self!=r&&SharesFloor(r,p,true,false)&&box.Meets(CarShape(r),out V side))return new(5,side,body:r);
+            return default; // street traffic stays on the supported deck above us
         }
         if(box.Meets(cafeRoom,out V n))return new(6,n);
         for(int i=0;i<parcels.Count;i++)if(box.Near(ParcelBounds(i))&&box.Meets(parcels[i],out n))return new(1,n,parcel:i);
@@ -273,7 +279,7 @@ public partial class District {
             }else if(MeetsTraffic(box,a,out n))return new(3,n,a);
         }
         if(porterOn&&box.Meets(porterAt,.31f,out n))return new(4,n);
-        foreach(var r in rides)if(self!=r&&box.Meets(CarShape(r),out n))return new(5,n,body:r);
+        foreach(var r in rides)if(self!=r&&SharesFloor(r,p,lower,false)&&box.Meets(CarShape(r),out n))return new(5,n,body:r);
         return default;
     }
 
@@ -305,17 +311,21 @@ public partial class District {
     // alternate the first contact each tick and still only count each touch once.
     readonly List<(Ride ride,Contact face)> impactTouches=new();
     void ReleaseRideContacts(Ride r)=>impactTouches.RemoveAll(t=>t.ride==r||t.face.body==r);
-    bool MatchStillClose(Footprint box,Contact hit){
+    bool MatchStillClose(Ride owner,Footprint box,Contact hit){
         if(hit.lamp!=null)return hit.lamp.broken?LampMeets(hit.lamp,box,out _):
             box.Meets(hit.lamp.p,hit.lamp.baseRadius,out _);
         if(hit.prop!=null)return box.Meets(LooseHull(hit.prop),out _);
-        if(hit.agent!=null)return hit.agent.person?box.Meets(PedestrianBody(hit.agent,hit.agent.p),out _):MeetsTraffic(box,hit.agent,out _);
-        if(hit.body!=null)return box.Meets(CarShape(hit.body),out _);
+        if(hit.agent!=null){
+            if(owner.inPracePassage&&LowerIsolated(owner,box))return false;
+            return hit.agent.person?box.Meets(PedestrianBody(hit.agent,hit.agent.p),out _):MeetsTraffic(box,hit.agent,out _);
+        }
+        if(hit.body!=null)return SharesFloor(hit.body,box.p,owner.inPracePassage,false)&&box.Meets(CarShape(hit.body),out _);
         if(hit.wall is Rect wall)
             return roundBases.Contains(wall)?box.Meets(wall.center,wall.width*.5f,out _):box.Meets(wall,out _);
         if(hit.parcel>=0)return box.Near(ParcelBounds(hit.parcel))&&box.Meets(parcels[hit.parcel],out _);
         if(hit.kind==4)return porterOn&&box.Meets(porterAt,.31f,out _);
         if(hit.kind==6)return box.Meets(cafeRoom,out _);
+        if(owner.inPracePassage)return LowerFrameContact(box,out _);
         for(int i=0;i<8;i++)if(DriveLimit(box.Corner(i)))return true;
         return false;
     }
@@ -324,7 +334,7 @@ public partial class District {
         var box=BodyShape(r.style,r.p,F(r.yaw),.12f);
         for(int i=impactTouches.Count-1;i>=0;i--){
             var old=impactTouches[i];
-            if(old.ride==r&&!MatchStillClose(box,old.face))impactTouches.RemoveAt(i);
+            if(old.ride==r&&!MatchStillClose(r,box,old.face))impactTouches.RemoveAt(i);
         }
     }
     V HitNear(Contact hit,Footprint box,V n){
@@ -343,9 +353,11 @@ public partial class District {
         return box.p-n*box.Radius(-n);
     }
     void AdvanceRide(Ride r,V vel,float next){
+        bool mayEnter=CanApproachLower(r,BodyShape(r.style,r.p+vel*Step,F(next)));
+        if(mayEnter)r.inPracePassage=true;
         ReleaseSeparated(r);
         var hit=SweepRide(r,vel*Step,next,out float used);
-        if(hit.kind==0){r.vel=vel;return;}
+        if(hit.kind==0){r.vel=vel;UpdateLowerLayer(r,mayEnter);return;}
         V other=hit.agent!=null?hit.agent.motion:hit.body!=null?hit.body.vel:V.zero;
         V rel=vel-other;
         V n=hit.normal==V.zero?-rel.normalized:hit.normal;
@@ -365,7 +377,7 @@ public partial class District {
         // Keep geometry intact until the reflected remainder is resolved: the
         // first collision is never allowed to drive through a collapsing prop.
         if(SweepRide(r,vel*((1-used)*Step),r.yaw,out _).kind!=0)vel=V.zero;
-        r.vel=vel;
+        r.vel=vel;UpdateLowerLayer(r,mayEnter);
         if(impact<=.7f)return;
         foreach(var old in impactTouches)if(old.ride==r&&old.face.SameFace(hit))return;
         impactTouches.Add((r,hit));
@@ -383,7 +395,7 @@ public partial class District {
         if(HitsFallenLamp(box,out _,out _)||HitsLooseProp(box,out _,out _))return true;
         if(box.Near(foot,.32f)&&ApproachesHero(a.p)&&box.Meets(foot,.32f,out _))return true;
         if(porterOn&&box.Meets(porterAt,.29f,out _))return true;
-        foreach(var r in rides)if(box.Near(r.p,r.half+r.width)&&box.Meets(CarShape(r),out _))return true;
+        foreach(var r in rides)if(box.Near(r.p,r.half+r.width)&&SharesFloor(r,box.p,false)&&box.Meets(CarShape(r),out _))return true;
         foreach(var b in crowd)if(b!=a){
             if(b.person){
                 if(box.Near(b.p,PersonReach(b))&&box.Meets(PedestrianBody(b,b.p),out _))return true;
@@ -403,7 +415,7 @@ public partial class District {
         }
         if(!sidestep&&(HitsFallenLamp(p,PersonRadius(a))||HitsLooseProp(p,PersonRadius(a))))return false;
         if(porterOn&&body.Meets(porterAt,.29f,out _))return false;
-        foreach(var r in rides)if(body.Near(r.p,r.half+r.width)&&body.Meets(CarShape(r),out _))return false;
+        foreach(var r in rides)if(body.Near(r.p,r.half+r.width)&&SharesFloor(r,p,false)&&body.Meets(CarShape(r),out _))return false;
         foreach(var b in crowd)if(b!=a){
             if(b.person){
                 if(body.Near(b.p,PersonReach(b))&&body.Meets(PedestrianBody(b,b.p),out _))return false;

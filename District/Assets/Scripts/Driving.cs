@@ -51,6 +51,7 @@ public partial class District {
         public string label; public Handling h; public int style,paint; public bool mission;
         public Transform model, sign, smoke, door;
         public CivilianBay bay;
+        public bool inPracePassage;
         public RideWear wear;
         public V p, home, vel; public float yaw, homeYaw, steer;
         public float health=100, hitAt=-99, lastImpact, jolt, pitch, roll, yawRate, accel;
@@ -104,14 +105,13 @@ public partial class District {
             r.puffs[i]=b.Finish("Obláček",r.smoke,true);r.puffs[i].gameObject.SetActive(false);
         }
     }
-    bool HitsRide(V p,float r,Ride skip=null){
-        foreach(var o in rides)if(o!=skip&&CarShape(o).Meets(p,r,out _))return true;
+    bool HitsRide(V p,float r,Ride skip=null,bool belowStreet=false){
+        foreach(var o in rides)if(o!=skip&&SharesFloor(o,p,belowStreet)&&CarShape(o).Meets(p,r,out _))return true;
         return false;
     }
     Ride NearRide(){
-        if(below)return null;
         Ride best=null;float d=99;
-        foreach(var o in rides)if((o.bay==null||TakeoversAllowed)&&HitsCar(foot,1.48f,o.p,F(o.yaw),o.half,o.width)&&D(foot,o.p)<d){best=o;d=D(foot,o.p);}
+        foreach(var o in rides)if((o.bay==null||TakeoversAllowed||below&&o.bay.taken)&&SharesFloor(o,foot,below)&&HitsCar(foot,1.48f,o.p,F(o.yaw),o.half,o.width)&&D(foot,o.p)<d){best=o;d=D(foot,o.p);}
         return best;
     }
     bool NearCar=>NearRide()!=null;
@@ -133,9 +133,11 @@ public partial class District {
         V fwd=F(r.yaw),side=Right(fwd);
         float fs=V.Dot(r.vel,fwd),ls=V.Dot(r.vel,side),was=fs;
         float cap=PlayerTop(h),condition=r.health<30?.55f+.015f*r.health:1;
+        bool low=UsePraceLane(r,r.p);
+        if(low){cap=Min(cap,5.2f);if(Abs(fs)>cap)fs=MoveTowards(fs,Sign(fs)*cap,19.5f*Step);}
         float top=cap*condition;
         float reserve=cap>h.top?Ramp(h.top,cap,fs):0;
-        float target=gas>0?top:gas<0?-h.reverse:0;
+        float target=gas>0?top:gas<0?-Min(h.reverse,low?3.7f:h.reverse):0;
         // The extra speed rolls in above the old cap. The parking, reverse and
         // lower-speed launch curves are unchanged, including damaged cars.
         float launch=1+h.launch*(1-Clamp01(Abs(fs)/(h.top*condition*.55f)));
@@ -203,7 +205,7 @@ public partial class District {
     }
 
     void Repair(Ride r){
-        ReleaseRideContacts(r);
+        ReleaseRideContacts(r);r.inPracePassage=false;
         r.p=r.home;r.yaw=r.homeYaw;r.vel=V.zero;r.steer=0;r.health=100;r.jolt=r.pitch=r.roll=r.accel=r.yawRate=r.puffClock=0;r.hitAt=-99;
         ClearBodyWear(r);
         if(r.smoke)foreach(var puff in r.puffs)puff.gameObject.SetActive(false);
@@ -211,7 +213,7 @@ public partial class District {
 
     // Body roll, squat and jolts, plus smoke when the car is badly hurt.
     void PlaceRide(Ride r,float dt){
-        PlaceCar(r.model,r.p,F(r.yaw));
+        if(r.inPracePassage)PlaceLowerRide(r);else PlaceCar(r.model,r.p,F(r.yaw));
         float fs=V.Dot(r.vel,F(r.yaw));
         float lateral=fs*r.yawRate*Deg2Rad/9.81f;
         r.roll=Lerp(r.roll,Clamp(lateral*r.h.roll,-4.5f,4.5f),1-Exp(-dt*7));

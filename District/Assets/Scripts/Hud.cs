@@ -54,7 +54,7 @@ public partial class District {
         if(odvoz.Talking&&!paused){OdvozHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         if(ranni.Talking&&!paused){RanniHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         string place=TowerElevated?(tower.lift.Busy?"Výtah · Jednadvacítka":TowerStopNames[tower.lift.Floor]):
-            DepartmentRaised?"Obchodní dům · galerie":PlaceLabel(Target,Inside,below);
+            DepartmentRaised?"Obchodní dům · galerie":PlaceLabel(Target,Inside,PlayerUnderpass);
         float border=Target.y>328&&Target.y<552?float.PositiveInfinity:ZoneEdge(Target);
         if(job!=Job.Active&&!ranni.Active&&!odvoz.Active&&border<(driving?20:8))Type(new(w/2-120,33,240,26),"Hranice mapy · "+CeilToInt(border)+" m",16,amber,true,TextAnchor.MiddleCenter);
         if(atlasOpen&&!paused&&job!=Job.Results){Map(w,h);GUI.matrix=Matrix4x4.identity;return;}

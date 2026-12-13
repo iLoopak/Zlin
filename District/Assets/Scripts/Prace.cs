@@ -4,47 +4,8 @@ using static Forms;
 using V=UnityEngine.Vector2;
 
 public partial class District {
-    static float Axis(float z)=>207.36f-.055f*z;
-    static bool Slot(V p,float r=0)=>p.y>=-31-r&&p.y<=41+r&&Abs(p.x-Axis(p.y))<3+r;
-    static bool Mouth(V p)=>p.y< -11||p.y>32;
-    static float LowLevel(float x,float z){
-        float floor=Lerp(-2.95f,-2.36f,InverseLerp(32,-11,z));
-        return Lerp(floor,Grade(x,z),Max(InverseLerp(-11,-31,z),InverseLerp(32,41,z)));
-    }
-    bool below;
-    bool PassageClear(V p,float r){
-        // The ramp's inner handrail is visibly further in than the wall of
-        // the passage. Use the same opening on the first step and underground.
-        bool ramp=Mouth(p);
-        float half=ramp?2.656f:2.78f;
-        if(below){
-            if(p.y<=-31||p.y>=41)return true;
-            return Abs(p.x-Axis(p.y))<half-r;
-        }
-        if(!ramp||!Slot(p,r))return true;
-        return (foot.y<=-31||foot.y>=41)&&Abs(p.x-Axis(p.y))<half-r;
-    }
     void Underpass(){
-        var b=new Forms();
-        for(int i=-31;i<41;i++){
-            float z=i+.5f;
-            b.Box(Axis(z),.026f,z,6.12f,.15f,1.005f,0xb7ad9e,Stone,.14f,-3.15f);
-            foreach(int s in new[]{-1,1}){
-                float x=Axis(z)+s*2.96f;
-                float high=Max(1,Grade(x,z)-LowLevel(x,z)+.6f);
-                b.Box(x,high*.5f,z,.18f,high,1.016f,0x948276,Stone,.08f,-3.15f);
-                b.Box(x-.12f*s,.48f,z,.15f,.31f,1.025f,0x478886,0,.22f,-3.15f);
-                if(i%4==0){
-                    b.Box(x-.125f*s,.83f,z,.16f,.12f,.89f,0xffcb85,0,2.1f);
-                    pools.Spot(x,1.15f,z,2,1.3f,0xffca71,.12f);
-                }
-                if(Mouth(new(x,z))){
-                    b.Box(x-.26f*s,1.13f,z,.087f,.075f,1.06f,silver,Metal,0,-3.15f);
-                    if(i%2==0)b.Box(x-.26f*s,.58f,z,.055f,1.16f,.054f,iron);
-                }
-            }
-        }
-        b.Drape(LowLevel);b.Finish("Podchod • náměstí Práce",null,false,false);
+        BuildPracePassage();
         // Bridge over the open walkway through the factory frontage.
         var span=new Forms();
         span.Box(204.5f,2.85f,68.1f,4.92f,3.04f,12.7f,0xac573b,Brick);

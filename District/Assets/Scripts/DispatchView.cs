@@ -278,7 +278,7 @@ public partial class District {
         var ticket=new Rect(w-235,panel.y+12,203,62);
         DispatchCard(ticket,deskBrass);
         Ledger(new(ticket.x+15,ticket.y+5,ticket.width-26,22),"STAV   /   PAUZA",12,deskBrass);
-        Caption(new(ticket.x+14,ticket.y+27,ticket.width-24,27),PlaceLabel(Target,Inside,below),17,paper,true,TextAnchor.MiddleLeft);
+        Caption(new(ticket.x+14,ticket.y+27,ticket.width-24,27),PlaceLabel(Target,Inside,PlayerUnderpass),17,paper,true,TextAnchor.MiddleLeft);
         if(atmosphere){
             var footnote=new Rect(w-234,h-63,202,29);
             Fill(footnote,dark);

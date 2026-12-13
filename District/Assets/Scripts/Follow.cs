@@ -88,7 +88,7 @@ public partial class District {
         V cameraMotion=driving?V.ClampMagnitude(motion,ride.h.top+3):motion;
         V aim=cameraMotion*(driving?.91f:.34f);
         if(driving&&!reduceShake&&!Application.isMobilePlatform&&!matched&&!StoryTalking&&!paused&&!atlasOpen&&desk==DeskPage.Play
-           &&!below&&!arch&&viewedRoom==null&&interior<.08f){
+           &&!PlayerUnderpass&&!arch&&viewedRoom==null&&interior<.08f){
             aim+=CurveLead(ride)*Ramp(.34f,.06f,overhead);
         }
         lead=V.Lerp(lead,aim,1-Exp(-dt*4.9f));
@@ -100,7 +100,8 @@ public partial class District {
         if(pace>ride.h.top)pace=ride.h.top+(pace-ride.h.top)*.4f;
         zoom=Lerp(zoom,Lerp(z,(matched?44:36)+pace*.98f,vehicle)*magnification,blend);
         float view=orbit+Lerp(13,5,Max(interior,vehicle));
-        Shader.SetGlobalFloat("_Under",below?1:0);
+        bool beneath=PlayerUnderpass;
+        Shader.SetGlobalFloat("_Under",beneath?1:0);
         Shader.SetGlobalFloat("_Arch",arch?1:0);
         float needed=Max(Clearance(Target,view),Clearance(Target+.29f*motion,view));
         float streetTilt=Lerp(25,44,Ramp(.63f,1.35f,magnification));
@@ -109,7 +110,7 @@ public partial class District {
             needed=Max(needed,.68f*tree);
         }
         if(TowerSky)needed=0;
-        else if(below||arch)needed=1;
+        else if(beneath||arch)needed=1;
         overhead=Lerp(overhead,needed,1-Exp(-dt*(needed>overhead?8:4)));
         float baseTilt=Lerp(Lerp(matched?49:streetTilt,68,interior),matched?61:54,vehicle);
         if(ServiceAboard)baseTilt=Max(61,baseTilt);
@@ -119,7 +120,8 @@ public partial class District {
         float boom=zoom+overhead*(matched?55:64);
         Shader.SetGlobalFloat("_Lift",boom-zoom);
         cam.fieldOfView=2*Atan(Tan(19*Deg2Rad)*zoom/boom)*Rad2Deg;
-        float eye=below?LowLevel(Target.x,Target.y):Grade(focus.x,focus.y);
+        float eye=below&&!driving?LowLevel(Target.x,Target.y):Grade(focus.x,focus.y);
+        if(driving&&beneath)eye=LaneGround(car.x,car.y);
         if(TowerElevated||DepartmentRaised)eye=HeroFooting(Target)-.1f;
         else if(viewedRoom!=null)eye=Lerp(eye,viewedRoom.Surface(Target)-.1f,interior);
         if(atmosphere)atmosphere.RainSurfaceHeight=eye;

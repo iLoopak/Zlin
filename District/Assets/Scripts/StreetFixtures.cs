@@ -89,12 +89,13 @@ public partial class District {
             RoadLamp(p,new(1,-.46f),3.36f);
 
         // Factory forecourts, pedestrian links, square and the department store.
+        // The extra lamp at Práce belongs outside the southern stair retaining wall.
         foreach(var p in new V[]{
             new(-18.53f,32.19f),new(-39,33),new(-67,33.4f),new(-89,37.7f),
             new(-1.72f,59),new(15,26.8f),new(77,26.6f),new(92.6f,63),
             new(-64,95.3f),new(-42,94.9f),new(10.4f,95.5f),new(63,95.1f),
             new(192,97.3f),new(202,55.6f),new(247,51.15f),new(269,56.4f),
-            new(201,38.1f),new(211,-25.5f),new(201.7f,-48),new(201.7f,-68),
+            new(201,38.1f),new(212.55f,-25.5f),new(201.7f,-48),new(201.7f,-68),
             new(215.8f,-81.4f),new(237,-88),new(273,-96),new(292,-102.3f),
             new(205,-97.8f),new(205,-119),new(205,-141),new(157,-91),new(174,-116)
         })Lamp(p.x,p.y);
