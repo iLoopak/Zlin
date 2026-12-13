@@ -5,7 +5,7 @@ using V=UnityEngine.Vector2;
 
 public partial class District {
     const int CentreJoin=336,EastLimit=906,SurveyEast=932;
-    static float ZoneEdge(V p)=>vrsava==null?BaseZoneEdge(p):Max(BaseZoneEdge(p),TrailEdge(p));
+    static float ZoneEdge(V p)=>vrsava==null?BaseZoneEdge(p):Max(BaseZoneEdge(p),Max(TrailEdge(p),StredovaWalkEdge(p)));
     static float BaseZoneEdge(V p){
         float south=Min(p.y+169,Min(Max(p.y+150,p.x-CentreJoin),Max(p.y+22,p.x-86)));
         float centre=Min(Min(EastLimit-p.x,p.x+124),Min(south,328-p.y));

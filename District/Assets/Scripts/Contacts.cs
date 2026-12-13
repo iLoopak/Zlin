@@ -241,7 +241,7 @@ public partial class District {
     static float PersonRadius(Agent a)=>PedestrianBody(a,a.p).width+.01f;
     bool ApproachesHero(V p)=>!driving&&!below&&!TowerElevated&&!DepartmentRaised&&
         Abs(HeroFooting(foot)-Footing(p))<1.29f;
-    static bool DriveLimit(V q)=>BaseZoneEdge(q)<0||GhOpen(q,.12f)||(Slot(q)&&Mouth(q))||(Abs(q.x-204.5f)<3&&q.y>60&&q.y<76);
+    static bool DriveLimit(V q)=>DriveZoneEdge(q)<0||GhOpen(q,.12f)||(Slot(q)&&Mouth(q))||(Abs(q.x-204.5f)<3&&q.y>60&&q.y<76);
 
     Contact ContactAt(Ride self,V p,float heading,float margin=0)=>
         ContactFor(self,BodyShape(self.style,p,F(heading),margin));

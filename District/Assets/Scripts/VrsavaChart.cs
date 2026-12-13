@@ -10,6 +10,13 @@ public partial class District {
     float PlanHeight=>vrsava!=null?Max(mapH,Chart(new V(0,vrsava.z1+28)).y):mapH;
     void BuildVrsavaChart(){
         if(vrsava==null)return;
+        if(stredovaDrive is StredovaSlice road){
+            var tex=new Texture2D((int)road.Span.x,(int)road.Span.y,TextureFormat.RGBA32,true);
+            var col=new Color32[road.ink.Length];
+            for(int i=0;i<col.Length;i++)col[i]=road.ink[i]==137?Ink(0x9ab0b1):
+                road.ink[i]==54?Ink(0x536768,177):new Color32(14,25,33,0);
+            tex.SetPixels32(col);tex.Apply(true,true);tex.wrapMode=TextureWrapMode.Clamp;road.map=tex;
+        }
         foreach(var tile in vrsava.tiles){
             var tex=new Texture2D(TrailCell,TrailCell,TextureFormat.RGBA32,true);
             var col=new Color32[tile.ink.Length];
@@ -38,6 +45,10 @@ public partial class District {
         foreach(var tile in vrsava.tiles){
             var p=Chart(new V(tile.x,tile.z));
             Sheet(tile.map,p.x,p.y,TrailCell*2,TrailCell*2);
+        }
+        if(stredovaDrive is StredovaSlice road && road.map){
+            var p=Chart(road.Origin);
+            Sheet(road.map,p.x,p.y,road.Span.x*2,road.Span.y*2);
         }
     }
 }

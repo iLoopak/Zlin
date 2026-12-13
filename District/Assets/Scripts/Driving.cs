@@ -165,6 +165,7 @@ public partial class District {
         if(vel.sqrMagnitude<1e-4f)vel=V.zero;
         r.yawRate=turn;r.accel=Lerp(r.accel,(fs-was)/Step,.2f);
         AdvanceRide(r,vel,next);
+        if(driving&&r==ride&&warned<=clock&&StredovaWrongWay(r.p,r.vel))Warn("Pozor, jednosměrka");
     }
 
     // Optional visual subscriber. Health and dispatch work without the renderer,

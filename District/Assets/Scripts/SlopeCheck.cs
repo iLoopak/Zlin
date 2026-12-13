@@ -88,9 +88,14 @@ public partial class District {
                 }
                 Debug.Log($"SVAHY static {(walk?"foot":path==driveUp?"up":"down")} {length:F1} m");
             }
-            V outside=okruzniBlock?new(902,1042):new(slunecnaBlock?779:652,976);
+            // The former edge was in the actual road. S3a intentionally
+            // opens that overlap, not the nearby non-public gated service pad.
+            V oldEdge=okruzniBlock?new(902,1042):new(slunecnaBlock?779:652,976);
+            bool joined=stredovaDrive!=null;
+            V outside=joined?new(1011.16f,1074.75f):oldEdge;
             float valleyClamp=Mathf.Abs(TerrainHeight(944,-10)-TerrainHeight(1004,-10));
             if(valleyClamp>.001f||Grade(747,989)<42||!Solid(outside,.36f)||Solid(new(638,976),1.1f)||
+               (joined&&(Solid(oldEdge,.36f)||StredovaDriveEdge(outside)>=0))||
                (okruzniBlock&&(Grade(1002,1107)<42||Solid(new(892,1037),.38f)))){
                 Debug.LogError("SVAHY east apron or playable edge");Application.Quit(2);return;
             }

@@ -30,7 +30,7 @@ public partial class District {
                     int n=CeilToInt(D(a,b)/1.52f);
                     for(int j=1;j<=n;j++){
                         V p=V.Lerp(a,b,j/(float)n),q=route[^1];
-                        if(!CanWalk(p,.36f)||p.x>903&&CanDrive(p,Angle(p-q))){
+                        if(!CanWalk(p,.36f)||p.x>903&&StredovaDriveEdge(p)<0&&CanDrive(p,Angle(p-q))){
                             StopTrailProof($"route or car aperture {leg.id} at {p}");return;
                         }
                         if(Abs(Grade(p.x,p.y)-Grade(q.x,q.y))>Max(.16f,D(p,q)*.61f)){
@@ -45,7 +45,7 @@ public partial class District {
                 StopTrailProof("out-of-route foot or car access");return;
             }
             walkTrailKeys=route.ToArray();
-            Debug.Log($"VRŠAVA static: {walkTrailKeys.Length} points, same legacy vehicle boundary, contiguous approaches.");
+            Debug.Log($"VRŠAVA static: {walkTrailKeys.Length} points, no vehicle aperture on the forest route, contiguous approaches.");
             foot=focus=walkTrailKeys[0];velocity=V.zero;trailKey=1;hideHud=true;
             stage++;return;
         }

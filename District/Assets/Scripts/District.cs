@@ -186,7 +186,7 @@ public partial class District : MonoBehaviour
         if(ServiceActive){ServiceStep(c);return;}
         if(RallyActive){RallyStep(c);return;}
         if(StoryTalking||InOpening){OpeningStep();return;}
-        clock+=Step;StepSignals();
+        clock+=Step;StepSignals();StepStredovaSignals();
         TickTower();
         if(!TowerElevated&&!DepartmentRaised)CheckCarOffer();
         if(c.use)Use();

@@ -73,3 +73,10 @@ vchodů a stav budov není doložen každým půdorysem.
 - Šetřit velikost balíčku, dlaždicové culling hranice a opakovatelnou
   geometrii. U každé nové plochy přiložit srovnatelný obrázek hry a
   kontrolu skutečného počtu/paměti/frametime, ne jen počet objektů v editoru.
+
+
+**Dělení S3:** [S3a Okružní → jednosměrný návrat po Středové](S3-Stredova-Drive.md)
+zpřístupňuje jen skutečný první silniční obvod a předává chodce do
+existující trasy na Podlesí. Zbytek Středové, pokračování severně do
+Okružní a dolní skutečný styk na Vršavě zůstávají samostatné kroky,
+nikoli důvod znovu dláždit les nebo okolní chodníky.

@@ -5,6 +5,9 @@ pás od dnešního S2 až ke skutečnému ústí lesní cesty do Horní Vršavy 
 Není to teleport, výhled mimo mapu ani prostředí u Lazy. Auto hráče zůstává
 na současné hratelné straně Okružní, **X ≤ 900 m**. Nový asfaltový zkrat
 nevzniká. Přehledná menší navazující území jsou v [zásobníku](Backlog.md).
+Samostatný [silniční výřez S3a](S3-Stredova-Drive.md), je-li přítomen,
+otevírá pouze část Okružní a správný jednosměrný návrat po Středové;
+do této pěší trasy nebo k Vršavě auto nepřidává.
 
 | Styk | Souřadnice hry X/Z | Jak je doložen |
 | --- | --- | --- |
