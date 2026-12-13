@@ -14,9 +14,31 @@ public partial class District {
         new(635.5f,126.3f),new(620,128),new(606,127.2f),new(576.2f,119.8f),
         new(416.4f,76),new(396.4f,69.6f),new(318.9f,49.5f)
     };
+    // -centre -joinFrames: one deterministic view on each side of the
+    // carriageway before the regular print-shop and full driving tests.
+    // These are normal on-foot camera poses, not a second map renderer.
+    int joinFrame;
+    static readonly (string title,V p)[] joinViews={
+        ("01-bati",new(333,48)),("02-stefanikova",new(334,-18)),
+        ("03-south",new(334,-138)),("04-parking",new(334,109)),
+        ("05-svit",new(93,143)),("06-desata",new(201,143)),
+        ("07-deck-south",new(393,325)),("08-deck-north",new(380,539)),
+        ("09-deck-west",new(371,542)),("10-deck-east",new(387,541)),
+        ("11-approach",new(336,157))
+    };
+    bool CaptureJoin(){
+        if(joinFrame>=joinViews.Length||System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-joinFrames")<0)return false;
+        var (title,p)=joinViews[joinFrame++];
+        foot=focus=p;Draw(2);
+        Debug.Log($"JOINS {title} foot={foot} grade={Grade(p.x,p.y):F3}");
+        CaptureFrame(System.IO.Path.Combine(folder,"join-"+title+".png"));
+        delay=4;
+        return true;
+    }
     void CentreFrames(){
         if(delay-->0)return;
         if(stage==0){
+            if(CaptureJoin())return;
             int count=parcels.Count;
             PrintShop();
             if(count!=parcels.Count || !Solid(printCentre+printAxis*3.59f,.32f) ||
