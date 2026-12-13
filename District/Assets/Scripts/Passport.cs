@@ -31,11 +31,13 @@ public partial class District {
     Circuit circuit;
     int passSelection,passMask,passHits,stampCount;
     bool passDrove;
-    float passStart,stampAt=-10;
+    float passStart,stampAt=-10,passPreviewUntil;
     string stampLine,stampDetail;
     bool PassportAllowed=>job==Job.None&&!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!ranni.Active&&!odvoz.Active&&!StoryTalking&&!gallery.active&&!ranni.Talking;
     bool PassActive=>circuit!=null;
     bool CanStamp=>PassportAllowed&&!driving&&!below&&!paused&&!atlasOpen;
+    bool PassStampReady=>clock-stampAt>=.4f;
+    bool PassRoutePreview=>clock<passPreviewUntil;
 
     // World builders register their own visitor-facing stops, including optional interiors.
     partial void RegisterDiscovery(string key,V position,string label){
@@ -80,7 +82,7 @@ public partial class District {
     static string PassTime(int t)=>t<=0?"–":$"{t/600}:{t/10%60:00},{t%10}";
     int PassElapsed=>Max(1,RoundToInt((clock-passStart)*10));
     void PassportStep(){
-        if(!PassportAllowed){circuit=null;stampAt=-10;return;}
+        if(!PassportAllowed){circuit=null;stampAt=-10;passPreviewUntil=0;return;}
         if(PassActive&&driving)passDrove=true;
     }
     void PassportInput(Keyboard k){
@@ -91,15 +93,22 @@ public partial class District {
         else if(k.jKey.wasPressedThisFrame)StampHere();
     }
     void NextCircuit(){
-        if(PassActive||passDesk==null||NearbyStamp()!=passDesk)return;
+        if(PassActive||circuits.Count<2||passDesk==null||NearbyStamp()!=passDesk)return;
         passSelection=(passSelection+1)%circuits.Count;
+        passPreviewUntil=clock+8;
         stampAt=-10;UiSound("ui.tick");
     }
     void StampHere(){
-        if(!CanStamp||clock-stampAt<.4f)return;
+        if(!CanStamp||!PassStampReady)return;
         var s=NearbyStamp();
-        if(s==null){Warn("Zlínský pas · hledej razítka na mapě (M)");return;}
-        if(s==passDesk&&PassActive&&passMask!=3){Warn("Nejdřív posbírej obě razítka");return;}
+        if(s==null){
+            Warn(PassActive?"Dojdi ke značce na mapě (M).":"Okruh začíná u prvního stolu v Ranní. M ukáže razítka.");
+            return;
+        }
+        if(s==passDesk){
+            if(PassActive&&passMask!=3){Warn("Nejdřív posbírej obě razítka z plánu (M).");return;}
+            if(!PassActive&&circuits.Count==0)return;
+        }
         if(s!=passDesk&&s.found&&!Wanted(s)){Warn("Tohle razítko už máš");return;}
         bool save=!s.found;
         if(save){
@@ -114,8 +123,8 @@ public partial class District {
             stampDetail=(save?"Nové razítko":"Otisk do trasy")+$"  ·  sbírka {stampCount}/{stamps.Count}";
         }else if(!PassActive){
             circuit=circuits[passSelection];passStart=clock;passMask=0;passDrove=false;passHits=collisions;
-            stampLine="Start · "+circuit.name;
-            stampDetail="Obě místa v libovolném pořadí, pak zpět do Ranní.";
+            // The active HUD now gives the next step immediately.
+            stampLine=null;passPreviewUntil=0;
         }else{
             int t=PassElapsed,best=circuit.Best(passDrove);
             bool clean=collisions==passHits,record=clean&&(best==0||t<best);
