@@ -35,12 +35,14 @@ public partial class District {
                 }
                 if(x%6>=3||x%6< -2)continue;
                 foreach(float d in new[]{3.45f,-3.45f,-6.8f,-10.1f}){
-                    if(d< -5&&x< -6||d< -9&&x<48)continue;
+                    if(d< -5&&x< -6||d< -9&&x<48||!referenceDistrict&&d<0&&x>=77)continue;
                     float offset=d>0?Max(0,x-80)*.086f:Min(0,14-x)*.022f;
                     Mark(Street(x)+d+offset,Street(x+1)+d+offset);
                 }
             }else if(x>=142&&x%6<3){
-                Mark(9.3f+(x-128)*.158f,9.3f+(x-127)*.158f);
+                // Divider follows the centre of the split inbound carriageway.
+                float WestCut(int u)=>9.3f+(u-128)*.158f+(referenceDistrict?0:3*Ramp(194,161,u));
+                Mark(WestCut(x),WestCut(x+1));
                 Mark(EastZ(x)+3,EastZ(x+1)+3);
             }
         }
@@ -70,19 +72,21 @@ public partial class District {
         foreach(var q in new V[]{new(-22,33),new(31,18),new(99,46),new(97,54),new(-108,37),new(-111,24),new(-37,-16),new(-2,-15),new(29,-17),new(58,-16),new(77,-14),new(98,-11)})Tree(q.x,q.y,R(.78f,1.25f));
         foreach(var q in new V[]{new(-82,18),new(-27,31.7f),new(-3,34),new(29,25.9f),new(57,26.8f),new(89.9f,43),new(-94,94),new(-20,94),new(31,96),new(98,96),new(147,96.4f),new(187,79)})Lamp(q.x,q.y);
         Bench(-17,32);
-        foreach(var q in new V[]{new(112,19.5f),new(109,-7),new(140,10.3f),new(118,-13.6f),new(139.9f,-12.1f)}){
-            town.Rod(P(q),P(q,4.87f),.084f,iron);RoundBase(q,.084f);
-            town.Box(q.x,4.26f,q.y,.43f,1.27f,.32f,black);
-            if(!referenceDistrict)SignalHead(q);
-            for(int j=0;j<3;j++){
-                float h=4.66f-j*.4f;
-                bool lit=q.y< -10?j==0:j==2;
-                town.Rod(new(q.x-.2f,h,q.y),new(q.x-.265f,h,q.y),.145f,lit?(j==0?0xff4821:0x4bdd8a):0x333130,lit?2.45f:0,12);
+        if(!referenceDistrict)BreznickaSignals();
+        else{
+            foreach(var q in new V[]{new(112,19.5f),new(109,-7),new(140,10.3f),new(118,-13.6f),new(139.9f,-12.1f)}){
+                town.Rod(P(q),P(q,4.87f),.084f,iron);RoundBase(q,.084f);
+                town.Box(q.x,4.26f,q.y,.43f,1.27f,.32f,black);
+                for(int j=0;j<3;j++){
+                    float h=4.66f-j*.4f;
+                    bool lit=q.y< -10?j==0:j==2;
+                    town.Rod(new(q.x-.2f,h,q.y),new(q.x-.265f,h,q.y),.145f,lit?(j==0?0xff4821:0x4bdd8a):0x333130,lit?2.45f:0,12);
+                }
             }
+            Stripe(new(111,-4.9f),new(110.3f,7),.38f);
+            Stripe(new(141,11.8f),new(140,18.3f),.38f);
         }
         for(int i=0;i<5;i++)Stripe(new(149+i*.62f,-16.9f),new(150+i*.62f,-14.5f),.36f);
-        Stripe(new(111,-4.9f),new(110.3f,7),.38f);
-        Stripe(new(141,11.8f),new(140,18.3f),.38f);
         for(int j=0;j<9;j++)Stripe(new(142.7f,80.4f+.69f*j),new(142.7f,81.09f+.69f*j),.34f,j%2==0?0xe1bb58:iron,.139f,.074f);
         foreach(var row in new[]{(-47,27.9f,13),(-47,17.45f,14),(-86,27.9f,11),(-101,77.6f,12),(7,130.3f,26),(57,89.32f,10),(114,89.32f,10),(144,89.32f,15)}){
             for(int i=0;i<row.Item3;i++){

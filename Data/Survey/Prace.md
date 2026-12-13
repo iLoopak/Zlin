@@ -37,11 +37,28 @@ python3 Data/Survey/check-pracepassage.py
 
 První dvě kontroly vyhodnotí podlahy v zabalených datech, nikoli výsledek renderu. `-pracePassageCheck` použije obvyklé ovládání auta a chůze, ověří oba směry, nastoupení a vystoupení dole, skutečnou boční zábranu, oddělení od vrstvy ulice a průchod pod budovou 1. Uloží severní nájezd, dva pohledy pod vozovku, jižní nájezd a průchod pod budovou (v režimu batch bez HUD).
 
+## Světelná křižovatka u náměstí Práce
+
+Podklad pro třídu Tomáše Bati × Štefánikovu × Březnickou: [OSM 75081930](https://www.openstreetmap.org/node/75081930), příjezdy 172129036, 40430020, 173464690 a výjezd 9627420. Na jižním rameni je [řízený přechod s odděleným přejezdem pro kola](https://www.openstreetmap.org/node/430249756). Rozvržení čar a ostrůvků vychází také z [ortofota ČÚZK](../../Checks/Extension/orthophoto.jpg). Stávající dělená zebra zůstává, přibyly dvě řady značek pro přejezd. Rozměry, umístění stožárů, výběr značek i směrové šipky jsou přizpůsobené herní vozovce, nikoli zaměření skutečných značek. Všechny nové modely a piktogramy vznikají z geometrie hry, bez přidaných textur.
+
+Jeden herní cyklus trvá 45 sekund simulace a neodpovídá časování ve městě. Hlavní směr, pěší fáze a Březnická dostávají zelenou zvlášť. Na světla reagují stávající průjezdné trasy aut na východ a trolejbusů na západ. Při zastavení před čárou trolejbus neotvírá dveře. Křižovatka nevytváří další odbočující vozy ani pěší trasu. Hráče, hlídku, linku 9 a scénářové jízdy neřídí. V úseku herního X 68–128 obchází trasa aut vyvýšený ostrůvek; vedení troleje, povrch a obruby se nemění.
+
+Na sestavené hře:
+
+```sh
+./check.command semafory-den 1440 833 -signalCheck -atmoTime 12:40 -atmoWeather dry -atmoWet 0 -batchmode
+./check.command semafory-noc 1440 833 -signalCheck -atmoTime 21:10 -atmoWeather rain -atmoWet 1 -batchmode
+./check.command semafory-jih 1440 833 -south -atmoTime 12:40 -atmoWeather dry -atmoWet 0 -batchmode
+./check.command semafory-jih-mokro 1440 833 -south -atmoTime 21:10 -atmoWeather rain -atmoWet 1 -batchmode
+```
+
+`-signalCheck` kontroluje 241 bodů jízdní osy proti povrchu, pak 4 500 kroků v běžném provozu: všech osm světelných okruhů, soulad jejich stavu s cyklem, stání auta a trolejbusu na červenou před čárou a rozjezd na zelenou. Přemisťuje jen pozorovatele pro sedm záběrů. `-south` ověřuje průjezd běžným řízením vozu.
+
 ## Přesnost a omezení
 
 - Osy ulic, obrysy, hlavní průchody a místa zastávek vycházejí z OSM. Vjezdy, pásy zeleně, plochy stání a rozšíření u zastávek jsou interpretace ortofota. U Tržnice vychází střecha zhruba na 241 m, u Obchodního domu 271 m, u Domu kultury 234 m a vyšší nástavba přibližně 238 m podle ČÚZK DMP. Členění střech, detaily parterů, lampy a šířky jsou zjednodušené. Velké kino se na jižní hraně objevuje jen částečně.
 - Povrch používá společnou výškovou síť po 4 m. Výškový profil vnitřku podchodu je odhad, původní jižní pěší trasy mají jednotlivé stupně. Modeluje se hlavní trasa mezi oběma stranami, nikoli všechny boční odbočky. Nejsou tu nové přístupné provozovny. Původní kavárna zůstává fiktivní.
-- Jízdní směry jsou podkladem pro trasy provozu. Hra nevynucuje předpisy, neřeší dynamické semafory, sbíhání drátů ve výhybkách, průjezdnost každé zásobovací uličky ani přesnou kapacitu parkování. Počet a výběr zaparkovaných vozů jsou herní. Ulice pokračují vizuálně za kraj, herní pohyb tam končí. Snímek mapy ukazuje skutečnou hranici pohybu, včetně jižního výřezu ve tvaru L.
+- Jízdní směry jsou podkladem pro trasy provozu. Hra nevynucuje předpisy, neřeší sbíhání drátů ve výhybkách, průjezdnost každé zásobovací uličky ani přesnou kapacitu parkování. Počet a výběr zaparkovaných vozů jsou herní. Ulice pokračují vizuálně za kraj, herní pohyb tam končí. Snímek mapy ukazuje skutečnou hranici pohybu, včetně jižního výřezu ve tvaru L.
 - Kontroly používají běžnou fyziku pohybu a vstupy simulačního kroku v aplikaci pro macOS. Jen test J. A. Bati staví při spuštění stejné auto do mezery u budovy 12. Druhá jízda vyjíždí z běžného stání před kavárnou. Logy ověřují postup po trase a průchod hranicí, nezaručují libovolné kombinace křižování nebo průjezd všech částí karoserie na centimetr přesně.
 
 ## Data a opakování

@@ -61,7 +61,7 @@ public partial class District : MonoBehaviour
                     var tangent=(FactoryAxis(x+.4f)-FactoryAxis(x-.4f)).normalized;
                     return FactoryAxis(x)+Right(tangent)*(rate<0?-1.77f:1.77f);
                 }
-                return new(x,bus?BusZ(x):EastZ(x));
+                return new(x,bus?BusZ(x):ThroughCarZ(x));
             }
             s=Repeat(s,length);
             for(int i=1;i<route.Length;i++){
@@ -185,7 +185,7 @@ public partial class District : MonoBehaviour
         if(ServiceActive){ServiceStep(c);return;}
         if(RallyActive){RallyStep(c);return;}
         if(StoryTalking){OpeningStep();return;}
-        clock+=Step;
+        clock+=Step;StepSignals();
         TickTower();
         if(!TowerElevated&&!DepartmentRaised)CheckCarOffer();
         if(c.use)Use();

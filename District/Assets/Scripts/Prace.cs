@@ -101,7 +101,7 @@ public partial class District {
                 float dx=3.12f*j+d;
                 town.Rod(new(X(z)+dx,5.1f,z),new(X(z+2)+dx,5.1f,z+2),.031f,iron,0,5);
             }
-            if(z%6!=0)Stripe(new(X(z),z),new(X(z+2),z+2),.14f);
+            if(z%6!=0&&(referenceDistrict||z< -16))Stripe(new(X(z),z),new(X(z+2),z+2),.14f);
         }
         for(int j=-3;j<=3;j++)Stripe(new(117.6f+j*.18f,-72.4f+j*.68f),new(120.2f+j*.18f,-71.5f+j*.68f),.37f);
         for(int j=0;j<8;j++){

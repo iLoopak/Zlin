@@ -424,7 +424,7 @@ public partial class District {
         return true;
     }
     void AdvanceAgent(Agent a){
-        float travel=a.rate*Pace(a)*Step;
+        float travel=SignalMove(a,a.rate*Pace(a)*Step);
         V start=a.p,dir0=a.d;float time0=a.travel;
         // A sharp bend can sweep a long trolleybus tail over a distance
         // quite a bit larger than the movement of the route sample.

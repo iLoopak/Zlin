@@ -16,7 +16,7 @@ public partial class District {
     float impactCameraSize;
 
     static readonly V walkerProofArea=new(-11.8f,34);
-    static readonly V[] carProofPosts={new(109,-7),new(112,19.5f),new(118,-13.6f),new(140,10.3f),new(139.9f,-12.1f)};
+    static readonly V[] carProofPosts={new(109,-7),new(141,19.2f),new(137.1f,-17.35f),new(118,-13.6f),new(140,10.3f),new(139.9f,-12.1f)};
     static readonly float[] walkerProofOffsets={0,.18f,-.2f,.48f,-.55f,.81f,-.87f,1.28f,-1.23f};
     static readonly float[] walkerProofHeadings={90,-90,65,-65,114,-114,42,-42};
 
