@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using static UnityEngine.Mathf;
 using static Forms;
 
@@ -9,19 +10,70 @@ public partial class District {
     float dawnTime=IntroEnds;
     bool InOpening=>dawnTime<IntroEnds;
     Transform receipt,phone;
+    bool dawnLaunch;
+    Voice openingVoice;
 
-    void StartOpening(){
-        dawnTime=0;
-        interact=false;
+    void OpeningSound(string clip,float gain){
+        if(!soundOn)return;
+        var asset=Clip(clip);
+        if(!asset)return;
+        if(openingVoice==null){
+            // A paused one-shot is considered free by the street pool.
+            // Keep the film isolated so menu clicks cannot steal its cue.
+            var host=new GameObject("Úvod · zvuk");
+            host.transform.SetParent(ears,false);
+            openingVoice=Source(host,2,false,0,1,1);
+        }
+        var audio=openingVoice.s;
+        audio.Stop();audio.clip=asset;openingVoice.gain=gain;
+        audio.volume=gain*bus[2];audio.Play();
+    }
+    void SilenceOpening(){
+        if(openingVoice==null)return;
+        openingVoice.s.Stop();openingVoice.s.clip=null;openingVoice.gain=0;
+    }
+    void PauseOpeningAudio(bool pause){
+        if(!InOpening||openingVoice==null||!openingVoice.s.clip)return;
+        if(pause)openingVoice.s.Pause();else openingVoice.s.UnPause();
+    }
+    bool OpeningCommand(bool skip,bool back){
+        if(!InOpening||!skip&&!back)return false;
+        EndOpening(back&&!dawnLaunch);
+        return true;
+    }
+    bool OpeningKey(Keyboard k,bool click=false)=>OpeningCommand(
+        click||k!=null&&(k.spaceKey.wasPressedThisFrame||k.eKey.wasPressedThisFrame||
+                        k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame),
+        k!=null&&k.backspaceKey.wasPressedThisFrame);
+    void AdvanceOpeningInput(Keyboard k,Mouse mouse){
+        if(OpeningKey(k,mouse!=null&&mouse.leftButton.wasPressedThisFrame)){
+            accumulator=0;Draw(0);Mix(Time.unscaledDeltaTime);return;
+        }
+        // Real time, including on machines without a keyboard; do not
+        // advance the simulation clock, cars, hands, or any story page.
+        accumulator+=Min(Time.deltaTime,.09f);
+        while(accumulator>=Step){if(InOpening)OpeningStep();accumulator-=Step;}
+        float dt=Min(Time.deltaTime,.09f);
+        Draw(dt);Mix(dt);
+    }
+
+    void StartOpening(bool fromTitle){
+        dawnTime=0;dawnLaunch=fromTitle;
+        interact=atlasOpen=false;
         if(!receipt)BuildReceipt();
         receipt.gameObject.SetActive(true);
     }
 
     void EndOpening(bool cancel){
-        dawnTime=IntroEnds;
+        bool returningFromTitle=dawnLaunch;
+        dawnTime=IntroEnds;dawnLaunch=false;
         interact=false;
+        SilenceOpening();
         if(receipt)receipt.gameObject.SetActive(false);
-        if(!cancel)return; // The first voice message is still waiting for its own E.
+        if(!cancel){
+            if(returningFromTitle)Cue("cue.start");
+            return; // The first voice message is still waiting for its own E.
+        }
         ReleaseSix();ranni.Cancel();Warn("Ranní · volná jízda");
     }
 
@@ -30,9 +82,9 @@ public partial class District {
         float old=dawnTime;
         dawnTime+=Step;
         // Test a crossing rather than equality: the same cues for test and live framerates.
-        if(old<.67f&&dawnTime>=.67f)Play2D("cafe.clink.0",.64f);
-        if(old<2.66f&&dawnTime>=2.66f)Play2D("ui.confirm",.65f);
-        if(old<5.32f&&dawnTime>=5.32f)Play2D("parcel.pickup",.54f);
+        if(old<.67f&&dawnTime>=.67f)OpeningSound(dawnLaunch?"trolley.chime":"cafe.clink.0",dawnLaunch?.29f:.64f);
+        if(old<2.66f&&dawnTime>=2.66f)OpeningSound("ui.confirm",.65f);
+        if(old<5.32f&&dawnTime>=5.32f)OpeningSound("parcel.pickup",.54f);
         if(old<ReturnAt&&dawnTime>=ReturnAt)receipt.gameObject.SetActive(false);
         if(!InOpening)EndOpening(false);
     }
@@ -78,6 +130,18 @@ public partial class District {
         phone.localPosition=new(-.171f+vibration,.0036f,0);
 
         Vector3 eye,aim;
+        if(dawnLaunch&&t<InsertAt){
+            // Short whole-city establishing shot from the existing street.
+            // Override only this frame; Follow owns the next frame again.
+            float u=Ramp(0,InsertAt,t);
+            Vector3 streetEye=new(Lerp(36,27,u),Lerp(30,26,u),Lerp(-15,-9,u));
+            cam.transform.SetPositionAndRotation(streetEye,
+                Quaternion.LookRotation(new Vector3(15,15,44)-streetEye,Vector3.up));
+            cam.fieldOfView=43;
+            roofMesh.enabled=true;roof.SetFloat("_Opacity",1);
+            Shader.SetGlobalFloat("_Lift",0);
+            return;
+        }
         if(t<InsertAt){
             float u=Ramp(0,2.7f,t);
             eye=new(Lerp(15.7f,16.3f,u),Lerp(6.6f,5.1f,u),-15.56f);
@@ -112,12 +176,19 @@ public partial class District {
         float band=Min(56,h*.072f);
         Fill(new(0,0,w,band),Ink(0x081012));
         Fill(new(0,h-band,w,band),Ink(0x081012));
+        float cut=Min(w*.44f,319);
         if(dawnTime<InsertAt){
-            Caption(new(30,h-band,w-410,band),"BÍLÝ KŮŇ     /     DOMA     •     ZLÍN, SVIT     /     05:46",16,amber,true,TextAnchor.MiddleLeft);
-        }else if(dawnTime<ReactionAt){
-            Caption(new(30,h-band,w-410,band),"03:12     P. PŘIKRYL     /     600 Kč     •     NEZAPLACENO",16,paper,true,TextAnchor.MiddleLeft);
+            Caption(new(23,h-band,w-cut-43,band),
+                dawnLaunch?"05:46   /   ZLÍN · SVIT":"BÍLÝ KŮŇ   /   ZLÍN, SVIT   /   05:46",16,amber,true,TextAnchor.MiddleLeft);
+            if(dawnLaunch&&w>=650){
+                CornerShade(new(0,h-band-111,495,111),false,true);
+                Display(new(23,h-band-106,434,84),"Bílý kůň",57,chalk);
+            }
+        }else if(dawnTime<ReactionAt&&w>=650){
+            Caption(new(23,h-band,w-cut-43,band),"03:12   /   PŘIKRYL   /   600 Kč",15,paper,true,TextAnchor.MiddleLeft);
         }
-        Caption(new(w-391,h-band,360,band),"Mezerník   Přeskočit úvod      Backspace   Konec",13,paper,false,TextAnchor.MiddleRight);
+        Caption(new(w-cut-20,h-band,cut,band),dawnLaunch?"Mezerník / klik   Přeskočit":"Mezerník   Přeskočit   ·   Backspace   Konec",
+            w<650?12:14,paper,false,TextAnchor.MiddleRight);
         float fade=1-Ramp(.05f,.43f,dawnTime)+Ramp(6.45f,6.85f,dawnTime)-Ramp(6.95f,IntroEnds,dawnTime);
         if(fade>0)Fill(new(0,0,w,h),Ink(0x080d0f,(byte)(Clamp01(fade)*255)));
     }

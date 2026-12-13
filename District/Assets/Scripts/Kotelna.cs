@@ -20,6 +20,7 @@ namespace Zlin.Story
         public Beat Stage { get; private set; }
         public Cargo Load { get; private set; }
         public Cargo LastLoad { get; private set; }
+        internal void RestoreChoice(Cargo choice) => LastLoad = choice;
         public float InsertTime { get; private set; }
         public float Rail { get; private set; }
         public int Misses { get; private set; }

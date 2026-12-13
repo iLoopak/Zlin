@@ -47,6 +47,12 @@ public partial class District {
         Expect(!InOpening&&!receipt.gameObject.activeSelf&&ranni.Talking&&ranni.Current.text==first,
             "natural end restores first dialogue");
         Expect(clock==at&&foot==start&&ranni.Waiting==0&&job==Job.None,"no time, movement or route lost to the intro");
+        foreach(var c in RanniWorkScript())yield return c;
+        foreach(var c in Press())yield return c;
+        Expect(job==Job.Active&&carrying,"Poslední rozvoz can still start");
+    }
+
+    IEnumerable<Controls> RanniWorkScript(){
         Snap("r00-ranni");yield return default;
         ranni.Skip();
         foreach(var c in Press())yield return c;
@@ -91,7 +97,6 @@ public partial class District {
         Snap("r04-end");yield return default;
         ranni.Next();
         Expect(!ranni.Active&&job==Job.None&&AtCounter,"free roam after story");
-        foreach(var c in Press())yield return c;
-        Expect(job==Job.Active&&carrying,"Poslední rozvoz can still start");
+
     }
 }

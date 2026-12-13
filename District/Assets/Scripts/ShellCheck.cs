@@ -59,8 +59,8 @@ public partial class District {
                     DeskChoose(DeskKey.Controls);Need(desk==DeskPage.Controls,"controls page");
                     DeskBack();Need(desk==DeskPage.Settings&&deskRows[deskIndex].key==DeskKey.Controls,"back restores focus");
                     DeskBack();Need(desk==DeskPage.Title&&deskRows[deskIndex].key==DeskKey.Settings,"back from settings");
-                    DeskChoose(DeskKey.New);Need(desk==DeskPage.Play&&shiftOpen&&!paused,"new game enters normal HUD");
-                    Need(carriedSvit&&!SvitInHand&&SvitAvailable,"new game equips the holstered sidearm");
+                    DeskChoose(DeskKey.Free);Need(desk==DeskPage.Play&&shiftOpen&&!paused&&!InOpening&&!ranni.Active,"quick free roam enters normal HUD");
+                    Need(carriedSvit&&!SvitInHand&&SvitAvailable,"free roam equips the holstered sidearm");
                     ToggleCarriedSvit();
                     Need(SvitInHand&&!gallery.active,"draw without starting the gallery");
                     Need(carriedSvit.name=="Pistole / herní rekvizita","carry model is independent from the gallery");

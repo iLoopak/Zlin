@@ -46,7 +46,12 @@ public partial class District {
         guard=ears.gameObject.AddComponent<MixGuard>();
         bakeStarted=Time.realtimeSinceStartup;
         var names=Zvuk.Forge.All();bakeTotal=names.Length;
-        var queue=new ConcurrentQueue<string>(names);
+        // The title can be skipped before long ambiences finish baking.
+        // Prepare the tiny opening cues first, without blocking the main thread.
+        string[] opening={"trolley.chime","ui.confirm","parcel.pickup","cue.start","cafe.clink.0"};
+        var queue=new ConcurrentQueue<string>();
+        foreach(string n in opening)queue.Enqueue(n);
+        foreach(string n in names)if(System.Array.IndexOf(opening,n)<0)queue.Enqueue(n);
         int workers=Clamp(SystemInfo.processorCount-2,1,4);
         for(int w=0;w<workers;w++){
             var t=new Thread(()=>{

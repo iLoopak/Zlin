@@ -28,6 +28,7 @@ namespace Zlin.Story
         public int Rubbing => Offset < 0 ? Marks(Candidate) >> -Offset : Marks(Candidate) << Offset;
         public Recipient SendTo { get; private set; }
         public Recipient LastRecipient { get; private set; }
+        internal void RestoreChoice(Recipient choice) => LastRecipient = choice;
         public bool HasFolder { get; private set; }
         public bool HasProof { get; private set; }
         public bool Shutters => Stage >= Beat.Proof;

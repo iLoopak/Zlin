@@ -21,6 +21,7 @@ namespace Zlin.Story
         public Route Approach { get; private set; }
         public Answer Reply { get; private set; }
         public Answer LastReply { get; private set; }
+        internal void RestoreChoice(Answer choice) => LastReply = choice;
         public bool Active => Stage != Beat.Off;
         public bool Talking => pages.Count > 0;
         public Page Current => Talking ? pages.Peek() : default;

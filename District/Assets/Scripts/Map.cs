@@ -175,11 +175,12 @@ public partial class District {
         }
         bool compact=full&&ratio<.425f;
         void Stop(int i,string title){
-            if(sidebar<=0||storyStop!=i&&!(i==0&&storyStop==1))
+            if(sidebar<=0||storyStop!=i&&!(i==0&&storyStop==1&&!storyJourney))
                 Point(StoryAnchor(i),amber,title);
         }
         if(full){
             Stop(0,"Ranní");
+            if(storyJourney)Stop(1,"Odvoz");
             Stop(2,"Barumka");
             Stop(3,"Myčka");
             Stop(5,"Kotelna");
@@ -223,7 +224,7 @@ public partial class District {
         }else if(ranni.Active&&Visible(At(RanniGoal))){
             Icon(disc,At(RanniGoal),15+pulse*7,Ink(0xffbd60,110));
             if(!full)Point(RanniGoal,amber,"Cíl");
-        }else if(!ranni.Active&&!odvoz.Active&&job==Job.None&&Visible(At(new(-8,40))))Icon(disc,At(new(-8,40)),8+pulse*7,Ink(0xffbd60,(byte)(120*(1-pulse))));
+        }else if(!StoryGuidePinned&&!ranni.Active&&!odvoz.Active&&job==Job.None&&Visible(At(new(-8,40))))Icon(disc,At(new(-8,40)),8+pulse*7,Ink(0xffbd60,(byte)(120*(1-pulse))));
         foreach(var r in rides){
             if(driving&&r==ride||!Visible(At(r.p)))continue;
             if(r.bay!=null){
@@ -254,8 +255,15 @@ public partial class District {
             Fill(new(area.xMax-2,area.yMax+26,2,7),chalk);
             Caption(new(sx-11,area.yMax+4,length+22,22),compact?"200 m":"50 m",13,chalk,true);
         }
-        // The six stories share five destinations. Only the focused
-        // destination gets the amber label, not a second list on the map.
+        // A compact atlas still marks the active lead. On the full atlas
+        // the next marker survives previewing another chapter.
+        if(full&&StoryGuidePinned&&(sidebar<=0||storyStop!=DisplayedStoryPin)){
+            V active=At(StoryAnchor(DisplayedStoryPin));
+            if(Visible(active)){
+                StorySeal(active,16);
+                atlasInk.Add(new Rect(active.x-10,active.y-10,20,20));
+            }
+        }
         if(sidebar>0){
             V stop=At(StoryAnchor(storyStop));
             if(Visible(stop)){
@@ -268,7 +276,7 @@ public partial class District {
             AtlasLabel(area,entry.dot,entry.text,entry.color,entry.left);
         bool together=false;
         if(sidebar>0||!full&&StoryGuidePinned){
-            V story=At(full?StoryAnchor(storyStop):StoryStreetGoal(storyPin));
+            V story=At(full?StoryAnchor(storyStop):StoryStreetGoal(DisplayedStoryPin));
             if(Visible(story)){
                 // The first two stops share the café. At street scale the
                 // player arrow can cover the whole seal. Keep its outer ring.
@@ -292,7 +300,7 @@ public partial class District {
         if(!full){
             Fill(new(x-2,y-31,width+4,31),deskInk);
             DispatchKey(new(x+4,y-26,25,21),"M",deskBrass);
-            string label=StoryGuidePinned?storyStops[storyPin].Name:StoryGuideVisible?"Plán a příběh":"Plán města";
+            string label=StoryGuidePinned?storyStops[DisplayedStoryPin].Name:StoryGuideVisible?"Plán a příběh":"Plán města";
             Caption(new(x+40,y-30,width-43,28),label,15,StoryGuidePinned?deskBrass:chalk,true,TextAnchor.MiddleLeft);
             if(StoryGuidePinned)StorySeal(new(x+width-14,y-16),14);
             Fill(new(x-2,y+height+2,width+4,22),dark);

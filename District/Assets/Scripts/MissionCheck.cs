@@ -29,7 +29,7 @@ public partial class District {
         if(driveMapMode){DriveMap();return;}
         if(script==null){
             if(soundOn&&bakeDone<bakeTotal&&Time.realtimeSinceStartup-bakeStarted<40){Draw(1/60f);Mix(1/60f);return;}
-            script=(archiveCheck?ArchiveScript():serviceCheck?ServiceScript():rallyCheck?RallyScript():odvozCheck?OdvozScript():storyCheck?RanniScript():Script()).GetEnumerator();scriptStarted=Time.realtimeSinceStartup;
+            script=(journeyCheck?StoryJourneyScript():archiveCheck?ArchiveScript():serviceCheck?ServiceScript():rallyCheck?RallyScript():odvozCheck?OdvozScript():storyCheck?RanniScript():Script()).GetEnumerator();scriptStarted=Time.realtimeSinceStartup;
             if(record)StartCoroutine(Recorder());
         }
         int steps=record?3:realtime?Max(1,RoundToInt(Min(.09f,Time.unscaledDeltaTime)/Step)):8;
@@ -43,6 +43,7 @@ public partial class District {
         Draw(done*Step);Mix(done*Step);
     }
     void Finish(){
+        if(journeyCheck){FinishJourney();return;}
         Debug.Log($"AUDIO {guard?.Report()}");
         if(record){recording=false;WriteWav(Path.Combine(folder,"clip.wav"));}
         if(KilnCheck)Debug.Log(failures==0?"KOTELNA PASS":$"KOTELNA FAIL {failures}");

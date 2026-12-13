@@ -184,7 +184,7 @@ public partial class District : MonoBehaviour
         if(ArchiveActive){ArchiveStep(c);return;}
         if(ServiceActive){ServiceStep(c);return;}
         if(RallyActive){RallyStep(c);return;}
-        if(StoryTalking){OpeningStep();return;}
+        if(StoryTalking||InOpening){OpeningStep();return;}
         clock+=Step;StepSignals();
         TickTower();
         if(!TowerElevated&&!DepartmentRaised)CheckCarOffer();
@@ -322,6 +322,8 @@ public partial class District : MonoBehaviour
         if(!testing)RefreshStoryGuide();
         if(!testing&&TowerInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
         if(!testing&&DispatchInput(k,mouse))return;
+        // No HUD/debug/atlas/gameplay command is buffered through a film.
+        if(!testing&&InOpening){AdvanceOpeningInput(k,mouse);return;}
         if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
         if(k!=null&&!paused&&!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame){
             atlasOpen=!atlasOpen;
@@ -334,7 +336,7 @@ public partial class District : MonoBehaviour
         if(!TowerElevated&&!DepartmentRaised&&(KilnInput(k)||!KilnActive&&(ArchiveInput(k)||!ArchiveActive&&(ServiceInput(k)||!ServiceActive&&RallyInput(k))))){
             Draw(0);Mix(Time.unscaledDeltaTime);return;
         }
-        if(!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&(OdvozInput(k)||(!odvoz.Active&&RanniInput(k)))){CloseGallery();PassportStep();Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&(OdvozInput(k)||(!odvoz.Active&&RanniInput(k)))){CloseGallery();PassportStep();RefreshStoryGuide();Draw(0);Mix(Time.unscaledDeltaTime);return;}
         if(!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!TowerElevated&&!DepartmentRaised)PassportInput(k);
         bool results=job==Job.Results;
         if(results){

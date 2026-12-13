@@ -24,8 +24,12 @@ public partial class District {
         EndNight(null);
         Expect(!odvoz.Active&&AtCounter&&rides.Count==fleet&&ride==previous,"abort releases all clients and vehicles");
         Expect(StartOdvoz(),"replay after abort");
+        foreach(var c in DriveNightScript(fleet,previous,false))yield return c;
+    }
+
+    IEnumerable<Controls> DriveNightScript(int fleet,Ride previous,bool fromParking){
         odvoz.Skip();odvoz.Reply(true);odvoz.Skip();
-        foreach(var c in WalkPath(true,new V(-7.7f,44),new V(-7.7f,36),new V(-.5f,36),
+        if(!fromParking)foreach(var c in WalkPath(true,new V(-7.7f,44),new V(-7.7f,36),new V(-.5f,36),
             new V(-.5f,22.4f),new V(-6,22.4f)))yield return c;
 
         for(int i=0;i<3;i++){

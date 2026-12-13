@@ -59,7 +59,7 @@ public partial class District {
     bool StartRally(){
         if(!RallyCanStart)return false;
         if(!RallySiteReady()){Warn("U stánku není volno. Uvolni náměstí.");return false;}
-        if(!rally.Begin(odvoz.SawProgramme))return false;
+        if(!rally.Begin(odvoz.Settled?odvoz.SawProgramme:storyTrail.Programme))return false;
         rallyHome=foot;rallyFacing=facing;rallyStride=stride;rallyWind=0;
         velocity=V.zero;interact=false;atlasOpen=false;offer=null;
         StopRallyVoice(ref rallyMemoryOnce,"rally.memory");

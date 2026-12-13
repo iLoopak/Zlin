@@ -98,6 +98,7 @@ public partial class District {
         if(atlasOpen&&!paused&&job!=Job.Results){Map(w,h);GUI.matrix=Matrix4x4.identity;return;}
         StreetHeading(w);
         Map(w,h);
+        StoryHandoffHud(w,h);
         if(driving)DrivingReadout(w,h);
         void Hint(float x,float y,string key,string text,float width){
             Fill(new(x,y,width,29),dark);DispatchKey(new(x+4,y+4,22,21),key,amber);
@@ -115,8 +116,9 @@ public partial class District {
             else if(AtTowerExhibit&&towerCard==0)Hint(pos.x-96,pos.y-48,"E",tower.lift.Floor==1?"Prohlédnout výkres":"Rozhlédnout se",192);
             else if(AtDepartmentView&&towerCard==0)Hint(pos.x-95,pos.y-48,"E","Podívat se do atria",190);
             else if(TowerElevated||DepartmentRaised){}
+            else if(storyJourney&&AtOdvozMuster)Hint(pos.x-108,pos.y-48,"G","Zahájit Odvoz",216);
             else if(AtCounter&&!ranni.Active&&!odvoz.Active){
-                Hint(pos.x-100,pos.y-112,"G","Příběh · Odvoz",200);
+                if(!storyJourney)Hint(pos.x-100,pos.y-112,"G","Příběh · Odvoz",200);
                 Hint(pos.x-100,pos.y-80,"F","Příběh · Ranní",200);
                 Hint(pos.x-100,pos.y-48,"E","Vzít poslední rozvoz",200);
             }

@@ -28,16 +28,16 @@ public partial class District {
         _=>false
     };
 
-    void StartRanni(){
+    void StartRanni(bool newGame=false){
         if(!AtCounter||ranni.Active||odvoz.Active)return;
         lineSix=crowd.Find(a=>a.bus&&a.articulated);
         bool late=lineSix!=null&&lineSix.p.x<stops[0]&&lineSix.p.x>=stops[1];
         ranni.Start(late);
-        StartOpening();
-        // Opt-in story dawn only. Don't force rain or override a manual weather setting.
+        if(newGame||!storyJourney)StartOpening(newGame);
+        // Story dawn only. Don't force rain or override a manual weather setting.
         var sky=Zlin.Atmosphere.AtmosphereDirector.Active;
         if(sky)sky.SetTime(5+46.0/60);
-        Cue("cue.start");
+        if(!newGame)Cue("cue.start");
         Note("RANNI start");
     }
 
@@ -87,11 +87,9 @@ public partial class District {
     // No implicit answer, timeout or dialogue advance on held movement keys.
     bool RanniInput(Keyboard k){
         if(atlasOpen)return false;
+        if(InOpening)return OpeningKey(k);
         if(ranni.Active&&k.backspaceKey.wasPressedThisFrame){
             EndOpening(true);
-        }else if(InOpening){
-            if(!k.spaceKey.wasPressedThisFrame&&!k.eKey.wasPressedThisFrame&&!k.enterKey.wasPressedThisFrame)return false;
-            EndOpening(false);
         }else if(ranni.Choosing){
             bool yes=k.digit1Key.wasPressedThisFrame,no=k.digit2Key.wasPressedThisFrame;
             if(yes!=no)ranni.Answer(yes);

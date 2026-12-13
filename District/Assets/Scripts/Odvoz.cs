@@ -54,22 +54,30 @@ namespace Zlin.Story
 
         void Say(string speaker, string line) => pages.Enqueue(new Page(speaker, line));
 
-        public void Start(bool? envelope = null)
+        public void Start(bool? envelope = null, bool fromParking = false)
         {
             if (Active) return;
             StoppedForVlasta = ReturnedSeat = Settled = SawProgramme = false;
             VlastaFare = BarinaFare = 0;
             Introduced = CoffeeTogether = null;
             Dispatch(Client.Vlasta);
+            string zanka = fromParking ? "ŽANKA   /   TELEFON" : "ŽANKA";
             if (envelope.HasValue)
-                Say("ŽANKA", envelope.Value ? "Tu obálku sem schovala. Něco bysme si taky mohli vydělat sami."
+                Say(zanka, envelope.Value ? "Tu obálku sem schovala. Něco bysme si taky mohli vydělat sami."
                     : "Kmotra se ptala, jestli sis to s tou obálkou nerozmyslel. Řekla sem, že máš práci.");
-            Say("ŽANKA", "Venku máš paní. Po křtinách. Volala třikrát.");
+            Say(zanka, fromParking ? "Na parkovišti máš paní po křtinách. Volala třikrát." : "Venku máš paní. Po křtinách. Volala třikrát.");
             Say("VOJTA", "Je tak opilá?");
-            Say("ŽANKA", "Poprvé objednala odvoz. Podruhé si ověřila, jestli nemáš na gatích vzadu nýty.");
+            Say(zanka, "Poprvé objednala odvoz. Podruhé si ověřila, jestli nemáš na gatích vzadu nýty.");
             Say("VOJTA", "A potřetí?");
-            Say("ŽANKA", "Že na ty nýty kdyžtak má deku.");
-            pages.Enqueue(new Page("ŽANKA", "Zítra mám volno. Nechceš na kafe? Někam, kde ho nevařím já.", true));
+            Say(zanka, "Že na ty nýty kdyžtak má deku.");
+            pages.Enqueue(new Page(zanka, "Zítra mám volno. Nechceš na kafe? Někam, kde ho nevařím já.", true));
+        }
+
+        internal void RestoreCheckpoint(bool settled, bool programme)
+        {
+            Cancel();
+            Settled = settled;
+            SawProgramme = settled && programme;
         }
 
         void Dispatch(Client rider)

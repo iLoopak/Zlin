@@ -26,7 +26,9 @@ public partial class District {
         if(!ranni.Active||paused)return;
         if(ranni.Talking){
             var page=ranni.Current;
-            string keys=page.offer?"1   Vzít obálku           2   Odmítnout":ranni.FinalCard?"E   Volná jízda":"E   Dál            Mezerník   Přeskočit rozhovor";
+            string keys=page.offer?"1   Vzít obálku           2   Odmítnout":ranni.FinalCard?"E   Zpět do města":w>=640
+                ?"E   Dál    ·    Mezerník   Přeskočit    ·    Backspace   Volná jízda"
+                :"E   Dál    ·    Backspace   Volná jízda";
             CastDialogue(w,h,page.speaker,page.text,"DOMA    /    01.1",keys,page.offer);
             return;
         }

@@ -5,6 +5,7 @@
     <RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../District/Assets/Scripts/StoryTrail.cs" Link="StoryTrail.cs"/>
     <Compile Include="../../District/Assets/Scripts/ShiftStore.cs" Link="ShiftStore.cs"/>
     <Compile Include="../../District/Assets/Scripts/Ranni.cs" Link="Ranni.cs"/>
   </ItemGroup>

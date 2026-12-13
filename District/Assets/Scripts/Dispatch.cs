@@ -12,7 +12,7 @@ public partial class District {
     enum DeskPage {Play,Boot,Title,Pause,Save,Load,Settings,Controls,Confirm,Loading}
     enum DeskKey {
         Unset,Continue,New,Resume,Save,Load,Settings,Controls,ToTitle,Quit,
-        Retry,Abort,Back,Yes,Slot1,Slot2,Slot3,Master,Music,Effects,Ambience,Window,Shake
+        Retry,Abort,Back,Yes,Slot1,Slot2,Slot3,Master,Music,Effects,Ambience,Window,Shake,Free
     }
     readonly struct DeskRow {
         public readonly DeskKey key;
@@ -40,11 +40,12 @@ public partial class District {
     readonly List<DeskRow> deskRows=new(9);
 
     void PrepareDispatch(){
-        if(testing&&!shellCheck)return;
+        if(testing&&!shellCheck&&!journeyCheck)return;
         if(!testing){
             ReadOptions();
             shiftStore=new ShiftStore(Path.Combine(Application.persistentDataPath,"Dispecink"));
-        }else PrepareShellProof();
+        }else if(journeyCheck)PrepareJourneyProof();
+        else PrepareShellProof();
         var entry=launch;launch=null;
         if(!testing&&entry==null&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-mycka")>=0&&CheckpointReachable(archiveEntry)){
             ArriveAtArchiveDemo();OpenShift(false,default);
@@ -130,7 +131,8 @@ public partial class District {
             case DeskPage.Title:
                 int latest=LatestShift();
                 Add(DeskKey.Continue,"Pokračovat",latest>=0?SlotNote(slots[latest]):"Zatím nemáš uloženou pozici",latest>=0);
-                Add(DeskKey.New,"Nová hra","Začít venku před kavárnou Ranní");
+                Add(DeskKey.New,"Nová hra","Úvodní scéna a první příběhová směna");
+                Add(DeskKey.Free,"Volná jízda","Rovnou ven před kavárnu, bez úvodu");
                 Add(DeskKey.Load,"Načíst hru","Tři uložené pozice");
                 Add(DeskKey.Settings,"Nastavení","Zvuk, obraz a ovládání");
                 Add(DeskKey.Quit,"Ukončit hru");
@@ -211,7 +213,8 @@ public partial class District {
                 int latest=LatestShift();
                 if(latest>=0)LoadShift(latest);
                 break;
-            case DeskKey.New:OpenShift(false,default);break;
+            case DeskKey.New:OpenShift(false,default,true);break;
+            case DeskKey.Free:OpenShift(false,default);break;
             case DeskKey.Resume:ResumeShift();break;
             case DeskKey.Save:case DeskKey.Load:
                 RefreshSlots();
@@ -265,10 +268,10 @@ public partial class District {
     void SaveShift(int i,ShiftSlot expected,bool replace){
         string problem=SaveRestriction();
         if(problem!=null){deskMessage=problem;SetDesk(DeskPage.Pause,DeskKey.Save);return;}
-        byte memory=(byte)(ranni.Completed?1+(ranni.TookEnvelope==true?2:0)+(ranni.ReadRecipe?4:0)+(ranni.ReadBoard?8:0):0);
+        RecordStoryProgress();
         // Keep the solar hour, not a live weather cell or the unfinished story.
         float hour=atmosphere?Min(23.99999f,atmosphere.HourOfDay):-1;
-        var cp=new ShiftCheckpoint(DateTime.UtcNow.Ticks,foot.x,foot.y,Repeat(facing,360),hour,memory);
+        var cp=new ShiftCheckpoint(DateTime.UtcNow.Ticks,foot.x,foot.y,Repeat(facing,360),hour,storyMemory,storyTrail);
         bool saved=shiftStore.Write(i,expected,cp,replace,out string error);
         RefreshSlots();
         deskMessage=saved?$"Pozice 0{i+1} byla uložena.":error;
@@ -300,7 +303,7 @@ public partial class District {
             deskMessage="Směnu se nepodařilo načíst. Původní pozice zůstala.";
         }
     }
-    void OpenShift(bool load,ShiftCheckpoint cp){
+    void OpenShift(bool load,ShiftCheckpoint cp,bool newStory=false){
         if(streetClip>0)cam.farClipPlane=streetClip;
         PrepareCarriedSvit();
         shiftOpen=true;paused=false;shiftStarted=clock;accumulator=0;interact=atlasOpen=false;deskMessage=null;
@@ -308,10 +311,11 @@ public partial class District {
             var requested=new V(cp.x,cp.z);
             if(CheckpointReachable(requested)){foot=requested;facing=cp.heading;SnapView();}
             else Warn("Uložené místo není volné · jsi u kavárny Ranní");
-            ranni.RestoreCheckpoint(cp.RanniDone,cp.Envelope,cp.Recipe,cp.Board);
+            ResumeStoryJourney(cp);
             if(cp.hour>=0&&atmosphere)atmosphere.SetTime(cp.hour);
         }
         SetDesk(DeskPage.Play);
+        if(newStory&&!load)BeginStoryJourney();
         Draw(Step);
     }
     void HoldClock(){
@@ -325,10 +329,10 @@ public partial class District {
     }
     void PauseShift(){
         atlasOpen=false;interact=false;accumulator=0;offer=null;deskMessage=null;
-        paused=true;HoldClock();SetDesk(DeskPage.Pause,DeskKey.Resume);UiSound("ui.confirm");
+        paused=true;PauseOpeningAudio(true);HoldClock();SetDesk(DeskPage.Pause,DeskKey.Resume);UiSound("ui.confirm");
     }
     void ResumeShift(){
-        ResumeClock();paused=false;interact=false;accumulator=0;deskMessage=null;
+        ResumeClock();paused=false;PauseOpeningAudio(false);interact=false;accumulator=0;deskMessage=null;
         SetDesk(DeskPage.Play);UiSound("ui.tick");
     }
 

@@ -116,10 +116,10 @@ public partial class District {
     }
 
     bool StartOdvoz(){
-        if(odvoz.Active||ranni.Active||!AtCounter||paused||atlasOpen)return false;
+        if(odvoz.Active||ranni.Active||!AtOdvozStart||paused||atlasOpen)return false;
         previousRide=ride;
         velocity=V.zero;interact=false;
-        odvoz.Start(ranni.Completed?ranni.TookEnvelope:null);
+        odvoz.Start(StoryEnvelope,storyJourney);
         if(!QueueNightCar())return false;
         NightTime(20+40.0/60);
         Cue("cue.start");

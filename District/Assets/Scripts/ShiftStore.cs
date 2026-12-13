@@ -9,8 +9,9 @@ namespace Zlin.Dispatch {
         public readonly long utc;
         public readonly float x,z,heading,hour;
         public readonly byte memory;
-        public ShiftCheckpoint(long utc,float x,float z,float heading,float hour,byte memory){
-            this.utc=utc;this.x=x;this.z=z;this.heading=heading;this.hour=hour;this.memory=memory;
+        public readonly StoryTrail trail;
+        public ShiftCheckpoint(long utc,float x,float z,float heading,float hour,byte memory,StoryTrail trail=default){
+            this.utc=utc;this.x=x;this.z=z;this.heading=heading;this.hour=hour;this.memory=memory;this.trail=trail;
         }
         public bool RanniDone=>(memory&1)!=0;
         public bool? Envelope=>!RanniDone?null:(memory&2)!=0;
@@ -18,7 +19,7 @@ namespace Zlin.Dispatch {
         public bool Board=>(memory&8)!=0;
         internal bool Valid=>utc>=630822816000000000L&&utc<=662380416000000000L
             &&x>=-2000&&x<=2000&&z>=-2000&&z<=2000&&heading>=0&&heading<360
-            &&(hour==-1||hour>=0&&hour<24)&&memory<=15&&(RanniDone||memory==0);
+            &&(hour==-1||hour>=0&&hour<24)&&memory<=15&&(RanniDone||memory==0)&&trail.Valid;
     }
 
     internal enum SlotStatus {Empty,Ready,Broken,Newer,Unavailable}
@@ -34,8 +35,8 @@ namespace Zlin.Dispatch {
     internal sealed class ShiftStore {
         public const int Slots=3;
         const uint Tag=0x31534c5a; // ZLS1, little endian; version is independent.
-        const ushort Version=1;
-        const int Body=31,Size=Body+32,ReadLimit=256;
+        const ushort Version=2;
+        const int OldBody=31,Body=33,Size=Body+32,ReadLimit=256;
         readonly string directory;
         public ShiftStore(string directory){this.directory=directory;}
         string PathFor(int i){
@@ -48,7 +49,7 @@ namespace Zlin.Dispatch {
             using var stream=new MemoryStream(Size);
             using var writer=new BinaryWriter(stream);
             writer.Write(Tag);writer.Write(Version);writer.Write(cp.utc);
-            writer.Write(cp.x);writer.Write(cp.z);writer.Write(cp.heading);writer.Write(cp.hour);writer.Write(cp.memory);
+            writer.Write(cp.x);writer.Write(cp.z);writer.Write(cp.heading);writer.Write(cp.hour);writer.Write(cp.memory);writer.Write(cp.trail.bits);
             writer.Flush();
             using var sha=SHA256.Create();
             writer.Write(sha.ComputeHash(stream.GetBuffer(),0,Body));writer.Flush();
@@ -58,12 +59,18 @@ namespace Zlin.Dispatch {
             if(bytes.Length<6)return new(SlotStatus.Broken,revision:revision);
             using var read=new BinaryReader(new MemoryStream(bytes,false));
             if(read.ReadUInt32()!=Tag)return new(SlotStatus.Broken,revision:revision);
-            if(read.ReadUInt16()!=Version)return new(SlotStatus.Newer,revision:revision);
-            if(bytes.Length!=Size)return new(SlotStatus.Broken,revision:revision);
+            ushort version=read.ReadUInt16();
+            if(version!=1&&version!=Version)return new(SlotStatus.Newer,revision:revision);
+            int body=version==1?OldBody:Body;
+            if(bytes.Length!=body+32)return new(SlotStatus.Broken,revision:revision);
             using var sha=SHA256.Create();
-            var hash=sha.ComputeHash(bytes,0,Body);
-            for(int i=0;i<hash.Length;i++)if(hash[i]!=bytes[Body+i])return new(SlotStatus.Broken,revision:revision);
-            var cp=new ShiftCheckpoint(read.ReadInt64(),read.ReadSingle(),read.ReadSingle(),read.ReadSingle(),read.ReadSingle(),read.ReadByte());
+            var hash=sha.ComputeHash(bytes,0,body);
+            for(int i=0;i<hash.Length;i++)if(hash[i]!=bytes[body+i])return new(SlotStatus.Broken,revision:revision);
+            long utc=read.ReadInt64();
+            float x=read.ReadSingle(),z=read.ReadSingle(),heading=read.ReadSingle(),hour=read.ReadSingle();
+            byte memory=read.ReadByte();
+            var trail=version==1?StoryTrail.Legacy(memory):new StoryTrail(read.ReadUInt16());
+            var cp=new ShiftCheckpoint(utc,x,z,heading,hour,memory,trail);
             return cp.Valid?new(SlotStatus.Ready,cp,revision):new(SlotStatus.Broken,revision:revision);
         }
         public ShiftSlot Read(int i){

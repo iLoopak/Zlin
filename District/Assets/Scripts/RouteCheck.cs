@@ -49,7 +49,9 @@ public partial class District {
         furnitureFrames=furnitureCheck&&System.Array.IndexOf(args,"-furnitureFrames")>=0;
         galleryCheck=System.Array.IndexOf(args,"-sidearmCheck")>=0;
         ConfigureShellCheck(args);
-        if(shellCheck||contactFidelity||impactCheck)return;
+        journeyCheck=System.Array.IndexOf(args,"-journeyCheck")>=0;
+        if(journeyCheck)missionTest=true;
+        if(journeyCheck||shellCheck||contactFidelity||impactCheck)return;
         ConfigureAtlasCheck(args);
         slopeTest=System.Array.IndexOf(args,"-svahy")>=0;
         slunecnaProof=System.Array.IndexOf(args,"-slunecnaProof")>=0;
@@ -109,6 +111,7 @@ public partial class District {
     int orbitFrames;
     void RunTest(){
         if(contactFidelity){ContactFidelityFrame();return;}
+        if(journeyCheck){JourneyFrames();return;}
         if(shellCheck){CheckShell();return;}
         if(impactCheck){CheckImpact();return;}
         if(contactCheck){CheckContacts();return;}

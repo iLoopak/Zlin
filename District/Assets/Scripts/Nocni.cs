@@ -26,6 +26,7 @@ namespace Zlin.Story
         public Memory Approach { get; private set; }
         public Receipt Handover { get; private set; }
         public Receipt LastHandover { get; private set; }
+        internal void RestoreChoice(Receipt choice) => LastHandover = choice;
         public int Pulses { get; private set; }
         public int Misses { get; private set; }
         public bool Helped { get; private set; }
