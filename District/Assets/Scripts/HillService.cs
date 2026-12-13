@@ -64,6 +64,7 @@ public partial class District {
             if(westStreet[i].x<834&&westStreet[i].x>=415)route.Add(westStreet[i]);
         int turn=route.Count-1;
         Bend(new(398.7f,74.3f),new(397.3f,91));
+        int turned=route.Count-1;
         route.AddRange(new V[]{new(396.47f,98.2f),new(394,145.7f),
             new(392.87f,168.8f),new(390.17f,251.36f),new(388.87f,286.3f),
             new(388.67f,301.76f),new(387.37f,335.7f)});
@@ -121,5 +122,6 @@ public partial class District {
         var service=new Agent{hill=line,bus=true,rate=8.6f,travel=line.stops[1]-32};
         service.Place();
         crowd.Add(service);
+        HillActivity(route,turn,turned,exit);
     }
 }

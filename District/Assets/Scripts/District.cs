@@ -25,6 +25,7 @@ public partial class District : MonoBehaviour
         public float travel,rate;
         public V motion,detour;
         public float waitUntil;
+        public float restAt,restSeconds;
         public bool yieldingCar;
         public Figure walker;
         public PedReaction bump;
@@ -198,7 +199,7 @@ public partial class District : MonoBehaviour
         foreach(var a in crowd){
             a.motion=V.zero;
             if(a.bus&&Stop(a))continue;
-            if(a.person&&(StepWalkerImpact(a)||StepAside(a)))continue;
+            if(a.person&&(StepWalkerImpact(a)||StepAside(a)||RestOnWalk(a)))continue;
             bool blocked=a.bus&&BusYieldToHero(a);
             for(int i=0;i<3&&!blocked;i++){
                 float lead=a.person?.35f:a.half-.16f;

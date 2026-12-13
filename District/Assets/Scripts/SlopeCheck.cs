@@ -53,7 +53,7 @@ public partial class District {
                 Application.Quit(2);return;
             }
             ClimbPaths();
-            lineNine=crowd.Find(a=>a.hill!=null);
+            lineNine=crowd.Find(a=>a.bus&&a.hill!=null);
             if(lineNine==null || lineNine.hill.stops.Length!=6){
                 Debug.LogError("SVAHY missing line 9");Application.Quit(2);return;
             }
@@ -128,6 +128,8 @@ public partial class District {
             }else{
                 car=focus=route[0];yaw=Angle(route[1]-car);ride.vel=V.zero;ride.steer=0;
             }
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-hillActivity")>=0)
+                hillProbe=new HillProbe(crowd.Count,car);
             slopeStep=1;slopeStart=clock;stage++;return;
         }
         for(int i=0;i<18;i++){
@@ -150,15 +152,23 @@ public partial class District {
                 if(slopeStep==route.Length-1 && remaining<2){
                     Debug.Log($"SVAHY driven to {car} in {clock-slopeStart:F1} s, contacts={collisions}");
                     if(collisions!=0){Debug.LogError("SVAHY impact");Application.Quit(2);return;}
+                    if(hillProbe!=null&&!hillProbe.Report(stage==12)){
+                        Debug.LogError("SVAHY activity missing");Application.Quit(2);return;
+                    }
                     if(stage==12){Checkpoint("09-slunecna");return;}
                     if(servedStops!=63){
                         Debug.LogError($"SVAHY missing line 9 stops: {servedStops}");Application.Quit(2);return;
                     }
-                    Debug.Log("SVAHY PASS – bridge, uphill, downhill & six trolley stops");Application.Quit();return;
+                    Debug.Log("SVAHY PASS – bridge, uphill, downhill & six trolley stops");
+                    if(hillProbe!=null)Debug.Log("ROUTE PASS – Jižní Svahy street life in both directions");
+                    Application.Quit();return;
                 }
                 Sim(Drive(route[slopeStep],remaining<12?7.2f:10.4f));
             }
-            if(i%3==2)Draw(Step*3);
+            if(i%3==2){
+                Draw(Step*3);
+                if(hillProbe!=null&&hillProbe.Sample(this))return;
+            }
         }
     }
 }
