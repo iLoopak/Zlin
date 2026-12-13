@@ -35,8 +35,32 @@ public partial class District {
         delay=4;
         return true;
     }
+    // -centre -joinPlay: the three reported in-game positions, using the
+    // normal Follow camera. Keep the fixture separate from the driving test.
+    void CapturePlayJoin(){
+        switch(joinFrame++){
+            case 0:
+                driving=true;car=focus=new(184.1f,5.48f);yaw=79;
+                break;
+            case 1:
+                driving=false;foot=focus=new(601.9f,202.95f);facing=13;
+                break;
+            case 2:
+                foot=focus=new(672.3f,242.2f);facing=90;
+                break;
+            default:
+                Application.Quit();return;
+        }
+        Draw(2);
+        Debug.Log($"JOINS play-{joinFrame} point={Target} tilt={tilt:F1} yaw={bearing:F1} distance={zoom:F1}");
+        CaptureFrame(System.IO.Path.Combine(folder,$"join-play-{joinFrame}.png"));
+        delay=4;
+    }
     void CentreFrames(){
         if(delay-->0)return;
+        if(stage==0&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-joinPlay")>=0){
+            CapturePlayJoin();return;
+        }
         if(stage==0){
             if(CaptureJoin())return;
             int count=parcels.Count;
