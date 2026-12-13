@@ -45,6 +45,8 @@ public partial class District {
         contactCheck=System.Array.IndexOf(args,"-contactCheck")>=0;
         benchCheck=System.Array.IndexOf(args,"-benchCheck")>=0;benchFrames=benchCheck&&System.Array.IndexOf(args,"-benchFrames")>=0;
         benchFast=benchCheck&&System.Array.IndexOf(args,"-benchFast")>=0;
+        furnitureCheck=System.Array.IndexOf(args,"-furnitureCheck")>=0;
+        furnitureFrames=furnitureCheck&&System.Array.IndexOf(args,"-furnitureFrames")>=0;
         galleryCheck=System.Array.IndexOf(args,"-sidearmCheck")>=0;
         ConfigureShellCheck(args);
         if(shellCheck||contactFidelity||impactCheck)return;
@@ -103,6 +105,7 @@ public partial class District {
         if(impactCheck){CheckImpact();return;}
         if(contactCheck){CheckContacts();return;}
         if(benchCheck){CheckBench();return;}
+        if(furnitureCheck){CheckFurniture();return;}
         if(galleryCheck){CheckGallery();return;}
         if(transitTest){TransitFrames();return;}
         if(slopeTest){SlopeFrames();return;}

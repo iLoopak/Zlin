@@ -58,5 +58,4 @@ public partial class District {
             pools.Spot(x,.142f,z,2.27f,2.23f,0x1f1314,.91f);
         }
     }
-    const int tealBin=0x243b3d;
 }

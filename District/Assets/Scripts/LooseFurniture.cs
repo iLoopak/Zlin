@@ -91,7 +91,11 @@ public partial class District {
         var key=(p.profile,p.halfWidth);
         if(looseTemplates.TryGetValue(key,out var template))return template;
         var b=new Forms();var shadow=new Forms();
-        BuildWoodenBench(b);
+        switch(p.profile.kind){
+            case LooseKind.ShelterSeat:BuildTransitSeat(b,p.halfWidth);break;
+            case LooseKind.LitterBin:BuildLitterBin(b,p.halfWidth);break;
+            default:BuildWoodenBench(b);break;
+        }
         var f=p.profile;
         shadow.Spot(0,.166f,0,f.shadeWidth*p.halfWidth/f.halfWidth,f.shadeDepth,0x110e15,f.shadeOpacity);
         return looseTemplates[key]=(b,shadow);
@@ -121,7 +125,39 @@ public partial class District {
         cell.model=body.Finish("Mobiliář • ulice");
         cell.shadows=shade.Finish("Mobiliář • stíny",null,true);
     }
-    void FinishLooseProps(){foreach(var cell in looseCells.Values)BuildPropCell(cell);}
+    void FinishLooseProps(){
+        BuildLooseWalkway();
+        foreach(var cell in looseCells.Values)BuildPropCell(cell);
+    }
+    readonly Dictionary<Vector2Int,List<Footprint>> looseWalkway=new();
+    void BuildLooseWalkway(){
+        looseWalkway.Clear();
+        var seen=new HashSet<V[]>();
+        var legs=new HashSet<(V from,V to)>();
+        foreach(var a in crowd){
+            if(!a.person||a.route==null||!seen.Add(a.route))continue;
+            for(int i=1;i<a.route.Length;i++){
+                // Reserve the ordinary pedestrian loop, not a zone around
+                // the car or a route for approaching a real object.
+                V from=a.route[i-1],to=a.route[i];
+                if((to-from).sqrMagnitude<.000001f||legs.Contains((to,from))||!legs.Add((from,to)))continue;
+                var seam=PoleSegment(from,to,.34f);
+                var b=seam.Bounds;var lo=LooseKey(b.min);var hi=LooseKey(b.max);
+                for(int x=lo.x;x<=hi.x;x++)for(int z=lo.y;z<=hi.y;z++){
+                    var k=new Vector2Int(x,z);
+                    if(!looseWalkway.TryGetValue(k,out var lane))looseWalkway[k]=lane=new();
+                    lane.Add(seam);
+                }
+            }
+        }
+    }
+    bool LooseKeepsWalkway(Footprint shape){
+        var b=shape.Bounds;var lo=LooseKey(b.min);var hi=LooseKey(b.max);
+        for(int x=lo.x;x<=hi.x;x++)for(int z=lo.y;z<=hi.y;z++)
+            if(looseWalkway.TryGetValue(new(x,z),out var lane))
+                foreach(var seam in lane)if(shape.Meets(seam,out _))return false;
+        return true;
+    }
 
     // Transform the tight local profile into a projected, rotated collider
     // and rest the lowest edge on the survey floor. Art uses this same pose.
@@ -181,7 +217,10 @@ public partial class District {
             p.swing=Clamp(DeltaAngle(p.heading+(sign>0?0:180),Angle(d)),-f.turn,f.turn);
             p.shift=d*(distance*scale);p.tip=sign*f.tip;
             bool clear=true;
-            for(int i=1;i<=8;i++)if(!LoosePoseFree(p,LooseAt(p,i/8f))){clear=false;break;}
+            for(int i=1;i<=8;i++){
+                var pose=LooseAt(p,i/8f);
+                if(!LooseKeepsWalkway(pose.hull)||!LoosePoseFree(p,pose)){clear=false;break;}
+            }
             if(!clear)continue;
             p.detached=p.moving=true;p.progress=p.blocked=0;
             p.pose=LooseAt(p,0);
@@ -201,7 +240,7 @@ public partial class District {
             var p=movingProps[i];
             float next=Min(1,p.progress+Step/p.profile.settle);
             var pose=LooseAt(p,next);
-            if(LoosePoseFree(p,pose)){
+            if(LooseKeepsWalkway(pose.hull)&&LoosePoseFree(p,pose)){
                 p.progress=next;p.pose=pose;p.blocked=0;
                 if(next<1)continue;
             }else if((p.blocked+=Step)<=.22f)continue;

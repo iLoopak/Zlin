@@ -119,11 +119,7 @@ public partial class District {
         // Small silver bin outside the clear walking strip at unroofed Družstevní.
         if(s.id=="16/2"){
             V b=p+s.back*.39f-s.along*.75f;
-            if(!Solid(b,.3f)&&Surface(b)!=137){
-                town.Box(b.x,.445f,b.y,.298f,.73f,.314f,0x697880,Metal,0,turn);
-                town.Box(b.x,.787f,b.y,.303f,.038f,.321f,0x252c31,Metal,0,turn);
-                RoundBase(b,.15f);
-            }
+            if(!Solid(b,.3f)&&Surface(b)!=137)RegisterLoose(litterBin,b,LooseSite.Transit,turn,.156f);
         }
         // Keep all light changes local and muted; the poles are not lamps.
         Dab(p,.78f,0,.38f);
@@ -211,13 +207,9 @@ public partial class District {
             if(seat&&(kind==StopCover.Glass?i==bays/2:i%3==1)){
                 float benchW=Min(1.9f,span*.87f),offset=rear-.43f;
                 V q=At(mid,offset);
-                float baseY=Grade(q.x,q.y);
-                // Outdoor slats and the dark gap before the backing panel.
-                foreach(float d in new[]{-.15f,0,.15f})
-                    BoxAt(frame,mid,offset+d,baseY+.49f,benchW,.059f,.122f,0x756455,Wood);
-                foreach(int pole in new[]{-1,1})
-                    BoxAt(frame,mid+pole*benchW*.34f,offset,baseY+.26f,.092f,.43f,.34f,0x4c575c);
-                if(!Solid(q,.29f)&&Surface(q)!=137)StopBarrier(At(mid-benchW*.5f,offset),At(mid+benchW*.5f,offset),.16f);
+                // These slats have their own two feet. The rear glass,
+                // frames, canopy supports and indoor trolley seats stay fixed.
+                RegisterLoose(shelterSeat,q,LooseSite.Transit,turn,benchW*.5f,TransitSeatFits(q,a,benchW));
             }
         }
         // Legible venue name from the road, still small enough not to turn
