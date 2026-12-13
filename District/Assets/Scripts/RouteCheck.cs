@@ -48,6 +48,7 @@ public partial class District {
         if(shellCheck||contactFidelity||impactCheck)return;
         ConfigureAtlasCheck(args);
         slopeTest=System.Array.IndexOf(args,"-svahy")>=0;
+        transitTest=System.Array.IndexOf(args,"-transitCheck")>=0;
         centreTest=System.Array.IndexOf(args,"-centre")>=0;
         northTest=System.Array.IndexOf(args,"-north")>=0;
         ConfigureInteriorCheck(args);
@@ -99,6 +100,7 @@ public partial class District {
         if(impactCheck){CheckImpact();return;}
         if(contactCheck){CheckContacts();return;}
         if(galleryCheck){CheckGallery();return;}
+        if(transitTest){TransitFrames();return;}
         if(slopeTest){SlopeFrames();return;}
         if(marketProbe){MarketFrames();return;}
         if(centreTest){CentreFrames();return;}

@@ -152,33 +152,5 @@ public partial class District {
         }
         WireAndMark(hillAxis,false);WireAndMark(hillDown,true);
         AddHillService();
-        // Northbound positions from OSM stops, rendered as yellow/blue flags.
-        for(int i=0;i<hillStops.Length;i++){
-            V p=hillStops[i];
-            if(Solid(p,.24f))continue;
-            Block(p.x,p.y,.21f,.21f);
-            town.Rod(P(p),P(p,3.44f),.073f,graphite,0,7);
-            town.Box(p.x,3.17f,p.y,.76f,.76f,.111f,0xffcb30,Paint);
-            town.Box(p.x,3.17f,p.y,.61f,.48f,.122f,0x254690,Paint);
-            town.Box(p.x,1.67f,p.y,.47f,.7f,.116f,concrete,Paint);
-            for(int k=0;k<4;k++)town.Box(p.x,1.48f+k*.08f,p.y,.36f,.023f,.12f,graphite);
-            Dab(p,6.4f,1,.65f);
-        }
-        foreach(var q in new[]{(199f,659f,5.6f,6f),(99.3f,979.9f,4.7f,63f),(522.6f,1284.5f,5.58f,66f),
-                             (599f,972f,22.5f,-11f),(639.4f,990.5f,42.4f,-3.3f)}){
-            V p=new(q.Item1,q.Item2),axis=F(90-q.Item4);
-            var sheet=new Forms();
-            sheet.Box(p.x,3.08f,p.y,q.Item3,.21f,2.55f,0x587282,Metal,0,-q.Item4);
-            sheet.Drape(Grade);
-            var mesh=sheet.Finish("Zastávka • Jižní Svahy",null,false,false).GetComponent<Renderer>();
-            mesh.sharedMaterial=new Material(roof);
-            canopyList.Add((p,axis,new(q.Item3/2,1.275f),mesh));
-            int spans=CeilToInt(q.Item3/5.91f);
-            for(int j=0;j<=spans;j++){
-                V a=p+axis*(q.Item3*(j/(float)spans-.5f));
-                town.Rod(P(a,.1f),P(a,3.06f),.093f,iron,0,7);Block(a.x,a.y,.22f,.22f);
-                Dab(a,4.2f,1,.49f);
-            }
-        }
     }
 }

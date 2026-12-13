@@ -156,26 +156,24 @@ public partial class District {
     }
 
     void CentreShelters(){
-        foreach(var q in new[]{(403f,242.6f,6.4f,-1f),(374.2f,213.6f,10.6f,1f),
-                               (374f,224.8f,4.1f,1f),(589f,136f,26f,1f)}){
-            V p=new(q.Item1,q.Item2),axis=p.x>500?new V(.965f,.26f):V.up;
-            float w=q.Item3;
-            var sheet=new Forms();
-            bool market=p.x>500&&LoadMarketArt(sheet,p,axis);
-            if(!market){
-                sheet.Box(p.x,3.05f,p.y,w,.22f,2.16f,0x858f97,Metal,0,-Atan2(axis.y,axis.x)*Rad2Deg);
-                sheet.Drape(Grade);
-            }
-            var mesh=sheet.Finish("Zastávka • centrum",null,false,false).GetComponent<Renderer>();
-            var finish=market?Resources.Load<Shader>("MarketShelter"):null;
-            mesh.sharedMaterial=finish?new Material(finish):new Material(roof);
-            canopyList.Add((p,axis,new(w/2,1.08f),mesh));
-            foreach(int s in new[]{-1,1}){
-                V a=p+axis*(s*(w*.5f-.25f))-Right(axis)*q.Item4*.7f;
-                town.Rod(P(a,.1f),P(a,3),.104f,graphite,0,8);
-                Block(a.x,a.y,.22f,.22f);
-                Dab(a,5,1,.6f);
-            }
+        // Authored Náměstí Míru canopy and its exact entrance/cutaway; the
+        // other named stands use the surveyed footprints in TransitStops.
+        V p=new(589,136),axis=new(.965f,.26f);
+        var sheet=new Forms();
+        bool market=LoadMarketArt(sheet,p,axis);
+        if(!market){
+            sheet.Box(p.x,3.05f,p.y,26,.22f,2.16f,0x858f97,Metal,0,-Atan2(axis.y,axis.x)*Rad2Deg);
+            sheet.Drape(Grade);
+        }
+        var mesh=sheet.Finish("Zastávka • Náměstí Míru",null,false,false).GetComponent<Renderer>();
+        var finish=market?Resources.Load<Shader>("MarketShelter"):null;
+        mesh.sharedMaterial=finish?new Material(finish):new Material(roof);
+        canopyList.Add((p,axis,new(13,1.08f),mesh));
+        foreach(int s in new[]{-1,1}){
+            V a=p+axis*(s*12.75f)-Right(axis)*.7f;
+            town.Rod(P(a,.1f),P(a,3),.104f,graphite,0,8);
+            Block(a.x,a.y,.22f,.22f);
+            Dab(a,5,1,.6f);
         }
     }
 }

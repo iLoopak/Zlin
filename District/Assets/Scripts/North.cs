@@ -146,6 +146,7 @@ public partial class District {
         AddRoute(51,186,45,1.6f,3,true);
         CentreStreets();
         HillStreets();
+        TransitStops();
         Random.state=state;
     }
 
