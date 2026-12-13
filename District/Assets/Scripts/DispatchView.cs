@@ -5,12 +5,15 @@ using V=UnityEngine.Vector2;
 
 public partial class District {
     static readonly Color32 deskInk=Ink(0x102126),deskBrass=Ink(0xffac55);
-    static Font dispatchTitle,dispatchMono,dispatchBody,dispatchBold;
+    static Font dispatchTitle,dispatchWordmark,dispatchMono,dispatchBody,dispatchBold;
+    GUIStyle wordmarkMeasure;
+    readonly System.Collections.Generic.Dictionary<string,float> wordmarkWidths=new();
     static bool dispatchFonts;
     static void GetDispatchFonts(){
         if(dispatchFonts)return;
         dispatchFonts=true;
         dispatchTitle=Resources.Load<Font>("Dispecink/BarlowCondensed_700Bold");
+        dispatchWordmark=Resources.Load<Font>("Dispecink/Unbounded_800ExtraBold");
         dispatchMono=Resources.Load<Font>("Dispecink/DMMono_400Regular");
         dispatchBody=Resources.Load<Font>("Dispecink/IBMPlexSans_400Regular");
         dispatchBold=Resources.Load<Font>("Dispecink/IBMPlexSans_700Bold");
@@ -27,6 +30,19 @@ public partial class District {
         =>Caption(r,s,size,color,false,anchor,dispatchMono);
     void Display(Rect r,string s,int size,Color32 color)
         =>Caption(r,s,size,color,true,TextAnchor.MiddleLeft,dispatchTitle);
+    void Wordmark(Rect r,string s,int maxSize,Color32 color){
+        GetDispatchFonts();
+        if(!dispatchWordmark){Display(r,s,maxSize,color);return;}
+        if(!wordmarkWidths.TryGetValue(s,out var unit)){
+            if(wordmarkMeasure==null)wordmarkMeasure=new GUIStyle(GUIStyle.none){
+                font=dispatchWordmark,fontSize=100,fontStyle=FontStyle.Normal,wordWrap=false
+            };
+            unit=Max(1,wordmarkMeasure.CalcSize(new GUIContent(s)).x)*.01f;
+            wordmarkWidths.Add(s,unit);
+        }
+        int size=Max(10,Min(maxSize,FloorToInt((r.width-12)/unit)));
+        Caption(r,s,size,color,false,TextAnchor.MiddleLeft,dispatchWordmark);
+    }
     void DispatchCard(Rect box,Color32 stripe){
         Fill(new(box.x+2,box.y+3,box.width,box.height),Ink(0x091416,112));
         Fill(box,dark);
@@ -142,7 +158,7 @@ public partial class District {
         Knight(x,y+15,42,deskBrass);
         Ledger(new(x+58,y+16,span-62,40),"ZLÍN   /   NOČNÍ DISPEČINK",16,chalk);
         if(title){
-            Display(new(x-5,y+46,span+15,198),"BÍLÝ KŮŇ",151,chalk);
+            Wordmark(new(x-5,y+46,span+15,198),"BÍLÝ KŮŇ",134,chalk);
         }else{
             Display(new(x-2,y+52,span+4,98),desk switch{
                 DeskPage.Pause=>"Přestávka",DeskPage.Settings=>"Nastavení",DeskPage.Controls=>"Ovládání",
@@ -269,7 +285,7 @@ public partial class District {
         Entry("J","Zlínský pas");
         Entry("PRAVÁ MYŠ","Otáčení; kolečko přibližuje");
         Entry("R / M","Srovnat kameru / městský plán");
-        Entry("V","Vytáhnout / schovat světelnou pistoli");
+        Entry("V","Vytáhnout / schovat pistoli");
         Entry("K / Q","Světelné terče / dobít");
         Entry("P / ESC","Pauza / zpět");
         Entry("H / F9","Nápověda / skrýt rozhraní");

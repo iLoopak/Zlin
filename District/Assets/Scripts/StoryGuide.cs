@@ -115,7 +115,7 @@ public partial class District {
             y=first+storyStops.Length*step+4;
         }else{
             Ledger(new(x,y,w,24),"STOPY PŘÍBĚHU  "+(storyStop+1)+" / "+storyStops.Length,14,deskBrass);
-            Display(new(x,y+21,w,49),s.Name,32,chalk);
+            Wordmark(new(x,y+21,w,49),s.Name,25,chalk);
             y+=70;
         }
         Ledger(new(x,y,w,24),pinned?"OZNAČENO":seen?"PŘEHRÁNO":storyStop==NextStoryStop()?"DOPORUČENÁ STOPA":"VOLITELNÁ STOPA",14,deskBrass);

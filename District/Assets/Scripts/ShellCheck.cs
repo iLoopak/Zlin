@@ -40,6 +40,9 @@ public partial class District {
                 case 1:
                     DeskBack();
                     Need(desk==DeskPage.Title,"boot goes to main menu");
+                    GetDispatchFonts();
+                    Need(dispatchWordmark&&Array.TrueForAll("BÍLÝ KŮŇ ČĚŘŠŽ".ToCharArray(),
+                        c=>c==' '||dispatchWordmark.HasCharacter(c)),"unbounded title embeds Czech glyphs");
                     Need(deskRows[deskIndex].key==DeskKey.New,"disabled Continue not focused");
                     MoveDeskFocus(-1);Need(deskRows[deskIndex].key==DeskKey.Quit,"focus loops past disabled Continue");
                     MoveDeskFocus(1);Need(deskRows[deskIndex].key==DeskKey.New,"focus loops back");
@@ -57,29 +60,33 @@ public partial class District {
                     DeskBack();Need(desk==DeskPage.Settings&&deskRows[deskIndex].key==DeskKey.Controls,"back restores focus");
                     DeskBack();Need(desk==DeskPage.Title&&deskRows[deskIndex].key==DeskKey.Settings,"back from settings");
                     DeskChoose(DeskKey.New);Need(desk==DeskPage.Play&&shiftOpen&&!paused,"new game enters normal HUD");
-                    Need(carriedSvit&&!SvitInHand&&SvitAvailable,"new game equips the holstered SVIT");
+                    Need(carriedSvit&&!SvitInHand&&SvitAvailable,"new game equips the holstered sidearm");
                     ToggleCarriedSvit();
                     Need(SvitInHand&&!gallery.active,"draw without starting the gallery");
+                    Need(carriedSvit.name=="Pistole / herní rekvizita","carry model is independent from the gallery");
+                    PoseCarriedSvit(hero,0,0);
+                    Frame("03a-pistole-v-ruce");
+                    break;
+                case 4:
                     ToggleCarriedSvit();
                     Need(!SvitInHand&&!gallery.active,"second press holsters");
-                    Frame("03-gameplay");break;
-                case 4:
+                    Frame("03-gameplay");
                     ToggleCarriedSvit();
                     proof.speed=Time.timeScale;PauseShift();
                     ReconcileCarriedSvit();ToggleCarriedSvit();
-                    Need(!SvitInHand&&!SvitAvailable,"pause stows and blocks SVIT");
+                    Need(!SvitInHand&&!SvitAvailable,"pause stows and blocks the sidearm");
                     Need(paused&&Time.timeScale==0&&desk==DeskPage.Pause,"pause freezes runtime");
                     float t=clock;DeskIdle(.045f);Need(t==clock,"pause holds simulation clock");
                     ResumeShift();
                     Need(!paused&&desk==DeskPage.Play&&Time.timeScale==proof.speed,"resume restores clock");
-                    Need(!SvitInHand,"resume never redraws SVIT");
+                    Need(!SvitInHand,"resume never redraws");
                     ToggleCarriedSvit();driving=true;
                     ReconcileCarriedSvit();ToggleCarriedSvit();
-                    Need(!SvitInHand&&!SvitAvailable,"vehicle stows and blocks SVIT");
+                    Need(!SvitInHand&&!SvitAvailable,"vehicle stows and blocks the sidearm");
                     PauseShift();Need(!deskRows.Find(r=>r.key==DeskKey.Save).enabled,"no in-car save");
                     ResumeShift();driving=false;ToggleCarriedSvit();ranni.Start();
                     ReconcileCarriedSvit();ToggleCarriedSvit();
-                    Need(!SvitInHand&&!SvitAvailable,"story stows and blocks SVIT");
+                    Need(!SvitInHand&&!SvitAvailable,"story stows and blocks the sidearm");
                     PauseShift();
                     Need(!deskRows.Find(r=>r.key==DeskKey.Save).enabled,"no active mission save");
                     ResumeShift();ranni.RestoreCheckpoint(true,false,true,true);
