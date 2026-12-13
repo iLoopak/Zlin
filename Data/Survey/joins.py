@@ -27,6 +27,12 @@ def forecourts():
               for i in (86096832,86096833,86096841,86096845,769030100)]
     parking = [Polygon(ways[i][0]).buffer(0) for i in (766515750,55729302,33903924)]
     parking.append(box(-5,145,4,191))
+    # Two footways touch the z=148 seam almost tangentially. Extend
+    # their street side across both bakes, tapering into the depot lawn.
+    walks.extend([box(193.95,123.7,196,192.05),
+                  Polygon([(305.15,130),(309,130),(309,150.9),
+                           (307.6,151.8),(306.7,152.4),(305.45,154.6),
+                           (305.2,155.25)])])
     return walks,parking
 
 def town_lanes(ways):
@@ -127,9 +133,22 @@ def centre_corner(ways):
     # Eastern edge of the parking lot, from footway 766709269 across
     # service 67144365 to pedestrian street 1566622917.
     walk=[ways[766709269][1][0],ways[67144365][1][1],
-          (599.4,204.95),(597.88,201.2),(597.83,199.63),
+          (599.4,204.95),(598.10,201.2),(597.83,199.63),
           (597.68,198.24),(598.07,197.12),(599,196.08),ways[1566622917][1][1]]
-    return road.union(turn),walk
+    # The east frontage flares toward the crossing; the northern end
+    # runs into 766709270. At the south end both footways meet just below
+    # the drive rather than leaving a round cap and a triangular lawn.
+    apron=LineString(walk).buffer(1.87,quad_segs=5,cap_style='flat')
+    apron=apron.union(Polygon([(596.88,196.02),(597.93,194.64),
+        (598.1,194.20),(598.09,193.63),(597.56,190.5),(599.4,190.5),
+        (600.62,191.62),(601.51,192.76),(602.11,193.13),(602.84,193.26),
+        (603.68,193.15),(605.5,192.8),(606.45,199.63),(601.43,200.21),
+        (597.3,198.24)]))
+    apron=apron.union(Polygon([(602.2,199),(605.41,197),
+        (609.57,205.21),(634.30,248.9),(636.07,250.76),
+        (638.92,251.29),(638.7,254.82),(628.2,257.25),
+        (607.4,212.50)]))
+    return road.union(turn),walk,road,apron
 
 def driveway_aprons(ways,extra=()):
     """Identify *through* pavements across public service drives by shared
@@ -164,11 +183,115 @@ def driveway_aprons(ways,extra=()):
                     LineString(drive).buffer(2.12,quad_segs=5))
                 yield q,gate.intersection(axis.buffer(1.95 if walk in extra else 1.48))
 
-def flush_crossings(ways,layers,curbs,extra=()):
+def flush_crossings(ways,layers,curbs,extra=(),mainline=None):
     from shapely import union_all
     gates=union_all([g for _,g in driveway_aprons(ways,extra)])
     # Work *before* cutting height triangles; keep the aprons flush instead
     # of generating a pair of curbs across every traversing service lane.
     paving=gates.intersection(layers[1])
+    # A crossing near a T must never nibble into the through road.
+    if mainline is not None:paving=paving.difference(mainline)
     layers[0]=layers[0].difference(paving)
     return curbs.difference(paving.buffer(.18,quad_segs=4))
+
+
+def kerb_frontage(name,frame,road,walk,parking,trees,keep=()):
+    """Reclaim *enclosed* strips of fallback lawn from the two hard edges.
+
+    A road-only island, walk-only garden, mapped tree pit, or open lawn is
+    never a missing sidewalk. Do this before clipping and rasterising, so
+    a widened path is walkable and the chart, terrain and props agree.
+    Spanning strips have named geometry in forecourts()/terminal_walk().
+    """
+    from shapely import MultiPoint, get_parts, union_all
+    field=frame.difference(union_all([road,walk,parking,*keep]))
+    roots=MultiPoint(trees)
+    additions=[]
+    for gap in get_parts(field):
+        if gap.area<.0001 or gap.area>190 or len(gap.interiors):continue
+        if gap.intersects(frame.boundary) or gap.distance(roots)<.30:continue
+        # The whole component must be thin; never open/close a landscape
+        # with a blanket buffer. A 2.5 m disc must not fit anywhere.
+        if not gap.buffer(-1.25,quad_segs=6).is_empty:continue
+        # Use the shared lengths, not proximity at a single corner.
+        # Geometry may have been simplified/subtracted before this call.
+        nearby=gap.envelope.buffer(.05,quad_segs=1)
+        def facing(surface):
+            return gap.boundary.intersection(
+                surface.intersection(nearby).buffer(.002,quad_segs=2)).length
+        a,b=facing(road),facing(walk)
+        if min(a,b)<.16*gap.length:continue
+        if a+b<.65*gap.length:continue
+        additions.append(gap)
+    print(f'{name}: {len(additions)} enclosed verge remnants → paving '
+          f'({sum(g.area for g in additions):.1f} m²)')
+    return union_all([walk,*additions])
+
+
+def terminal_walk():
+    # 766528258 follows the north side of 1333562671 to Gahurova.
+    # Preserve the larger lawn west of the junction while running the
+    # shared path right up to the kerb on *both* sides of x=336.
+    return Polygon([(326.8,166.2),(327.5,167.3),(328.6,168.25),
+                    (330,169.18),(334.16,169.37),(361.25,172.28),
+                    (373.76,173.46),(374.35,167.39),(329.3,163.68)])
+
+
+def prace_frontage():
+    # A wider pedestrian area (771068483) and 313049316 lead into the
+    # stop at Náměstí Práce. Extend only their street side, retaining the
+    # western lawn, the underpass opening and the planted central divide.
+    return Polygon([(176.81,-1.7),(176.85,-.56),(176.97,-.11),(177.21,.32),
+                    (177.63,.69),(178.2,.92),(187,3.8),(203,3.6),(218,2.1),
+                    (265,-1.98),(265,-4.5),(221,-4.5),(215,-2.36),
+                    (202,-2.4),(177.1,-2.03)])
+
+def boarding_aprons(tile,ways):
+    """Boarding points and shelter side from the same sources as TransitStops.
+
+    Approximate *passenger* area only. Never infer a new bus lane, move
+    the axis or put a rigid plane over a sloped street. On the original
+    three platforms the already modelled plazas/trees delimit the apron.
+    The lower Práce apron is already part of prace_frontage().
+    """
+    import csv
+    from math import hypot
+    from osm import base,xy
+    # Passenger-side positions and nearest points on the surveyed axis;
+    # directions are local to the individual carriageway, not the route.
+    roofs={
+        'Site':{'57/1':()},
+        'Centre':{'56/1':(),'112/1':(1220000547,1220000548),
+                  '112/2':(1220000546,)},
+        'Slope':{'24/1':(1220000551,),'24/2':(1220000549,1220000550),
+                 '73/1':(),'73/2':(1220000554,),
+                 '16/1':(1220000555,),'16/2':(),
+                 '93/1':(1220000556,),'93/2':(1220000557,)},
+    }[tile]
+    # Offsets (along start, along end, back) for untraced passenger
+    # areas. Stop 56/1 meets the existing sidewalk just before the tree;
+    # 73/1 matches the photograph-derived shelter in TransitStops.
+    limits={'57/1':(-14,3.5,8.2),'56/1':(-15,8,2.35),
+            '73/1':(-12,3.35,4.13),'16/2':(-12,3.35,2.4)}
+    with (base/'transit-platforms.csv').open(encoding='utf-8') as f:
+        stops={row['pasport']:row for row in csv.DictReader(f)}
+    for key,shelters in roofs.items():
+        rec=stops[key]
+        x,z=xy(float(rec['lon']),float(rec['lat']))
+        nx,nz=x-float(rec['road_x']),z-float(rec['road_z'])
+        width=hypot(nx,nz)
+        assert 4<width<13
+        nx,nz=nx/width,nz/width
+        if shelters:
+            points=[p for way in shelters for p in ways[way][1]]
+            u=[(b-z)*nx-(a-x)*nz for a,b in points]
+            v=[(a-x)*nx+(b-z)*nz for a,b in points]
+            lo,hi,back=min(-12,min(u)-.55),max(3.35,max(u)+.55),max(v)+.38
+        else:
+            lo,hi,back=limits[key]
+        # The existing asphalt takes priority, trimming the leading edge
+        # of every platform to the actual curve of the local road.
+        def at(a,b):return x-a*nz+b*nx,z+a*nx+b*nz
+        yield Polygon([at(lo,-width+1),at(lo,back-.65),at(lo+.2,back-.2),
+                       at(lo+.65,back),at(hi-.65,back),at(hi-.2,back-.2),
+                       at(hi,back-.65),at(hi,-width+1)])

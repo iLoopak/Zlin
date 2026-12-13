@@ -1,6 +1,6 @@
 """One-off district cut. Python 3, Shapely 2.2, Pillow and pyproj."""
 from align import *
-from joins import SVIT_DRIVES,forecourts,stefanikova
+from joins import SVIT_DRIVES,forecourts,stefanikova,prace_frontage,kerb_frontage,boarding_aprons
 from shapely import constrained_delaunay_triangles as cdt,union_all,get_parts,segmentize,orient_polygons
 import struct
 # Sampled DMR in metres Bpv, including a narrow background lip.
@@ -57,6 +57,8 @@ parking=[box(*r) for r in [(210,87,301,93),(265,125,302,144),(251,-93,325,-54),(
 parking.extend([Polygon([(278,-86),(316,-101),(315,-112),(279,-94)]),Polygon([(248,-54),(317,-42),(327,-60),(263,-74),(248,-68)]),Polygon([(110,-88),(173,-103),(173,-127),(100,-112)])])
 aprons,lots=forecourts()
 walk.extend(aprons)
+walk.append(prace_frontage())
+walk.extend(boarding_aprons('Site',ways))
 parking.extend(lots)
 island=Polygon([(79,3),(81,4.6),(99,6.6),(101,6.1),(101,.4),(99,.1),(81,2.1)])
 square=Polygon([(35,40),(35,34),(37,30),(37,19),(54,19),(54,29),(56,34),(56,40)])
@@ -67,6 +69,9 @@ bound=box(-144,-40,368,180).union(box(60,-176,368,-40))
 def slot(z0,z1):
  return Polygon([(207.36-.055*z+w,z) for z,w in [(z0,-3),(z0,3),(z1,3),(z1,-3)]])
 bound=bound.difference(slot(-31,-11)).difference(slot(32,41))
+trees=[nodes[int(n.get('id'))] for n in features.values() if tags(n).get('natural')=='tree']
+layers[3]=kerb_frontage('Site',bound.intersection(box(-144,-176,336,148)),
+                        layers[1],layers[3],layers[4],trees,[layers[0],layers[2]])
 surfaces=[]
 for layer in layers:
  surfaces.append(bound.intersection(layer));bound=bound.difference(layer)
@@ -97,7 +102,9 @@ shape(area,'#1b3338')
 for lay,col in [(layers[4],'#384d5a'),(layers[3],'#365259'),(layers[1],'#89a5ac'),(layers[0],'#324f50')]:
  # Preserve islands inside road rings
  mask=Image.new('L',chart.size)
- for poly in get_parts(lay.intersection(area)):
+ # An enclosed path in a larger ring (e.g. the café court) must be
+ # drawn after the surrounding hole, irrespective of GEOS ordering.
+ for poly in sorted(get_parts(lay.intersection(area)),key=lambda p:p.envelope.area,reverse=True):
   if poly.geom_type!='Polygon':continue
   for r,v in [(poly.exterior,255)]+[(r,0) for r in poly.interiors]:
    ImageDraw.Draw(mask).polygon([((x+135)*2,(z+161)*2) for x,z in r.coords],v)

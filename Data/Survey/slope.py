@@ -7,7 +7,7 @@ from PIL import Image
 from shapely import contains_xy, get_parts, union_all
 from centre import (prepare,write,read,city_buildings,layers_for,CENTRE,
                     NORTH,CITY,base,Point,LineString,Polygon,box,bake,raster)
-from joins import flush_crossings
+from joins import boarding_aprons,kerb_frontage,flush_crossings
 from north import triangles,RES,ET,xy,tags,Transformer,gps
 
 EDGE=box(-144,348,668,1412)
@@ -122,12 +122,14 @@ def generate():
     approach,walks=landing(ways)
     roads.append(approach)
     paths.extend(walks)
+    paths.extend(boarding_aprons('Slope',ways))
     axis=line(ways,AXIS).intersection(EDGE)
     down=line(ways,DOWN)
     # Draw terrain and the short independent elevated deck separately.
     layers=[union_all(group).simplify(.056) for group in (roads,paths,parking)]
     curbs=layers[0].boundary.intersection(EDGE).difference(box(-145,346,669,348.05))
     curbs=flush_crossings(ways,layers,curbs)
+    layers[1]=kerb_frontage('Slope',box(-144,552,668,1412),*layers,pts['tree']+pts['canopy'])
     upper=box(-124,552,646,NORTH_CAP)
     bridge=LineString([(bridge_x(z),z)for z in (312,570)]).buffer(9.87,cap_style='flat')
     # The west footway bends away before the old straight corridor
@@ -140,7 +142,11 @@ def generate():
                     (390,336),(390,326)])
     shape=CITY.union(bridge).union(fan).union(upper).union(corner)
     primary=LineString([(bridge_x(z),z)for z in (298,544)])
-    chart=raster(shape,[layers[0].union(primary.buffer(6.42,cap_style='flat')),layers[1].union(bridge.intersection(box(360,326,400,544))).union(corner),layers[2]],buildings,
+    # TownParcel omits these open shelters. Keep the survey records
+    # intact, but never paint their roofs as buildings on the walk layer.
+    canopies=(1220000549,1220000550,1220000556,1220000557)
+    enclosed=[p for p in buildings if p[0] not in canopies]
+    chart=raster(shape,[layers[0].union(primary.buffer(6.42,cap_style='flat')),layers[1].union(bridge.intersection(box(360,326,400,544))).union(corner),layers[2]],enclosed,
                  (-135,326),(1606,2148))
     # Render the two sides of the bridge, the precise Dřevnice polygon and
     # the rail bundle in the plan as context, not false connections.

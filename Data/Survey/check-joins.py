@@ -55,6 +55,90 @@ def elevations(a,b,axis,station,lo,hi):
     lo,hi=lo+(-lo)%4,hi-hi%4
     return np.array_equal(row(a),row(b))
 
+def check_frontage(tiles,ways,failures):
+    """Check selected reports against actual terrain, not nominal widths."""
+    import csv
+    from shapely import Point, intersection, length, linestrings, total_bounds
+    from osm import base,xy
+
+    def trace(name,tile,walk,road):
+        path=LineString(walk)
+        # Sample across the street-facing width at 25 cm stations. A
+        # service mouth can legitimately be asphalt, but not raw grass.
+        sides=[]
+        for t in np.arange(0,path.length,.25):
+            p=path.interpolate(t)
+            q=road.interpolate(road.project(p))
+            sides.append((p.coords[0],q.coords[0]))
+        rays=linestrings(sides)
+        field=surface(tile,'G',box(*total_bounds(rays)))
+        gaps=length(intersection(rays,field))
+        print(f'{name}: {len(sides)} approaches; worst grass gap {max(gaps):.3f} m')
+        if max(gaps)>.01:failures.append(f'{name}: lawn wedges to kerb')
+
+    site,centre=tiles['Site'],tiles['Centre']
+    trace('Štefánikova south',site,[(178.1,-1.7),(214,-1.55),(264.9,-4.1)],
+          LineString([(178,4),(265,1)]))
+    trace('Centrum frontage',centre,ways[766709270][1][7:11],LineString(ways[33888259][1]))
+    trace('Zarámí frontage',centre,ways[766709270][1][:5],LineString(ways[67413450][1]))
+    # At the parking drive the paving must not project into the main road.
+    bend=surface(centre,'R',box(594,199,617,218))
+    edge=[]
+    for z in np.arange(199.25,217.75,.25):
+        line=LineString([(594,z),(617,z)])
+        parts=get_parts(line_merge(bend.intersection(line)))
+        edge.append(max(parts,key=lambda g:g.bounds[2]).bounds[0])
+    jog=max(abs(np.diff(edge)))
+    print(f'Centrum: {len(edge)} stations; max kerb motion per 25 cm {jog:.3f} m')
+    if jog>.16:failures.append('Centrum: stepped kerb through driveway')
+    flush=box(599.8,193.5,605,196)
+    if surface(centre,'G',flush).intersection(flush).area>.005:
+        failures.append('Centrum: broken connection to pedestrian street')
+
+    # Source positions, not the artwork: test every half metre from 8 m
+    # before the passenger flag to 2 m beyond it. Walk outward from the
+    # road axis to the person standing just behind the flag.
+    samples=0
+    with (base/'transit-platforms.csv').open(encoding='utf-8') as f:
+        stops=list(csv.DictReader(f))
+    if len(stops)!=13:failures.append('Transit: expected 13 platforms')
+    for rec in stops:
+        k=rec['pasport']
+        anchor=np.array(xy(float(rec['lon']),float(rec['lat'])))
+        axis=np.array([float(rec['road_x']),float(rec['road_z'])])
+        outward=anchor-axis
+        outward/=np.linalg.norm(outward)
+        tangent=np.array([-outward[1],outward[0]])
+        offsets=np.arange(-8,2.1,.5)[:,None]*tangent
+        start=axis+offsets
+        end=anchor+offsets+outward*1.25
+        rays=linestrings(np.stack((start,end),axis=1))
+        tile=tiles['Slope' if anchor[1]>=348 else 'Site' if anchor[0]<336 else 'Centre']
+        field=box(*total_bounds(rays))
+        paving=surface(tile,'P',field)
+        asphalt=surface(tile,'R',field)
+        edge=Point(anchor+outward*1.25)
+        if not paving.covers(edge) or tile.surface(edge.coords[0])!=54:
+            failures.append(f'{k}: passenger point not on pavement')
+        missing=max(length(intersection(rays,surface(tile,'G',field))))
+        if missing>.01:failures.append(f'{k}: {missing:.2f} m grass at boarding edge')
+        if min(length(intersection(rays,asphalt)))<1:
+            failures.append(f'{k}: lost road at platform')
+        samples+=len(rays)
+    print(f'Transit: {len(stops)} platforms; {samples} transverse station probes')
+
+    # Keep the western lawn, the fork divider, larger green areas in
+    # Komenského and u náměstí Míru and the divided carriageway uphill.
+    for name,points in [
+        ('Site',[(161,-3),(213,13.8),(222,14.4),(202,30)]),
+        ('Centre',[(437,63),(546,74),(541,85),(442,53),(733,118),(771,118)]),
+        ('Slope',[(86,985)])]:
+        for p in points:
+            grass=surface(tiles[name],'G',Point(p))
+            if not grass.covers(Point(p)) or tiles[name].surface(p)!=27:
+                failures.append(f'{name}: lost planted area at {p}')
+
+
 def check(resources):
     tiles={k:Tile(k,resources) for k in ('Site','North','Centre','Slope','Slunecna')}
     failures=[]
@@ -181,6 +265,7 @@ def check(resources):
             if not surface(tile,'P',pad).covers(pad) or distance(curb,Point(q)).min()<1.25:
                 failures.append(f'{name}: unpaved or obstructed apron at {q}')
         print(f'{name}: checked {len(gates)} shared-node footway/service aprons')
+    check_frontage(tiles,ways,failures)
     if failures:raise SystemExit('FAIL: '+'; '.join(failures))
     print('PASS: shared grades, material boundaries, approach widths, deck and walks')
 

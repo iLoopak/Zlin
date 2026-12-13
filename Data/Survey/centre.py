@@ -3,7 +3,7 @@ import argparse
 import gzip
 import json
 from pathlib import Path
-from joins import centre_corner,flush_crossings,town_lanes,south_landing,TERMINAL_LOOP,LOOP_WIDTH
+from joins import boarding_aprons,kerb_frontage,terminal_walk,centre_corner,flush_crossings,town_lanes,south_landing,TERMINAL_LOOP,LOOP_WIDTH
 import numpy as np
 from PIL import Image
 from shapely import contains_xy, get_parts, orient_polygons, union_all
@@ -135,9 +135,10 @@ def generate():
     castle=poly(33891034)
     buildings.append((33891034,*ways[33891034][2:4],orient_polygons(castle,exterior_cw=True)))
     roads,paths,parking=layers_for(ways,EDGE,skip=(33888259,67485766),join=336,widths={1333562671:6,40430022:12.9,TERMINAL_LOOP:LOOP_WIDTH})
-    turn,walk=centre_corner(ways)
+    turn,walk,through,apron=centre_corner(ways)
     roads.append(turn)
-    paths.append(LineString(walk).buffer(1.87,quad_segs=5))
+    paths.extend([apron,terminal_walk()])
+    paths.extend(boarding_aprons('Centre',ways))
     roads.extend(town_lanes(ways))
     # The eastern shoulder of 33888253 is 22 cm inside the bridge
     # kerb. Flare it into the service junction up to the exact deck face.
@@ -153,7 +154,8 @@ def generate():
     parking.append(box(330,262,361,342))
     layers=[union_all(group).simplify(.045) for group in (roads,paths,parking)]
     curbs=layers[0].boundary.intersection(EDGE).difference(box(335,-180,336.02,349))
-    curbs=flush_crossings(ways,layers,curbs,[walk])
+    curbs=flush_crossings(ways,layers,curbs,[walk],through)
+    layers[1]=kerb_frontage('Centre',EDGE,*layers,points['tree']+points['canopy'])
     # Dropped kerb at the start of the pedestrian-only street.
     curbs=curbs.difference(LineString(ways[1566622917][1]).buffer(1.55))
     # Zarámí: a continuous curb here cut off a mapped parking strip.

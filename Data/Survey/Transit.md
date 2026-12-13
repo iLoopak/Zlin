@@ -30,3 +30,9 @@ python3 Data/Survey/check-transit.py
 ```
 
 První kontrola nezávisle přepočte projekci a stranu silničního koridoru z CSV. Druhá navíc kontroluje skutečně umístěné sloupky, přístup podél vozovky, unikátní střešní objekty, průhled při vstupu pod střechu a statické kolize 94 stávajících tras. Hratelný úsek končí za Slunečnou, nikoli až na Budovatelské nebo Středové.
+
+## Pěší napojení
+
+Nástupní plochy jsou součástí sítě chodníků, ne další vrstvou asfaltu. Jejich orientace vychází z nástupní hrany a polohy označníku; zpevnění pod střechami navazuje na obrysy z OSM. Nejde o zaměření přesné obvodové dlažby. Přístřešky otevřené po stranách ponechávají v mapě průchozí chodník. Poloha označníků ani šířka jízdních pruhů se tím nemění.
+
+Po přepočtu podkladů spusťte `python3 Data/Survey/check-joins.py`. Kontroluje skutečnou síť trojúhelníků od obrubníku k místu nástupu po 50 cm, návaznost na chodník a kontrolní body v ponechaných trávnících. Průchod a průhlednost střech ověřuje až nativní test výše.

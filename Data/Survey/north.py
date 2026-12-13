@@ -7,7 +7,7 @@ import gzip
 import json
 import struct
 from pathlib import Path
-from joins import forecourts,LOOP_WIDTH,TERMINAL_LOOP,SERVICE_WIDTH,YARD_LANE
+from joins import terminal_walk,kerb_frontage,forecourts,LOOP_WIDTH,TERMINAL_LOOP,SERVICE_WIDTH,YARD_LANE
 import shapely
 from shapely import (constrained_delaunay_triangles, get_parts, orient_polygons,
                      segmentize, union_all)
@@ -78,7 +78,8 @@ def raster(area,layers,buildings,offset,size):
     paint(area,27)
     for layer,col in reversed(list(zip(layers,(137,54,56)))):
         mask = Image.new("L",size)
-        for p in get_parts(area.intersection(layer)):
+        # Nested islands must survive a later, enclosing polygon's hole.
+        for p in sorted(get_parts(area.intersection(layer)),key=lambda g:g.envelope.area,reverse=True):
             if p.geom_type=='Polygon' and not p.is_empty:
                 ImageDraw.Draw(mask).polygon(line(p.exterior),255)
                 for hole in p.interiors: ImageDraw.Draw(mask).polygon(line(hole),0)
@@ -175,12 +176,14 @@ def generate():
                 box(0,320,186,345),box(112,189,193,192),box(-103,185,-20,197)]
     aprons,lots=forecourts()
     paths.extend(aprons)
+    paths.append(terminal_walk())
     parking.extend(lots)
     # Connected T junctions; crosswalks are paint, not cuts in the road surface.
     roads += [Point(x,z).buffer(r,quad_segs=7) for x,z,r in
               [(106,197,4.4),(96.6,200,4.4),(206.8,196,3.8),(196.5,196,3.7),
                (197,318,3.65),(101,314,3.6),(320.6,162,4.1)]]
     layers = [union_all(group) for group in (roads,paths,parking)]
+    layers[1]=kerb_frontage('North',box(-144,148,336,348),*layers,points['tree'])
     curbs = layers[0].boundary.intersection(EDGE).difference(
         union_all([box(110,186,192,207),box(103,308,194,321),box(222,258,368,348),
                    box(-8,202,99,320),box(21,193,81,199),box(-144,146,368,148.01)]))
