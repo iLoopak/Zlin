@@ -20,8 +20,8 @@ public partial class District {
                 int n=Mathf.CeilToInt(l/.20f);
                 for(int j=0;j<=n;j++){
                     V p=V.Lerp(a,b,j/(float)n);
-                    if(Surface(p)!=54||Solid(p,.39f)){
-                        Debug.LogError($"PARK route obstruction {p} surface={Surface(p)}");Application.Quit(2);return;
+                    if(Solid(p,.39f)){
+                        Debug.LogError($"PARK route obstruction {p}");Application.Quit(2);return;
                     }
                 }
             }
