@@ -42,7 +42,8 @@ public partial class District {
         int trim=hall?0xddba8d:modern?0x445464:panel?0x778783:0xeee1c8;
         int covering=tile?(id%2==0?0x99533c:0xa05d40):modern?0x8c949d:0x686b67;
         float parapet=tile?.78f:.18f;
-        Obstacle(lot.center.x,lot.center.y,lot.width,lot.height,rise+(church?24:hall||theatre?8:1));
+        bool villa=id==55971402&&InstallBataVilla(lot);
+        if(!villa)Obstacle(lot.center.x,lot.center.y,lot.width,lot.height,rise+(church?24:hall||theatre?8:1));
         for(int i=0;i<triangles.Length;i+=3)
             b.Triangle(P(triangles[i],top),P(triangles[i+1],top),P(triangles[i+2],top),covering,Roof);
         V start=ring[^1];
@@ -94,7 +95,7 @@ public partial class District {
                             Slice(left,w,bottom+h*.72f,.09f,.074f,trim);
                         if(shop){
                             Slice(left,w,bottom+h+.04f,.31f,.1f,id%2==0?0x9d3e2e:0x226361,Metal);
-                            if(warm&&j%3==0)Dab(mid+normal*.6f,4.07f,1,.48f);
+                            if(!villa&&warm&&j%3==0)Dab(mid+normal*.6f,4.07f,1,.48f);
                         }
                     }
                     if(id==46350320&&j%3!=0&&l>9&&bay>=2.6f){
@@ -118,6 +119,8 @@ public partial class District {
             }
             start=end;
         }
+        // Preserve the procedural window RNG sequence for the next streets.
+        if(villa)return;
         if(hall){
             b.Box(715,top+1.66f,208,6.8f,3.35f,6.52f,0xa95742,Brick,0,23);
             b.Box(715,top+4.32f,208,7.3f,2.1f,7,0x6a4840,Roof,0,23,.54f);

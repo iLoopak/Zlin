@@ -43,6 +43,7 @@ public partial class District {
         return true;
     }
     void SlopeFrames(){
+        if(villaProof){VillaFrames();return;}
         if(delay-->0)return;
         if(stage==0){
             if(!CheckLanding("south-west",new(377,330),new(377.2f,324))||
