@@ -12,6 +12,7 @@ public partial class District {
         public readonly V node,along,back;
         public readonly bool wide;
         public V mount;
+        public int mountSurface=-1;
         public bool built;
         public TransitStop(string name,string id,float x,float z,float heading,bool wide){
             this.name=name;this.id=id;this.wide=wide;
@@ -84,7 +85,9 @@ public partial class District {
             Debug.LogWarning($"TRANSIT flag {s.id} too close to the road edge or an existing prop");
             return;
         }
-        s.mount=p;s.built=true;
+        // The CPU chart is available only while building the streets.
+        // BakeChart releases it before any Player check can capture a frame.
+        s.mount=p;s.mountSurface=Surface(p);s.built=true;
         float turn=Angle(s.back),w=s.wide?.61f:.43f;
         void Flag(float x,float y,float inset,float width,float height,float depth,int ink){
             V q=p+x*s.along-inset*s.back;

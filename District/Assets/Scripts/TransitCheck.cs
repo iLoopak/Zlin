@@ -21,8 +21,8 @@ public partial class District {
                 int clear=0;
                 for(int i=-6;i<=6;i++)
                     if(!Solid(s.mount+s.along*(i*.4f)-s.back*.83f,.36f))clear++;
-                Debug.Log($"TRANSIT {s.id} {s.name}: survey {s.node}, flag {s.mount}, approach {clear}/13");
-                if(!s.built||Surface(s.mount)==137||delta.magnitude>2.501f||
+                Debug.Log($"TRANSIT {s.id} {s.name}: survey {s.node}, flag {s.mount}, surface {s.mountSurface}, approach {clear}/13");
+                if(!s.built||s.mountSurface<0||s.mountSurface==137||delta.magnitude>2.501f||
                    V.Dot(delta,s.back)<-.001f||Mathf.Abs(V.Dot(delta,s.along))>.002f||clear<9){
                     Debug.LogError($"TRANSIT misplaced or blocked {s.id}");Application.Quit(2);return;
                 }
