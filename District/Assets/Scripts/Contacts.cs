@@ -154,9 +154,10 @@ public partial class District {
         public readonly Ride ride,other;
         public readonly Contact face;
         public readonly V point,normal;
-        public readonly float closing;
-        public ResolvedContact(Ride ride,Contact face,V point,V normal,float closing){
-            this.ride=ride;other=face.body;this.face=face;this.point=point;this.normal=normal;this.closing=closing;
+        public readonly float closing,slide;
+        public ResolvedContact(Ride ride,Contact face,V point,V normal,float closing,float slide){
+            this.ride=ride;other=face.body;this.face=face;this.point=point;this.normal=normal;
+            this.closing=closing;this.slide=slide;
         }
     }
 
@@ -381,7 +382,7 @@ public partial class District {
         if(impact<=.7f)return;
         foreach(var old in impactTouches)if(old.ride==r&&old.face.SameFace(hit))return;
         impactTouches.Add((r,hit));
-        Impact(new ResolvedContact(r,hit,at,n,impact));
+        Impact(new ResolvedContact(r,hit,at,n,impact,(rel+impact*n).magnitude));
     }
 
     // The local projected shape guards the tail in turns. Street, covered

@@ -20,6 +20,7 @@ namespace Zvuk
     {
         public const int Rate = 44100;
 
+        static readonly ContactTone[] StreetMaterials = { ContactTone.Timber, ContactTone.Bin, ContactTone.Masonry };
         static readonly string[] Names = ListNames();
 
         /// <summary>Every clip name, in suggested load priority (ambience and steps first, music last).</summary>
@@ -47,6 +48,14 @@ namespace Zvuk
             l.Add("engine.start.compact"); l.Add("engine.start.estate"); l.Add("engine.fail");
             for (int i = 0; i < 4; i++) l.Add("impact.minor." + i);
             for (int i = 0; i < 4; i++) l.Add("impact.heavy." + i);
+            foreach (var material in StreetMaterials)
+                for (int i = 0; i < StreetFoleyMix.ImpactVariants; i++)
+                {
+                    l.Add(StreetFoleyMix.Family(material, false) + "." + i);
+                    l.Add(StreetFoleyMix.Family(material, true) + "." + i);
+                }
+            for (int i = 0; i < StreetFoleyMix.RubVariants; i++) l.Add(StreetFoleyMix.RubName + "." + i);
+            l.Add(StreetFoleyMix.DoorOpen); l.Add(StreetFoleyMix.DoorClose);
             l.Add("handbrake");
             l.Add("seat.rail"); l.Add("seat.motor"); l.Add("seat.spring");
             l.Add("trolley.whine"); l.Add("trolley.chime"); l.Add("trolley.doors");
@@ -90,6 +99,8 @@ namespace Zvuk
                 case "trolley.whine": return TrolleyWhine(n);
                 case "trolley.chime": return TrolleyChime(n);
                 case "trolley.doors": return TrolleyDoors(n);
+                case StreetFoleyMix.DoorOpen: return SlidingTrolley(n, false);
+                case StreetFoleyMix.DoorClose: return SlidingTrolley(n, true);
                 case "cafe.espresso": return CafeEspresso(n);
                 case "parcel.pickup": return ParcelPickup(n);
                 case "parcel.handoff": return ParcelHandoff(n);
@@ -119,6 +130,14 @@ namespace Zvuk
             if (Variant(n, "step.tile.", 6, out v)) return StepTile(n, v);
             if (Variant(n, "impact.minor.", 4, out v)) return ImpactMinor(n, v);
             if (Variant(n, "impact.heavy.", 4, out v)) return ImpactHeavy(n, v);
+            foreach (var material in StreetMaterials)
+            {
+                if (Variant(n, StreetFoleyMix.Family(material, false) + ".", StreetFoleyMix.ImpactVariants, out v))
+                    return StreetContact(n, material, false, v);
+                if (Variant(n, StreetFoleyMix.Family(material, true) + ".", StreetFoleyMix.ImpactVariants, out v))
+                    return StreetContact(n, material, true, v);
+            }
+            if (Variant(n, StreetFoleyMix.RubName + ".", StreetFoleyMix.RubVariants, out v)) return StreetRub(n, v);
             if (Variant(n, "cafe.clink.", 4, out v)) return CafeClink(n, v);
             return null;
         }

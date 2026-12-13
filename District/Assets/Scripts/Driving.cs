@@ -190,7 +190,7 @@ public partial class District {
                 HurtBody(other,impact*.64f,kind,CarShape(other).ContactPoint(hit.normal,hit.point));
         }
         shake=Max(shake,Clamp01(impact/(kind==4?22f:11f)));
-        HitSound(r,impact,kind,hit.point);
+        HitSound(hit);
         if(alive&&!r.Alive){
             Warn(job!=Job.None&&parcelIn==r?"Auto je na odpis. Vystup a dones balík pěšky":"Auto je na odpis");
             Fail(r);

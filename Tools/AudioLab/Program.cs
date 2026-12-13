@@ -28,20 +28,23 @@ static partial class Lab
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         if (args.Length < 1)
         {
-            Console.Error.WriteLine("usage: dotnet run -c Release -- <outDir> [name-filter | --barumka | --nocni]");
+            Console.Error.WriteLine("usage: dotnet run -c Release -- <outDir> [name-filter | --barumka | --nocni | --ulice]");
             return 2;
         }
         string outDir = args[0];
         string filter = args.Length > 1 ? args[1] : null;
         bool square = filter == "--barumka";
         bool night = filter == "--nocni";
+        bool street = filter == "--ulice";
         if (square) filter = "rally.";
         if (night) filter = "night.";
         Directory.CreateDirectory(outDir);
 
         var names = Forge.All();
         if (names.Distinct().Count() != names.Length) { Console.Error.WriteLine("duplicate clip names"); return 1; }
-        var pick = names.Where(n => filter == null || n.Contains(filter)).ToArray();
+        var pick = names.Where(n => street
+            ? n.StartsWith("impact.", StringComparison.Ordinal) || n.StartsWith("trolley.", StringComparison.Ordinal)
+            : filter == null || n.Contains(filter)).ToArray();
 
         // 1) cold, sequential, single thread: this is the startup cost (JIT included)
         var rows = new List<Row>();
@@ -107,6 +110,7 @@ static partial class Lab
         if (failures > 0) { Console.WriteLine("FAILED: {0} clip(s)", failures); return 1; }
         if (square) RallyPreview(outDir, rows);
         if (night) NightPreview(outDir, rows);
+        if (street) StreetPreview(outDir, rows);
         Console.WriteLine("all checks passed -> " + Path.GetFullPath(outDir));
         return 0;
     }

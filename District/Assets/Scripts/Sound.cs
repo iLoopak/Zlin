@@ -151,23 +151,39 @@ public partial class District {
         Shot("door.open",.7f,CarPoint(r,-f.w,.2f),.6f);
         After(.45f,r.h.lightDoors?"door.close.light":"door.close.heavy",.8f,CarPoint(r,-f.w,.2f));
     }
-    void HitSound(Ride r,float impact,int kind,V at){
-        if(!soundOn)return;
-        var where=Ground(at,.6f);
-        float pitch=Random.Range(.93f,1.07f)*(r.h.lightDoors?1.05f:.95f);
-        if(kind==4){Shot(Variant("impact.minor",4),.3f,where,.85f,2,1.15f,3,30);return;}
-        if(impact<5)Shot(Variant("impact.minor",4),Lerp(.32f,.95f,(impact-.7f)/4.3f),where,.85f,2,pitch,4,50);
-        else{
-            Shot(Variant("impact.heavy",4),Lerp(.72f,1,(impact-5)/8),where,.85f,2,pitch*Lerp(1,.9f,(impact-5)/8),5,70);
-            Shot(Variant("impact.minor",4),.38f,where,.85f,2,pitch*1.1f,4,50);
-        }
+    void HitSound(ResolvedContact hit){
+        if(!soundOn||bus[2]<=0||bus[0]<=0)return;
+        var face=hit.face;
+        var p=hit.point;
+        var where=hit.ride.inPracePassage?P(p,LowLevel(p.x,p.y)+.6f):Ground(p,.6f);
+        if(face.kind==4){Shot(Variant("impact.minor",4),.3f,where,.85f,2,1.15f,3,30);return;}
+        var material=face.prop!=null
+            ? (face.prop.profile.kind==LooseKind.LitterBin?Zvuk.ContactTone.Bin:Zvuk.ContactTone.Timber)
+            : (face.kind==2||face.kind==3||face.kind==5?Zvuk.ContactTone.Bodywork:Zvuk.ContactTone.Masonry);
+        var cue=Zvuk.StreetFoleyMix.Impact(material,hit.closing,hit.slide,hit.ride.h.lightDoors);
+        if(cue.Main==null)return;
+        bool loose=face.prop!=null;
+        float pitch=cue.Pitch*Random.Range(.969f,1.031f);
+        // Prefer a single, shaped impact instead of a peak-normalized light
+        // hit layered over a peak-normalized heavy one.
+        var played=Shot(Variant(cue.Main,cue.Variants),cue.Gain,where,.85f,2,pitch,3.8f,loose?35:53);
+        if(!played&&material!=Zvuk.ContactTone.Bodywork)
+            Shot(Variant("impact.minor",4),cue.Gain*.7f,where,.85f,2,pitch,3.8f,35);
+        if(cue.Rub>.013f)
+            Shot(Variant(Zvuk.StreetFoleyMix.RubName,Zvuk.StreetFoleyMix.RubVariants),cue.Rub,where,.92f,2,pitch,2.4f,28);
     }
     void Fail(Ride r)=>Shot("engine.fail",.85f,CarPoint(r,0,profiles[r.style].l*.6f),.45f);
     void BusDoors(Agent a,bool closing){
         if(!soundOn)return;
-        var at=a.rig.body.TransformPoint(1.3f,1.4f,a.articulated?3:1);
-        if(closing){Shot("trolley.chime",.7f,at,1,2,1,5,45);After(.8f,"trolley.doors",.75f,at,1);}
-        else Shot("trolley.doors",.75f,at,1,2,1,5,45);
+        bool slides=a.rig.doorA;
+        // Put line 9's two sliding cues at the actual front doors. Keep
+        // legacy swing-door and story clips unchanged.
+        var at=slides?Ground(a.p+Right(a.d)*1.3f+a.d*FrontDoor,1.4f):
+            a.rig.body.TransformPoint(1.3f,1.4f,a.articulated?3:1);
+        if(closing){
+            Shot("trolley.chime",.7f,at,1,2,1,5,45);
+            After(Zvuk.StreetFoleyMix.ChimeLead,slides?Zvuk.StreetFoleyMix.DoorClose:"trolley.doors",slides ? .64f : .75f,at,1);
+        }else Shot(slides?Zvuk.StreetFoleyMix.DoorOpen:"trolley.doors",slides ? .64f : .75f,at,1,2,1,5,45);
     }
     void Chirp(Agent a)=>Shot("patrol.chirp",.8f,a.model.position+Vector3.up,1,2,1,8,90);
 
