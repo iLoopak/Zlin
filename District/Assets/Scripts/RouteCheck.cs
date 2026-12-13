@@ -61,6 +61,8 @@ public partial class District {
         gahurovaCheck=System.Array.IndexOf(args,"-gahurovaCheck")>=0;
         pracePassageCheck=System.Array.IndexOf(args,"-pracePassageCheck")>=0;
         parkProof=System.Array.IndexOf(args,"-parkProof")>=0;
+        shopProof=System.Array.IndexOf(args,"-shopCheck")>=0;
+        shopBase=System.Array.IndexOf(args,"-shopBase")>=0;
         northTest=System.Array.IndexOf(args,"-north")>=0;
         ConfigureInteriorCheck(args);
         ConfigureTowerCheck(args);
@@ -123,6 +125,7 @@ public partial class District {
         if(slopeTest){SlopeFrames();return;}
         if(marketProbe){MarketFrames();return;}
         if(parkProof){ParkGroveFrames();return;}
+        if(shopProof){ShopFrames();return;}
         if(centreTest){CentreFrames();return;}
         if(northTest){NorthFrames();return;}
         if(atlasRoute){AtlasFrames();return;}

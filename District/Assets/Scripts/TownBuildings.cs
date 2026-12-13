@@ -27,6 +27,11 @@ public partial class District {
         // Low DMP outliers on narrow buildings and sloped parcels must not
         // leave a roof under the uphill pavement.
         top=Max(top,high+2.55f);
+        var tenant=DressTenant(id,top,ring,b);
+        // Keep the procedural random stream and registration identical. For a
+        // replacement shell only its uploaded geometry changes.
+        Forms wholeShop=tenant!=null&&id==Orchard?b:null;
+        if(wholeShop!=null)b=new Forms();
         float rise=top-floor;
         bool hall=id==33903889,castle=id==33891034,church=id==36987654;
         bool congress=id==40671845,cinema=id==44744902,theatre=id==33893999;
@@ -45,7 +50,13 @@ public partial class District {
             float l=D(start,end);
             if(l<.015f){start=end;continue;}
             V axis=(end-start)/l,normal=-Right(axis);
+            bool shopWall=tenant!=null&&wholeShop==null&&start==ring[tenant.edge];
             void Slice(float offset,float wide,float y,float height,float lift,int color,int kind=0,float glow=0){
+                if(shopWall&&y<tenant.cut){
+                    height-=tenant.cut-y;
+                    if(height<=.001f)return;
+                    y=tenant.cut;
+                }
                 V a=start+offset*axis+lift*normal;
                 b.Elevation(P(a,y),P(a+wide*axis,y),height,color,kind,glow);
             }
@@ -145,6 +156,6 @@ public partial class District {
             b.Box(p.x,top+.42f,p.y,2.7f,.84f,1.72f,0x9d9c96,Metal);
             b.Box(p.x,top+.88f,p.y,2.44f,.13f,1.51f,0x2d3e44,Metal);
         }
-        b.Finish("Zlín / město / "+id);
+        (wholeShop??b).Finish("Zlín / město / "+id);
     }
 }
