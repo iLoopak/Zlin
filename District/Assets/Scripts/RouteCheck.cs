@@ -49,6 +49,7 @@ public partial class District {
         furnitureFrames=furnitureCheck&&System.Array.IndexOf(args,"-furnitureFrames")>=0;
         galleryCheck=System.Array.IndexOf(args,"-sidearmCheck")>=0;
         ConfigureShellCheck(args);
+        civilianAudioCheck=System.Array.IndexOf(args,"-civilianAudioCheck")>=0;
         journeyCheck=System.Array.IndexOf(args,"-journeyCheck")>=0;
         if(journeyCheck)missionTest=true;
         if(journeyCheck||shellCheck||contactFidelity||impactCheck)return;
@@ -112,6 +113,7 @@ public partial class District {
     void RunTest(){
         if(contactFidelity){ContactFidelityFrame();return;}
         if(journeyCheck){JourneyFrames();return;}
+        if(civilianAudioCheck){CheckCivilianAudio();return;}
         if(shellCheck){CheckShell();return;}
         if(impactCheck){CheckImpact();return;}
         if(contactCheck){CheckContacts();return;}

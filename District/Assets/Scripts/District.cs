@@ -309,7 +309,7 @@ public partial class District : MonoBehaviour
         if(startAtLink)car=new(139.5f,89.3f);
         BuildMission();BuildPassengers();BakeChart();BeginTest();
         BuildPassport();
-        if(!testing||missionTest)InitSound();else cam.gameObject.AddComponent<AudioListener>();
+        if(!testing||missionTest||civilianAudioCheck)InitSound();else cam.gameObject.AddComponent<AudioListener>();
         Draw(1);
         PrepareDispatch();
     }

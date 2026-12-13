@@ -137,6 +137,32 @@ public partial class District {
         if(civilianVoice!=null&&civilianVoice.s){civilianVoice.s.Stop();civilianVoice.gain=0;}
     }
 
+    bool civilianAudioCheck;
+    void CheckCivilianAudio(){
+        if(delay-->0)return;
+        void Failure(string reason){Debug.LogError("CIVILIAN AUDIO FAIL: "+reason);Application.Quit(2);}
+        if(civilianLines.Count!=10||civilianNear.Length!=6||civilianClose.Length!=4||
+           civilianVoice==null||!civilianVoice.s){Failure("line sheet or spatial source");return;}
+        foreach(var line in civilianLines)
+            if(!line.clip||line.clip.channels!=1||line.clip.samples<=0||line.clip.length<.28f||
+               line.clip.length>3.1f){Failure("missing or malformed clip "+line.id);return;}
+        var who=crowd.Find(a=>a.person&&a.walker!=null);
+        if(who==null){Failure("no native pedestrian rig");return;}
+        var expected=CivilianMouth(who);
+        CallFrom(who,civilianLines[0],4);
+        var source=civilianVoice.s;
+        if(civilianSpeaker!=who||civilianUtterance!=civilianLines[0]||
+           source.clip!=civilianLines[0].clip||source.spatialBlend<.99f||
+           (expected-source.transform.position).sqrMagnitude>.0001f){
+            Failure("native clip, spatial routing or speaker position");return;
+        }
+        ClearCivilianVoice();
+        if(civilianSpeaker!=null||civilianUtterance!=null||source.isPlaying){
+            Failure("call cleanup");return;
+        }
+        Debug.Log("ROUTE PASS – civilian audio: 10 imported mono clips, speaker placement and cleanup");
+        Application.Quit();
+    }
     void CivilianCaption(float w,float h,float scale){
         if(civilianUtterance==null||civilianSpeaker==null||!CivilianRoadScene)return;
         var on=cam.WorldToScreenPoint(CivilianMouth(civilianSpeaker)+Vector3.up*.29f);
