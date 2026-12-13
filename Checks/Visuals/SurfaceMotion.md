@@ -2,6 +2,8 @@
 
 ## Co se porovnává
 
+Tento záznam popisuje původní procedurální průchod. Pozdější úpravu asfaltu, dlažby a fasád včetně zdrojů textur najdeš v [Městských površích](SurfaceMaterials.md).
+
 Vlastní procedurální materiály a geometrie, bez přidaných externích textur, modelů či služeb. Vše vzniká z existujících dat hry.
 
 - **Dusk:** rozdíly ve výpalu cihel, lem u spár, po dešti tmavší sokl a savé okraje dlažby; rámy stíní uvnitř oken. Jemné vzory se tlumí podle velikosti pixelu. Kresba na pohyblivých objektech je v jejich souřadnicích, zatímco odraz výloh se po laku pohybuje. Je to aproximace, nikoli odraz konkrétní scény. Jeden další interpolátor, žádná nová textura ani kamera.

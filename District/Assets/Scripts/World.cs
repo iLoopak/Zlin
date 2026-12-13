@@ -37,6 +37,16 @@ public partial class District {
     void BuildWorld(){
         Random.InitState(2106);
         solid=new Material(Resources.Load<Shader>("Dusk"));soft=new Material(Resources.Load<Shader>("Soft"));
+        // One shared district material. Do not fetch textures per parcel.
+        void SurfaceMap(string slot,string name){
+            var map=Resources.Load<Texture2D>("Surfaces/"+name);
+            if(!map)Debug.LogError("Missing surface map: "+name);
+            else solid.SetTexture(slot,map);
+        }
+        SurfaceMap("_RoadAggregate","clean_asphalt_diff_1k");
+        SurfaceMap("_RoadWear","aerial_asphalt_01_diff_1k");
+        SurfaceMap("_Kiln","red_brick_diff_1k");
+        SurfaceMap("_KilnRelief","red_brick_nor_gl_1k");
         roof=new Material(Resources.Load<Shader>("Cutaway"));
         var sun=new GameObject("Evening sun").AddComponent<Light>();
         sun.type=LightType.Directional;sun.transform.rotation=Quaternion.Euler(38,132,0);
