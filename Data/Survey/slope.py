@@ -7,6 +7,7 @@ from PIL import Image
 from shapely import contains_xy, get_parts, union_all
 from centre import (prepare,write,read,city_buildings,layers_for,CENTRE,
                     NORTH,CITY,base,Point,LineString,Polygon,box,bake,raster)
+from joins import flush_crossings
 from north import triangles,RES,ET,xy,tags,Transformer,gps
 
 EDGE=box(-144,348,668,1412)
@@ -74,6 +75,41 @@ def gather(folder):
     pts['canopy']=crowns
     write(SLOPE,[relief,ways,pts])
 
+def landing(ways):
+    """Continue both deck kerbs into the survey, not the tile boundary.
+
+    The DMP deck ends at z=544; the mapped approach has already turned by
+    then. Ease the carriageway back onto 26343082 before its next bend.
+    Preserve the original axes for traffic/line 9. Both pavements are
+    proper clipped walking surfaces, rather than paint over the verge.
+    """
+    def approach(way,radius,offset,half,end):
+        target=LineString(ways[way][1]).buffer(radius,quad_segs=5)
+        def section(z):
+            left=target.intersection(LineString([(350,z),(420,z)]))
+            assert left.geom_type=='LineString' and not left.is_empty
+            return left.bounds[0],left.bounds[2]
+        finish=section(end)
+        prev=section(end-.1)
+        # Hermite interpolation: same tangent *and* position at each end.
+        def side(index):
+            dx=offset+(-half if index==0 else half)
+            a,b=bridge_x(544)+dx,finish[index]
+            run=end-544
+            m=-.029*run
+            n=(b-prev[index])*10*run
+            points=[(bridge_x(520)+dx,520)]
+            for dz in range(0,run+1,2):
+                t=dz/run
+                x=a+(b-a)*t*t*(3-2*t)+t*(1-t)*((1-t)*m-t*n)
+                points.append((x,544+dz))
+            return points
+        return Polygon(side(0)+side(1)[::-1]).union(
+            target.difference(box(350,500,420,end)))
+    return (approach(26343082,6.3,0,6.42,562),
+            [approach(55971412,1.4,-8.17,1.75,558),
+             approach(55971401,1.4,8.17,1.75,558)])
+
 def generate():
     relief,ways,pts=read(SLOPE)
     # Survey seam. Heights below the bridge remain railway / water heights.
@@ -82,17 +118,29 @@ def generate():
     excluded=(67025866,1220197393,1421340791,*SHELTERS)
     buildings=city_buildings(ways,EDGE,excluded)
     river=Polygon(ways[RIVER][1]).buffer(0)
-    roads,paths,parking=layers_for(ways,EDGE,skip=(BRIDGE,*WATER_FOOT))
+    roads,paths,parking=layers_for(ways,EDGE,skip=(BRIDGE,*WATER_FOOT,26343082,55971412,55971401))
+    approach,walks=landing(ways)
+    roads.append(approach)
+    paths.extend(walks)
     axis=line(ways,AXIS).intersection(EDGE)
     down=line(ways,DOWN)
     # Draw terrain and the short independent elevated deck separately.
     layers=[union_all(group).simplify(.056) for group in (roads,paths,parking)]
     curbs=layers[0].boundary.intersection(EDGE).difference(box(-145,346,669,348.05))
+    curbs=flush_crossings(ways,layers,curbs)
     upper=box(-124,552,646,NORTH_CAP)
     bridge=LineString([(bridge_x(z),z)for z in (312,570)]).buffer(9.87,cap_style='flat')
-    shape=CITY.union(bridge).union(upper)
-    primary=LineString([(bridge_x(z),z)for z in (298,537)])
-    chart=raster(shape,[layers[0].union(primary.buffer(6.32)),layers[1].union(bridge),layers[2]],buildings,
+    # The west footway bends away before the old straight corridor
+    # opened at 552. Include the fork on the plan as well as in ZoneEdge.
+    fan=Polygon([(bridge_x(544+i)-9.87-i/8*(1.2+4.8*i/8),544+i)
+                 for i in range(9)]+[(380,552),(380,544)])
+    # The southern pavement turns off towards the residential road
+    # before the old limit at 328. Assert the same wing in check-joins.
+    corner=Polygon([(bridge_x(326)+9.87+8,326),(bridge_x(336)+9.87,336),
+                    (390,336),(390,326)])
+    shape=CITY.union(bridge).union(fan).union(upper).union(corner)
+    primary=LineString([(bridge_x(z),z)for z in (298,544)])
+    chart=raster(shape,[layers[0].union(primary.buffer(6.42,cap_style='flat')),layers[1].union(bridge.intersection(box(360,326,400,544))).union(corner),layers[2]],buildings,
                  (-135,326),(1606,2148))
     # Render the two sides of the bridge, the precise Dřevnice polygon and
     # the rail bundle in the plan as context, not false connections.

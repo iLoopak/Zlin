@@ -10,8 +10,8 @@ from shapely.geometry import LineString,Polygon,Point,box
 from north import base, RES, TOPS
 
 class Tile:
-    def __init__(self,name):
-        with (RES/(name+'.bytes')).open('rb') as f:
+    def __init__(self,name,resources=RES):
+        with (resources/(name+'.bytes')).open('rb') as f:
             def read(fmt):
                 return struct.unpack('<'+fmt,f.read(struct.calcsize('<'+fmt)))
             def points():

@@ -72,7 +72,18 @@ public partial class District {
         var curb=ReadSurveyPoints(f);
         for(int i=0;i<curb.Length;i+=2){
             if(original&&!ClipCurb(ref curb[i],ref curb[i+1]))continue;
-            if(curb[i].y>329&&curb[i].y<544&&Abs(curb[i].x-BridgeX(curb[i].y))<11)continue;
+            // Clip ends at the physical deck face, not the first vertex
+            // of a 1.1 m curb segment (its direction is not guaranteed).
+            if(Abs(curb[i].x-BridgeX(curb[i].y))<11){
+                ref V a=ref curb[i];ref V b=ref curb[i+1];
+                float lo=Min(a.y,b.y),hi=Max(a.y,b.y);
+                if(lo>=330&&hi<=544)continue;
+                if((lo<330&&hi>330)||(lo<544&&hi>544)){
+                    float z=lo<330?330:544;
+                    V cut=V.Lerp(a,b,(z-a.y)/(b.y-a.y));
+                    if(a.y>=330&&a.y<=544)a=cut;else b=cut;
+                }
+            }
             Trace(curb[i],curb[i+1],.94f,2);
             if(original)Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
             else TownCurb(curb[i],curb[i+1]);

@@ -3,6 +3,7 @@ import argparse
 import gzip
 import json
 from pathlib import Path
+from joins import centre_corner,flush_crossings,town_lanes,south_landing,TERMINAL_LOOP,LOOP_WIDTH
 import numpy as np
 from PIL import Image
 from shapely import contains_xy, get_parts, orient_polygons, union_all
@@ -89,7 +90,7 @@ def prepare(folder, key, origin, dst, extent, more=()):
         pts['canopy']=crowns
     write(dst,[relief,data,pts])
 
-def layers_for(ways, extent, skip=(), widths=None):
+def layers_for(ways, extent, skip=(), widths=None, join=None):
     roads=[];paths=[];parking=[]
     widths=widths or {}
     for i,(kind,coords,n,area,private) in ways.items():
@@ -101,6 +102,9 @@ def layers_for(ways, extent, skip=(), widths=None):
             (parking if private else roads).append(axis.buffer(w/2,quad_segs=5))
         elif kind in ('footway','path','pedestrian','steps','cycleway','platform'):
             if area and len(coords)>3:paths.append(Polygon(coords).buffer(0))
+            # Curves crossing x=336 use Site/North's walking widths.
+            elif join is not None and axis.bounds[0]<=join+2 and axis.bounds[2]>=join-2:
+                paths.append(axis.buffer(.74 if kind=='path' else 1.34,quad_segs=5))
             else:paths.append(axis.buffer(.8 if kind=='path' else 1.4,quad_segs=4))
         elif kind=='parking' and len(coords)>=4:
             parking.append(Polygon(coords).buffer(0))
@@ -130,7 +134,16 @@ def generate():
     # Castle exterior only. Interpret the recessed inner court in the roof mesh.
     castle=poly(33891034)
     buildings.append((33891034,*ways[33891034][2:4],orient_polygons(castle,exterior_cw=True)))
-    roads,paths,parking=layers_for(ways,EDGE,widths={1333562671:6,40430022:12.9})
+    roads,paths,parking=layers_for(ways,EDGE,skip=(33888259,67485766),join=336,widths={1333562671:6,40430022:12.9,TERMINAL_LOOP:LOOP_WIDTH})
+    turn,walk=centre_corner(ways)
+    roads.append(turn)
+    paths.append(LineString(walk).buffer(1.87,quad_segs=5))
+    roads.extend(town_lanes(ways))
+    # The eastern shoulder of 33888253 is 22 cm inside the bridge
+    # kerb. Flare it into the service junction up to the exact deck face.
+    roads.append(Polygon([(390,327),(393.8,327),(391.71,330),
+                          (391.53,336),(390,336)]))
+    paths.extend(south_landing())
     square=Polygon(ways[26343015][1]+ways[1566622921][1]).buffer(0)
     paths += [square,poly(62941121)]
     roads += [Point(x,z).buffer(r,quad_segs=6) for x,z,r in
@@ -140,6 +153,11 @@ def generate():
     parking.append(box(330,262,361,342))
     layers=[union_all(group).simplify(.045) for group in (roads,paths,parking)]
     curbs=layers[0].boundary.intersection(EDGE).difference(box(335,-180,336.02,349))
+    curbs=flush_crossings(ways,layers,curbs,[walk])
+    # Dropped kerb at the start of the pedestrian-only street.
+    curbs=curbs.difference(LineString(ways[1566622917][1]).buffer(1.55))
+    # Zarámí: a continuous curb here cut off a mapped parking strip.
+    curbs=curbs.difference(poly(66889143).buffer(.12))
     chart=raster(CITY,layers,buildings,(333,-180),(1168,1040))
     bake('Centre',EDGE,relief,buildings,layers,curbs,points['tree']+points['canopy'],points['bench'],chart,(333,-180))
 

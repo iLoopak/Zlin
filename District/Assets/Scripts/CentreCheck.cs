@@ -63,6 +63,15 @@ public partial class District {
         }
         if(stage==0){
             if(CaptureJoin())return;
+            if(!CheckLanding("Centrum frontage",new(609.57f,205.21f),new(607.23f,200.45f),
+                new(605.41f,197),new(604.04f,189.01f))||
+               !CheckLanding("Centrum forecourt",new(606.04f,217.08f),new(601.39f,209.33f),
+                new(599.4f,204.95f),new(597.88f,201.2f),new(597.68f,198.24f),new(598.07f,197.12f),
+                new(599,196.08f),new(600.32f,195.47f))||
+               !CheckLanding("Zarámí",new(685,231.92f),new(682.93f,232.8f),new(674.13f,236.55f),
+                new(658.81f,243.24f),new(655,244.9f))){
+                Application.Quit(2);return;
+            }
             int count=parcels.Count;
             PrintShop();
             if(count!=parcels.Count || !Solid(printCentre+printAxis*3.59f,.32f) ||

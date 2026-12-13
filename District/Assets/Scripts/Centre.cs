@@ -9,7 +9,13 @@ public partial class District {
         float south=Min(p.y+169,Min(Max(p.y+150,p.x-CentreJoin),Max(p.y+22,p.x-86)));
         float centre=Min(Min(EastLimit-p.x,p.x+124),Min(south,328-p.y));
         if(p.y<312)return centre;
-        float bridge=Min(9.87f-Abs(p.x-BridgeX(p.y)),Min(p.y-312,570-p.y));
+        // The west path fans out before Čepkov opens at 552; at the
+        // opposite landing the footway curves east before town opens at
+        // 328. Follow both kerbs, keeping the rail and river out of bounds.
+        float dx=p.x-BridgeX(p.y);
+        float fan=Clamp((p.y-544)/8,0,1);
+        float east=9.87f+.8f*Max(0,336-p.y);
+        float bridge=Min(Min(east-dx,9.87f+dx+fan*(1.2f+4.8f*fan)),Min(p.y-312,570-p.y));
         float hillside=Min(Min(646-p.x,p.x+124),Min(p.y-552,NorthLimit-p.y));
         return Max(centre,Max(bridge,hillside));
     }
@@ -127,6 +133,19 @@ public partial class District {
         Avenue(westStreet,2.96f,0);Avenue(eastStreet,-2.16f,1);
         Avenue(new V[]{new(404,-156),new(401.5f,-36.4f),new(396.4f,69.6f),new(390.5f,168.7f),new(385,326)},0,1);
         Avenue(new V[]{new(771.6f,-160.3f),new(796.5f,-80.1f),new(823,-9),new(846,40.5f),new(881.7f,106.4f)},0,2);
+        // Parallel stalls on the surveyed north-side Zarámí lot (66889143).
+        // Use the survey road normal: no divider over asphalt, verge or paving.
+        V parkStart=new(639.0025f,257.1876f),bend=new(660.7454f,247.9754f);
+        V parkEnd=new(726.0814f,220.6074f);
+        float first=D(parkStart,bend);
+        for(float d=2;d<first+D(bend,parkEnd)-3;d+=6.15f){
+            V t=(d<first?bend-parkStart:parkEnd-bend).normalized,n=-Right(t);
+            V q=d<first?parkStart+t*d:bend+t*(d-first);
+            V edge=q+n*2.8f,back=q+n*(5.45f-Max(0,d-32)*.019f);
+            if(Surface(q+n*3.65f)!=56||Surface((edge+back)*.5f)!=56)continue;
+            Mark(edge,back,.088f);
+            Mark(edge-.34f*t,edge+.34f*t,.088f);
+        }
         // Three short pedestrian crossings, not a fictional road across the square.
         foreach(float x in new[]{423,640,760}){
             V t=new V(2,BusZ(x+1)-BusZ(x-1)).normalized,n=Right(t);

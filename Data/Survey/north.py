@@ -7,6 +7,7 @@ import gzip
 import json
 import struct
 from pathlib import Path
+from joins import forecourts,LOOP_WIDTH,TERMINAL_LOOP,SERVICE_WIDTH,YARD_LANE
 import shapely
 from shapely import (constrained_delaunay_triangles, get_parts, orient_polygons,
                      segmentize, union_all)
@@ -86,6 +87,15 @@ def raster(area,layers,buildings,offset,size):
     pen.line(line(area.exterior),213,2)
     return chart
 
+def chunks(cells,surface):
+    # Avoid overlaying every 4 m triangle with a whole district at once.
+    # A full cell of overlap keeps all pre-clipped edges outside the cuts.
+    for i in range(0,len(cells),1024):
+        chunk=cells[i:i+1024]
+        x,z,r,b=shapely.total_bounds(chunk)
+        window=surface.intersection(box(x-4,z-4,r+4,b+4))
+        yield from get_parts(shapely.intersection(chunk,window))
+
 def bake(name,extent,relief,buildings,layers,curbs,trees,benches,chart,offset):
     """Write all grade-clipped surfaces to the same triangulation used by Grade()."""
     x0,z0,x1,z1 = map(int,extent.bounds)
@@ -111,7 +121,7 @@ def bake(name,extent,relief,buildings,layers,curbs,trees,benches,chart,offset):
         for layer in [*layers,extent]:
             surface=rest.intersection(layer)
             rest=rest.difference(layer)
-            pieces=get_parts(shapely.intersection(cells,surface))
+            pieces=chunks(cells,surface)
             points(q for part in pieces if part.area>1e-6 for q in triangles(part))
         points(p for g in get_parts(segmentize(curbs,1.1)) if g.geom_type=='LineString'
                for pair in zip(g.coords,g.coords[1:]) for p in pair)
@@ -144,7 +154,7 @@ def generate():
     widths = {38749355:7,38303987:3.8,1460037159:4,1329620599:4,38290904:7,
               38287828:6.4,97117982:6.4,290670372:6.4,290670373:6.4,
               38287832:4.7,38196816:6.5,290676784:6.3,96121024:6,1333562671:6,
-              766515754:5.2,659401810:4.7,659401811:4.7,38705968:5.5,55729306:4.5,
+              766515754:5.2,659401810:4.7,TERMINAL_LOOP:LOOP_WIDTH,YARD_LANE:SERVICE_WIDTH,55729306:4.5,
               766515765:4.0,261184535:4.4,766518854:4.4,38705967:4.5}
     roads=[]; paths=[]; parking=[]
     for i,(kind,coords) in ways.items():
@@ -158,11 +168,14 @@ def generate():
     # Platforms, paved forecourts and widened junction aprons judged from the ortho.
     paths += [box(102,206,201,217),box(105,239,200,277),box(101,214,105,308),
               box(199,214,204,302),box(212,206,300,214),box(212,241,304,258),
-              box(105,305,199,309),box(198,148,210,190),box(212,171,226,194),
+              box(105,305,199,309),box(212,171,226,194),
               box(-109,204,-14,214),box(4,187,94,190),box(110,181,194,188),
-              box(1,148,87,151),box(210,191,276,193),box(92,149,102,192)]
-    parking += [site,box(222,262,366,347),box(224,156,301,191),box(-5,148,4,191),
+              box(210,191,276,193),box(92,149,102,192)]
+    parking += [site,box(222,262,366,347),box(224,156,301,191),
                 box(0,320,186,345),box(112,189,193,192),box(-103,185,-20,197)]
+    aprons,lots=forecourts()
+    paths.extend(aprons)
+    parking.extend(lots)
     # Connected T junctions; crosswalks are paint, not cuts in the road surface.
     roads += [Point(x,z).buffer(r,quad_segs=7) for x,z,r in
               [(106,197,4.4),(96.6,200,4.4),(206.8,196,3.8),(196.5,196,3.7),

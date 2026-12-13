@@ -26,9 +26,32 @@ public partial class District {
         }
         driveUp=up.ToArray();driveDown=down.ToArray();
     }
+    // Independent of the existing centre-line walk. Follow each actual
+    // kerb centre out of the bridge; this used to hit the edge of the
+    // playable mask despite the traffic sweep reporting no conflicts.
+    bool CheckLanding(string name,params V[] route){
+        for(int i=1;i<route.Length;i++){
+            int steps=Mathf.CeilToInt(D(route[i-1],route[i])/.25f);
+            for(int j=0;j<=steps;j++){
+                V p=V.Lerp(route[i-1],route[i],(float)j/steps);
+                if(!Solid(p,.38f))continue;
+                Debug.LogError($"WALK {name} blocked at {p}, edge={ZoneEdge(p):F2}");
+                return false;
+            }
+        }
+        Debug.Log($"WALK {name} footway clear");
+        return true;
+    }
     void SlopeFrames(){
         if(delay-->0)return;
         if(stage==0){
+            if(!CheckLanding("south-west",new(377,330),new(377.2f,324))||
+               !CheckLanding("south-east",new(393.5f,330),new(395,329.9f),new(397.5f,329.5f),new(400,327.5f),new(402,325))||
+               !CheckLanding("north-west",new(370.91f,544),new(370.48f,546),new(369.41f,548),new(367.85f,550),
+                             new(365.98f,552),new(363.96f,554),new(361.86f,556),new(360,558))||
+               !CheckLanding("north-east",new(387.25f,544),new(387.36f,550),new(388.25f,558))){
+                Application.Quit(2);return;
+            }
             ClimbPaths();
             lineNine=crowd.Find(a=>a.hill!=null);
             if(lineNine==null || lineNine.hill.stops.Length!=6){

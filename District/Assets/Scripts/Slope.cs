@@ -81,15 +81,26 @@ public partial class District {
             return P(new(x,z),Grade(x,z)+lift);
         }
         void Strip(float west,float east,float z,float lift,int finish,int material){
-            // Upward face, in X/Z clockwise order.
-            var a=Point(west,z,lift);var b=Point(west,z+2,lift);
-            var c=Point(east,z+2,lift);var d=Point(east,z,lift);
-            deck.Triangle(a,b,c,finish,material);deck.Triangle(a,c,d,finish,material);
+            // The broad suspended sections are planar. At the two landings
+            // the grade is not: one 13 m chord lets turf poke through and
+            // swallows paint. Sample only those short ramps more densely.
+            bool joint=z<338||z>=530;
+            int rows=joint?4:1,columns=joint?CeilToInt((east-west)/.64f):1;
+            for(int j=0;j<rows;j++){
+                float s=z+2f*j/rows,n=z+2f*(j+1)/rows;
+                Vector3 a=Point(west,s,lift),b=Point(west,n,lift);
+                for(int i=1;i<=columns;i++){
+                    float x=Lerp(west,east,(float)i/columns);
+                    Vector3 c=Point(x,n,lift),d=Point(x,s,lift);
+                    deck.Triangle(a,b,c,finish,material);deck.Triangle(a,c,d,finish,material);
+                    a=d;b=c;
+                }
+            }
         }
         for(int z=330;z<544;z+=2){
-            Strip(-6.42f,6.42f,z,.134f,0x53515a,Road);
-            Strip(-9.92f,-6.42f,z,.196f,0xaaa79a,Stone);
-            Strip(6.42f,9.92f,z,.196f,0xaaa79a,Stone);
+            Strip(-6.42f,6.42f,z,.134f,0x494850,Road);
+            Strip(-9.92f,-6.42f,z,.196f,0xb6aca8,Stone);
+            Strip(6.42f,9.92f,z,.196f,0xb6aca8,Stone);
             Strip(-.082f,.082f,z,.15f,0xe6e1d4,Paint);
             if(z%10<4){
                 Strip(3.12f,3.26f,z,.154f,0xe6e1d4,Paint);
@@ -118,6 +129,15 @@ public partial class District {
     void HillStreets(){
         Random.InitState(914001);
         V Tangent(V[] axis,int i)=>(axis[Min(i+1,axis.Length-1)]-axis[Max(0,i-1)]).normalized;
+        // Match the short deck-to-survey taper from slope.py. Keep the
+        // original trolley path, stops and wires; only paint follows the
+        // centre of the wider road mouth rather than the surveyed axis.
+        V LandingMark(V p){
+            if(p.y<544||p.y>=562||Abs(p.x-BridgeX(p.y))>9)return p;
+            float t=(p.y-544)/18;
+            float x=Lerp(BridgeX(544),373.19f,t*t*(3-2*t));
+            return new(x+18*t*(1-t)*(-.029f*(1-t)+.256f*t),p.y);
+        }
         void WireAndMark(V[] way,bool divided){
             float next=19;
             for(int j=1;j<way.Length;j++){
@@ -132,7 +152,7 @@ public partial class District {
                     float f=k/(float)sections,t=(k+1f)/sections;
                     V u=V.Lerp(a,b,f),v=V.Lerp(a,b,t);
                     V s=V.Lerp(sideA,sideB,f),e=V.Lerp(sideA,sideB,t);
-                    if(u.y>544&&k%3==0)Stripe(u,v,.117f);
+                    if(u.y>544&&k%3==0)Stripe(LandingMark(u),LandingMark(v),.117f);
                     foreach(float track in split?new[]{1.37f}:new[]{-2.37f,2.37f})
                     foreach(float dt in new[]{-.39f,.39f})
                         town.Rod(P(u+s*(track+dt),5.1f),P(v+e*(track+dt),5.1f),.028f,0x493e38,0,5);
