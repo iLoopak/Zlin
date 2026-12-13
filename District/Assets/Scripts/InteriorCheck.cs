@@ -23,6 +23,10 @@ public partial class District {
             Debug.LogError("INTERIOR FAIL: use -interiorCheck 21 or -interiorCheck trznice without -referenceDistrict.");
             return;
         }
+        if(option=="trznice"){
+            Debug.Log($"TRŽNICE finish={(marketFabricApplied?"terrazzo":"reference")}");
+            Expect(marketFabricApplied!=MarketFabricReference,"specified market surfacing variant loaded");
+        }
         // Start each test on the existing forecourt. From here the route
         // only supplies movement controls; the doorway is never scripted.
         foot=checkRoom.At(checkRoom.museum?-3.15f:-4.68f,checkRoom.museum?-5.7f:-5.2f);

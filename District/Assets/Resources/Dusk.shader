@@ -59,6 +59,7 @@ Shader "District/Dusk" {
     Out o;o.p=TransformObjectToWorld(p.xyz);o.pos=TransformWorldToHClip(o.p);o.n=TransformObjectToWorldNormal(normal);
     // Oblique object-space grain: no axis switch on a rotating sleeve or axle.
     o.finish=float3(.76*p.x+.65*p.z,p.y+.33*p.z-.28*p.x,p.y);
+    if(info.x==21||info.x==22)o.finish=p.xzy; // local axes for the Tržnice finishes
     o.col=col.rgb*col.rgb;o.info=info;return o;
  }
  half4 frag(Out i):SV_Target {
@@ -75,6 +76,8 @@ Shader "District/Dusk" {
     float atmoGlow=k==18?AtmoLamps():AtmoGlowScale(k,glow,p);if(k==5)base=AtmoWindowBase(base,glow,atmoGlow);glow*=atmoGlow;
     float2 uv=abs(n.y)>.65?g:float2(abs(n.z)>.65?p.x:p.z,p.y);
     if(k==0||k==8||(k>=12&&k<=17)||k==19||k==20)uv=i.finish.xy;
+    if(k==21)uv=i.finish.xy;
+    if(k==22)uv=float2(abs(n.x)>.7?i.finish.y:i.finish.x,i.finish.z);
     // Screen-space band limit for the aggregate and the smallest mortar joints.
     float pixel=max(length(ddx(uv)),length(ddy(uv)));
     float2 footprint=fwidth(uv);
@@ -335,6 +338,34 @@ Shader "District/Dusk" {
     if(k==10){
        float fibre=lerp(.26+.48*grit,grain(float2(uv.x*2,uv.y*41+broad*4)),1-smoothstep(.011,.043,footprint.y));
        base*=.62+.54*fibre+.13*fine;
+    }
+    [branch] if(k==21){
+       // A little exposed marble in the cement matrix. Fade the chips to
+       // their mean before the camera can resolve less than a few pixels.
+       float2 field=uv*22;
+       float2 chipSpan=footprint*22;
+       float2 cell=floor(field);
+       float2 jitter=float2(hash(cell),hash(cell+7.13))-.5;
+       float2 part=abs(frac(field)-.5-.46*jitter);
+       float chip=(1-smoothstep(.15,.26,part.x+.83*part.y));
+       float detail=1-smoothstep(.26,.86,max(chipSpan.x,chipSpan.y));
+       base*=1+detail*chip*(.26*hash(cell-.31)-.107);
+       // Only the two granite sills in front of the rubber trap take
+       // outside rain; the refinished terrazzo remains dry farther inside.
+       float film=(1-smoothstep(-.36,.11,uv.y))*AtmoFilm(AtmoWetness());
+       base*=1-.15*film;
+       float grazing=1-saturate(dot(n,SafeNormalize(_WorldSpaceCameraPos-p)));
+       spec+=half3(.048,.043,.039)*saturate(n.y)*grazing*grazing*(.28+.58*film)*AtmoSkyScale();
+    }
+    [branch] if(k==22){
+       // Glazed 120 mm courses on the lobby dado; washability, not dirt.
+       float course=uv.y*8.33;
+       float mean=max(footprint.y*8.33,.0001);
+       float mortar=1-smoothstep(.010,.010+mean,abs(frac(course+.5)-.5));
+       float wall=1-smoothstep(.22,.80,abs(n.y));
+       base*=1-.17*mortar*wall*(1-smoothstep(.21,.72,mean));
+       float sheen=pow(saturate(dot(n,normalize(float3(-.44,.72,-.486)))),4);
+       spec+=half3(.049,.05,.043)*sheen*wall;
     }
     Light sun=GetMainLight(TransformWorldToShadowCoord(p));
     float facing=saturate(dot(sunNormal,sun.direction))*sun.shadowAttenuation;

@@ -211,15 +211,17 @@ public partial class District {
                 SectionWall(m.x,m.y,Abs(a.x-c.x)/n+.17f,Abs(a.y-c.y)/n+.17f,m.y>RoomThroat+.13f?.87f:.54f);
             }
         }
-        void Mark(float x,float z,float w,float l,int col){
-            float y=s.Surface(s.At(x,z));
-            b.Box(x,y+.008f,z,w,.012f,l,col,0,.2f);
-        }
-        Mark(0,.08f,1.49f,.11f,0xb99b6f);
-        Mark(0,.44f,1.47f,.36f,s.museum?0x3e5449:0x6b3930);
-        for(int i=-5;i<=5;i++){
-            float x=i*.119f;
-            Mark(x,.43f,.021f,.329f,0x93998a);
+        if(s.museum||s.store||MarketFabricReference){
+            void Mark(float x,float z,float w,float l,int col){
+                float y=s.Surface(s.At(x,z));
+                b.Box(x,y+.008f,z,w,.012f,l,col,0,.2f);
+            }
+            Mark(0,.08f,1.49f,.11f,0xb99b6f);
+            Mark(0,.44f,1.47f,.36f,s.museum?0x3e5449:0x6b3930);
+            for(int i=-5;i<=5;i++){
+                float x=i*.119f;
+                Mark(x,.43f,.021f,.329f,0x93998a);
+            }
         }
         if(s.museum){
             LiftExhibit(s,b,spots,glasswork);

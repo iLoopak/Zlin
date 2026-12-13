@@ -16,23 +16,10 @@ public partial class District {
     void ShoppingArcade(LandmarkRoom s,Forms b,Forms shade,Forms glasswork){
         float y=s.deck;
         const int gray=0x9e9d8c,stone=0xc9c4b8,frame=0x424e4d,edge=0x5b7972;
-        void Floor(float left,float right,float lo,float hi,float step,int col){
-            int nx=Max(1,CeilToInt((right-left)/step)),nz=Max(1,CeilToInt((hi-lo)/step));
-            for(int i=0;i<nx;i++)for(int j=0;j<nz;j++)
-                SectionFloor(b,s,Lerp(lo,hi,j/(float)nz),Lerp(lo,hi,(j+1f)/nz),
-                    Lerp(left,right,i/(float)nx),Lerp(left,right,(i+1f)/nx),col);
-        }
-        Floor(-RoomDoorHalf,RoomDoorHalf,-.64f,RoomThroat,.25f,0xb9b2a1);
-        Floor(-MarketEntryHalf,MarketEntryHalf,RoomThroat,ArcadeNear,.37f,stone);
-        Floor(ArcadeWest,ArcadeEast,ArcadeNear,ArcadeFar,1.52f,0xb3ada0);
-        for(int i=0;i<36;i++){
-            float x=ArcadeWest+(ArcadeEast-ArcadeWest)*(i+.5f)/36f;
-            b.Box(x,y+.008f,ArcadeAxis,(ArcadeEast-ArcadeWest)/36f-.018f,.012f,2*ArcadeAisle-.28f,
-                i%4==0?0xc2bdb2:i%3==0?0xc9c2b4:0xcec6b7,0,.29f);
-            foreach(int side in new[]{-1,1})
-                b.Box(x,y+.009f,ArcadeAxis+side*2.35f,(ArcadeEast-ArcadeWest)/36f-.019f,.015f,.22f,
-                    i%4==0?0x436a66:0x7a8980,0,.28f);
-        }
+        bool renewed=!MarketFabricReference;
+        marketFabricApplied=renewed;
+        if(renewed)MarketFinishGround(s,b);
+        else MarketOriginalGround(s,b);
         // The repeated concrete portals and continuous parallel lamp runs
         // make this a single interior passage, not a row of outdoor booths.
         for(int bay=0;bay<=9;bay++){
@@ -58,6 +45,41 @@ public partial class District {
             ArcadeShop(s,b,glasswork,i,-1);
         }
 
+        if(renewed)MarketFinishVestibule(s,b,shade,glasswork);
+        else MarketOriginalVestibule(s,b);
+        foreach(float x in new[]{ArcadeWest+.26f,ArcadeEast-.26f}){
+            b.Box(x,y+1.58f,ArcadeAxis,.24f,3.02f,2*ArcadeAisle+.03f,0xcfcbc0,0,.21f);
+            b.Box(x+Sign((ArcadeWest+ArcadeEast)*.5f-x)*.145f,y+2.29f,ArcadeAxis,.076f,1.02f,1.75f,edge,0,.26f);
+            var sign=RoomLetter(s,x+Sign((ArcadeWest+ArcadeEast)*.5f-x)*.209f,y+2.28f,ArcadeAxis,"ZPĚT K VÝCHODU",.176f);
+            sign.localRotation=Quaternion.Euler(0,x<0?-90:90,0);
+            RoomSolid(s,x,ArcadeAxis,.26f,2*ArcadeAisle+.03f);
+        }
+    }
+
+    static void MarketOriginalGround(LandmarkRoom s,Forms b){
+        float y=s.deck;
+        const int stone=0xc9c4b8;
+        void Floor(float left,float right,float lo,float hi,float step,int col){
+            int nx=Max(1,CeilToInt((right-left)/step)),nz=Max(1,CeilToInt((hi-lo)/step));
+            for(int i=0;i<nx;i++)for(int j=0;j<nz;j++)
+                SectionFloor(b,s,Lerp(lo,hi,j/(float)nz),Lerp(lo,hi,(j+1f)/nz),
+                    Lerp(left,right,i/(float)nx),Lerp(left,right,(i+1f)/nx),col);
+        }
+        Floor(-RoomDoorHalf,RoomDoorHalf,-.64f,RoomThroat,.25f,0xb9b2a1);
+        Floor(-MarketEntryHalf,MarketEntryHalf,RoomThroat,ArcadeNear,.37f,stone);
+        Floor(ArcadeWest,ArcadeEast,ArcadeNear,ArcadeFar,1.52f,0xb3ada0);
+        for(int i=0;i<36;i++){
+            float x=ArcadeWest+(ArcadeEast-ArcadeWest)*(i+.5f)/36f;
+            b.Box(x,y+.008f,ArcadeAxis,(ArcadeEast-ArcadeWest)/36f-.018f,.012f,2*ArcadeAisle-.28f,
+                i%4==0?0xc2bdb2:i%3==0?0xc9c2b4:0xcec6b7,0,.29f);
+            foreach(int side in new[]{-1,1})
+                b.Box(x,y+.009f,ArcadeAxis+side*2.35f,(ArcadeEast-ArcadeWest)/36f-.019f,.015f,.22f,
+                    i%4==0?0x436a66:0x7a8980,0,.28f);
+        }
+    }
+    void MarketOriginalVestibule(LandmarkRoom s,Forms b){
+        float y=s.deck;
+        const int stone=0xc9c4b8,frame=0x424e4d,edge=0x5b7972;
         // The entrance spine joins the same material palette on both
         // sides, with an orientation sign at the first interior junction.
         for(int sign=-1;sign<=1;sign+=2){
@@ -69,13 +91,6 @@ public partial class District {
         b.Box(0,y+2.72f,ArcadeNear+.10f,2*MarketEntryHalf,.462f,.161f,edge,0,.24f);
         b.Box(0,y+2.98f,ArcadeNear+.10f,2*MarketEntryHalf+.075f,.076f,.215f,0xd7d1ba,0,.18f);
         RoomLetter(s,0,y+2.728f,ArcadeNear-.004f,"TRŽNICE  /  OBCHODNÍ PASÁŽ",.269f);
-        foreach(float x in new[]{ArcadeWest+.26f,ArcadeEast-.26f}){
-            b.Box(x,y+1.58f,ArcadeAxis,.24f,3.02f,2*ArcadeAisle+.03f,0xcfcbc0,0,.21f);
-            b.Box(x+Sign((ArcadeWest+ArcadeEast)*.5f-x)*.145f,y+2.29f,ArcadeAxis,.076f,1.02f,1.75f,edge,0,.26f);
-            var sign=RoomLetter(s,x+Sign((ArcadeWest+ArcadeEast)*.5f-x)*.209f,y+2.28f,ArcadeAxis,"ZPĚT K VÝCHODU",.176f);
-            sign.localRotation=Quaternion.Euler(0,x<0?-90:90,0);
-            RoomSolid(s,x,ArcadeAxis,.26f,2*ArcadeAisle+.03f);
-        }
     }
 
     void ArcadeShop(LandmarkRoom s,Forms mesh,Forms glasswork,int bay,int side){
