@@ -101,6 +101,7 @@ public partial class District {
     }
 
     void CentreStreets(){
+        BuildSkolniCrossings();
         Random.InitState(41212);
         // Keep the square clear through its centre for performances and future events.
         AddRoute(746,191,16,19,4,true);

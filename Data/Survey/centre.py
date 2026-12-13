@@ -4,6 +4,7 @@ import gzip
 import json
 from pathlib import Path
 from gahurova import passage
+from skolni import paving_seam, seat_seam_on_chart, seat, write_detail
 from joins import (boarding_aprons,kerb_frontage,terminal_walk,centre_corner,shopfronts,
                    flush_crossings,town_lanes,south_landing,TERMINAL_LOOP,LOOP_WIDTH)
 import numpy as np
@@ -165,8 +166,13 @@ def generate():
     curbs=curbs.difference(LineString(ways[1566622917][1]).buffer(1.55))
     # Zarámí: a continuous curb here cut off a mapped parking strip.
     curbs=curbs.difference(poly(66889143).buffer(.12))
-    chart=raster(CITY,layers,buildings,(333,-180),(1168,1040))
-    bake('Centre',EDGE,relief,buildings,layers,curbs,points['tree']+points['canopy'],points['bench'],chart,(333,-180),paving_inset=inset)
+    crossings,curbs=seat(ways,layers[0],curbs)
+    offset=(333,-180)
+    chart=raster(CITY,layers,buildings,offset,(1168,1040))
+    seam=paving_seam(layers)
+    seat_seam_on_chart(chart,seam,offset)
+    bake('Centre',EDGE,relief,buildings,layers,curbs,points['tree']+points['canopy'],points['bench'],chart,offset,paving_inset=inset)
+    write_detail(crossings,layers,relief,EDGE)
 
 if __name__=='__main__':
     args=argparse.ArgumentParser()

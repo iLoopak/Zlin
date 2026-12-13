@@ -56,13 +56,52 @@ public partial class District {
         CaptureFrame(System.IO.Path.Combine(folder,$"join-play-{joinFrame}.png"));
         delay=4;
     }
+    bool skolniReady,skolniShotMode,skolniSwept;
+    int skolniFrame;
+    static readonly (V north,V middle,V south)[] skolniWalk={
+        (new(570.8f,-86.9f),new(568.0758f,-92.85f),new(566.17f,-98.6f)),
+        (new(585.9f,-92.03f),new(583.5365f,-98.025f),new(581.52f,-104.2f))
+    };
+
+    // During CentreStreets the original semantic chart is still readable;
+    // the later check uses actual Solid() sweeps rather than chart colour.
+    void BuildSkolniCrossings(){
+        if(referenceDistrict)return;
+        bool art=Forms.LoadKit("SkolniCrossings",false);
+        var args=System.Environment.GetCommandLineArgs();
+        if(System.Array.IndexOf(args,"-centre")<0)return;
+        skolniShotMode=System.Array.IndexOf(args,"-skolniFrames")>=0;
+        skolniReady=art&&chartBytes!=null;
+        if(!skolniReady)return;
+        foreach(var (a,b,c) in skolniWalk)
+            skolniReady&=Surface(a)==54&&Surface(b)==137&&Surface(c)==54;
+        Debug.Log($"ŠKOLNÍ raw chart: separate asphalt and four paving landings = {skolniReady}");
+    }
+    bool CaptureSkolni(){
+        if(!skolniShotMode||skolniFrame>=skolniWalk.Length)return false;
+        int n=skolniFrame++;
+        foot=focus=n==0?new V(575.65f,-102.45f):new V(585.9f,-92.03f);
+        Orbit(0,0,true);Orbit(n==0?-5:-153,0,false);Draw(2);
+        Debug.Log($"ŠKOLNÍ frame {n+1}: cam tilt={tilt:F1} bearing={bearing:F1} zoom={zoom:F1}");
+        CaptureFrame(System.IO.Path.Combine(folder,$"skolni-{n+1:D2}.png"));
+        delay=4;
+        if(skolniFrame==skolniWalk.Length)Orbit(0,0,true);
+        return true;
+    }
+
     void CentreFrames(){
         if(delay-->0)return;
         if(stage==0&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-joinPlay")>=0){
             CapturePlayJoin();return;
         }
         if(stage==0){
-            if(CaptureJoin())return;
+            if(!referenceDistrict&&!skolniSwept){
+                if(!skolniReady){Debug.LogError("ŠKOLNÍ crossing kit or raw survey missing");Application.Quit(2);return;}
+                foreach(var (a,b,c) in skolniWalk)
+                    if(!CheckLanding("Školní crossing",a,b,c)){Application.Quit(2);return;}
+                skolniSwept=true;
+            }
+            if(CaptureSkolni()||CaptureJoin())return;
             if(!CheckLanding("Centrum frontage",new(609.57f,205.21f),new(607.23f,200.45f),
                 new(605.41f,197),new(604.04f,189.01f))||
                !CheckLanding("Centrum forecourt",new(606.04f,217.08f),new(601.39f,209.33f),
