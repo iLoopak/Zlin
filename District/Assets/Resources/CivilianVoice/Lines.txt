@@ -1,0 +1,11 @@
+# stable id / energy / Czech text; see Data/CivilianVoice/README.md
+cv01	near	Hele, tohle je chodník!
+cv02	near	Dávej pozor!
+cv03	near	Tady se nejezdí!
+cv04	near	Hele, já tady jdu!
+cv05	near	Haló, chodník!
+cv06	near	Zpomal trochu!
+cv07	close	Bacha, lidi!
+cv08	close	Ty seš magor?
+cv09	close	Člověče, kam jedeš?
+cv10	close	Uhni, tady jsou lidi!

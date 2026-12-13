@@ -100,6 +100,7 @@ public partial class District {
         Map(w,h);
         StoryHandoffHud(w,h);
         if(driving)DrivingReadout(w,h);
+        CivilianCaption(w,h,scale);
         void Hint(float x,float y,string key,string text,float width){
             Fill(new(x,y,width,29),dark);DispatchKey(new(x+4,y+4,22,21),key,amber);
             Caption(new(x+33,y,width-36,29),text,14,paper,true,TextAnchor.MiddleLeft);

@@ -9,6 +9,7 @@ public partial class District {
     const int mapW=(EastLimit+146)*2,mapH=(NorthLimit+192)*2;
     static V Chart(V p)=>new(270+p.x*2,360+p.y*2);
     void BakeChart(){
+        KeepCivilianPavement();
         // Match the dispatch ink in linear IMGUI. Convert each survey index
         // once, not every texel. 213 is a map edge, not a highlighted route.
         var palette=new Color32[256];

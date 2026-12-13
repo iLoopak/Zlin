@@ -194,7 +194,11 @@ public partial class District : MonoBehaviour
             c=new Controls{brake=true};
         input=c;
         walkMotion=V.zero;
-        if(driving)DriveStep(ride,c);
+        if(driving){
+            V previous=ride.p;
+            DriveStep(ride,c);
+            CivilianNearDrive(previous,ride);
+        }
         else MoveOnFoot(c,carrying?carrySpeed:c.shift?6.4f:3.35f);
         foreach(var a in crowd){
             a.motion=V.zero;
@@ -311,6 +315,7 @@ public partial class District : MonoBehaviour
     }
     void Update(){
         TickDistrict();
+        RefreshCivilianCall();
         ReconcileCarriedSvit();
     }
     void TickDistrict(){

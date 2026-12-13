@@ -91,6 +91,7 @@ public partial class District {
             shots[i]=s;
         }
         foreach(var a in crowd)if(!a.person)TrafficVoice(a);
+        CivilianAudio();
         nextClink=3;nextEspresso=14;
     }
     Voice Source(GameObject host,int b,bool loop,float spatial,float min,float max,bool linear=false){
