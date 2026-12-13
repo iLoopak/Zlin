@@ -5,7 +5,7 @@ using static UnityEngine.Mathf;
 // vertices as the rest of the rig. No extra renderer or update per hair/garment.
 sealed partial class Forms {
     // Build one geometry tier per actor. Neither tier rebuilds while posing,
-    // zooming or drawing dialogue. Props and crowds still use the default.
+    // zooming or drawing dialogue. Street walkers use the lighter tier too.
     public bool StreetCast { get; }
     public Forms(bool streetCast=false){StreetCast=streetCast;}
 

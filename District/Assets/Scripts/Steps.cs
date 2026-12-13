@@ -134,11 +134,12 @@ public partial class District {
             float ease=(1-walk)*(i==0?4+Sin(f.seed)*3:1.5f);
             f.sleeve[i].localRotation=Quaternion.Euler(9+pump+run*9+side*rest*1.8f+ease,side*-6,side*(8+run*4));
             f.arm[i].localRotation=Quaternion.Euler(-22-run*39-2*walk-2*rest-Abs(pump)*.3f-ease*2,0,-side*7);
-            if(f.style==Look.Rain&&i==1){
+            if(f.style==Look.Rain&&i==1&&!f.outfit.Active){
                 f.sleeve[i].localRotation=Quaternion.Euler(-2,0,9);
                 f.arm[i].localRotation=Quaternion.Euler(-98,0,0);
                 f.umbrella.position=f.arm[i].TransformPoint(-.011f,-.327f,.045f);
             }
         }
+        if(f.outfit.Active)PasserbyPose(f,dt,first);
     }
 }

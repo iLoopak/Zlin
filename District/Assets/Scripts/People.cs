@@ -16,6 +16,9 @@ public partial class District {
         public V previous;
         public bool ready;
         public bool streetCast;
+        public Walkwear outfit;
+        public float canopy;
+        public bool sheltering;
         public float scale,build,seed,phase,pace,weight,heading,turn;
         public Sole left,right;
         public float lean;
@@ -23,12 +26,13 @@ public partial class District {
     Figure hero;
 
     // Root sits under the feet. Body parts use metres relative to their anatomical pivots.
-    Figure Dress(Look style,int fabric,int id,float height=1.81f,float build=1,CastRole role=CastRole.Extra){
+    Figure Dress(Look style,int fabric,int id,float height=1.81f,float build=1,CastRole role=CastRole.Extra,Walkwear outfit=default){
         bool player=style==Look.Courier;
         if(player)role=CastRole.Vojta;
         if(style==Look.Server){role=CastRole.Zanka;fabric=0x353439;}
         var f=new Figure{style=style,role=role,scale=height/1.81f,build=build,seed=id*2.39996f,phase=Repeat(.245f+id*.38197f,1)};
-        f.streetCast=role!=CastRole.Extra&&UseStreetCast();
+        f.outfit=outfit;
+        f.streetCast=outfit.Active||role!=CastRole.Extra&&UseStreetCast();
         f.root=new GameObject(style.ToString()).transform;
         f.root.localScale=Vector3.one*f.scale;
         int skin=id%5==2?0xa56845:id%3==1?0xd3966f:0xe1aa82;
@@ -38,6 +42,7 @@ public partial class District {
         int pants=player?0x273440:style==Look.Hiker?0x435367:style==Look.Cap?0x4c4239:0x30313e;
         int shoes=style switch {Look.Courier=>0x623620,Look.Trench=>0x4c2624,Look.Hiker=>0x343a35,
             Look.Rain=>0x79503b,Look.Jersey=>0x462f2b,_=>0x272326};
+        if(outfit.Active){fabric=outfit.shell;hair=outfit.hair;pants=outfit.denim;}
         var b=new Forms(f.streetCast);
         float w=build;
         if(player)CourierShell(b);
@@ -68,7 +73,8 @@ public partial class District {
                 }
             }
         }
-        if(role==CastRole.Extra)Layers(b,f,fabric);
+        if(outfit.Active)StreetLayers(b,f);
+        else if(role==CastRole.Extra)Layers(b,f,fabric);
         else Wardrobe(b,f,fabric);
         var (headScale,jacket,shoulder,sleeve)=CastFit(role);
         if(jacket!=1)b.StretchCast(new(jacket,1,1));
@@ -79,7 +85,8 @@ public partial class District {
             _=>PortraitHead(f)
         };
         // Scale around the base of the chin; do not move the neck pivot.
-        f.head.localScale=headScale;
+        f.head.localScale=outfit.Active?new Vector3(1.06f,1.05f,1.05f):headScale;
+        if(outfit.Active)fabric=outfit.sleeve;
         for(int i=0;i<2;i++)Limbs(f,i,fabric,pants,shoes,skin,shoulder,sleeve);
         var shadow=new Forms();
         shadow.Spot(0,.013f,0,1.47f,1.26f,0x110e1c,.56f);
@@ -89,7 +96,7 @@ public partial class District {
         return f;
     }
     Transform Head(Figure f,int skin,int hair){
-        var b=new Forms();
+        var b=new Forms(f.streetCast);
         // Chin, cheekbone, temple and crown. The head is about 1/7.4 of stature.
         b.Loft(skin,Skin,(0,.037f,.021f,.086f,.029f),(.027f,.059f,-.036f,.098f,.05f),
             (.071f,.075f,-.075f,.103f,.071f),(.122f,.085f,-.092f,.102f,.081f),
@@ -105,9 +112,12 @@ public partial class District {
         b.Loft(hair,Cloth,(.05f,.066f,-.092f,-.026f,.035f),(.114f,.091f,-.109f,.031f,.069f),
             (.169f,.094f,-.105f,.098f,.088f),(.202f,.088f,-.096f,.114f,.08f),
             (.232f,.057f,-.059f,.089f,.055f),(.241f,.026f,-.012f,.056f,.024f));
-        b.Orb(-.032f,.196f,.077f,.067f,.039f,.047f,hair,Cloth);
-        b.Orb(.035f,.211f,.047f,.052f,.036f,.066f,hair,Cloth);
-        Hair(b,f,hair);
+        if(!f.outfit.Hat){
+            b.Orb(-.032f,.196f,.077f,.067f,.039f,.047f,hair,Cloth);
+            b.Orb(.035f,.211f,.047f,.052f,.036f,.066f,hair,Cloth);
+        }
+        if(f.outfit.Active)StreetHair(b,f.outfit);
+        else Hair(b,f,hair);
         var head=b.Finish("Head",f.chest);head.localPosition=new(0,.625f,.029f);return head;
     }
     void Limbs(Figure f,int i,int fabric,int pants,int shoes,int skin,float shoulder,float sleeve){

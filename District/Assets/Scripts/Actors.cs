@@ -6,14 +6,16 @@ using V=UnityEngine.Vector2;
 public partial class District {
     const int black=0x20202a, silver=0xadb3ba,glass=0x253047;
     static readonly int[] wool={0x8c4333,0x354858,0x42716d,0x633f57,0xbe956d,0x52654d,0x763344,0x576a7a};
-    Figure Pedestrian(int id){
+    Figure Pedestrian(int id,bool street=false){
         Look cut=(Look)(1+(id-1)%4);
         if(id%7==0)cut=Look.Jersey;
         else if(id%11==0)cut=Look.Guest;
         float variation=Sin(id*1.713f);
         float height=cut switch {Look.Trench=>1.73f,Look.Hiker=>1.861f,Look.Cap=>1.76f,_=>1.654f};
         float width=cut switch {Look.Trench=>.91f,Look.Hiker=>1.03f,Look.Cap=>1.178f,_=>.974f};
-        return Dress(cut,wool[(id*3+id/4)%wool.Length],id,height+variation*.047f,width-.034f*variation);
+        int coat=wool[(id*3+id/4)%wool.Length];
+        return Dress(cut,coat,id,height+variation*.047f,width-.034f*variation,
+            outfit:street?new Walkwear(id,cut,coat):default);
     }
 
     // Outerwear is built into the torso mesh. Independent accessories only where a joint needs them.
@@ -99,8 +101,10 @@ public partial class District {
         b.Rod(new(0,-.116f,0),new(0,.966f,0),.011f,iron);
         b.Rod(new(0,-.084f,0),new(0,.066f,0),.022f,0x674228);
         Vector3 Edge(int j,float r,float y)=>P(F(j*30)*r,y);
+        int dark=f.outfit.Active?f.outfit.trim:0x29616d;
+        int pale=f.outfit.Active?CastMix(dark,0xf5ebd1,.14f):0x317787;
         for(int j=0;j<12;j++){
-            int material=j%2==0?0x29616d:0x317787;
+            int material=j%2==0?dark:pale;
             var hub=new Vector3(0,.932f,0);
             var a=Edge(j,.608f,.699f);var c=Edge(j+1,.608f,.699f);
             var m=Edge(j,.359f,.883f);var n=Edge(j+1,.359f,.883f);

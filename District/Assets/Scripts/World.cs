@@ -68,7 +68,7 @@ public partial class District {
         int[] traffic={1,4,0,3,2,5,0};
         int j=0,k=0;
         foreach(var a in crowd){
-            if(a.person)a.walker=Pedestrian(++k);
+            if(a.person)a.walker=Pedestrian(++k,street:true);
             else if(a.bus){
                 a.rig=Solaris(a.articulated,a.hill!=null);a.model=a.rig.body;
                 a.half=a.articulated?9:6;a.width=1.32f;
