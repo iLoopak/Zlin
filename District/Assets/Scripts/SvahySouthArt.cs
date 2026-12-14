@@ -19,6 +19,11 @@ public partial class District {
         const int pearl=0xe7e0d1,metal=0x465658,soffit=0xc9c7b9,slate=0x607172;
         int accent=index switch{1=>0x547b77,2=>0xb58448,3=>0xa66754,4=>0x758559,_=>slate};
         bool lower=index==0;
+        // The two west houses face one another on way 58902861. Match its
+        // surveyed landings, not the longest side of the footprint. This is
+        // façade detail only: no interaction, portal or extra collider.
+        bool paired=index is 1 or 2;
+        V landing=index==1?new V(679.1691f,871.5096f):new V(699.7132f,863.9267f);
         for(int i=0;i<triangles.Length;i+=3)
             b.Triangle(P(triangles[i],roof),P(triangles[i+1],roof),P(triangles[i+2],roof),slate,Roof);
         for(int i=0;i<ring.Length;i++){
@@ -75,12 +80,13 @@ public partial class District {
                 float pitch=(roof-high-.20f)/5;
                 float plinth=Max(roof-.31f-5*pitch,baseY+.23f);
                 Panel(bay*j,bay,bottom-.8f,plinth-bottom+.8f,.031f,0x848682);
-                bool stairs=frontage&&j==bays/2;
+                bool stairs=paired?D(at,landing)<1.85f:frontage&&j==bays/2;
                 if(stairs)Panel(bay*j+.13f,bay-.26f,plinth,roof-plinth-.25f,.05f,accent);
                 if(plinth-baseY>1.46f)Panel(mid-.62f,1.24f,plinth-.97f,.46f,.051f,metal,Window);
                 for(int k=0;k<5;k++){
                     float y=roof-.28f-(5-k)*pitch;
                     if(stairs&&k==0){
+                        if(paired)Bar(mid,1.92f,baseY+.151f,.15f,.29f,.58f,soffit,Stone);
                         Bar(mid,1.82f,baseY+1.16f,2.32f,.11f,.19f,metal);
                         Panel(mid-.77f,1.54f,baseY+.24f,1.86f,.218f,0x476879,Window,.28f);
                         Bar(mid+.19f,.067f,baseY+1.17f,2.18f,.24f,.08f,pearl);

@@ -24,6 +24,8 @@ povrch pro pěší a pro auta. Nepropojuj dvě slepé ulice novou silnicí.
   Stejnou výtvarnou sadu mají sousední 55976043, 55976044 a 55976033.
   Odstíny, lodžie, členění oken, vstupní stříšky a vrata jsou výtvarný
   návrh, nikoli tvrzení o přesném využití či podobě konkrétního domu.
+  Vstupy domů 55976042 a 55976043 míří proti sobě na oba konce
+  pěšiny 58902861. Jsou to zavřené dveře bez interakce a interiéru.
   Každý původní kolizní obrys a průběh generátoru náhodných čísel
   zůstává; nové pláště další kolize nezakládají. Lavička u cesty
   (749,90; 866,61) má nově kolizi jako ostatní přístupné lavičky.

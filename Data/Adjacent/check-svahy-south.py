@@ -91,6 +91,22 @@ def check():
     fixed=union_all([p for t in tiles for _,_,_,p in t[2]]+
                     [Point(x,z).buffer(.32) for t in tiles for x,z in t[5]]+
                     [box(x-1,z-.34,x+1,z+.34) for t in tiles for x,z in t[6]])
+    # Both closed side doors sit on the modelled footway, not the lawn.
+    _,ways,_=read(SOURCE)
+    branch=LineString(ways[58902861][1])
+    assert visible[1].covers(branch.buffer(.38,cap_style='flat')) and branch.distance(fixed)>.38
+    for key,landing in [(55976042,branch.coords[-1]),(55976043,branch.coords[0])]:
+        ring=Polygon(ways[key][1]).exterior.coords
+        portals=[]
+        for a,b in zip(ring,ring[1:]):
+            edge=LineString([a,b])
+            if edge.length<2.8:continue
+            n=max(1,round(edge.length/3.58))
+            for j in range(n):
+                at=edge.interpolate((j+.5)/n,normalized=True)
+                if at.distance(Point(landing))<1.85:portals.append(at)
+        assert len(portals)==1 and portals[0].distance(visible[1])<.20
+        print(f'{key}: one closed entrance at 58902861, threshold reaches footway')
     proof=(ROOT/'District/Assets/Scripts/SvahySouthProof.cs').read_text()
     for name,drive in [('southLower',True),('southUpper',True),('southWalk',False),
                        ('southLanding',False),('southSteps',False)]:
