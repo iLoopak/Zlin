@@ -253,3 +253,11 @@ public partial class District {
 }
 
 namespace Zlin.Atmosphere { public static class Atmosphere { public static class State { public static float RainIntensity=0; } }}
+
+public partial class District {
+    const float QuarterSide=.92f,StreetPivot=1.23f,QuarterPitch=30,QuarterLift=7.5f,QuarterArm=8.15f;
+    bool footFeelCheck;
+    WalkPose footProofPose;
+    void SettleHeroSoles(Figure f,V p,V ahead,float ground,float hip,float speed,bool reset,Sole left,Sole right)=>
+        throw new Exception("Fixed-tick player capture is not part of this standalone rig adapter.");
+}

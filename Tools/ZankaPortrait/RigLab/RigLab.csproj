@@ -23,6 +23,8 @@
     <Compile Include="../../../District/Assets/Scripts/CastStudio.cs" Link="CastStudio.cs"/>
     <Compile Include="../../../District/Assets/Scripts/Seating.cs" Link="Seating.cs"/>
     <Compile Include="../../../District/Assets/Scripts/StreetWardrobe.cs" Link="StreetWardrobe.cs"/>
+    <Compile Include="../../../District/Assets/Scripts/StreetFaces.cs" Link="StreetFaces.cs"/>
+    <Compile Include="../../../District/Assets/Scripts/StreetClothes.cs" Link="StreetClothes.cs"/>
     <Compile Include="../../../District/Assets/Scripts/ZankaPortrait.cs" Link="ZankaPortrait.cs"/>
   </ItemGroup>
 </Project>

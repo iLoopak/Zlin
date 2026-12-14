@@ -49,6 +49,7 @@ public partial class District {
         float w=build;
         if(player)CourierShell(b);
         else if(f.zankaPortrait!=null)ZankaShirt(b,fabric,skin,style!=Look.Server);
+        else if(NewStreetFigure(f))TailoredStreetTorso(b,f,fabric,skin);
         else{
             b.Loft(fabric,Cloth,(-.083f,.184f*w,-.134f,.119f,.094f),(-.048f,.195f*w,-.143f,.125f,.108f),
                 (.036f,.19f*w,-.139f,.129f,.115f),(.138f,.168f*w,-.121f,.125f,.094f),
@@ -84,7 +85,7 @@ public partial class District {
         if(jacket!=1)b.StretchCast(new(jacket,1,1));
         f.chest=b.Finish("Jacket",f.root);
         f.head=role switch {
-            CastRole.Extra=>Head(f,skin,hair),
+            CastRole.Extra=>NewStreetFigure(f)?TailoredStreetFace(f,skin,hair):Head(f,skin,hair),
             CastRole.Vojta=>Vojta.Sculpt(f),
             CastRole.Zanka when f.zankaPortrait!=null=>f.zankaPortrait.Attach(f.chest),
             _=>PortraitHead(f)
@@ -130,18 +131,21 @@ public partial class District {
         var b=new Forms(f.streetCast);
         bool fitted=f.role==CastRole.Vojta&&VojtaFit.Active;
         if(fitted)VojtaFit.Denim(b,side,false);
+        else if(NewStreetFigure(f))TailoredStreetLeg(b,f,pants,false,side);
         else b.Loft(pants,Cloth,(-.494f,.052f,-.042f,.047f,.038f),(-.452f,.072f,-.068f,.083f,.061f),
             (-.377f,.071f,-.061f,.081f,.059f),(-.233f,.081f,-.082f,.089f,.08f),
             (-.111f,.093f,-.115f,.098f,.091f),(.017f,.091f,-.103f,.092f,.083f),(.067f,.064f,-.056f,.067f,.052f));
         f.thigh[i]=b.Finish("Hip",f.root);
         b=new Forms(f.streetCast);
         if(fitted)VojtaFit.Denim(b,side,true);
+        else if(NewStreetFigure(f))TailoredStreetLeg(b,f,pants,true,side);
         else b.Loft(pants,Cloth,(-.427f,.056f,-.066f,.055f,.051f),(-.401f,.064f,-.069f,.057f,.055f),
             (-.365f,.055f,-.066f,.047f,.05f),(-.184f,.067f,-.093f,.055f,.063f),
             (-.119f,.072f,-.094f,.064f,.066f),(-.043f,.068f,-.073f,.071f,.064f),(.027f,.058f,-.06f,.061f,.057f));
         f.shin[i]=b.Finish("Knee",f.thigh[i]);f.shin[i].localPosition=Vector3.down*Upper;
         b=new Forms(f.streetCast);
         if(fitted)VojtaFit.Boot(b);
+        else if(NewStreetFigure(f))TailoredStreetShoe(b,f,shoes);
         else{
             bool laced=f.style==Look.Hiker||f.style==Look.Courier||f.style==Look.Jersey||f.role==CastRole.Patrik;
             int sole=f.style==Look.Hiker||f.style==Look.Jersey||f.role==CastRole.Patrik?0xad9d80:0x242123;
@@ -166,6 +170,8 @@ public partial class District {
             (-.263f,.061f,-.073f,.057f,.056f),(-.237f,.071f,-.085f,.065f,.064f),
             (-.107f,.076f,-.092f,.077f,.069f),(-.015f,.077f,-.09f,.082f,.076f),
             (.032f,.062f,-.068f,.065f,.058f),(.06f,.032f,-.039f,.043f,.031f));
+        if(NewStreetFigure(f)&&f.outfit.cut==StreetCut.Windbreaker)
+            b.Stroke(f.outfit.trim,Cloth,7.2f,3.4f,new(side*58,-72,64),new(side*77,-114,39),new(side*74,-162,4),.81f,.81f,new(side,0,.45f),5);
         if(sleeve!=1)b.StretchCast(new(sleeve,1,sleeve));
         f.sleeve[i]=b.Finish("Shoulder",f.chest);
         f.sleeve[i].localPosition=new(side*.202f*f.build*shoulder,.462f,0);
