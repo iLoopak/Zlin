@@ -153,6 +153,38 @@ public partial class District {
         }
     }
 
+    // Proof only. A swept landing is not a pedestrian route. Count each
+    // actor once, even when it shares its entire path with other cars.
+    void ReportSkolniCoverage(){
+        int motors=0,walkers=0,east=0,west=0,other=0,localFoot=0;
+        V origin=skolniStops[1],axis=skolniStops[4]-origin;
+        float length=axis.magnitude;
+        V along=axis.normalized,across=Right(along);
+        foreach(var a in crowd){
+            if(a.person)walkers++;else motors++;
+            float span=a.boulevard||a.bus||a.hill!=null?a.Span:a.length;
+            float lo=999,hi=-999;
+            bool forward=true,backward=true;
+            for(float q=0;q<span;q+=.10f){
+                V delta=a.At(q)-origin;
+                float s=V.Dot(along,delta),offset=Abs(V.Dot(across,delta));
+                if(s< -23||s>39||offset>18)continue;
+                lo=Min(lo,s);hi=Max(hi,s);
+                if(a.person)continue;
+                V dir=(a.At(q+.1f)-a.At(q-.1f)).normalized;
+                float heading=V.Dot(dir,along)*Sign(a.rate);
+                forward&=offset<=5&&heading>.98f;
+                backward&=offset<=5&&heading< -.98f;
+            }
+            if(lo>hi)continue;
+            if(a.person)localFoot++;
+            else if(forward&&lo<=-10&&hi>=length+10)east++;
+            else if(backward&&lo<=-10&&hi>=length+10)west++;
+            else other++;
+        }
+        Debug.Log($"ŠKOLNÍ SSZ 15: motor actors east={east} west={west} other={other} of {motors}; local walkers={localFoot}/{walkers}; landing probes are not NPCs. No local controller.");
+    }
+
     void SkolniSignalFrames(){
         if(delay-->0)return;
         bool expected=SkolniArg("-skolniTrafficArt")&&!referenceDistrict;
@@ -166,19 +198,7 @@ public partial class District {
                 V p=V.Lerp(skolniStops[n+k],skolniStops[n+k+1],s/30f);
                 if(Solid(p,.42f)){Fail("existing pedestrian line obstructed "+p);return;}
             }
-            // There is no local controller in this stage. Specifically count
-            // the lanes which are actually present, without staging NPCs.
-            int traffic=0;
-            foreach(var a in crowd){
-                if(a.person)continue;
-                float span=a.boulevard||a.bus?a.Span:a.length;
-                for(float s=0;s<span;s+=.35f){
-                    V p=a.At(s);
-                    if(p.x<557||p.x>590||p.y< -106||p.y> -85)continue;
-                    traffic++;
-                }
-            }
-            Debug.Log($"ŠKOLNÍ SSZ 15: foot sweeps pass; {traffic} existing local motor route samples; no local controller (Březnická stays separate).");
+            ReportSkolniCoverage();
         }
         if(stage>=3){
             if(skolniLenses!=null)foreach(var x in skolniLenses)x.gameObject.SetActive(false);
