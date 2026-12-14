@@ -88,7 +88,7 @@ def gather(folder, final):
     write(final,[relief,ways,pts])
 
 
-def assembled():
+def assembled(*,rounding=True):
     west,east=[unpack(k)for k in OLD_TILE]
     east_grid=east[1]
     west_grid=west[1]
@@ -117,6 +117,18 @@ def assembled():
     fit=main_shape(main)
     roads,paths,parking=layers_for(atlas,APRON,skip=(MAIN,))
     road=union_all([fit,*roads]).simplify(.056)
+    if rounding:
+        inside=box(683,1217,701,1249)
+        smooth=main_shape(main,rounding=True)
+        # Bound both shoulder gains and losses; a sparse original corner
+        # must not create an expanded bay when it is polished.
+        def replace(base,candidate):
+            keep=base.buffer(-.36,quad_segs=8)
+            allowed=base.buffer(.36,quad_segs=8)
+            clipped=candidate.intersection(allowed).union(keep).intersection(inside)
+            return base.difference(inside).union(clipped)
+        road=replace(road,union_all([smooth,*roads]).simplify(.056))
+        fit=replace(fit,smooth)
     foot=union_all(paths).simplify(.056)
     parking=union_all(parking).simplify(.056)
     bounds=APRON.buffer(4)
@@ -134,7 +146,28 @@ def assembled():
     return relief, fresh, pts, (road,foot,parking), buildings, curb, main, fit, atlas
 
 
-def main_shape(main):
+def soft_bend(survey):
+    """Round only three in-tile corners, never the seam or junction anchors."""
+    pts=np.asarray(survey.coords,dtype=float)
+    out=[pts[0]]
+    for a,q,b in zip(pts,pts[1:],pts[2:]):
+        if not (690.<=q[0]<=693. and 1224.<=q[1]<=1237.) and not (689.<=q[0]<690. and 1240.<q[1]<1244.):
+            out.append(q)
+            continue
+        i,j=q-a,b-q
+        u,v=i/np.linalg.norm(i),j/np.linalg.norm(j)
+        d=min(2.25,.34*np.linalg.norm(i),.34*np.linalg.norm(j),1.06/max(.0001,np.linalg.norm(v-u)))
+        start,end=q-d*u,q+d*v
+        for t in np.linspace(0,1,25):
+            out.append((1-t)**2*start+2*(1-t)*t*q+t*t*end)
+    out.append(pts[-1])
+    curve=LineString(out)
+    assert curve.is_simple and curve.hausdorff_distance(survey)<.50, (curve.is_simple,curve.hausdorff_distance(survey))
+    return curve
+
+
+def main_shape(main,rounding=False):
+    if rounding:main=soft_bend(main)
     # Old mesh was published with a 5.2m default. Preserve it for 6m
     # inside each seam, then smoothly approach the sourced 4.2m.
     q=main.intersection(LineString([(674,1196),(710,1196)]))
@@ -149,7 +182,7 @@ def main_shape(main):
         return 2.6-.5*v*v*(3-2*v)
     cap_left=substring(main,0,a+pad).buffer(2.6,quad_segs=5)
     cap_right=substring(main,b-pad,main.length).buffer(2.6,quad_segs=5)
-    steps=np.concatenate((np.linspace(a+pad,b-pad,math.ceil(b-a)+1),
+    steps=np.concatenate((np.linspace(a+pad,b-pad,math.ceil((b-a)*(2.5 if rounding else 1))+1),
                           [main.project(Point(x,z))for x,z in main.coords]))
     steps=sorted({x for x in steps if x>=a+pad-1e-8 and x<=b-pad+1e-8})
     strips=[]
@@ -191,8 +224,11 @@ def masks(package, target):
     # area is real parking 767336396, connected to the genuine dead end.
     near=fit.intersection(box(633,1095,707,1270)).buffer(.024)
     lot=Polygon(atlas[CAR_PARK][1])
-    lane=near.union(lot.buffer(.09)).intersection(actual[0].union(actual[2])).buffer(.012)
+    paved=actual[0].union(actual[2])
+    lane=near.union(lot.buffer(.09)).intersection(paved).buffer(.012)
     lane=max(get_parts(lane),key=lambda p:p.area).simplify(.018,preserve_topology=True)
+    lane=max(get_parts(lane.intersection(paved.buffer(.010))),key=lambda p:p.area)
+    lane=lane.simplify(.006,preserve_topology=True)
     assert not lane.interiors and lane.is_valid and FOOT.buffer(9).covers(lane)
     assert lane.covers(substring(main,main.project(Point(642,1102)),main.length))
     assert lane.distance(lot.centroid)<.01

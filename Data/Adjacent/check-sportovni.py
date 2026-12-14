@@ -10,7 +10,7 @@ from shapely import union_all
 
 from sportovni import (APRON, BEFORE, CHART, DELTA, FOOT, MAIN, OLD_TILE, RES,
                        assembled, area_layers, Point, Polygon, LineString, box,
-                       unpack, unpack_local, STAIR, CAR_PARK, CLOSED_SPUR)
+                       unpack, unpack_local, STAIR, CAR_PARK, CLOSED_SPUR, soft_bend)
 
 ROOT=RES.parents[2]
 Tile=run_path(str(ROOT/'Data/Survey/check-north.py'))['Tile']
@@ -54,7 +54,28 @@ def check():
     assert i==len(raw) and union_all(roof).symmetric_difference(shell).area<.0001
 
     chart=area_layers([west,south,new], box(629,1087,711,1270))
-    _,_,_,_,_,_,axis,_,source=assembled()
+    _,_,_,layers,_,_,axis,_,source=assembled()
+    curve=soft_bend(axis)
+    offset=curve.hausdorff_distance(axis)
+    assert .12<offset<.50
+    print(f'Only the inner bend is rounded ({offset:.3f} m maximum from OSM axis).')
+    old=assembled(rounding=False)[3][0]
+    bend=layers[0].symmetric_difference(old)
+    assert bend.difference(box(683,1217,701,1249).buffer(.001)).area<1e-7
+    # For surfaces, measure allowable gain/loss as point-to-filled-area
+    # distance. Comparing perimeter vertices would treat the far side of
+    # a taper / covered kerb notch as an artificial shoulder displacement.
+    def covered(r):
+        return layers[0].difference(old.buffer(r,quad_segs=12)).area<1e-7 and \
+               old.difference(layers[0].buffer(r,quad_segs=12)).area<1e-7
+    lo,hi=0.,.49
+    assert covered(hi), 'Asphalt changed by more than the permitted half metre.'
+    assert old.buffer(-.40).difference(layers[0]).area<1e-7
+    while hi-lo>.001:
+        mid=(lo+hi)*.5
+        if covered(mid):hi=mid
+        else:lo=mid
+    print(f'Only {bend.area:.2f} m² of the bend changes material; surface envelope <= {hi:.3f} m.')
     closed=Point(693.15,1197.55)
     assert closed.distance(LineString(source[CLOSED_SPUR][1]))<3 and not drive.covers(closed)
     lot=Polygon(source[CAR_PARK][1])

@@ -6,7 +6,7 @@ Překryv o 2 m na jižním okraji slouží poloměru postavy, nepřemalovává
 původní dlažbu u I. segmentu. Nejde o otevření celého sportoviště.
 
 - [Sportovní 112286291](https://www.openstreetmap.org/way/112286291)
-  je slepá a bez vodorovných čar. Osa z OSM se nemění. Navazuje na již
+  je slepá a bez vodorovných čar. Průběh z OSM je zachovaný; tři vrcholy oblouku jsou zaoblené s odchylkou pod 0,5 m. Navazuje na již
   hratelnou ulici na X = 646 u Z = 1112,64 a končí u skutečného
   parkoviště [767336396](https://www.openstreetmap.org/way/767336396).
   Za jižní hranou nového podkladu se šířka plynule mění z již

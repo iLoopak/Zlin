@@ -22,7 +22,7 @@ public partial class District {
         for(int i=0;i<SportRisers+2;i++){
             float s=i>SportRisers?9.72f:SportTreadStart+run*i;
             for(int j=0;j<3;j++)
-                sportNosings[i*3+j]=SportStairGrade(s,(j-1)*SportTreadWidth)+(i>SportRisers?0:.026f);
+                sportNosings[i*3+j]=SportStairGrade(s,(j-1)*SportTreadWidth)+(i>SportRisers?-.012f:.026f);
         }
         var b=new Forms();
         float Height(int row,int column)=>sportNosings[3*row+column];
