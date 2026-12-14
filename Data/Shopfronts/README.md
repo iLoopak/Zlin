@@ -40,11 +40,11 @@ hračky 120,35 m ([4882412023](https://www.openstreetmap.org/node/4882412023)),
 obuv 132,89 m ([13637909605](https://www.openstreetmap.org/node/13637909605)).
 Vstupy a výlohy jsou scénografie. Všech šest budov zůstává uzavřených.
 
-## Volitelná drogerie · Dlouhá 507
+## Drogerie · Dlouhá 507
 
 [Blender před a po, omezení a záběry pro Unity](../../Checks/Visuals/Dlouha507/README.md)
 
-Přepínač `-dlouha507` mění pouze západní hranu 0 v Centre, dlouhou 14,897 m.
+Výloha je součástí běžné hry a mění pouze západní hranu 0 v Centre, dlouhou 14,897 m.
 Půdorys [OSM 55819950](https://www.openstreetmap.org/way/55819950),
 RÚIAN 4182464. [Bod 810141607](https://www.openstreetmap.org/node/810141607)
 leží uvnitř parcely. [Podklad pro adresu a druh prodejny](https://www.rossmann.cz/obsah/prodejny/zlin)

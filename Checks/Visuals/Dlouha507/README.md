@@ -1,7 +1,7 @@
 # Bílý kůň · Dlouhá 507
 
-Výchozí revize `b08693f16014c58b267e21616fa0c25a910af1a5`. Pouze argument
-`-dlouha507` zapíná výlohu. Běžné spuštění přes `Hrat.command` ji ponechá vypnutou.
+Výchozí revize `b08693f16014c58b267e21616fa0c25a910af1a5`. Nová výloha je součástí běžného spuštění přes `Hrat.command`.
+Původní fasádu lze zobrazit jen v kontrolním běhu přes `-dlouha507Baseline`.
 
 ## Blender 4.5.17 · porovnání geometrie
 
@@ -22,8 +22,8 @@ a náhodný výběr rozsvícených oken jsou aproximace.
   geometrii ZCK1. Výloha má 6 175 vrcholů, 2 653 trojúhelníků a 229 448 bajtů.
 - Místní test .NET s částí `SurveyTile`, kódem `TownParcel`, `DressTenant`
   a `AppendKit` použil skutečné balíky Centre a Slope. Načítání souborů,
-  náhodná čísla a výstup sítě zastupovaly služby enginu. Bez přepínače
-  se vygenerovaná síť domu shodovala po bajtech s výchozí revizí. Totéž
+  náhodná čísla a výstup sítě zastupovaly služby enginu. V původní zkoušce bez výlohy se vygenerovaná síť domu shodovala
+  po bajtech s výchozí revizí. Totéž
   platilo při chybějící a poškozené sadě. Po zapnutí přibyla jediná sada,
   kontrolní součet ostatních zpracovaných sítí zůstal shodný.
 - Test obrysu parcely prošel na 112 místech podél stěny včetně dveří.
@@ -39,8 +39,8 @@ zachycení snímků v Playeru proto zůstávají neověřené.
 Po sestavení této revize lze spustit z kořene projektu tyto dva běhy.
 
 ```sh
-./check.command drogerie-507-a 1920 864 -shopCheck -dlouha507Frames -atmoTime 12:40 -atmoPause -atmoWeather dry -atmoWet 0 -batchmode
-./check.command drogerie-507-b 1920 864 -shopCheck -dlouha507Frames -dlouha507 -atmoTime 12:40 -atmoPause -atmoWeather dry -atmoWet 0 -batchmode
+./check.command drogerie-507-a 1920 864 -shopCheck -dlouha507Frames -dlouha507Baseline -atmoTime 12:40 -atmoPause -atmoWeather dry -atmoWet 0 -batchmode
+./check.command drogerie-507-b 1920 864 -shopCheck -dlouha507Frames -atmoTime 12:40 -atmoPause -atmoWeather dry -atmoWet 0 -batchmode
 ```
 
 `-dlouha507Frames` vybírá pouze záběry a test přístupu. Používá pevné

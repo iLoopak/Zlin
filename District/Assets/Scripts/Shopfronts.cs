@@ -19,7 +19,9 @@ public partial class District {
     const int Orchard=55729286;
     static readonly Tenant drogerie=new(55819950,"ShopDrogerie",0,
         new(876.776f,62.876f),new(883.841f,75.991f),4.5f,2.93f);
-    static readonly bool useDrogerie=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-dlouha507")>=0;
+    // Retain a baseline for paired QA captures, never a gameplay toggle.
+    static readonly bool drogerieBaseline=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-streetTest")>=0
+        &&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-dlouha507Baseline")>=0;
     static readonly Tenant[] tenants={
         new(Orchard,"ShopOrchard",6,new(-52.247f,651.058f),new(-45.069f,683.195f),-6.40f,0),
         new(33903920,"ShopBank",0,new(850.30f,77.75f),new(846.07f,70.31f),14.7f,3.54f),
@@ -34,7 +36,7 @@ public partial class District {
 
     Tenant DressTenant(int id,float roof,V[] ring,Forms dst){
         foreach(var t in tenants){
-            if(t.parcel!=id||t==drogerie&&!useDrogerie)continue;
+            if(t.parcel!=id||(t==drogerie&&drogerieBaseline))continue;
             var args=System.Environment.GetCommandLineArgs();
             bool test=System.Array.IndexOf(args,"-streetTest")>=0;
             if(test&&System.Array.IndexOf(args,"-shopBase")>=0)return null;
@@ -91,7 +93,7 @@ public partial class District {
             var t=tenants[i];V axis=(t.b-t.a).normalized;
             return t.a+axis*u-Right(axis)*v;
         }
-        int expected=shopBase?0:tenants.Length-(useDrogerie?0:1);
+        int expected=shopBase?0:tenants.Length-(drogerieBaseline?1:0);
         if(tenantCount!=expected){
             Fail($"expected {expected} façades, got {tenantCount}");return;
         }

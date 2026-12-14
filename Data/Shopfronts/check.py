@@ -1,4 +1,4 @@
-"""Read the six default ZCK1 meshes and optional Dlouhá 507 against shipping tiles."""
+"""Read all seven ZCK1 meshes including Dlouhá 507 against shipping tiles."""
 from math import hypot, isfinite
 from pathlib import Path
 import sys
@@ -84,9 +84,9 @@ def main():
     ]
     total=sum(check(*entry) for entry in assets)
     assert total<3_500_000
-    optional=check(c,55819950,0,4.5,(876.776,62.876),(883.841,75.991),'Drogerie',2900)
-    assert optional<250_000
-    print(f'Shop checks PASS: 6 default kits, {total} bytes + {optional} optional')
+    drogerie=check(c,55819950,0,4.5,(876.776,62.876),(883.841,75.991),'Drogerie',2900)
+    assert drogerie<250_000
+    print(f'Shop checks PASS: 7 default kits, {total+drogerie} bytes')
 
 
 if __name__=='__main__':
