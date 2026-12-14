@@ -100,9 +100,6 @@ def approaches(site, atlas):
         return
     yield crossing(site, 'J. A. Bati | Dvacátá', ((101.99,93.65),(101.94,96.32)),
                    ((108.99,93.79),(108.945,96.39)), 9, .017)
-    # OSM: crossing across the cycleway, NOT across třída Tomáše Bati.
-    yield crossing(site, 'Březnická | shared path', ((104.51,-14.87),(102.12,-15.17)),
-                   ((104.17,-12.20),(101.78,-12.50)), 4)
     # Two halves of one crossing. Stay clear of the existing centre line and outer curbs.
     b = Part('Březnická | landings')
     # Step back from the two fixed signal posts at (118,-13.6) and (139.9,-12.1).

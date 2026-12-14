@@ -50,9 +50,48 @@ public partial class District {
         Wing(-20.45f,44.34f,1.49f,9.05f);
         Wing(-3.57f,44.34f,2.26f,9.05f);
     }
+    static void LegacyCrown(Forms top){
+        top.Box(15.5f,4.28f,-13.5f,15.07f,1.84f,9.04f,0xad4f34,Brick);
+        top.Box(15.5f,5.23f,-13.5f,15.17f,.19f,9.23f,0x656571,Roof);
+        for(int i=0;i<6;i++)top.Box(9.27f+i*2.49f,4.28f,-8.93f,2.03f,1.17f,.14f,0x63849b);
+        // The entire lantern, flashing and masonry fade as one assembly.
+        top.Box(15.5f,5.4f,-8.984f,15.23f,.242f,.28f,0xb6aba3);
+        for(int i=0;i<6;i++){
+            float x=9.27f+i*2.49f;
+            top.Box(x,3.678f,-8.804f,2.16f,.127f,.27f,concrete);
+            top.Box(x,4.52f,-8.837f,2.09f,.055f,.127f,0x86867a);
+            for(int j=-1;j<=1;j++)top.Box(x+j*.59f,4.28f,-8.838f,.062f,1.16f,.12f,0xa7a39a);
+        }
+        for(int j=-3;j<=3;j++)top.Box(15.5f+j*2.49f,4.27f,-8.864f,.21f,1.915f,.21f,concrete);
+        for(int j=0;j<3;j++){
+            float x=10.4f+j*4.97f;
+            top.Box(x,5.46f,-14.53f,3.76f,.26f,3.24f,iron);
+            top.Box(x,5.67f,-14.53f,3.56f,.33f,3.01f,0x678090,0,0,0,.94f);
+            for(int k=-2;k<=2;k++)top.Box(x+k*.828f,5.854f,-14.53f,.084f,.11f,3.07f,silver);
+            top.Box(x,5.862f,-14.53f,3.57f,.102f,.083f,silver);
+        }
+    }
+    // Both halves must load as one: the fixed front stays with the interior,
+    // the complete upper volume follows the existing door/camera roof fade.
+    bool RanniArt(out Forms front,out Forms crown){
+        front=new Forms();crown=new Forms();
+        var args=System.Environment.GetCommandLineArgs();
+        bool check=System.Array.IndexOf(args,"-streetTest")>=0;
+        bool baseline=check&&System.Array.IndexOf(args,"-ranniArtBase")>=0;
+        var shelter=baseline?null:Resources.Load<Shader>("MarketShelter");
+        bool installed=shelter&&shelter.isSupported&&AppendKit("RanniStreet",front)&&AppendKit("RanniCrown",crown);
+        if(installed)roof.shader=shelter;
+        else if(!baseline){
+            front=new Forms();crown=new Forms();
+            Debug.LogWarning("Ranní: incomplete shopfront or unsupported shelter shader; using original storefront.");
+        }
+        if(check)Debug.Log($"RANNI ART installed={installed} streetVerts={front.VertexCount} crownVerts={crown.VertexCount}");
+        return installed;
+    }
     void Cafe(){
         placing=true;cafeGroup=new GameObject("Ranní • fictional tenancy").transform;
-        var b=new Forms();var top=new Forms();const int oak=0xa85a2a,walnut=0x5e3421,cream=0xffdb9f;
+        bool ranniArt=RanniArt(out var b,out var top);
+        const int oak=0xa85a2a,walnut=0x5e3421,cream=0xffdb9f;
         void Wall(float x,float z,float w,float l){
             Block(x,z,w,l);
             b.Box(x,1.66f,z,w,3.2f,l,0xac4931,Brick);
@@ -74,6 +113,8 @@ public partial class District {
             b.Box(x,1.73f,-18,.26f,3.26f,.39f,concrete);
         }
         foreach(int s in new[]{-1,1}){
+            Block(11+s*.98f,-9,.14f,.34f); // jamb, two centimetres proud of the façade
+            Block(11+s*.98f,-9.54f,.113f,1.06f); // the visible leaf is folded against the side
             b.Box(11+s*.98f,1.55f,-9,.14f,3.05f,.34f,walnut);
             b.Box(11+s*.98f,1.51f,-9.54f,.089f,2.82f,1.06f,oak,Wood);
             b.Box(11+s*.98f,1.77f,-9.54f,.113f,1.85f,.81f,0xc58b49,Window,.5f);
@@ -169,10 +210,19 @@ public partial class District {
                 b.Rod(new(x+s*.43f,1.15f,z),new(x+s*.43f,1.16f,z),.082f,walnut);
             }
             b.Rod(new(x,1,z),new(x,1.22f,z),.064f,lit,3);
+            // Visitor book, ink pad and wooden stamp on the table nearest the door.
+            if(x==10){
+                b.Box(x,1.005f,z+.31f,.42f,.025f,.27f,0x184d45,Wood);
+                for(int s=-1;s<=1;s+=2)b.Box(x+s*.1f,1.024f,z+.31f,.19f,.02f,.25f,0xffefd1);
+                b.Rod(new(x+.08f,1.035f,z+.31f),new(x+.08f,1.039f,z+.31f),.055f,0x9a442c);
+                b.Box(x+.36f,1.003f,z+.28f,.19f,.024f,.15f,0x213741);
+                b.Rod(new(x+.36f,1.015f,z+.28f),new(x+.36f,1.06f,z+.28f),.064f,walnut);
+                b.Orb(x+.36f,1.11f,z+.28f,.043f,.07f,.043f,oak,Wood);
+            }
         }
         foreach(float x in new[]{8.69f,22.17f}){
             b.Rod(new(x,.15f,-10.34f),new(x,.72f,-10.34f),.24f,oak,0,10,1.38f);
-            Block(x,-10.34f,.67f,.67f);
+            RoundBase(new UnityEngine.Vector2(x,-10.34f),.3312f);
             for(int j=0;j<18;j++)b.Orb(x+R(-.36f,.36f),R(.96f,1.6f),-10.34f+R(-.33f,.33f),.17f,.39f,.17f,0x447337,Leaf);
         }
         for(int i=0;i<4;i++){
@@ -193,25 +243,7 @@ public partial class District {
         b.Box(15.5f,.28f,-17.789f,14.74f,.21f,.188f,walnut,Wood);
         b.Box(15.5f,2.97f,-17.789f,14.74f,.118f,.163f,walnut,Wood);
         foreach(float x in new[]{8.69f,22.17f})pools.Spot(x,.156f,-10.34f,2.55f,2.68f,0x1d1011,.74f);
-        top.Box(15.5f,4.28f,-13.5f,15.07f,1.84f,9.04f,0xad4f34,Brick);
-        top.Box(15.5f,5.23f,-13.5f,15.17f,.19f,9.23f,0x656571,Roof);
-        for(int i=0;i<6;i++)top.Box(9.27f+i*2.49f,4.28f,-8.93f,2.03f,1.17f,.14f,0x63849b);
-        // The entire lantern, flashing and masonry fade as one assembly.
-        top.Box(15.5f,5.4f,-8.984f,15.23f,.242f,.28f,0xb6aba3);
-        for(int i=0;i<6;i++){
-            float x=9.27f+i*2.49f;
-            top.Box(x,3.678f,-8.804f,2.16f,.127f,.27f,concrete);
-            top.Box(x,4.52f,-8.837f,2.09f,.055f,.127f,0x86867a);
-            for(int j=-1;j<=1;j++)top.Box(x+j*.59f,4.28f,-8.838f,.062f,1.16f,.12f,0xa7a39a);
-        }
-        for(int j=-3;j<=3;j++)top.Box(15.5f+j*2.49f,4.27f,-8.864f,.21f,1.915f,.21f,concrete);
-        for(int j=0;j<3;j++){
-            float x=10.4f+j*4.97f;
-            top.Box(x,5.46f,-14.53f,3.76f,.26f,3.24f,iron);
-            top.Box(x,5.67f,-14.53f,3.56f,.33f,3.01f,0x678090,0,0,0,.94f);
-            for(int k=-2;k<=2;k++)top.Box(x+k*.828f,5.854f,-14.53f,.084f,.11f,3.07f,silver);
-            top.Box(x,5.862f,-14.53f,3.57f,.102f,.083f,silver);
-        }
+        if(!ranniArt)LegacyCrown(top);
         // Oak panelling, banquette lighting, mirrors and a striped border to the encaustic floor.
         for(int j=0;j<5;j++){
             float x=9.5f+j*3;
@@ -219,7 +251,7 @@ public partial class District {
             b.Box(x,1.984f,-17.692f,2.53f,1.66f,.11f,0x29544b);
             b.Box(x,1.93f,-17.608f,1.21f,1.32f,.074f,0xc0894e);
             b.Box(x,1.93f,-17.56f,1.11f,1.24f,.05f,cream);
-            for(int k=-2;k<=2;k++)b.Box(x+k*.184f,1.89f,-17.52f,.136f,.43f+.125f*((j+k+3)%4),.044f,k%2==0?0xaa4221:0x244a41);
+            if(!ranniArt)for(int k=-2;k<=2;k++)b.Box(x+k*.184f,1.89f,-17.52f,.136f,.43f+.125f*((j+k+3)%4),.044f,k%2==0?0xaa4221:0x244a41);
             b.Box(x,1.01f,-17.67f,2.86f,.102f,.34f,oak,Wood);
             b.Box(x,2.91f,-17.62f,2.4f,.061f,.09f,lit,0,2.3f);
         }
@@ -229,7 +261,7 @@ public partial class District {
         for(int j=-3;j<=3;j++)b.Box(11,.166f,-9.82f+j*.166f,1.49f,.011f,.027f,0x956435);
         roofMesh=top.Finish("Removable roof",cafeGroup,false,false).GetComponent<Renderer>();
         roofMesh.sharedMaterial=roof;
-        Frontage(b);
+        Frontage(b,ranniArt);
         b.Finish("Kavárna • interior",cafeGroup);
         pools.Finish("Coffee lights",cafeGroup,true);
         cafeGroup.SetPositionAndRotation(new(3.3f,2.4f,30.85f),Quaternion.Euler(0,180,0));

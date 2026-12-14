@@ -4,18 +4,24 @@
 Úterý 24. listopadu 2026, 01:38–02:20
 **Místo:** třída Tomáše Bati ve výluce (oprava trolejového vedení mezi Březnickou a Atlasem), zastávka u Jednadvacítky, prázdný kloubový trolejbus na služební jízdě, Atlas
 **Postavy:** Vojta, Jindra · SMS od Dagmar
-**Hratelnost:** Hráč se může volně pohybovat v jedoucím voze: sedět, stát u kabiny, projít kloubem dozadu. Jedno kolo volby tónu mění repliky, ale ne výsledek. Na konci nasazování sběračů a zbavení se sledovaných věcí.
-**Výřez:** `SLICE` (třída, zastávka u 21, Atlas). Potřebuje volný pohyb v jedoucím vozidle, interakci se sběrači a sledované předměty.
+**Hratelnost:** Hráč se může volně pohybovat v jedoucím voze: sedět, stát u kabiny, projít kloubem dozadu. Jedno kolo volby tónu mění repliky, ale ne výsledek. Přerušená jízda, kontrolka uvnitř vozu a zdokumentované předání služebních věcí.
+**Výřez:** `SLICE` (třída, zastávka u 21, Atlas). Potřebuje volný pohyb v jedoucím vozidle, fiktivní rytmickou interakci a volbu předání.
 
 **Proč je scéna klíčová:**
 - Láme se v ní otcova lež a dostává smysl.
 - Mise *Zásilka* (1.3) tu definitivně mění význam.
 - Jindra se rozhodne svědčit, z čehož vychází ochrana svědka v kapitole 4.
-- Kmotřina SMS donutí hráče zahodit všechno, co od ní dostal.
+- Kmotřina SMS přiměje Vojtu přestat používat služební výbavu a udělat kolem ní konečně čitelný záznam.
 
 **Výchozí stav:** Vojta má v brašně fotokopii stránky *DÁRKY* ze sejfu v myčce. Patrik už ví o poznámce *opis pro P.* a odjel za matkou. Vojta pořád používá telefon a auto MODUL. Auto zaparkoval u Atlasu a k zastávce u 21 došel pěšky.
 
 ---
+
+## Hratelná zkrácená verze
+
+**N** u zastávky linky 6 u Jednadvacítky. **E** tě vezme do živého řezu kloubového vozu: vystupování za jízdy není možné, ale sedadla, kloub, přední dveře a kabina jsou na svých místech. Vzadu vezmeš kopii a přineseš ji Jindrovi. Rozhodnutí, zda připomenout výšku nebo ukázat fotku, mění úvod přiznání. Kontrolní panel používá vymyšlený vizuální signál a přístupnou volbu **F**, která dovolí pokračovat bez měření načasování. U Atlasu lze vystoupit a předat zbytek buď zde, nebo zdokumentovat s Ivou. Kopii neschovává ani nezničí žádná větev.
+
+Je to pozdní ukázka, ne celá třetí kapitola. Předchozí výjezd do myčky je jednou titulkovou rekapitulací. Poslední odpověď z Barumky v témže běhu hry doplní úvod. V noci se přehrává bezpečná fiktivní výluka na stejném terénu. Při ukončení **Backspace** se vracíš na původní zastávku, po dokončení u Atlasu, v obou případech do svého času a provozu. Ostatní uložení se nemění.
 
 ## 1. EXT. ZASTÁVKA U JEDNADVACÍTKY — NOC (01:38)
 
@@ -25,7 +31,7 @@
 
 *Od Březnické se blíží kloubový trolejbus. Uvnitř svítí, ale je prázdný. Na panelu stojí SLUŽEBNÍ JÍZDA. Zastavovat tu nemá.*
 
-*Vojta vystoupí z přístřešku do pruhu a zvedne ruku jako stopař. Trolejbus zabrzdí metr od něj. Chvíli se nic neděje, pak se přední dveře se syčením otevřou.*
+*Vojta zůstane u označníku a zvedne ruku. Jindra jej uvidí v osvětlení přístřešku a zastaví u nástupní hrany. Chvíli se nic neděje, pak se přední dveře se syčením otevřou.*
 
 **JINDRA** *(z kabiny, nepodívá se na něj)*
 Služební. Nevozím.
@@ -252,30 +258,25 @@ Nepojede to na baterku?
 **JINDRA**
 Výluka se zkouší na drátech. Na to ta zkouška je.
 
-*Otevře dveře, vezme z kabiny dvě reflexní vesty a jednu hodí Vojtovi.*
+*Jindra zůstane za sklem. Kontrolní panel u přepážky má dvě modré kontrolky; jedna po druhé bliknou do prázdného vozu. Otec chce vědět, jestli je Vojta vidí. Není to skutečný servisní postup.*
 
 **JINDRA**
-Pojď. Když už jsi tady.
+Zůstaň uvnitř. Až to uvidíš, klepni mi na sklo. Dvakrát.
 
-*Venku obejdou vůz dozadu. Sběrače trčí jako tykadla. V dálce se otáčí oranžový maják. Jindra uvolní lano a ukáže Vojtovi, jak se drží.*
+> **HRA — DVA SIGNÁLY.** Hráč si může načasovat dvě potvrzení na jednoduchém obrazci, nebo požádat Jindru, aby test dokončil. Chybný pokus nevezme předmět, čas ani důkaz. Otec sám zodpovídá za bezpečnost vozu.
 
-**JINDRA**
-Stáhneš ho, navedeš pod drát, pomalu povolíš. Hlavice musí sednout do drátu, ne vedle. Vedle je smrt. Teda pro sběrač.
-
-> **HRA — NAVEĎ SBĚRAČ.** Hráč drží lano, kamerou nebo šipkami vede hlavici pod drát a pak ji pustí. Prohrát to nejde. Když mine, zajiskří to a Jindra řekne: „Vedle. Znova." Druhý sběrač nasadí Jindra, nebo hráč, pokud chce.
-
-**VOJTA** *(při navádění)*
+**VOJTA** *(u přepážky)*
 Máma tohle dělala?
 
 **JINDRA**
 Jednou. V osmadevadesátém. Vzal jsem ji s sebou na noční. Trefila to napoprvé a pak se mi tomu smála do konce života.
 
-*Hlavice cvakne do drátu a zajiskří. Uvnitř se rozsvítí plná světla.*
+*Odpoví dva jemné zvuky. Uvnitř se rozsvítí plná světla.*
 
 **JINDRA** *(potichu)*
 …Napoprvé. To máš po ní.
 
-*Stojí v dešti v reflexních vestách. Vojta se jednou zasměje a v půlce se mu to zlomí. Jindra ho neohrabaně poplácá po zádech, dvakrát, jako by klepal na dveře.*
+*Za sklem pořád prší. Vojta se jednou zasměje a v půlce se mu to zlomí. Jindra odpoví dvěma klepnutími ze své strany přepážky.*
 
 ---
 
@@ -346,27 +347,14 @@ Ona ví, kde je tenhle telefon.
 
 *Otočí telefon v ruce. Dal mu ho Patrik.*
 
-> **HRA:** V inventáři se telefon MODUL, klíčky od auta MODUL a karta do garáže MODUL označí jako **SLEDOVANÉ**. Nový cíl: *Zbav se sledovaných věcí.*
-
-*Vojta otevře horní okénko. Trolejbus zrovna jede podél řeky. Vojta vyhodí telefon do tmy a dole bílá voda Dřevnice ani nezašplouchne.*
+**VOJTA**
+To auto stojí u Atlasu. Klíče a kartu vrátím nebo je sepíšeme s Ivou. Nechám si věci, které dosvědčí, odkud jsem ten telefon měl.
 
 **JINDRA**
-To byl služební telefon?
+A jak se dostaneš domů?
 
 **VOJTA**
-Byl.
-
-**JINDRA**
-Služební jízda, služební telefon.
-
-**VOJTA**
-A služební auto. Stojí u Atlasu. Nechám v něm klíčky.
-
-**JINDRA**
-Ukradnou ti ho.
-
-**VOJTA**
-Doufám.
+Pěšky.
 
 *Jindra si odfrkne. Pak to nevydrží a směje se nahlas, poprvé v celé hře. Pak zmáčkne mikrofon.*
 
@@ -396,7 +384,7 @@ Ve Zlíně je všecko v krabici od bot.
 
 *Dveře se zavřou. Trolejbus odjede do tmy a na panelu mu svítí SLUŽEBNÍ JÍZDA. Vojta zůstane stát v dešti.*
 
-> **HRA:** Dojdi k autu MODUL u Atlasu, nech klíčky v zapalování a odejdi pěšky. Jakmile je auto 50 metrů za hráčem, ukazatel SLEDOVÁNO zmizí. Telefon je pryč, takže hráč dostane starý Vojtův telefon s prasklým displejem (z garáže, ráno).
+> **HRA:** Dojdi k předávacímu místu u Atlasu. Vrať služební věci proti potvrzení, nebo nech Ivu následující ráno zaznamenat přesné předání. Kopie stránky i služební telefon jako doklad zůstanou v obou případech zachované. Ráno se Vojta vrátí ke svému starému telefonu.
 
 *Střih. Ráno na policii předá Vojta všechno kpt. Juříkové a kapitola 3 končí.*
 
@@ -404,7 +392,7 @@ Ve Zlíně je všecko v krabici od bot.
 
 ### Poznámky pro tým
 
-- **Rytmus:** Scéna je nejpomalejší v celé hře. Nepřidávat hudbu, dokud nespadnou sběrače. Zvukový podklad dělají stěrače, trakční motor, déšť a cvakání blinkru. Po nasazení sběrače může přijít jediný tón.
+- **Rytmus:** Scéna je nejpomalejší v celé hře. Nepřidávat hudbu, dokud nespadnou sběrače. Zvukový podklad dělají stěrače, trakční motor, déšť a cvakání blinkru. Po návratu plných světel může přijít jediný tón.
 - **Kamera:** Hráč není zamčený na sedadle. Může stát u kabiny nebo odejít do kloubu. Jindra mluví dál a jeho hlas slábne se vzdáleností. Odejít od rozhovoru je taky odpověď.
 - **Herecky:** Jindra nesmí plakat nahlas. Zlomí se mu hlas jen na repliku *„Měl jsi ji mít celou."* Vojta mluví tišeji, čím víc se zlobí.
 - **Logika lži:** Jindrovy tři důvody (Klimešova hrozba, Mariin poslední rok, znalost syna) musí v hráči zůstat platné i po odhalení. V kapitole 4 Vojta dělá přesně to, čeho se otec bál, a skoro na to doplatí.

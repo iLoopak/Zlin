@@ -9,7 +9,7 @@ namespace Zlin.Atmosphere
         [Tooltip("Drops in the box at full rain")] public int drops = 7000;
         [Tooltip("Size of the world-anchored drop box around the camera focus (m)")] public Vector3 box = new(64, 16, 64);
         [Tooltip("Shift of the box along the camera's ground direction, so the far edge of the view is covered (m)")] public float forwardOffset = 8;
-        [Tooltip("Height of the plane the camera focus is projected onto (m)")] public float focusHeight = 1.5f;
+        [Tooltip("Height above the gameplay surface the camera focus is projected onto (m); absolute in the lab")] public float focusHeight = 1.5f;
         [Tooltip("Fall speed (m/s)")] public float fallSpeed = 9.5f;
         [Tooltip("Streak length in the world (m)")] public float streakLength = 1.3f;
         [Tooltip("Streak width on screen (px)")] public float widthPixels = 1.25f;
@@ -104,7 +104,7 @@ namespace Zlin.Atmosphere
         }
 
         /// <summary>Place the drop box in front of the camera and pass this frame's look to the shader.</summary>
-        public void Apply(Camera cam, in AtmosphereLook look, RainSettings s, float time)
+        public void Apply(Camera cam, in AtmosphereLook look, RainSettings s, float time, float? surfaceHeight = null)
         {
             bool visible = look.rain > .001f && cam != null && material != null && s.drops > 0;
             meshRenderer.enabled = visible;
@@ -113,10 +113,13 @@ namespace Zlin.Atmosphere
 
             var t = cam.transform;
             Vector3 forward = t.forward, origin = t.position;
-            Vector3 focus = forward.y < -.05f ? origin + forward * ((s.focusHeight - origin.y) / forward.y) : origin + forward * 40;
+            // Shift both the forward projection and the volume. Merely
+            // lifting the volume would still aim it well past a high terrace.
+            float plane = (surfaceHeight ?? 0) + s.focusHeight;
+            Vector3 focus = forward.y < -.05f ? origin + forward * ((plane - origin.y) / forward.y) : origin + forward * 40;
             var ground = new Vector3(forward.x, 0, forward.z);
             if (ground.sqrMagnitude > 1e-4f) focus += ground.normalized * s.forwardOffset;
-            var center = new Vector3(focus.x, s.focusHeight + s.box.y * .5f - 1, focus.z);
+            var center = new Vector3(focus.x, plane + s.box.y * .5f - 1, focus.z);
             transform.SetPositionAndRotation(center, Quaternion.identity);
             mesh.bounds = new Bounds(Vector3.zero, s.box);
 

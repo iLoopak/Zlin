@@ -41,13 +41,17 @@ public partial class District {
 
     void InitSound(){
         soundOn=true;
-        for(int i=0;i<4;i++)bus[i]=PlayerPrefs.GetFloat("zvuk."+i,busDefault[i]);
         ears=new GameObject("Posluchač").transform;
         ears.gameObject.AddComponent<AudioListener>();
         guard=ears.gameObject.AddComponent<MixGuard>();
         bakeStarted=Time.realtimeSinceStartup;
         var names=Zvuk.Forge.All();bakeTotal=names.Length;
-        var queue=new ConcurrentQueue<string>(names);
+        // The title can be skipped before long ambiences finish baking.
+        // Prepare the tiny opening cues first, without blocking the main thread.
+        string[] opening={"trolley.chime","ui.confirm","parcel.pickup","cue.start","cafe.clink.0"};
+        var queue=new ConcurrentQueue<string>();
+        foreach(string n in opening)queue.Enqueue(n);
+        foreach(string n in names)if(System.Array.IndexOf(opening,n)<0)queue.Enqueue(n);
         int workers=Clamp(SystemInfo.processorCount-2,1,4);
         for(int w=0;w<workers;w++){
             var t=new Thread(()=>{
@@ -87,6 +91,7 @@ public partial class District {
             shots[i]=s;
         }
         foreach(var a in crowd)if(!a.person)TrafficVoice(a);
+        CivilianAudio();
         nextClink=3;nextEspresso=14;
     }
     Voice Source(GameObject host,int b,bool loop,float spatial,float min,float max,bool linear=false){
@@ -143,7 +148,7 @@ public partial class District {
             After(.85f,"engine.start."+(r.h.engine=="estate"?"estate":"compact"),.8f,CarPoint(r,0,f.l*.6f),.45f);
             engineReady=clock+1.55f;
         }else{After(.85f,"engine.fail",.7f,CarPoint(r,0,f.l*.6f),.45f);Warn("Motor nenaskočí");}
-        After(.9f,"radio.static",.22f,Vector3.zero,0,1);
+        if(!odvoz.Active)After(.9f,"radio.static",.22f,Vector3.zero,0,1);
         radioReady=clock+.95f;
     }
     void Alighted(Ride r){
@@ -152,29 +157,46 @@ public partial class District {
         Shot("door.open",.7f,CarPoint(r,-f.w,.2f),.6f);
         After(.45f,r.h.lightDoors?"door.close.light":"door.close.heavy",.8f,CarPoint(r,-f.w,.2f));
     }
-    void HitSound(Ride r,float impact,int kind,V at){
-        if(!soundOn)return;
-        var where=Ground(at,.6f);
-        float pitch=Random.Range(.93f,1.07f)*(r.h.lightDoors?1.05f:.95f);
-        if(kind==4){Shot(Variant("impact.minor",4),.3f,where,.85f,2,1.15f,3,30);return;}
-        if(impact<5)Shot(Variant("impact.minor",4),Lerp(.32f,.95f,(impact-.7f)/4.3f),where,.85f,2,pitch,4,50);
-        else{
-            Shot(Variant("impact.heavy",4),Lerp(.72f,1,(impact-5)/8),where,.85f,2,pitch*Lerp(1,.9f,(impact-5)/8),5,70);
-            Shot(Variant("impact.minor",4),.38f,where,.85f,2,pitch*1.1f,4,50);
-        }
+    void HitSound(ResolvedContact hit){
+        if(!soundOn||bus[2]<=0||bus[0]<=0)return;
+        var face=hit.face;
+        var p=hit.point;
+        var where=hit.ride.inPracePassage?P(p,LowLevel(p.x,p.y)+.6f):Ground(p,.6f);
+        if(face.kind==4){Shot(Variant("impact.minor",4),.3f,where,.85f,2,1.15f,3,30);return;}
+        var material=face.prop!=null
+            ? (face.prop.profile.kind==LooseKind.LitterBin?Zvuk.ContactTone.Bin:Zvuk.ContactTone.Timber)
+            : (face.kind==2||face.kind==3||face.kind==5?Zvuk.ContactTone.Bodywork:Zvuk.ContactTone.Masonry);
+        var cue=Zvuk.StreetFoleyMix.Impact(material,hit.closing,hit.slide,hit.ride.h.lightDoors);
+        if(cue.Main==null)return;
+        bool loose=face.prop!=null;
+        float pitch=cue.Pitch*Random.Range(.969f,1.031f);
+        // Prefer a single, shaped impact instead of a peak-normalized light
+        // hit layered over a peak-normalized heavy one.
+        var played=Shot(Variant(cue.Main,cue.Variants),cue.Gain,where,.85f,2,pitch,3.8f,loose?35:53);
+        if(!played&&material!=Zvuk.ContactTone.Bodywork)
+            Shot(Variant("impact.minor",4),cue.Gain*.7f,where,.85f,2,pitch,3.8f,35);
+        if(cue.Rub>.013f)
+            Shot(Variant(Zvuk.StreetFoleyMix.RubName,Zvuk.StreetFoleyMix.RubVariants),cue.Rub,where,.92f,2,pitch,2.4f,28);
     }
     void Fail(Ride r)=>Shot("engine.fail",.85f,CarPoint(r,0,profiles[r.style].l*.6f),.45f);
     void BusDoors(Agent a,bool closing){
         if(!soundOn)return;
-        var at=a.rig.body.TransformPoint(1.3f,1.4f,a.articulated?3:1);
-        if(closing){Shot("trolley.chime",.7f,at,1,2,1,5,45);After(.8f,"trolley.doors",.75f,at,1);}
-        else Shot("trolley.doors",.75f,at,1,2,1,5,45);
+        bool slides=a.rig.doorA;
+        // Put line 9's two sliding cues at the actual front doors. Keep
+        // legacy swing-door and story clips unchanged.
+        var at=slides?Ground(a.p+Right(a.d)*1.3f+a.d*FrontDoor,1.4f):
+            a.rig.body.TransformPoint(1.3f,1.4f,a.articulated?3:1);
+        if(closing){
+            Shot("trolley.chime",.7f,at,1,2,1,5,45);
+            After(Zvuk.StreetFoleyMix.ChimeLead,slides?Zvuk.StreetFoleyMix.DoorClose:"trolley.doors",slides ? .64f : .75f,at,1);
+        }else Shot(slides?Zvuk.StreetFoleyMix.DoorOpen:"trolley.doors",slides ? .64f : .75f,at,1,2,1,5,45);
     }
     void Chirp(Agent a)=>Shot("patrol.chirp",.8f,a.model.position+Vector3.up,1,2,1,8,90);
 
     void Ears(){
         if(!ears)return;
-        ears.SetPositionAndRotation(below?P(foot,LowLevel(foot.x,foot.y)+1.65f):Ground(Target,driving?1.1f:1.65f),Quaternion.Euler(0,bearing,0));
+        ears.SetPositionAndRotation(TowerElevated||DepartmentRaised?P(foot,HeroFooting(foot)+1.54f):
+            below?P(foot,LowLevel(foot.x,foot.y)+1.65f):Ground(Target,driving?1.1f:1.65f),Quaternion.Euler(0,bearing,0));
     }
 
     void Mix(float dt){
@@ -187,20 +209,22 @@ public partial class District {
             later.RemoveAt(i);
             if(e.spatial==0)Play2D(e.clip,e.gain,e.bus);else Shot(e.clip,e.gain,e.where,e.spatial,e.bus,1,3,40);
         }
+        MixRally(dt);
+        MixNightService(dt);
         if(paused){foreach(var v in voices)if(v.s)v.s.volume=v.gain*bus[v.bus];return;}
         // Street ↔ café: position-driven cross-fade, muffled street behind the walls.
         float depth=Min(Min(foot.y-39.85f,48.85f-foot.y),Min(foot.x+19.7f,-4.7f-foot.x));
         cafeMix=MoveTowards(cafeMix,driving?0:Ramp(-.9f,1.7f,depth),dt*3);
         cabin=MoveTowards(cabin,driving?1:0,dt*2.2f);
-        street.gain=.8f*Lerp(1,.2f,cafeMix)*Lerp(1,.62f,cabin);
-        streetFilter.cutoffFrequency=Min(Lerp(22000,620,Pow(cafeMix,.6f)),Lerp(22000,3400,cabin));
+        street.gain=.8f*Lerp(1,.2f,cafeMix)*Lerp(1,.62f,cabin)*squareLevels.Street*nightAudioLevels.Street;
+        streetFilter.cutoffFrequency=Min(nightAudioLevels.StreetCutoff,Min(Lerp(22000,620,Pow(cafeMix,.6f)),Lerp(22000,3400,cabin)));
         room.gain=.72f*cafeMix;
         leak.gain=.62f*(1-cafeMix)*(driving?.4f:1);
         CafeLife();
         Engine(dt);
         // Radio lives in the cabin: never restarted, only faded, ducked under mission cues.
         duck=MoveTowards(duck,cue.s.isPlaying?.24f:1,dt*(cue.s.isPlaying?5:.8f));
-        radioOn=MoveTowards(radioOn,driving&&clock>radioReady?1:0,dt*(driving?.85f:1.6f));
+        radioOn=MoveTowards(radioOn,driving&&!odvoz.Active&&clock>radioReady?1:0,dt*(driving?.85f:1.6f));
         radio.gain=.78f*radioOn*duck;
         Footsteps();
         foreach(var a in crowd){
@@ -208,6 +232,7 @@ public partial class District {
             float move=Clamp01(a.moved/6.4f);
             if(a.bus){a.voice.pitch=.52f+.55f*move;a.voice.volume=.62f*Lerp(.28f,1,move)*bus[2];}
             else{a.voice.pitch=(.82f+.3f*Clamp01(a.moved/9))*(a.patrol?1.06f:1);a.voice.volume=.5f*Lerp(.4f,1,move)*bus[2];}
+            a.voice.volume*=squareLevels.Traffic*nightAudioLevels.Traffic;
         }
         foreach(var v in voices)if(v.s!=null&&!IsTraffic(v))v.s.volume=v.gain*bus[v.bus];
     }
@@ -241,6 +266,9 @@ public partial class District {
         float v=Abs(speed);
         int gear=0;while(gear<h.gears.Length&&v>h.gears[gear])gear++;
         float lo=gear==0?0:h.gears[gear-1],hi=gear<h.gears.Length?h.gears[gear]:h.top*1.08f;
+        float max=PlayerTop(h);
+        float overdrive=h.top*1.035f;
+        if(max>overdrive&&v>overdrive){lo=overdrive;hi=max*1.035f;}
         float frac=Clamp01((v-lo)/Max(.1f,hi-lo));
         float floor=gear==0?h.idleRpm:Lerp(h.idleRpm,h.redline,.36f);
         float target=Lerp(floor,h.redline*.9f,frac);
@@ -267,11 +295,11 @@ public partial class District {
         if(!driving&&hero.pace>.35f){
             bool contact=ph<lastPhase&&lastPhase-ph>.5f||lastPhase<.5f&&ph>=.5f;
             if(contact){
-                bool tile=Inside;
+                bool tile=Inside||ServiceAboard;
                 bool run=hero.pace>4.2f;
                 string clip=Variant(tile?"step.tile":"step.wet",6);
                 float gain=(tile?.5f:.55f)*(run?1.25f:carrying?.95f:.85f);
-                Shot(clip,gain,below?P(foot,LowLevel(foot.x,foot.y)+.05f):Ground(foot,.05f),.35f,2,Random.Range(.95f,1.05f)*(carrying?.96f:1)*(run?1.04f:1),2,18);
+                Shot(clip,gain,below?P(foot,LowLevel(foot.x,foot.y)+.05f):Ground(foot,ServiceAboard?serviceDeck+.05f:.05f),.35f,2,Random.Range(.95f,1.05f)*(carrying?.96f:1)*(run?1.04f:1),2,18);
             }
         }
         lastPhase=ph;

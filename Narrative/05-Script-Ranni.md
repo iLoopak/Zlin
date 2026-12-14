@@ -7,6 +7,8 @@ Pondělí 26. října 2026, 05:46–07:20
 **Délka:** 12–18 minut
 **Výřez:** `SLICE`. Potřebuje dialogy s titulky, cíle mise, ukazatel rozlití, stání trolejbusu na zastávce, prozkoumání předmětů a malou novou scénu (buňka MODUL). Buňka může stát na štěrkové ploše u Dvacáté, nebo na kraji západního parkoviště, pokud Dvacátá zatím není průjezdná.
 
+**Krátký hratelný úvod:** Po **F** u pultu se na 7,5 sekundy přiblíží živá kamera. Na pultu vedle telefonu leží účet na 600 Kč. Telefon zavibruje. Žanka vzhlédne a kamera se vrátí nad hráče k první Patrikově zprávě. **E / Enter / mezerník** přeskočí záběry, nikoli zprávu. **P** zastaví promítání, **Backspace** opustí celou epizodu. Čas na šestku nezačne běžet, dokud neskončí rozhovor. Delší začátek v autě níže zůstává scénářem.
+
 **Zásada mise:** Úvodní mise nejde prohrát. Pozdní příchod nebo rozlitá káva mění jen repliky a spropitné.
 
 **Cíle v HUD**

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../District/Assets/Scripts/StoryTrail.cs" Link="StoryTrail.cs"/>
+    <Compile Include="../../District/Assets/Scripts/ShiftStore.cs" Link="ShiftStore.cs"/>
+    <Compile Include="../../District/Assets/Scripts/Ranni.cs" Link="Ranni.cs"/>
+  </ItemGroup>
+</Project>

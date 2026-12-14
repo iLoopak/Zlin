@@ -5,92 +5,161 @@ using static Forms;
 using V=UnityEngine.Vector2;
 
 public partial class District {
-    static readonly Color32 amber=Ink(0xffbd60),paper=Ink(0xfff5dc),dark=Ink(0x0b161b,232);
+    static readonly Color32 amber=Ink(0xeebc63),paper=Ink(0xf6ebcd),dark=Ink(0x142629,242);
     GUIStyle textStyle;
     bool legend,rode;
     float drivingIntro;
     void Fill(Rect area,Color color){
         GUI.color=color.linear;GUI.DrawTexture(area,Texture2D.whiteTexture);GUI.color=Color.white;
     }
-    void Caption(Rect area,string s,int size,Color color,bool bold=false,TextAnchor anchor=TextAnchor.MiddleCenter){
-        textStyle.fontSize=size;textStyle.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;
+    void Caption(Rect area,string s,int size,Color color,bool bold=false,TextAnchor anchor=TextAnchor.MiddleCenter,Font font=null){
+        textStyle.font=font?font:BodyFace(s,bold);
+        textStyle.fontSize=size;textStyle.fontStyle=bold&&!textStyle.font?FontStyle.Bold:FontStyle.Normal;
         textStyle.normal.textColor=color;textStyle.alignment=anchor;GUI.Label(area,s,textStyle);
     }
     void Type(Rect area,string s,int size,Color color,bool bold=false,TextAnchor anchor=TextAnchor.MiddleLeft){
         Rect r=area;r.y+=1.35f;r.x+=.6f;Caption(r,s,size,dark,bold,anchor);
         Caption(area,s,size,color,bold,anchor);
     }
+    float HudScale=>Clamp(Min(Screen.width/1250f,Screen.height/760f),.48f,2.1f);
+    static string PlaceLabel(V point,bool inside=false,bool underground=false){
+        if(inside)return "Kavárna Ranní";
+        if(underground)return AtGahurova(point)?"Podchod · Gahurova":"Podchod · náměstí Práce";
+        string place=point.y<14?(point.x>129?"Štefánikova":point.x>118&&point.y<0?"Březnická":"třída Tomáše Bati"):point.x>101&&point.x<110&&point.y>88?"Dvacátá":Abs(point.y-84)<10?"J. A. Bati":point.y>99?"Areál Svit":point.x>0?"Baťův mrakodrap":"Areál Svit";
+        if(point.y< -22)place=point.x<129&&point.y> -76?"Březnická":point.x<157&&point.y< -121?"Velké kino":point.x>222&&point.y< -82?"Obchodní dům":point.x>224&&point.y> -62?"Tržnice":"náměstí Práce";
+        else if(point.x>193)place=point.y>91?(point.x<214?"Desátá":point.x>302?"Trávník":"Dům kultury"):point.y>79?"J. A. Bati":point.y>Street(point.x)+5?"náměstí Práce":point.y>EastZ(point.x)+8?"třída Tomáše Bati":point.y<EastZ(point.x)-4?"náměstí Práce":"Štefánikova";
+        if(point.y>145)place=NorthName(point);
+        if(point.x>=CentreJoin)place=CentreName(point);
+        if(point.y>328)place=VillaGrounds(point)?"Vila Tomáše Bati":HillsideName(point);
+        return place;
+    }
+    string DistrictName=>OnVrsavaTrail(Target)&&Target.x>=1981?"VRŠAVA":Target.y>803?"JIŽNÍ SVAHY":Target.y>328?"ČEPKOV":Target.x>=CentreJoin?"CENTRUM":Target.y>145?"SVIT":Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
+    string StreetName=>TowerElevated?(tower.lift.Busy?"Výtah · Jednadvacítka":TowerStopNames[tower.lift.Floor]):
+        DepartmentRaised?"Obchodní dům · galerie":PlaceLabel(Target,Inside,PlayerUnderpass);
+
+    void StreetHeading(float w){
+        // No opaque panels hanging over the street. Feather only the two
+        // text corners and leave the centre clear for live mission prompts.
+        CornerShade(new(0,0,490,122));
+        Knight(24,22,39,deskBrass);
+        Ledger(new(77,14,282,27),atmosphere?DistrictName+"   "+Zlin.Atmosphere.AtmosphereState.Clock(atmosphere.HourOfDay):DistrictName,14,deskBrass);
+        Display(new(75,32,308,46),StreetName,29,chalk);
+
+        bool lesson=!legend&&(!rode&&clock-shiftStarted<7||driving&&clock<drivingIntro);
+        CornerShade(new(w-452,0,452,lesson?128:86),true);
+        KeyHint(w-273,23,"H",legend?"Zavřít":"Nápověda");
+        KeyHint(w-129,23,"Esc","Pauza",66);
+
+        if(legend){
+            float x=w-317;
+            DispatchCard(new(x,68,295,GalleryAllowed?354:321),deskBrass);
+            float top=81;
+            void Entry(string key,string action){
+                Ledger(new(x+16,top,100,29),key,14,deskBrass);
+                Caption(new(x+122,top,168,29),action,15,chalk,false,TextAnchor.MiddleLeft);
+                top+=33;
+            }
+            Entry("W A S D",driving?"Jízda a řízení":"Chůze");
+            Entry(driving?"Mezerník":"Shift",driving?"Ruční brzda":"Běh");
+            Entry("E",driving?"Vystoupit":"Nastoupit / použít");
+            Entry("Pravá myš","Otáčení kamery");
+            Entry("Kolečko","Přiblížení");
+            Entry("R","Srovnat kameru");
+            Entry("M","Městský plán");
+            Entry("P","Pauza a nastavení");
+            Entry("Esc","Pauza / zpět");
+            if(GalleryAllowed)Entry("K","Světelné terče");
+        }else if(lesson){
+            Ledger(new(w-370,56,341,28),driving?"WASD  Jízda   Mezerník  Brzda":"WASD  Chůze   Shift  Běh",15,chalk,TextAnchor.MiddleRight);
+        }
+    }
     void OnGUI(){
-        if((hideHud&&!paused&&!ranni.Talking&&job!=Job.Results)||Event.current.type!=EventType.Repaint||cam==null||!chart)return;
-        textStyle??=new GUIStyle(GUI.skin.label){padding=new RectOffset(0,0,0,0)};
-        float scale=Clamp(Min(Screen.width/1250f,Screen.height/760f),.48f,2.1f);
+        if(driveYard){YardHud();return;}
+        if((hideHud&&desk==DeskPage.Play&&!StoryTalking&&!RallyActive&&!ServiceActive&&!ArchiveActive&&!KilnActive&&job!=Job.Results)||Event.current.type!=EventType.Repaint||cam==null||!chart)return;
+        textStyle??=new GUIStyle(GUI.skin.label){padding=new RectOffset(0,0,0,0),wordWrap=false};
+        float scale=HudScale;
         GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
         float w=Screen.width/scale,h=Screen.height/scale;
+        if(desk!=DeskPage.Play){
+            DrawDesk(w,h);GUI.matrix=Matrix4x4.identity;return;
+        }
+        if(InOpening){
+            OpeningHud(w,h);
+            GUI.matrix=Matrix4x4.identity;return;
+        }
+        if(KilnActive){KilnHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
+        if(ArchiveActive){ArchiveHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
+        if(ServiceActive){ServiceHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
+        if(RallyActive){RallyHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
+        if(odvoz.Talking&&!paused){OdvozHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
         if(ranni.Talking&&!paused){RanniHud(w,h,scale);GUI.matrix=Matrix4x4.identity;return;}
-        string place=Inside?"Kavárna Ranní":Target.y<14?(Target.x>129?"Štefánikova":Target.x>118&&Target.y<0?"Březnická":"třída Tomáše Bati"):Target.x>101&&Target.x<110&&Target.y>88?"Dvacátá":Abs(Target.y-84)<10?"J. A. Bati":Target.y>99?"Areál Svit":Target.x>0?"Baťův mrakodrap":"Areál Svit";
-        if(below)place="Podchod · náměstí Práce";
-        else if(Target.y< -22)place=Target.x<129&&Target.y> -76?"Březnická":Target.x<157&&Target.y< -121?"Velké kino":Target.x>222&&Target.y< -82?"Obchodní dům":Target.x>224&&Target.y> -62?"Tržnice":"náměstí Práce";
-        else if(Target.x>193)place=Target.y>91?(Target.x<214?"Desátá":Target.x>302?"Trávník":"Dům kultury"):Target.y>79?"J. A. Bati":Target.y>Street(Target.x)+5?"náměstí Práce":Target.y>EastZ(Target.x)+8?"třída Tomáše Bati":Target.y<EastZ(Target.x)-4?"náměstí Práce":"Štefánikova";
-        float border=Min(Min(334-Target.x,Target.x+124),Min(145-Target.y,Min(Target.y+150,Max(Target.y+22,Target.x-86))));
-        if(job!=Job.Active&&!ranni.Active&&border<(driving?20:8))Type(new(w/2-120,33,240,26),"Hranice mapy · "+CeilToInt(border)+" m",16,amber,true,TextAnchor.MiddleCenter);
+        float border=Target.y>328&&Target.y<552?float.PositiveInfinity:driving?DriveZoneEdge(Target):ZoneEdge(Target);
+        bool inStredova=StredovaPlace(Target)!=null;
+        if(job!=Job.Active&&!ranni.Active&&!odvoz.Active&&border<(driving?20:8)){
+            bool trailWalk=!driving&&OnVrsavaTrail(Target);
+            bool trailCar=driving&&!inStredova&&StredovaDriveEdge(Target)<0&&vrsava!=null&&Target.x>881&&Target.x<901&&Target.y>1029&&Target.y<1066;
+            if(inStredova&&driving&&NearStredovaCap(Target))
+                Type(new(w/2-186,33,372,26),"Otočení přes Středovou",16,amber,true,TextAnchor.MiddleCenter);
+            else if(trailCar)Type(new(w/2-170,33,340,26),"Dál k Vršavě pěšky",16,amber,true,TextAnchor.MiddleCenter);
+            else if(trailWalk&&Target.x>2604&&D(Target,new V(2611.95f,1254.49f))<10)
+                Type(new(w/2-156,33,312,26),"Konec pěšího úseku",16,amber,true,TextAnchor.MiddleCenter);
+            else if(!trailWalk&&!inStredova)Type(new(w/2-120,33,240,26),"Hranice mapy · "+CeilToInt(border)+" m",16,amber,true,TextAnchor.MiddleCenter);
+        }
         if(atlasOpen&&!paused&&job!=Job.Results){Map(w,h);GUI.matrix=Matrix4x4.identity;return;}
-        string district=Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
-        float length=Max(187,place.Length*11.7f+31);
-        Fill(new(21,21,length,59),dark);
-        Fill(new(21,21,5,59),Ink(0xe65a38));
-        Caption(new(39,26,length-22,18),"Z L Í N    /    "+district,12,amber,true,TextAnchor.MiddleLeft);
-        Caption(new(38,42,length-16,31),place,20,paper,true,TextAnchor.MiddleLeft);
+        StreetHeading(w);
         Map(w,h);
-        if(driving){
-            Fill(new(w-159,h-88,137,64),dark);
-            Caption(new(w-157,h-86,79,56),RoundToInt(Abs(speed)*3.6f).ToString("00"),40,paper,true,TextAnchor.MiddleRight);
-            Caption(new(w-68,h-61,49,22),"km/h",14,amber,true);
-            Fill(new(w-148,h-33,115,3),Ink(0x46525b));Fill(new(w-148,h-33,115*Clamp01(Abs(speed)/15),3),amber);
-        }
+        StoryHandoffHud(w,h);
+        if(driving)DrivingReadout(w,h);
+        CivilianCaption(w,h,scale);
         void Hint(float x,float y,string key,string text,float width){
-            Fill(new(x,y,width,29),dark);Fill(new(x+4,y+4,22,21),amber);
-            Caption(new(x+4,y+3,22,22),key,14,Ink(0x122336),true);
+            Fill(new(x,y,width,29),dark);DispatchKey(new(x+4,y+4,22,21),key,amber);
             Caption(new(x+33,y,width-36,29),text,14,paper,true,TextAnchor.MiddleLeft);
-        }
-        Fill(new(w-214,21,192,32),dark);
-        Caption(new(w-214,21,192,32),"M   Mapa       H   Ovládání",14,paper,true);
-        if(legend){
-            string[] keys={"W A S D",driving?"Mezerník":"Shift","E","Pravá myš","Kolečko","R","M","P","Esc"};
-            string[] actions={driving?"Jízda a řízení":"Chůze",driving?"Ruční brzda":"Běh",driving?"Vystoupit":"Nastoupit","Otáčení kamery","Přiblížení","Srovnat kameru","Městský plán","Pauza a zvuk","Ukončit hru"};
-            Fill(new(w-308,58,286,317),dark);
-            for(int j=0;j<keys.Length;j++){
-                float top=66+33*j;
-                Caption(new(w-294,top,91,32),keys[j],15,amber,true,TextAnchor.MiddleLeft);
-                Caption(new(w-185,top,157,32),actions[j],15,paper,false,TextAnchor.MiddleLeft);
-            }
-        }else if(!rode&&clock<7||driving&&clock<drivingIntro){
-            string info=driving?"WASD   Jízda      Mezerník   Brzda":"WASD   Chůze      Shift   Běh";
-            Fill(new(w-288,57,266,30),dark);Caption(new(w-288,57,266,30),info,14,amber,true);
         }
         if(warned>clock){
             float len=Max(212,warning.Length*8.2f+30);
             Fill(new(w/2-len/2,h-73,len,31),dark);Caption(new(w/2-len/2,h-73,len,31),warning,14,amber,true);
-        }else if(driving&&Abs(speed)<=1.3f&&job!=Job.Results)Hint(w/2-57,h-74,"E","Vystoupit",114);
+        }else if(driving&&!odvoz.Active&&ride.vel.sqrMagnitude<=1.3f*1.3f&&job!=Job.Results)Hint(w/2-57,h-74,"E","Vystoupit",114);
         if(!driving&&job!=Job.Results){
-            var p=cam.WorldToScreenPoint(below?P(foot,LowLevel(foot.x,foot.y)+2.38f):Ground(foot,2.38f));
+            var p=cam.WorldToScreenPoint(below?P(foot,LowLevel(foot.x,foot.y)+2.38f):P(foot,HeroFooting(foot)+2.27f));
             var pos=new V(p.x/scale,h-p.y/scale-5);
             Icon(arrow,pos,16,dark,180);Icon(arrow,pos,12,amber,180);
-            if(AtCounter&&!ranni.Active){
+            if(TowerCanChoose&&towerCard==0)Hint(pos.x-78,pos.y-48,"E","Vybrat patro",156);
+            else if(AtTowerExhibit&&towerCard==0)Hint(pos.x-96,pos.y-48,"E",tower.lift.Floor==1?"Prohlédnout výkres":"Rozhlédnout se",192);
+            else if(AtDepartmentView&&towerCard==0)Hint(pos.x-95,pos.y-48,"E","Podívat se do atria",190);
+            else if(TowerElevated||DepartmentRaised){}
+            else if(storyJourney&&AtOdvozMuster)Hint(pos.x-108,pos.y-48,"G","Zahájit Odvoz",216);
+            else if(AtCounter&&!ranni.Active&&!odvoz.Active){
+                if(!storyJourney)Hint(pos.x-100,pos.y-112,"G","Příběh · Odvoz",200);
                 Hint(pos.x-100,pos.y-80,"F","Příběh · Ranní",200);
                 Hint(pos.x-100,pos.y-48,"E","Vzít poslední rozvoz",200);
             }
+            else if(KilnCanStart)Hint(pos.x-121,pos.y-48,"L","Příběh · Kotelna",242);
+            else if(ArchiveCanStart)Hint(pos.x-121,pos.y-48,"Y","Příběh · Myčka",242);
+            else if(ServiceCanStart)Hint(pos.x-121,pos.y-48,"N","Příběh · Noční služební",242);
+            else if(RallyCanStart)Hint(pos.x-121,pos.y-48,"B","Příběh · Barumka",242);
             else if(AtDoorway)Hint(pos.x-74,pos.y-48,"E","Předat balík",148);
-            else if(NearCar&&!(AtRanniGoal&&ranni.DoorsOpen)){
+            else if(!odvoz.Active&&NearCar&&!(AtRanniGoal&&ranni.DoorsOpen)){
                 var r=NearRide();
                 Hint(pos.x-80,pos.y-48,"E",Refuse(r)!=null?"Jen auto Ranní":r.Alive?"Nastoupit":"Nastoupit · na odpis",160);
             }
+            else if(NearStreetCar() is Ride next){
+                Pin(Screen2(Ground(next.p,profiles[next.style].height+.55f),scale,h),offer==next?alarm:amber);
+                string text=offer==next?"Potvrdit krádež":"Ukrást · "+next.label;
+                Hint(pos.x-94,pos.y-48,"E",text,188);
+                if(offer==next)Fill(new(pos.x-94,pos.y-21,188*Clamp01((offerUntil-clock)/confirmWindow),2),alarm);
+            }
         }
-        if(job==Job.None&&!ranni.Active&&!driving&&!AtCounter&&clock>3&&clock<15&&!rode){
-            Fill(new(w/2-230,h-118,460,30),dark);
-            Caption(new(w/2-230,h-118,460,30),"U pultu v Ranní:  F   Příběh    /    E   Poslední rozvoz",13,paper,true);
+        if(!gallery.active&&job==Job.None&&!ranni.Active&&!odvoz.Active&&!driving&&!AtCounter&&!PassActive&&!Inside&&!StoryGuidePinned&&!legend&&clock-shiftStarted>3&&clock-shiftStarted<15&&!rode){
+            var tip=new Rect(w/2-241,h-122,482,37);
+            Fill(tip,dark);
+            Caption(tip,"U pultu:    F   Ranní    /    G   Odvoz    /    E   Poslední rozvoz",15,chalk,true);
         }
+        if(gallery.active&&!paused)GalleryHud(w,h,scale);
+        if(!TowerElevated&&!DepartmentRaised)PassportHud(w,h,scale);
         RanniHud(w,h,scale);
+        OdvozHud(w,h,scale);
         MissionHud(w,h,scale);
+        TowerHud(w,h);
         GUI.matrix=Matrix4x4.identity;
     }
 }

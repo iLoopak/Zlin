@@ -21,6 +21,8 @@ public partial class District {
         if(i<0)return;
         ConfigureCapture(args);
         realtime=System.Array.IndexOf(args,"-realtime")>=0;testing=true;folder=args[i+1];Directory.CreateDirectory(folder);delay=10;
+        rideTransferCheck=System.Array.IndexOf(args,"-rideTransferCheck")>=0;
+        if(rideTransferCheck)return;
         recordEdge=System.Array.IndexOf(args,"-recordEdge")>=0;walkingTest=recordEdge||System.Array.IndexOf(args,"-walkEast")>=0;
         proof=System.Array.IndexOf(args,"-proof")>=0;
         benchmark=proof||System.Array.IndexOf(args,"-bench")>=0;
@@ -33,15 +35,55 @@ public partial class District {
         driveMapMode=System.Array.IndexOf(args,"-driveMap")>=0;
         record=System.Array.IndexOf(args,"-record")>=0;
         storyCheck=System.Array.IndexOf(args,"-storyCheck")>=0;
-        missionTest=storyCheck||driveMapMode||record||System.Array.IndexOf(args,"-mission")>=0;
+        odvozCheck=System.Array.IndexOf(args,"-odvozCheck")>=0;
+        rallyCheck=System.Array.IndexOf(args,"-barumkaCheck")>=0;
+        serviceCheck=System.Array.IndexOf(args,"-nocniCheck")>=0;
+        archiveCheck=System.Array.IndexOf(args,"-myckaCheck")>=0;
+        missionTest=archiveCheck||serviceCheck||rallyCheck||storyCheck||odvozCheck||driveMapMode||record||System.Array.IndexOf(args,"-mission")>=0;
+        impactCheck=System.Array.IndexOf(args,"-impactCheck")>=0;
+        impactFlingProof=impactCheck&&System.Array.IndexOf(args,"-impactFlingFrames")>=0;
+        impactActorProof=impactCheck&&System.Array.IndexOf(args,"-impactActorFrames")>=0;
+        impactProof=impactCheck&&System.Array.IndexOf(args,"-impactFrames")>=0;
+        contactCheck=System.Array.IndexOf(args,"-contactCheck")>=0;
+        benchCheck=System.Array.IndexOf(args,"-benchCheck")>=0;benchFrames=benchCheck&&System.Array.IndexOf(args,"-benchFrames")>=0;
+        benchFast=benchCheck&&System.Array.IndexOf(args,"-benchFast")>=0;
+        furnitureCheck=System.Array.IndexOf(args,"-furnitureCheck")>=0;
+        furnitureFrames=furnitureCheck&&System.Array.IndexOf(args,"-furnitureFrames")>=0;
+        galleryCheck=System.Array.IndexOf(args,"-sidearmCheck")>=0;
+        ConfigureShellCheck(args);
+        civilianAudioCheck=System.Array.IndexOf(args,"-civilianAudioCheck")>=0;
+        journeyCheck=System.Array.IndexOf(args,"-journeyCheck")>=0;
+        if(journeyCheck)missionTest=true;
+        footFeelCheck=System.Array.IndexOf(args,"-footFeelCheck")>=0;
+        if(footFeelCheck||journeyCheck||shellCheck||contactFidelity||impactCheck)return;
         ConfigureAtlasCheck(args);
+        slopeTest=System.Array.IndexOf(args,"-svahy")>=0;
+        slunecnaProof=System.Array.IndexOf(args,"-slunecnaProof")>=0;
+        okruzniProof=System.Array.IndexOf(args,"-okruzniProof")>=0;
+        vrsavaProof=System.Array.IndexOf(args,"-vrsavaProof")>=0;
+        stredovaProof=System.Array.IndexOf(args,"-stredovaProof")>=0;
+        transitTest=System.Array.IndexOf(args,"-transitCheck")>=0;
+        passengerTest=System.Array.IndexOf(args,"-passengerCheck")>=0;
+        podBabouTest=System.Array.IndexOf(args,"-podBabouCheck")>=0;
+        signalTest=System.Array.IndexOf(args,"-signalCheck")>=0;
+        centreTest=System.Array.IndexOf(args,"-centre")>=0;
+        gahurovaCheck=System.Array.IndexOf(args,"-gahurovaCheck")>=0;
+        pracePassageCheck=System.Array.IndexOf(args,"-pracePassageCheck")>=0;
+        parkProof=System.Array.IndexOf(args,"-parkProof")>=0;
+        shopProof=System.Array.IndexOf(args,"-shopCheck")>=0;
+        shopBase=System.Array.IndexOf(args,"-shopBase")>=0;
+        northTest=System.Array.IndexOf(args,"-north")>=0;
+        ConfigureInteriorCheck(args);
+        ConfigureTowerCheck(args);
+        ConfigureDepartmentCheck(args);
+        marketProbe=System.Array.IndexOf(args,"-marketProbe")>=0;
         int contacts=0;
         foreach(var a in crowd){
             float span=a.bus||a.boulevard?a.Span:a.length;
             for(float q=0;q<span;q+=.25f){
                 V p=a.At(q);
-                if(p.x< -124||p.x>334||p.y>145)continue;
-                bool hit=parcels.Exists(r=>Touches(p,a.person?.31f:a.width,r));
+                if(p.x< -124||p.x>EastLimit||p.y>NorthLimit||p.y< -169)continue;
+                bool hit=HitsParcels(p,a.person?.31f:a.width);
                 foreach(var wall in walls)if(Hits(p,a.person?.31f:a.width,wall)){hit=true;break;}
                 if(hit){
                     if(contacts<15)Debug.LogWarning($"Static obstacle on route {crowd.IndexOf(a)} at {p}");
@@ -75,7 +117,37 @@ public partial class District {
     float[] distance0;
     int orbitFrames;
     void RunTest(){
+        if(contactFidelity){ContactFidelityFrame();return;}
+        if(journeyCheck){JourneyFrames();return;}
+        if(civilianAudioCheck){CheckCivilianAudio();return;}
+        if(footFeelCheck){FootFeelFrames();return;}
+        if(shellCheck){CheckShell();return;}
+        if(impactCheck){CheckImpact();return;}
+        if(contactCheck){CheckContacts();return;}
+        if(benchCheck){CheckBench();return;}
+        if(furnitureCheck){CheckFurniture();return;}
+        if(galleryCheck){CheckGallery();return;}
+        if(transitTest){TransitFrames();return;}
+        if(passengerTest){PassengerFrames();return;}
+        if(podBabouTest){PodBabouFrames();return;}
+        if(rideTransferCheck){RideTransferFrames();return;}
+        if(signalTest){SignalFrames();return;}
+        if(gahurovaCheck){GahurovaFrames();return;}
+        if(pracePassageCheck){PracePassageFrames();return;}
+        if(stredovaProof){StredovaFrames();return;}
+        if(vrsavaProof){VrsavaFrames();return;}
+        if(okruzniProof){OkruzniFrames();return;}
+        if(slunecnaProof){SlunecnaFrames();return;}
+        if(slopeTest){SlopeFrames();return;}
+        if(marketProbe){MarketFrames();return;}
+        if(parkProof){ParkGroveFrames();return;}
+        if(shopProof){ShopFrames();return;}
+        if(centreTest){CentreFrames();return;}
+        if(northTest){NorthFrames();return;}
         if(atlasRoute){AtlasFrames();return;}
+        if(interiorCheck){InteriorFrames();return;}
+        if(towerCheck){TowerFrames();return;}
+        if(departmentCheck){DepartmentFrames();return;}
         if(benchmark){ProfileDistrict();return;}
         if(routeFilm && delay<=0){
             if(stage>=12){Debug.Log("ROUTE PASS – drive & café");Application.Quit();return;}

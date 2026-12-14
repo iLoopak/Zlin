@@ -20,6 +20,7 @@ namespace Zvuk
     {
         public const int Rate = 44100;
 
+        static readonly ContactTone[] StreetMaterials = { ContactTone.Timber, ContactTone.Bin, ContactTone.Masonry };
         static readonly string[] Names = ListNames();
 
         /// <summary>Every clip name, in suggested load priority (ambience and steps first, music last).</summary>
@@ -47,15 +48,29 @@ namespace Zvuk
             l.Add("engine.start.compact"); l.Add("engine.start.estate"); l.Add("engine.fail");
             for (int i = 0; i < 4; i++) l.Add("impact.minor." + i);
             for (int i = 0; i < 4; i++) l.Add("impact.heavy." + i);
+            foreach (var material in StreetMaterials)
+                for (int i = 0; i < StreetFoleyMix.ImpactVariants; i++)
+                {
+                    l.Add(StreetFoleyMix.Family(material, false) + "." + i);
+                    l.Add(StreetFoleyMix.Family(material, true) + "." + i);
+                }
+            for (int i = 0; i < StreetFoleyMix.RubVariants; i++) l.Add(StreetFoleyMix.RubName + "." + i);
+            l.Add(StreetFoleyMix.DoorOpen); l.Add(StreetFoleyMix.DoorClose);
             l.Add("handbrake");
+            l.Add("seat.rail"); l.Add("seat.motor"); l.Add("seat.spring");
             l.Add("trolley.whine"); l.Add("trolley.chime"); l.Add("trolley.doors");
             l.Add("cafe.espresso");
             for (int i = 0; i < 4; i++) l.Add("cafe.clink." + i);
             l.Add("parcel.pickup"); l.Add("parcel.handoff");
+            l.Add("passport.stamp");
             l.Add("ui.tick"); l.Add("ui.confirm");
             l.Add("cue.attention"); l.Add("patrol.chirp"); l.Add("radio.static");
             l.Add("cue.start"); l.Add("cue.done");
             l.Add("radio.night");
+            l.Add("rally.pa"); l.Add("rally.tap"); l.Add("rally.palm"); l.Add("rally.memory");
+            l.Add("rally.stage"); l.Add("rally.crowd");
+            l.Add("rally.pass.0"); l.Add("rally.pass.1");
+            l.Add("night.traction"); l.Add("night.glass"); l.Add("night.answer");
             return l.ToArray();
         }
 
@@ -80,12 +95,16 @@ namespace Zvuk
                 case "engine.start.estate": return EngineStart(n, true);
                 case "engine.fail": return EngineFail(n);
                 case "handbrake": return Handbrake(n);
+                case "seat.rail": case "seat.motor": case "seat.spring": return Seat(n);
                 case "trolley.whine": return TrolleyWhine(n);
                 case "trolley.chime": return TrolleyChime(n);
                 case "trolley.doors": return TrolleyDoors(n);
+                case StreetFoleyMix.DoorOpen: return SlidingTrolley(n, false);
+                case StreetFoleyMix.DoorClose: return SlidingTrolley(n, true);
                 case "cafe.espresso": return CafeEspresso(n);
                 case "parcel.pickup": return ParcelPickup(n);
                 case "parcel.handoff": return ParcelHandoff(n);
+                case "passport.stamp": return PassportStamp(n);
                 case "ui.tick": return UiTick(n);
                 case "ui.confirm": return UiConfirm(n);
                 case "cue.attention": return CueAttention(n);
@@ -94,12 +113,31 @@ namespace Zvuk
                 case "cue.start": return CueStart(n);
                 case "cue.done": return CueDone(n);
                 case "radio.night": return RadioNight(n);
+                case "rally.pa": return RallySwitch(n, true);
+                case "rally.tap": return RallySwitch(n, false);
+                case "rally.palm": return RallyPalm(n);
+                case "rally.memory": return RallyMemory(n);
+                case "rally.stage": return RallyStage(n);
+                case "rally.crowd": return RallyCrowd(n);
+                case "rally.pass.0": return RallyPass(n, false);
+                case "rally.pass.1": return RallyPass(n, true);
+                case "night.traction": return NightDrive(n);
+                case "night.glass": return NightGlass(n);
+                case "night.answer": return NightAnswer(n);
             }
             int v;
             if (Variant(n, "step.wet.", 6, out v)) return StepWet(n, v);
             if (Variant(n, "step.tile.", 6, out v)) return StepTile(n, v);
             if (Variant(n, "impact.minor.", 4, out v)) return ImpactMinor(n, v);
             if (Variant(n, "impact.heavy.", 4, out v)) return ImpactHeavy(n, v);
+            foreach (var material in StreetMaterials)
+            {
+                if (Variant(n, StreetFoleyMix.Family(material, false) + ".", StreetFoleyMix.ImpactVariants, out v))
+                    return StreetContact(n, material, false, v);
+                if (Variant(n, StreetFoleyMix.Family(material, true) + ".", StreetFoleyMix.ImpactVariants, out v))
+                    return StreetContact(n, material, true, v);
+            }
+            if (Variant(n, StreetFoleyMix.RubName + ".", StreetFoleyMix.RubVariants, out v)) return StreetRub(n, v);
             if (Variant(n, "cafe.clink.", 4, out v)) return CafeClink(n, v);
             return null;
         }

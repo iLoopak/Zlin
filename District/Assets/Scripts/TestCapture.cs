@@ -75,6 +75,9 @@ public partial class District {
         }
     }
     void OnDestroy(){
+        ResumeClock();
+        DestroyContactDebug();
+        DisposeLampLighting();
         if(!checkTarget)return;
         checkRequest=null;
         checkTarget.Release();Destroy(checkTarget);

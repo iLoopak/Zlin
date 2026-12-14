@@ -29,7 +29,7 @@ public partial class District {
         if(driveMapMode){DriveMap();return;}
         if(script==null){
             if(soundOn&&bakeDone<bakeTotal&&Time.realtimeSinceStartup-bakeStarted<40){Draw(1/60f);Mix(1/60f);return;}
-            script=(storyCheck?RanniScript():Script()).GetEnumerator();scriptStarted=Time.realtimeSinceStartup;
+            script=(journeyCheck?StoryJourneyScript():archiveCheck?ArchiveScript():serviceCheck?ServiceScript():rallyCheck?RallyScript():odvozCheck?OdvozScript():storyCheck?RanniScript():Script()).GetEnumerator();scriptStarted=Time.realtimeSinceStartup;
             if(record)StartCoroutine(Recorder());
         }
         int steps=record?3:realtime?Max(1,RoundToInt(Min(.09f,Time.unscaledDeltaTime)/Step)):8;
@@ -43,8 +43,15 @@ public partial class District {
         Draw(done*Step);Mix(done*Step);
     }
     void Finish(){
+        if(journeyCheck){FinishJourney();return;}
         Debug.Log($"AUDIO {guard?.Report()}");
         if(record){recording=false;WriteWav(Path.Combine(folder,"clip.wav"));}
+        if(KilnCheck)Debug.Log(failures==0?"KOTELNA PASS":$"KOTELNA FAIL {failures}");
+        if(StoryGuideCheck)Debug.Log(failures==0?"GUIDE PASS":$"GUIDE FAIL {failures}");
+        if(archiveCheck)Debug.Log(failures==0?"MYCKA PASS":$"MYCKA FAIL {failures}");
+        if(serviceCheck)Debug.Log(failures==0?"NOCNI PASS":$"NOCNI FAIL {failures}");
+        if(rallyCheck)Debug.Log(failures==0?"BARUMKA PASS":$"BARUMKA FAIL {failures}");
+        if(odvozCheck)Debug.Log(failures==0?"ODVOZ PASS":$"ODVOZ FAIL {failures}");
         if(storyCheck)Debug.Log(failures==0?"RANNI PASS":$"RANNI FAIL {failures}");
         Debug.Log(failures==0?"MISSION PASS":$"MISSION FAIL {failures}");
         Debug.Log($"MISSION script took {Time.realtimeSinceStartup-scriptStarted:F0}s real, {clock:F0}s game");
@@ -110,13 +117,29 @@ public partial class District {
     IEnumerable<Controls> Route(float boost){
         foreach(var c in DriveTo(new V(ride.p.x,23.2f),3.5f))yield return c;
         foreach(var w in toTwelve)foreach(var c in DriveTo(w.p,w.limit*boost))yield return c;
-        // Swing out, then nose into the empty bay in front of the entrance.
+        // Turn in before x=152.4 so even the long estate clears the next parked bumper.
         foreach(var c in DriveTo(new V(149.2f,82.6f),4.5f,1.2f))yield return c;
-        foreach(var c in DriveTo(new V(152.4f,84.3f),3,1))yield return c;
+        foreach(var c in DriveTo(new V(152f,84.3f),3,1))yield return c;
         foreach(var c in DriveTo(new V(153.03f,86.6f),2.5f,.9f))yield return c;
         foreach(var c in DriveTo(new V(153.03f,89),2,.7f,15))yield return c;
     }
     IEnumerable<Controls> Script(){
+        if(KilnCheck){
+            foreach(var c in KilnScript())yield return c;
+            yield break;
+        }
+        if(StoryGuideCheck){
+            foreach(var c in StoryGuideScript())yield return c;
+            yield break;
+        }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-carCheck")>=0){
+            foreach(var c in StreetCarScript())yield return c;
+            yield break;
+        }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-passportCheck")>=0){
+            foreach(var c in PassportScript())yield return c;
+            yield break;
+        }
         // Free roam first: the counter is the only way in.
         Expect(job==Job.None,"starts in free roam");
         foreach(var c in WalkPath(false,new V(-7.7f,38),new V(-7.7f,43.6f),new V(-12.6f,44.1f),counter))yield return c;
@@ -215,7 +238,8 @@ public partial class District {
             Note($"ATTENTION after bump {i}: {attention:F2} level {Level}");
         }
         Expect(Level==2,"Pozornost reaches level 2");
-        Expect(patrol!=null,"patrol joined the J. A. Bati traffic");
+        for(float t=0;t<patrolDelay+3&&patrol==null;t+=Step)yield return new Controls{brake=true};
+        Expect(patrol!=null,"patrol joined the J. A. Bati traffic after dispatch delay");
         // Stay in the eastbound lane until clear of the street furniture at (145,79).
         // Turning out earlier traps the car across the lane, blocking the patrol itself.
         foreach(var c in DriveTo(new V(148.5f,81.8f),5,1.2f))yield return c;

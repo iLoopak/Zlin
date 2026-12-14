@@ -9,7 +9,7 @@ using Zvuk;
 
 // Audio lab: renders every Zvuk.Forge clip, writes 16-bit WAVs (+ loops played 3x), prints a level / seam table
 // and exits non-zero when a clip clips, carries DC, or a loop seam is rougher than the clip itself.
-static class Lab
+static partial class Lab
 {
     const float ClipLimit = 0.98f, DcLimit = 0.002f;
 
@@ -28,16 +28,23 @@ static class Lab
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         if (args.Length < 1)
         {
-            Console.Error.WriteLine("usage: dotnet run -c Release -- <outDir> [name-filter]");
+            Console.Error.WriteLine("usage: dotnet run -c Release -- <outDir> [name-filter | --barumka | --nocni | --ulice]");
             return 2;
         }
         string outDir = args[0];
         string filter = args.Length > 1 ? args[1] : null;
+        bool square = filter == "--barumka";
+        bool night = filter == "--nocni";
+        bool street = filter == "--ulice";
+        if (square) filter = "rally.";
+        if (night) filter = "night.";
         Directory.CreateDirectory(outDir);
 
         var names = Forge.All();
         if (names.Distinct().Count() != names.Length) { Console.Error.WriteLine("duplicate clip names"); return 1; }
-        var pick = names.Where(n => filter == null || n.Contains(filter)).ToArray();
+        var pick = names.Where(n => street
+            ? n.StartsWith("impact.", StringComparison.Ordinal) || n.StartsWith("trolley.", StringComparison.Ordinal)
+            : filter == null || n.Contains(filter)).ToArray();
 
         // 1) cold, sequential, single thread: this is the startup cost (JIT included)
         var rows = new List<Row>();
@@ -101,6 +108,9 @@ static class Lab
         Console.WriteLine("audio: {0:0.0} s total, {1:0.0} MB as float PCM", audio, rows.Sum(r => r.Pcm.Data.Length) * 4 / 1048576.0);
         if (!unknownThrows) { Console.WriteLine("FAIL: Make(unknown) did not throw ArgumentException"); failures++; }
         if (failures > 0) { Console.WriteLine("FAILED: {0} clip(s)", failures); return 1; }
+        if (square) RallyPreview(outDir, rows);
+        if (night) NightPreview(outDir, rows);
+        if (street) StreetPreview(outDir, rows);
         Console.WriteLine("all checks passed -> " + Path.GetFullPath(outDir));
         return 0;
     }

@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import Site, export
 from atlas import atlas
 from crossings import approaches
+from cycle_lanes import cycle_treatments
 from roofs import roofs
 
 
@@ -44,7 +45,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     site = Site()
     export('CornerKit', [*atlas(site), *approaches(site,True), *roofs(site,True)])
-    export('DistrictKit', [*approaches(site,False), *roofs(site,False)])
+    export('DistrictKit', [*approaches(site,False), *cycle_treatments(site), *roofs(site,False)])
     if args.blend:
         save_source(args.blend)
     if args.preview:

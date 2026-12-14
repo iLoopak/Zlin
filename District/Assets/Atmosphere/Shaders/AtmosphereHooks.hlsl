@@ -19,8 +19,8 @@ float4 _AtmoHaze;               // rgb distance haze, a amount
 float4 _AtmoSky;                // rgb sky tint in wet reflections, a glass reflection scale
 float4 _AtmoLights;             // x street lamps, y windows, z vehicle lights, w entrances; 0 off, 1 on
 float4 _AtmoWeather;            // x rain intensity, y wetness, z rain animation time (s), w haze start (m)
-float4 _AtmoShelterMin[4];      // xyz lower corner of a covered room
-float4 _AtmoShelterMax[4];      // xyz upper corner; y rises while the room's roof is cut away
+float4 _AtmoShelterMin[32];     // xyz lower local corner before yaw, w = sin(yaw)
+float4 _AtmoShelterMax[32];     // xyz upper local corner before yaw, w = cos(yaw)
 float  _AtmoShelterCount;
 
 #if defined(ZLIN_ATMOSPHERE)
@@ -48,17 +48,26 @@ float AtmoHash(float2 p)
 float AtmoShelter(float3 w)
 {
     float inside = 0;
-    [unroll] for (int s = 0; s < 4; s++)
+    [loop] for (int s = 0; s < min((int)_AtmoShelterCount, 32); s++)
     {
-        float3 d = min(w - _AtmoShelterMin[s].xyz, _AtmoShelterMax[s].xyz - w);
+        float4 lo = _AtmoShelterMin[s], hi = _AtmoShelterMax[s];
+        float3 q = w - (lo.xyz + hi.xyz) * .5;
+        q.xz = float2(hi.w*q.x - lo.w*q.z, lo.w*q.x + hi.w*q.z);
+        float3 d = (hi.xyz - lo.xyz) * .5 - abs(q);
         float e = min(d.x, min(d.y, d.z));
-        inside = max(inside, saturate(e * 20 + .5) * step((float)s, _AtmoShelterCount - .5));
+        inside = max(inside, saturate(e * 20 + .5));
     }
     return inside;
 }
 
-// Wetness a surface shows. Covered rooms keep their original look and never take rain.
-float AtmoSurfaceWet(float3 w)  { float s = AtmoShelter(w); return AtmoWetness() * (1 - s) + s; }
+// Sheltered surfaces keep their original wet look but see no falling rain.
+void AtmoGroundWater(float3 w, out float wet, out float rain)
+{
+    float s = AtmoShelter(w);
+    wet = AtmoWetness() * (1 - s) + s;
+    rain = AtmoRain() * (1 - s);
+}
+float AtmoSurfaceWet(float3 w) { float wet, rain; AtmoGroundWater(w, wet, rain); return wet; }
 // Damp film: appears early while rain starts and stays until the surface is nearly dry.
 float AtmoFilm(float wet)       { return smoothstep(0, .45, wet); }
 // Puddle threshold: the original puddles at full wetness, only the deepest basins while drying.
@@ -94,38 +103,32 @@ half3 AtmoWindowBase(half3 base, float glow, float scale)
     return lerp(base, half3(.16, .26, .36), lit * (1 - scale));
 }
 
-// Expanding rings where drops hit standing water, smaller splash rings elsewhere.
-float AtmoRings(float2 xz, float t, float pixel, float density)
+// Pixel-integrated coverage of a thin radial crest or trough. Widening a
+// Gaussian without reducing its peak was making distant drops look like hail.
+float AtmoRippleBand(float x, float halfWidth, float sampleRadius)
 {
-    float sum = 0;
-    [unroll] for (int layer = 0; layer < 2; layer++)
-    {
-        float scale = layer == 0 ? 1.55 : 2.35;   // cells per metre
-        float2 q = xz * scale + layer * 7.31;
-        float2 cell = floor(q), f = frac(q) - .5;
-        float a = AtmoHash(cell + layer * 19.7), b = AtmoHash(cell.yx + 3.7), c = AtmoHash(cell + 11.3 + layer);
-        float life = frac(t * (1.05 + .5 * c) + a);
-        float2 centre = (float2(a, b) - .5) * .4;
-        float d = length(f - centre);
-        float radius = .04 + life * .32;
-        float width = max(.05, pixel * scale * 1.3);
-        float x = (d - radius) / width;
-        sum += exp(-x * x) * (1 - life) * (1 - life) * step(c, density);
-    }
-    // Fade out where cells shrink to a few pixels, to avoid shimmer in the distance.
-    return sum * saturate(1.7 - pixel * 10);
+    return saturate((min(halfWidth, x + sampleRadius)
+        - max(-halfWidth, x - sampleRadius)) / (2 * sampleRadius));
 }
 
-// Specular added by falling rain on open horizontal surfaces. Zero while dry or without a director.
-half3 AtmoRainSpec(float3 w, float3 n, float water, float pool)
+// One brief, jittered impact per cell. Signed contrast rather than light
+// emitted by the ring: the shallow crest is followed by a darker trough.
+float AtmoRainRipple(float2 xz, float up, float standing, float rain, float pixel)
 {
-    float rain = AtmoRain();
-    if (rain <= 0) return 0;   // uniform branch: dry weather and the legacy path skip the ring maths
-    float pixel = length(fwidth(w.xz));
-    float rings = AtmoRings(w.xz, _AtmoWeather.z, pixel, .25 + .7 * rain);
-    float mask = rain * (1 - AtmoShelter(w)) * smoothstep(.55, .8, n.y) * (.35 + .65 * water);
-    half3 tint = AtmoSkyTint() * half3(.09, .12, .16) + half3(1, .55, .2) * pool * .55;
-    return tint * (rings * mask);
+    float mask = rain * standing * smoothstep(.60, .82, up) * (1 - smoothstep(.045, .135, pixel));
+    if (mask <= .0001) return 0;
+    float2 q = xz * 1.77 + float2(17.3, 9.1);
+    float2 cell = floor(q);
+    float a = AtmoHash(cell), b = AtmoHash(cell.yx + 7.31), c = AtmoHash(cell + 21.4);
+    float age = frac(_AtmoWeather.z * (1.24 + .86 * c) + b);
+    float fade = smoothstep(0, .13, age) * (1 - smoothstep(.42, .90, age));
+    float chance = .23 + .66 * rain;
+    float2 centre = (float2(a, b) - .5) * .43;
+    float offset = length(frac(q) - .5 - centre) / 1.77 - (.019 + .117 * age);
+    float footprint = max(.004, pixel * .5);
+    float crest = AtmoRippleBand(offset, .008, footprint);
+    float trough = AtmoRippleBand(offset + .024, .012, footprint);
+    return mask * step(c, chance) * fade * (crest - .8 * trough);
 }
 
 // Ground light pools fade with the street lamps; dark contact shadows and lights in covered rooms stay.
@@ -159,6 +162,7 @@ float AtmoEntrances()  { return 1; }
 float AtmoRain()       { return 0; }
 float AtmoWetness()    { return 1; }
 float AtmoShelter(float3 w) { return 0; }
+void AtmoGroundWater(float3 w, out float wet, out float rain) { wet = 1; rain = 0; }
 float AtmoSurfaceWet(float3 w) { return 1; }
 float AtmoFilm(float wet) { return 1; }
 float AtmoPuddleShift(float wet) { return 0; }
@@ -166,7 +170,7 @@ float AtmoDryLift(float film) { return 1; }
 float AtmoCarBeam(float film) { return 1; }
 float AtmoGlowScale(int kind, float glow, float3 w) { return 1; }
 half3 AtmoWindowBase(half3 base, float glow, float scale) { return base; }
-half3 AtmoRainSpec(float3 w, float3 n, float water, float pool) { return 0; }
+float AtmoRainRipple(float2 xz, float up, float standing, float rain, float pixel) { return 0; }
 float AtmoSpotScale(half3 vertexColour, float3 w) { return 1; }
 half3 AtmoUnlitTint() { return half3(1, 1, 1); }
 

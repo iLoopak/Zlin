@@ -45,7 +45,8 @@ Tuesday night, three clients, three cars, three ways of seeing Zlín.
 
 - **Plays:** drive other people's cars, each with its own handling · keep the passenger comfortable (a smooth ride means a bigger tip and no vomiting) · in-car conversation · lose a tail.
 - **Where:** the centre (náměstí Práce), the road to Štípa, the villa quarter.
-- **Build:** náměstí Práce exists; still needs `DISTRICT · Štípa road`, `DISTRICT · villa quarter`, `MECHANIC · drive any client car`, `MECHANIC · passenger comfort`, `MECHANIC · in-car dialogue`, `MECHANIC · tail evasion`.
+- **Build:** [short playable cut](README.md#12-odvoz), three client cars and the seat interaction in `SLICE`. The long route still needs `DISTRICT · Štípa road`, `DISTRICT · villa quarter` and a physical tail.
+- **Personal:** [Pěšky](10-Pesky.md). Žanka offers Vojta coffee on her day off. His answer sets up a date or a get-together with the café crew; both get a text at the end of the shift. The meeting itself is planned.
 - **Plants:** the network's language ("ten Zapletal", "půjde to samo"); REVA's pressure on Patrik; Vojta's reflex to take the blame; the gate pillar that pays off in 5.2.
 
 ### 1.3 ZÁSILKA — the birthday parcel
@@ -56,6 +57,13 @@ Dagmar asks Vojta, through Žanka, to collect "a little something" from Kristýn
 - **Where:** Svit (Kristýna), Jižní Svahy (flat, garages), the Kudlov hill road.
 - **Build:** `DISTRICT · Jižní Svahy`, `DISTRICT · Kudlov road`, `MECHANIC · enterable interiors`, `MECHANIC · time trials`.
 - **Plants:** the parcel (reinterpreted in 3.3), the "jednatel" letter, Mrkev (which matters in 4.x and 5.3), and the garage row (demolished in Ch4).
+
+### 1.3a NAHLAS AŽ PO MOSTĚ — [Barumka](09-Barumka.md) (optional memory)
+
+In the garage the player lifts a pair of repaired headphones from Mrkev's passenger seat. Cut to 14 August: take a catering delivery around a closed street, find the radio crew among spectators on náměstí Míru, choose between covering Žanka’s stall and meeting Patrik for autographs, and try the simulator with him on the notes. When the evening stage drowns out the microphone, an unsent message survives on a separate track. Back in October, Patrik has finally sent it. Listen to what he couldn't say in 2017, then call him or write back.
+
+- **Build:** full scenario needs `DISTRICT · centrum` and event crowds. The small folded-programme exchange in 1.2 is playable, not a prerequisite. A compact public-station cut is already playable at the square with B. Fictional people and incidents only.
+- **Echo:** the next time we stand at the town hall listening to Patrik, he has three minutes and everyone can hear him.
 
 ### 1.4 DUŠIČKY / KONEČNÁ — the candle weekend, then the terminus
 
@@ -162,14 +170,14 @@ A Domov donors' evening in Building 21. Dagmar takes Vojta into the moving lift 
 - **Plays:** dialogue in a moving set · covert photo.
 - **Build:** `SLICE` (Building 21) + new interior (lift office, glimpses of corridors), `MECHANIC · phone camera`.
 
-### 3.3 MYČKA — the car wash, again
+### 3.3 MYČKA — the car wash, again ([playable inventory-bay slice](12-Mycka.md))
 
-At night Vojta returns to the insolvency-sealed car wash looking for the full book. Behind the safe's false back he finds three things:
+The longer Malenovice treatment follows Vojta back to the sealed car wash. The playable slice instead takes place at an authorised temporary handover bay in Svit: match the impression from a fair copy and choose who sees the gift page first. The longer scene accounts for three discoveries:
 - REVA's credit agreements with **Stráž Svit**;
 - Šťastný's note *"Kniha — opis pro P. (dle D.) — jen Svahy + ZM"*;
 - the **gift page**: *Zapletal J. — 29. 10. — 40 000*, every year since 2019, alongside thirteen other straw directors.
 
-A MODUL clean-up crew arrives with pistols, and this is the game's first firearms fight. Vojta picks up a gun for the first time: *"Já neumím střílet." "Já taky ne. Tak aspoň nahlas."* Patrik calls enemy positions in pace-note language. In the car afterwards Vojta shows Patrik the note. Patrik genuinely didn't know: the code came from Kristýna. He gets out at the villa gate.
+In the longer planned scene, a MODUL crew arrives; there is no combat or break-in in the playable handover bay. Vojta picks up a gun for the first time: *"Já neumím střílet." "Já taky ne. Tak aspoň nahlas."* Patrik calls enemy positions in pace-note language. In the car afterwards Vojta shows Patrik the note. Patrik genuinely didn't know: the code came from Kristýna. He gets out at the villa gate.
 
 - **Plays:** search · first firearms combat with Rozpis callouts · confrontation dialogue.
 - **Build:** `DISTRICT · Malenovice`, `MECHANIC · firearms & cover`, `MECHANIC · Rozpis combat callouts`.
@@ -178,10 +186,10 @@ A MODUL clean-up crew arrives with pistols, and this is the game's first firearm
 
 ### 3.4 NOČNÍ SLUŽEBNÍ — the night service run ([full script](06-Script-Nocni-sluzebni.md))
 
-01:38. The overhead lines are under repair and Jindra is test-driving an empty trolleybus through the closure. Vojta flags it down at the same stop as the opening and rides at the front, in the seat he had as a boy. Jindra's lie breaks on a detail (Šťastný's height), and the reason for it comes out. The poles come off the wires and father and son rehang them together in the rain. Jindra agrees to testify. Then the MODUL phone buzzes: *"Pozdravuj tátu. Ať se nenachladí. D."* Vojta throws the phone into the Dřevnice and leaves the MODUL car outside Atlas with the keys in it.
+01:38. The overhead lines are under repair and Jindra is test-driving an empty trolleybus through the closure. Vojta flags it down at the same stop as the opening and rides at the front, in the seat he had as a boy. Jindra's lie breaks on a detail (Šťastný's height), and the reason for it comes out. The lights drop and father and son have to confirm two fictional signals together. Jindra agrees to testify. Then the MODUL phone buzzes: *"Pozdravuj tátu. Ať se nenachladí. D."* At Atlas Vojta stops using the MODUL gear and chooses whether to get a receipt from the desk or document its handover with Iva. The phone and the copy remain potential evidence.
 
-- **Plays:** a playable conversation in a moving vehicle (walk the aisle, sit, stand at the cab) · pole-rehooking interaction · ditching tracked gear.
-- **Build:** `SLICE` (avenue, the stop by 21, Atlas), `MECHANIC · free movement inside a moving vehicle`, `MECHANIC · trolleybus poles`, **`MECHANIC · tracked items`**. From now on anything Dagmar gave the player is flagged and must be ditched or swapped.
+- **Plays:** a playable conversation in a moving vehicle (walk the aisle, sit, stand at the cab) · recoverable two-signal interaction · documented gear handover. **The compact slice is playable.**
+- **Build:** `SLICE` (avenue, the stop by 21, Atlas), `MECHANIC · free movement inside a moving vehicle`, `MECHANIC · fictional signal confirmation`, **`MECHANIC · asset handover`**. Vojta stops using the company gear; later campaign consequences remain planned.
 
 **The lie, and why it holds up.** Jindra lied for three reasons:
 1. To shield Vojta from Klimeš's threat, since his guarantor signature and the MODUL car make him an accomplice on paper.
@@ -219,6 +227,7 @@ Vojta does exactly that in Ch4 and nearly loses everything, which proves Jindra 
 At dawn on 30 November the shoeboxes of original proxies ride a conveyor toward the incinerator of the old Svit boiler house. Vojta and Iva come in through the **steam tunnels under Svit**, the literal city under the city. They sneak past Stráž Svit guards, fight on the gantries over the conveyor, and grab boxes against the clock. Carrying slows Vojta down, so Iva's UV torch flags the boxes worth saving. The way out is the tunnel again, now filling as the Dřevnice rises. They save about a third, including the forgeries. Back at Ranní, on its last open day, Žanka holds the recipe card next to Marie's "signature": no curl on the M.
 
 - **Plays:** stealth · gantry combat · carry against a timer · flooding escape.
+- **Playable cut:** [Kotelna](13-Kotelna.md), an authorized receiving yard with Iva, a moving tray, two carried loads and a reroute when the lower aisle closes. Follows the existing Noční handover but does not require it.
 - **Build:** `DISTRICT · Kotelna block` (a fictional derelict boiler house east of Dvacátá that extends the slice) + tunnels, `MECHANIC · carry objects`, `MECHANIC · stealth`, `MECHANIC · rising-water hazard` (with the weather team).
 
 ### 4.2 NEUTRÁLNÍ ÚZEMÍ — win time for Iva
@@ -319,6 +328,8 @@ Dawn. Ranní has reopened as a cooperative café. Vojta hands his father coffee 
 
 ## Verb map
 
+[Per-mission gameplay matrix](11-Mission-Playbook.md) · Opening actions, reversals, consequences and recovery paths, including the three distinct night fares, the summer rally memory and the short in-engine shots. This frames the player controls; the chapters above describe the full dramatic beats.
+
 | | Driving | Exploration | Dialogue | Pursuit | Combat |
 |---|---|---|---|---|---|
 | **Ch1** | deliveries, client cars, time trial | flat, garage, cemetery | café, container, back seat | lose a tail | — |
@@ -334,6 +345,7 @@ The Svit block around Building 21 is the campaign's dramatic home, and it booken
 | Beat | Slice use |
 |---|---|
 | 1.1 Ranní | almost entirely in the slice: café, red crossover, the stop by 21, Dvacátá |
+| 1.2 Odvoz | short night shift on the existing streets; fictional service gate stands in for the villa |
 | 1.4 Sunday table and Konečná | Dagmar paying for the whole café; the arrest at the stop by 21 |
 | 2.4 | the chase ends on the Svit stretch; the party at Ranní |
 | 3.2 | the lift office in Building 21 (new interior) |

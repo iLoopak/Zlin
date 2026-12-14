@@ -18,7 +18,7 @@ Stav projektu a přístup ke zdrojům 12. 12. 2026. [Porovnání včetně snímk
 
 Záměr z roku 1936 uváděl 77,5 m. OSM udává 76 m, část 1329034960 má 78 m. Pro hmotu jsem dal přednost vzorkům povrchu ČÚZK. Nad terénem u zadní strany cca 227 m vychází terasa cca 291 m, ustoupená část kolem 295 m a strojovny kolem 299 m. Špička modelu na 77,5 m od lokální nuly je odhad. Výška okenních pásů, neviditelné části střech a počet ventilátorů jsou interpretace. U 22 je samostatný jižní přístavek 741216199, u Atlasu členitý sever a strojovny. Pro 32 používám vyšší hmotu cca 39–40 m nad okolím. Výšky ostatních objektů jsou zaokrouhlené podle povrchu a počtu pater, fasády vedlejších budov jsou typové. U garáží 37977005 leží jižní část půdorysu pod zelení. Nadzemní objem zkracuji u Z 50 podle ortofota a skoku ve výškách povrchu.
 
-Třída má podle úseku OSM 4, 5 a 6 pruhů. Hrany byly odečteny z ortofota vůči osám, u Atlasu cca 13,5 m, u druhého vjezdu cca 17 m, dál východně kolem 20 až 25 m včetně rozšíření. Šrafovaný klín přechází do ostrůvku. J. A. Bati je široká asi 7 m, chodníky typicky 2,7 m. Na přechodech u Atlasu a Dvacáté je obruba přerušená. Přesné výšky nájezdů ani rozlišení všech vodorovných značek nelze z podkladu potvrdit. Pruhy, ostrůvky a semafory u Březnické jsou zjednodušené, světla jsou statická. Vedení kopíruje průběh herního pruhu trolejbusu. Čtyři body stožárů, vybrané lampy, lavičky a stromy jsou z OSM, další závěsy, světla a koruny odhaduji. Ve hře se nedodržuje skutečný jízdní řád ani omezení vjezdů.
+Třída má podle úseku OSM 4, 5 a 6 pruhů. Hrany byly odečteny z ortofota vůči osám, u Atlasu cca 13,5 m, u druhého vjezdu cca 17 m, dál východně kolem 20 až 25 m včetně rozšíření. Šrafovaný klín přechází do ostrůvku. J. A. Bati je široká asi 7 m, chodníky typicky 2,7 m. Na přechodech u Atlasu a Dvacáté je obruba přerušená. Přesné výšky nájezdů ani rozlišení všech vodorovných značek nelze z podkladu potvrdit. Pruhy a ostrůvky u Březnické jsou zjednodušené, světla používají herní cyklus. [Západní a východní přechod přes dělenou cyklostezku](../../Checks/Visuals/Breznicka.md) je odlišený od velké zebry přes silnici. Vedení kopíruje průběh herního pruhu trolejbusu. Čtyři body stožárů, vybrané lampy, lavičky a stromy jsou z OSM, další závěsy, světla a koruny odhaduji. Ve hře se nedodržuje skutečný jízdní řád ani omezení vjezdů.
 
 Na třídě je terén u X −95 přibližně 227,6 m, u X 0 přibližně 230,7 m a u X 100 přibližně 231,5 m. Používám triangulovanou síť po 4 m. Před vstupem 21 a v okolí kavárny je ručně vyrovnaná, nástupní plochy jsou plynulé. Chybí přesné schody, opěrné zdi a podzemní komunikace. Kavárna zabírá část reálného půdorysu 227337152. Poloha dveří v X −7,7 a Z 39,85 je navržená pro hru. Ostatní budovy mají uzavřený plášť.
 
@@ -29,3 +29,30 @@ Na třídě je terén u X −95 přibližně 227,6 m, u X 0 přibližně 230,7 m
 - [WMS GetMap](https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=0&STYLES=&SRS=EPSG:3857&BBOX=1965350,6312455,1966010,6313115&WIDTH=3300&HEIGHT=3300&FORMAT=image/jpeg). Pro výšky použita [služba DMR](https://ags.cuzk.gov.cz/arcgis2/rest/services/dmr5g/ImageServer/exportImage?bbox=1965350,6312455,1966010,6313115&bboxSR=3857&imageSR=3857&size=660,660&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image). Pro obě DMP stejný dotaz se změnou jména služby. Rastrové snímky nejsou herní textury. Vizuální reference nejsou přebalené do aplikace.
 - V [městských datech](https://zlin.eu/otevrena-data) jsem otevřel [archiv](https://zlin.eu/file/62873e4c04da6c3b717842c1) se staršími cenovými mapami. Pro ulice jsem ho nepoužil. [Historický plán](https://www.zlin.eu/file/6265fc250b4f0000b300c015#page=4) ani [městský 3D prohlížeč](https://www.zlin.eu/3d) nejsou zdrojem geometrií nebo textur.
 - Ze složky projektu spustit `python3 Data/Survey/bake.py` s Pythonem 3, Shapely 2.2, pyproj a Pillow. Vstupy jsou OSM a uložený vzorek relief.json s počátkem (−144, −40) po 4 m, řádky od jihu. Mimo herní hranici jsou poslední vzorky na jihovýchodě omezeny dosahem rastru. Pro běh hry není Python třeba. Pro nové stažení referencí očekává align.py soubory /tmp/zlinortho.jpg a /tmp/zlin{dmr5g,dmp,dmp1g}.tif. Po buildu spustit `./check.command survey-after 952 668 -site` a `python3 Data/Survey/compare.py`. Původní plán zůstává archivovaný.
+
+### Předěly mapy a most
+
+Po změně společných profilů v `joins.py` se z kořene repozitáře spouštějí `python3 Data/Survey/bake.py`, `north.py`, `centre.py` a `slope.py` (poslední tři také v `Data/Survey`). Vstupy jsou v repozitáři, bez přístupu k síti. Kontrola se stejnými závislostmi včetně NumPy:
+
+```sh
+python3 Data/Survey/check-joins.py
+# porovnání s předchozími zdrojovými daty přehrávače
+python3 Data/Survey/check-joins.py --resources /cesta/k/predchozimu/District/Assets/Resources
+```
+
+Test čte **zapečené trojúhelníky**, ne zdrojové osy ulic. Porovná pořadí a okraje jednotlivých materiálů v řezech 5 mm na každou stranu od X=336 a Z=148 a od okraje kulisy Slunečné (X=668), toleruje rozdíl 5 cm. Zvlášť ověří průběžnou šířku několika průjezdů, výškové vzorky na hranicích, napojení obou čel mostu a čtyři pěší přístupy v podkladu i na mapce. Na Z=348 **pod** mostem ověřuje výšky, nikoli spojitou vozovku přes kolejiště. Šířky a plynulá napojení nájezdů jsou herní aproximace. Trasy provozu a výškopis zůstávají ze stávajících podkladů.
+
+Nativní kontrola po buildu na Macu (mimo hlavní okno, s grafikou Metal):
+```sh
+for oblast in centre north svahy; do
+    out="$PWD/Checks/joins-$oblast"
+    mkdir -p "$out"
+    ./Build/Zlin-Rain.app/Contents/MacOS/Zlin -batchmode -muteaudio -streetTest "$out" \
+      -screen-fullscreen 0 -screen-width 1440 -screen-height 832 "-$oblast" -joinFrames -logFile "$out/player.log" || exit 1
+    grep ' PASS' "$out/player.log" || exit 1
+done
+```
+
+`-centre -joinFrames` pořídí před obvyklou jízdou 11 pohledů z běžné kamery (obě krajnice, parkoviště, Svit a most). `-svahy` kromě jízdy a chůze kontroluje statické kolize po 25 cm včetně západního oblouku a odbočky na východ. Průchod testem sám nepotvrzuje vzhled všech ulic, záběry je třeba porovnat.
+
+`-centre -joinPlay` pořídí jen tři reprodukční záběry z běžné kamery (Štefánikova, příjezd k parkovišti a Zarámí), bez HUD a bez standardního průjezdu. Test `check-joins.py` hlídá kromě rozhraní dlaždic i obě větve rozjezdu Štefánikovy po 25 cm, dlažbu vjezdů se společným uzlem chodníku a obslužné komunikace v Centru a na Svazích a průběžnost parkovacího pásu na Zarámí. Zakončení k uličce pro pěší a příjezd ke stáním jsou interpretací pro hru, nikoli novým zaměřením nebo pokynem pro skutečný provoz.

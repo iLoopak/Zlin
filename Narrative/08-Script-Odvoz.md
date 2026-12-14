@@ -2,7 +2,7 @@
 
 **Mise 1.2 · kapitola DOMA**
 Úterý 27. října 2026, 20:40 až středa 28. října, 03:34. Sucho, jasno, zima.
-**Scénář pro další etapu, ne součást aktuálního buildu.** Náměstí Práce už na mapě je. Chybí cesta nad Štípu, vilová čtvrť, klientská auta s pasažérem, komfort jízdy a sledování. Hospoda, sportbar i vila jsou smyšlené.
+**Plná verze scénáře.** Kratší verze už se dá hrát přes **G** u pultu v Ranní. Její tři jízdy vedou na Dvacátou, ke dvanáctce a ke smyšlené bráně u Domu kultury. Cestu nad Štípu ani vilovou čtvrť výřez neobsahuje. Sledování ve zpětném zrcátku je zkratka, nikoliv další vůz v provozu. Hra přidává [Žančino pozvání](10-Pesky.md) a volitelnou stopu k [Barumce](09-Barumka.md). Hospoda, sportbar i vila jsou smyšlené.
 
 **Herní nápad:** Při převzetí cizího auta si Vojta posune sedadlo. Než odevzdá klíče, vrátí ho na původní místo. Dvakrát to udělá hráč. Potřetí to po něm bude chtít někdo jiný.
 

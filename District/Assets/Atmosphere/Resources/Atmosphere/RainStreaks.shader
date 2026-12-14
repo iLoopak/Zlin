@@ -12,6 +12,7 @@ Shader "Zlin/Atmosphere/RainStreaks" {
    ZTest LEqual
    Cull Off
    HLSLPROGRAM
+   #pragma target 3.5
    #pragma vertex vert
    #pragma fragment frag
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"

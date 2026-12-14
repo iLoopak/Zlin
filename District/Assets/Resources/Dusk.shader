@@ -1,5 +1,12 @@
 Shader "District/Dusk" {
- Properties { _BaseMap("White",2D)="white"{} _BaseColor("Tint",Color)=(1,1,1,1) }
+ Properties {
+    _BaseMap("White",2D)="white"{}
+    _BaseColor("Tint",Color)=(1,1,1,1)
+    _RoadAggregate("Binder and chips",2D)="gray"{}
+    _RoadWear("Road surface",2D)="gray"{}
+    _Kiln("Facing brick",2D)="gray"{}
+    _KilnRelief("Facing brick, raw GL normal",2D)="bump"{}
+ }
  SubShader {
  Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" }
  Pass {
@@ -16,9 +23,15 @@ Shader "District/Dusk" {
 
  float4 _Car;
  float _Lift,_Studio,_Under,_Arch;
+ float4 _StreetExtent;
  TEXTURE2D(_StreetField); SAMPLER(sampler_StreetField);
  TEXTURE2D(_StreetDirections); SAMPLER(sampler_StreetDirections);
+ TEXTURE2D(_RoadAggregate); SAMPLER(sampler_RoadAggregate);
+ TEXTURE2D(_RoadWear); SAMPLER(sampler_RoadWear);
+ TEXTURE2D(_Kiln); SAMPLER(sampler_Kiln);
+ TEXTURE2D(_KilnRelief); SAMPLER(sampler_KilnRelief);
  float4 _Beams[5];
+ float4 _PlayerLampsOut; // 1 in x/y masks the affected left/right lobe only
  float hash(float2 p){float3 v=frac(p.xyx*float3(.1031,.103,.0973));v+=dot(v,v.yzx+33.33);return frac((v.x+v.y)*v.z);}
  float grain(float2 p){
    float2 a=floor(p),b=frac(p);b=b*b*(3-2*b);
@@ -30,38 +43,55 @@ Shader "District/Dusk" {
  }
  // Coverage of a fixed-width joint in cell units. Measure the continuous
  // surface before offsetting alternate rows: the half-cell jump isn't a pixel.
- float jointCoverage(float2 cell, float2 span, float2 joint){
+ float2 jointAxes(float2 cell, float2 span, float2 joint){
     float2 d=abs(frac(cell+.5)-.5);
-    float2 cover=saturate(min(joint,.5*(joint+span)-d)/max(span,.0001));
+    return saturate(min(joint,.5*(joint+span)-d)/max(span,.0001));
+ }
+ float jointCoverage(float2 cell, float2 span, float2 joint){
+    float2 cover=jointAxes(cell,span,joint);
     return cover.x+(1-cover.x)*cover.y;
  }
- struct Out {float4 pos:SV_POSITION; float3 p:TEXCOORD0; half3 n:TEXCOORD1; half3 col:COLOR; float2 info:TEXCOORD2;};
+ struct Out {float4 pos:SV_POSITION; float3 p:TEXCOORD0; half3 n:TEXCOORD1; half3 col:COLOR; float2 info:TEXCOORD2; float3 finish:TEXCOORD3;};
  Out vert(float4 p:POSITION,float2 info:TEXCOORD0,half4 col:COLOR,float3 normal:NORMAL){
+    // Kind 19 is the shallow cabin relief in Solaris. Reflect the same
+    // plane across the passengers and pane, not a chrome head.
+    if(info.x==19)normal=float3(sign(p.x),0,0);
     Out o;o.p=TransformObjectToWorld(p.xyz);o.pos=TransformWorldToHClip(o.p);o.n=TransformObjectToWorldNormal(normal);
+    // Oblique object-space grain: no axis switch on a rotating sleeve or axle.
+    o.finish=float3(.76*p.x+.65*p.z,p.y+.33*p.z-.28*p.x,p.y);
+    if(info.x==21||info.x==22)o.finish=p.xzy; // local axes for the Tržnice finishes
     o.col=col.rgb*col.rgb;o.info=info;return o;
  }
  half4 frag(Out i):SV_Target {
     float3 p=i.p,n=SafeNormalize((float3)i.n);
     float2 g=p.xz;
     if(_Under>.5 && p.z>=-11 && p.z<=32 && abs(p.x-207.36+.055*p.z)<3 && p.y>-.18)discard;
+    // 65644991: open only the skin above the covered pedestrian lane;
+    // the lower floor, lamps and pedestrian below the soffit remain visible.
+    if(_Under>.5 && p.x>=373.18 && p.x<=395.42 && abs(p.z-262.869-(p.x-373.4099)*.08627)<1.50 && p.y> -8.67)discard;
     if(_Arch>.5 && p.z>61 && p.z<75 && abs(p.x-204.5)<2.51 && p.y>1.17)discard;
     int k=(int)round(i.info.x);
     float glow=i.info.y;
     half3 base=i.col;
     float atmoGlow=k==18?AtmoLamps():AtmoGlowScale(k,glow,p);if(k==5)base=AtmoWindowBase(base,glow,atmoGlow);glow*=atmoGlow;
     float2 uv=abs(n.y)>.65?g:float2(abs(n.z)>.65?p.x:p.z,p.y);
+    if(k==0||k==8||(k>=12&&k<=17)||k==19||k==20)uv=i.finish.xy;
+    if(k==21)uv=i.finish.xy;
+    if(k==22)uv=float2(abs(n.x)>.7?i.finish.y:i.finish.x,i.finish.z);
     // Screen-space band limit for the aggregate and the smallest mortar joints.
     float pixel=max(length(ddx(uv)),length(ddy(uv)));
     float2 footprint=fwidth(uv);
-    float aggregate=1-smoothstep(.026,.08,pixel);
+    float3 sunNormal=n; // Geometric normals still control lamps, surface tags and rain.
     float fine=lerp(.5,grain(uv*31),1-smoothstep(.017,.077,pixel));
     float grit=grain(uv*3.4);
     float3 spec=0;
-    float2 atlas=(g+float2(144,176))/float2(512,356);
-    half4 site=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas);
-    float h=p.y-(site.a*255-128)*.125;
+    float roofRain=0;
+    float2 atlas=(g+float2(144,176))/max(_StreetExtent.xy,1.0);
+    float4 site=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas);
+    float4 direction=SAMPLE_TEXTURE2D(_StreetDirections,sampler_StreetDirections,atlas);
+    float h=p.y-((site.a+256*direction.a)*255-16384)/128;
     float pool=site.g*AtmoLamps();
-    float2 lampOffset=(SAMPLE_TEXTURE2D(_StreetDirections,sampler_StreetDirections,atlas).rg*255-128)/9;
+    float2 lampOffset=(direction.rg*255-128)/max(_StreetExtent.z,1.0);
     float2 sight=normalize(_WorldSpaceCameraPos.xz-g+.0001);
     float width=dot(lampOffset,float2(sight.y,-sight.x))+.38*(grit-.5);
     float along=dot(lampOffset,sight);
@@ -74,102 +104,181 @@ Shader "District/Dusk" {
        float ripple=lerp(.5,grain(uv*float2(2.4,11.8)),1-smoothstep(.034,.096,footprint.y));
        float basin=broad*.40+grain(uv*float2(.45,.96))*.26+grain(uv*1.14)*.17+grit*.12+.05*fine;
        float drain=site.b;
-       float wet=AtmoSurfaceWet(p),damp=AtmoFilm(wet),shift=AtmoPuddleShift(wet);
+       float wet,rain;AtmoGroundWater(p,wet,rain);
+       rain*=smoothstep(.55,.82,n.y);
+       float damp=AtmoFilm(wet),shift=AtmoPuddleShift(wet);
        float water=smoothstep(.647+shift,.726+shift,basin+.25*drain+.035*tracks)*damp;
        float film=saturate(water+.14*tracks*damp+.43*drain*damp);
-       base*=(.76+.27*fine+.19*grit+.18*(broad-.5)-.12*tracks*damp-.32*water-.31*drain)*AtmoDryLift(damp);
-       float streak=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas+float2((ripple-.5)*.002,3.8/356)).g*AtmoLamps();
-       spec+=half3(.059,.078,.099)*AtmoSkyTint()*film*(.33+.36*ripple+.11*fine);
+       // Surveyed roads and aprons are both Road: 494850 / 53515a for
+       // carriageway / bridge, 666677 for parking and service drives. Tags
+       // arrive as squared vertex colours. Match the binder, not a zone.
+       float apron=k==1?smoothstep(.109,.154,min(base.r,base.g)):0;
+       float2 detailUV=uv/lerp(2.1,2.7,apron);
+       float chips=SAMPLE_TEXTURE2D(_RoadAggregate,sampler_RoadAggregate,detailUV).g;
+       float gritStone=clamp(chips/.0618-1,-.38,.47);
+       if(k==1){
+          // The aerial map is 30 m across. Its luminance supplies faint worn
+          // patches and real hairlines, not an all-over network of noise contours.
+          float wear=SAMPLE_TEXTURE2D(_RoadWear,sampler_RoadWear,uv/30).g;
+          float roll=clamp(wear/.1265-1,-.72,.65);
+          float binder=dot(base,half3(.24,.68,.08));
+          base=lerp(binder*half3(1.035,1,.975),half3(.124,.115,.104),apron);
+          base*=.945+lerp(.43,.62,apron)*gritStone+lerp(.20,.12,apron)*roll;
+       }else{
+          // Paint wears over the aggregate, but the road's cracks do not
+          // repeat over upright signs or fixtures that also use this material.
+          float wearMark=smoothstep(.63,.98,fine)*saturate(n.y);
+          base*=.825+.36*gritStone-.069*wearMark;
+       }
+       base*=(1-.12*tracks*damp-.32*water-.31*drain)*AtmoDryLift(damp);
+       float streak=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas+float2((ripple-.5)*.002,3.8/max(_StreetExtent.y,1.0))).g*AtmoLamps();
+       float gloss=lerp(1,.66,apron);
+       // Rain breaks the sky reflection in the shallow film. Let it return
+       // toward the grazing view, not form white islands from overhead.
+       float grazing=1-saturate(dot(n,SafeNormalize(_WorldSpaceCameraPos-p)));
+       float skyFilm=lerp(1,.24+.43*grazing*grazing,rain);
+       spec+=half3(.059,.078,.099)*AtmoSkyTint()*film*(.385+.36*ripple+.06*gritStone)*gloss*skyFilm;
        // Lamps still illuminate dry asphalt, but only the film carries
        // a reflection. Roll off the wettest hotspots without tinting the road.
-       float spark=(.25*streak+.12*pool+glimmer*1.93)*(.085*damp+film)*(.13+ripple*ripple*1.76);
+       float lampRipple=lerp(ripple*ripple,.235,rain*.63);
+       float spark=(.25*streak+.12*pool+glimmer*1.93)*(.085*damp+film)*(.13+lampRipple*1.76)*(1-.18*rain);
        spec+=half3(1,.51,.19)*(spark/(1+.58*spark));
-       // Irregular repairs, seams and wet aggregate stay fixed to the street.
-       float crack=abs(grain(uv*.74+.7*broad+grit*.08)-.51);
-       base*=1-.43*(1-smoothstep(0,.026,crack))*smoothstep(.45,.71,broad);
-       float chips=lerp(.5,grain(uv*15.3),1-smoothstep(.021,.088,pixel));
-       base*=.78+.26*chips+.17*fine;
-       spec+=half3(.042,.051,.056)*saturate((chips-.47)*1.7)*damp*(.08+film);
-       if(k==11){base*=.78+.22*grit;spec*=.32;}
-       spec+=AtmoRainSpec(p,n,water,pool);
+       spec+=half3(.042,.051,.056)*saturate(gritStone+.11)*damp*(.08+film)*gloss;
+       if(k==11)spec*=.32;
+       // Open asphalt absorbs most impacts; standing water and the wet
+       // gutter show a small moving contrast. Paint remains legible.
+       float standing=(.12*damp+.88*water+.17*drain*damp)*lerp(1,.68,apron);
+       float wave=AtmoRainRipple(g,n.y,standing,rain,length(fwidth(g)));
+       base*=1+.105*wave;
+       spec+=lerp(half3(.026,.029,.035),half3(.057,.036,.018),saturate(pool))*max(0,wave);
        // Heading-locked cones, with broken elongated hot spots toward the viewer.
        float2 towards=normalize(_WorldSpaceCameraPos.xz-g+.0001);
        float2 sideways=float2(towards.y,-towards.x);
        float beam=0;
        [unroll] for(int b=0;b<5;b++){
           float2 d=g-_Beams[b].xy,dir=_Beams[b].zw;
-          float y=dot(d,dir),x=abs(dot(d,float2(-dir.y,dir.x)));
+          float lateralSide=dot(d,float2(dir.y,-dir.x));
+          float y=dot(d,dir),x=abs(lateralSide);
           float forward=smoothstep(-.24,.4,y)*(1-smoothstep(1.0,9,y));
           float cone=saturate(1-abs(x-.69)/(.55+.26*abs(y)));
           float2 spot=d-dir*sign(dot(sideways,dir))*.04;
           float lateral=abs(dot(spot,sideways))-.64*abs(dot(towards,dir));
           float vertical=dot(spot,towards);
           float trail=exp(-lateral*lateral*12-vertical*vertical*.21)*saturate(dot(towards,dir)+.21);
-          beam+=.32*cone*cone*forward+trail*(.23+film)*(.22+ripple*ripple);
+          float intact=b==0?1-lerp(_PlayerLampsOut.x,_PlayerLampsOut.y,smoothstep(-.075,.075,lateralSide)):1;
+          beam+=intact*(.32*cone*cone*forward+trail*(.23+film)*(.22+ripple*ripple));
        }
        spec+=half3(1,.76,.49)*beam*AtmoCarBeam(damp);
-       if(k==11)base*=.74+.28*smoothstep(.22,.44,fine*.4+grit*.6);
     }
     if(k==2){
-       float2 courses=float2(3.35,7.6);
-       float2 b=uv*courses, span=footprint*courses;
-       b.x+=.5*step(.5,frac(b.y*.5));
-       float brickAA=1-smoothstep(.33,.9,max(span.x,span.y));
-       base*=.98+.46*(hash(floor(b))-.5)*brickAA+.11*fine+.23*(broad-.5);
-       // 14 mm mortar; keep its average contribution once courses vanish.
-       float2 mortar=.014*courses;
-       float joint=jointCoverage(b,span,mortar);
-       float mean=mortar.x+(1-mortar.x)*mortar.y;
-       base=lerp(base,half3(.56,.355,.28),.75*lerp(mean,joint,brickAA));
-       base*=.855+.22*saturate(h*.69)+.15*(grain(uv*13)-.5)*aggregate;
+       // A 6 x 20 running bond fitted to a 300 x 90 mm course. Project along
+       // the actual wall, not a foreshortened world axis on diagonal blocks.
+       bool wall=abs(n.y)<.65;
+       float3 tangent=wall?SafeNormalize(float3(n.z,0,-n.x)):float3(1,0,0);
+       float2 brickUV=(wall?float2(dot(tangent,p),p.y):g)/1.8;
+       float2 dx=ddx(brickUV),dy=ddy(brickUV);
+       // Change the starting brick every four courses, never mid-brick.
+       // Explicit gradients keep this phase jump out of the selected mip.
+       float lift=floor((brickUV.y-.003)*5);
+       float courseOffset=hash(float2(lift,1.2));
+       brickUV.x+=floor(courseOffset*6)/6;
+       brickUV.y+=floor(frac(courseOffset*7)*10)/10;
+       half3 clay=SAMPLE_TEXTURE2D_GRAD(_Kiln,sampler_Kiln,brickUV,dx,dy).rgb;
+       float2 incline=SAMPLE_TEXTURE2D_GRAD(_KilnRelief,sampler_KilnRelief,brickUV,dx,dy).rg*2-1;
+       if(wall)sunNormal=SafeNormalize(n+.54*(tangent*incline.x+float3(0,incline.y,0)));
+       // Normalize by the scan's linear mean so the authored differences
+       // between factory, café and warehouse survive. No second mortar grid.
+       half3 fired=clamp(clay*half3(3.61,7.25,11.68),.34,2.35);
+       base*=half3(1.24,1.12,1.10)*lerp(half3(1,1,1),fired,.68);
+       float foot=1-smoothstep(.07,.46,h+.09*(grit-.5));
+       float splash=foot*AtmoWetness()*saturate(1-abs(n.y));
+       base*=(1-.11*foot)*(1-half3(.32,.23,.14)*splash);
     }
     if(k==3||k==4){
        bool pavingTop=k==3 && n.y>.65 && h<.6;
        bool square=pavingTop && g.x>152 && g.y< -33;
        float2 paving=square?float2(.98*g.x+.2*g.y,.98*g.y-.2*g.x):uv;
-       float2 courses=k==4 ? float2(.86,.21) : (square ? float2(1.84,2.4) : float2(1.34,2.11));
+       float2 courses=k==4 ? float2(.86,.21) : (square ? float2(2,2.5) : float2(1/.60,2.5));
        float2 slab=paving*courses;
        float2 span=fwidth(slab);
-       if(k==3)slab.x+=.5*step(.5,frac(slab.y*.5));
        float slabAA=1-smoothstep(.31,.77,max(span.x,span.y));
-       float joint=jointCoverage(slab,span*1.25,(k==4 ? .034 : .023)*courses);
-       base*=.81+(hash(floor(slab))-.5)*.14*slabAA+fine*.18+grit*.14+.16*(broad-.5);
-       base*=1-(k==4 ? .35 : .43)*joint*slabAA;
+       float wet,rain;AtmoGroundWater(p,wet,rain);
+       float wetness=AtmoFilm(wet);
+       float wave=0;
+       float patch=0;
        if(pavingTop){
-          float2 strip=abs(frac(paving/(square?6.0:4.5)+.5)-.5);
-          float border=1-smoothstep(.018,.035,square?min(strip.x,strip.y):strip.y);
-          base*=lerp(half3(1,1,1),half3(.65,.69,.73),border*.66);
+          // Offset concrete flags. A 9 mm gap and 8 mm chamfers on either
+          // side; unlike a painted black line the shoulders catch the sun.
+          slab.x+=.5*step(.5,frac(slab.y*.5));
+          float2 gap=jointAxes(slab,span,.009*courses);
+          float joint=gap.x+(1-gap.x)*gap.y;
+          float2 bevel=jointAxes(slab,span,.025*courses)-gap;
+          bevel*=sign(frac(slab)-.5)*slabAA;
+          if(square)bevel=float2(.98*bevel.x-.2*bevel.y,.2*bevel.x+.98*bevel.y);
+          sunNormal=SafeNormalize(n+float3(bevel.x,0,bevel.y)*.39);
+          float batch=hash(floor(slab))-.5;
+          // Pigment differs between pours. Fine pores and a compressed
+          // rim interrupt the cast face without clouding whole streets.
+          float cast=(fine-.5)*.11;
+          float rim=jointCoverage(slab,span,(.046+.023*grit)*courses)*slabAA;
+          base*=.913+half3(.145,.121,.105)*batch*slabAA+cast-.087*rim;
+          base*=1-.56*joint*slabAA;
+          // Use full darker courses, not strips across the middle of a slab.
+          float2 stripe=frac(floor(slab)/(square?float2(12,15):float2(12,12)));
+          float band=1-step(.055,square?min(stripe.x,stripe.y):stripe.y);
+          base*=lerp(half3(1,1,1),half3(.83,.86,.89),band*slabAA);
           base*=1-site.b*.15;
+          float wick=jointCoverage(slab,span,(.052+.034*grit)*courses)*slabAA;
+          patch=smoothstep(.57,.84,.59*broad+.26*grit+.15*fine+.145*wick);
+          base*=1-.19*wick*wetness;
+          wave=AtmoRainRipple(g,n.y,wetness*(.10+.18*wick),rain,length(fwidth(g)));
        }else if(k==4){
-          base*=.8+.24*grain(uv*.13)+.085*lerp(.5,grain(uv*float2(18,.3)),1-smoothstep(.021,.065,footprint.x));
+          // Rolled sheets: long standing seams, very little diffuse mottling.
+          float seamCover=jointCoverage(slab,span,.026*courses);
+          float rim=jointCoverage(slab+float2(.023,0),span,.014*courses);
+          float draw=(grain(uv*float2(12,.32))-.5)*(1-smoothstep(.03,.086,footprint.x));
+          float edge=abs(frac(slab.x)-.5);
+          base*=.88+.093*draw+(.072*(hash(floor(slab))-.5)-.28*seamCover
+             +.13*rim-.064*smoothstep(.40,.49,edge))*slabAA;
+          patch=smoothstep(.57,.84,.59*broad+.26*grit+.15*fine);
+          roofRain=rain;
+       }else{
+          // This tag also covers render, concrete piers, sills and parapets.
+          // No pavement grid or reflected pools climbing the building.
+          float form=(grain(uv*float2(13,.55))-.5)*(1-smoothstep(.025,.075,footprint.x));
+          float dampFoot=1-smoothstep(.04,.31,h+.058*(grit-.5));
+          base*=(.915+.071*form+.041*(fine-.5))*(1-(.10+.17*wetness)*dampFoot);
        }
-       float wetness=AtmoFilm(AtmoSurfaceWet(p));
-       float patch=smoothstep(.57,.84,.59*broad+.26*grit+.15*fine);
-       spec+=half3(.042,.054,.072)*wetness*patch;
+       base*=1+.103*wave;
+       spec+=half3(.042,.054,.072)*wetness*patch*(1-.38*rain)
+          +half3(.021,.024,.029)*max(0,wave);
        // The street field is projected from above: don't paint the lamps
        // onto the tops of tall buildings or up vertical concrete panels.
        float receive=saturate(1-h*.129)*smoothstep(.55,.82,n.y);
        spec+=half3(.83,.46,.17)*glimmer*(.06+patch)*wetness*(.17+.91*grit*grit)*receive;
-       base*=.99+.22*(grain(uv*13.9)-.5)*aggregate;
        spec+=pool*half3(.14,.059,.02)*(.13+patch)*receive;
        base*=AtmoDryLift(wetness)*(1-.18*patch*wetness);
-       spec+=AtmoRainSpec(p,n,0,pool*receive);
     }
     if(k==5){
        float2 panes=float2(2.1,2.5);
        float2 grid=uv*panes, span=footprint*panes;
        float glassAA=1-smoothstep(.28,.72,max(span.x,span.y));
        float pane=hash(floor(grid)),blinds=hash(floor(grid*float2(.33,.25)));
-       base*=.57+blinds*.37+.21*frac(p.y*.55)+.13*lerp(.5,pane,glassAA);
-       base*=1-.42*step(.67,hash(floor(grid*float2(.7,.44))));
+       float blindAA=1-smoothstep(.34,.88,max(span.x*.7,span.y*.44));
+       base*=.57+lerp(.5,blinds,blindAA)*.37+.21*frac(p.y*.55)+.13*lerp(.5,pane,glassAA);
+       base*=1-.42*lerp(.33,step(.67,hash(floor(grid*float2(.7,.44)))),blindAA);
        base+=half3(.18,.087,.013)*lerp(.28,step(.72,pane),glassAA)*glow;
        float shade=grain(float2(uv.x*1.4,uv.y*.42));
        float furniture=smoothstep(.57,.615,shade)*smoothstep(.18,.58,grain(uv*.63));
        base*=1-.46*furniture;
        float skyBand=smoothstep(.19,.89,grain(uv*float2(.21,.57)));
-       base=lerp(base,half3(.114,.112,.105),.74*jointCoverage(grid,span*1.18,.038*panes)*glassAA);
-       spec+=half3(.032,.063,.112)*skyBand*AtmoSkyScale();
-       spec+=half3(.037,.048,.095)*(.25+.75*grain(uv*.6))*AtmoSkyScale();
+       float frame=jointCoverage(grid,span*1.18,.038*panes)*glassAA;
+       // A broad skylight gradient and a soft shadow inside the mullion.
+       base*=1-.33*jointCoverage(grid+float2(-.065,.104),span,.061*panes)*glassAA;
+       base=lerp(base,half3(.114,.112,.105),.74*frame);
+       float glass=(1-.77*frame)*(1-.65*saturate(glow))*AtmoSkyScale();
+       spec+=half3(.032,.063,.112)*skyBand*glass;
+       spec+=half3(.037,.048,.095)*(.25+.75*grain(uv*.6))*glass;
     }
     if(k==6)base*=(.24+grit*.59+.64*fine)*(.64+grain(uv*11)*.88);
     if(k==7){
@@ -178,34 +287,59 @@ Shader "District/Dusk" {
        base*=1-.38*seam(tile,.94);
     }
     if(k==8)spec+=half3(.25,.33,.45)*pow(saturate(dot(n,normalize(float3(-.25,.78,-.58)))),8);
-    if(k==12||k==13||k==8){
+    if(k==12||k==13||k==19||k==20||k==8){
        float3 view=normalize(_WorldSpaceCameraPos-p);
        float3 ref=reflect(-view,n);
        float fresnel=pow(1-saturate(dot(view,n)),3);
        float sky=smoothstep(-.05,.37,ref.y);
        float stripe=exp(-abs(ref.y-.22)*28);
-       float az=atan2(ref.x,ref.z);
-       float windows=grain(float2(az*9,ref.y*12));
-       float buildings=1-smoothstep(.04,.44,ref.y-.18*grain(float2(az*3,0)));
+       // A continuous, world-locked shopfront proxy, not a second camera.
+       // As the car passes, the reflected bays travel *over* fixed paint.
+       float2 frontage=float2(dot(g+ref.xz*9,float2(.78,.62)),p.y+ref.y*8);
+       float2 bay=frontage*float2(.46,.29);
+       float2 span=fwidth(bay);
+       float detail=1-smoothstep(.12,.48,max(span.x,span.y));
+       float windows=lerp(.5,hash(floor(bay)),detail);
+       float pier=jointCoverage(bay,span+.044,float2(.12,.29))*detail;
+       float buildings=1-smoothstep(.04,.44,ref.y-.18*grain(frontage*.19));
        float3 env=lerp(half3(.027,.022,.03),half3(.33,.44,.67),sky);
-       env=lerp(env,half3(.032,.068,.109)+half3(.4,.26,.165)*pow(windows,4)*.64,buildings*.82);
+       float3 front=lerp(half3(.022,.048,.081),half3(.15,.239,.36),windows);
+       front=lerp(front,half3(.052,.049,.051),pier);
+       env=lerp(env,front,buildings*.84);
        env*=AtmoSkyScale();
+       env+=half3(.39,.21,.076)*smoothstep(.72,.99,windows)*buildings*(1-pier)*AtmoLamps();
        float3 lampDir=normalize(float3(lampOffset.x,4.7-h,lampOffset.y));
        float3 glint=half3(1,.65,.25)*pow(saturate(dot(ref,lampDir)),75)*3.1*pool;
        glint+=half3(.97,.88,.79)*pow(saturate(dot(ref,normalize(float3(.65,.38,.59)))),86)*.87;
-       if(k==12){
-          spec+=env*(.19+fresnel*.87)+glint+half3(.2,.14,.12)*stripe;
-          base*=.64+.81*pow(saturate(dot(view,n)),.8);
-       }else if(k==13){
-          spec+=env*(.38+.54*fresnel)+.56*glint+half3(.09,.11,.14)*stripe;
-          // Broad reflected sky and narrow grazing highlights across the window belt.
-          float skyLine=smoothstep(.13,.74,ref.y+.26*sin(az*3));
-          float veil=.5+.5*cos(ref.y*14+az*6+p.y*2.5);
-          spec+=half3(.048,.094,.145)*(.46*veil+.55*skyLine);
-          base*=.34;
-          spec*=.61+.28*skyLine;
-          spec+=half3(.09,.13,.166)*saturate(.91-grain(float2(az*13,ref.y*5))*1.29)*AtmoSkyScale();
+       if(k==12||k==20){
+          float clearcoat=k==20?.45:1;
+          spec+=(env*(.19+fresnel*.87)+glint+half3(.2,.14,.12)*stripe)*clearcoat;
+          base*=lerp(1,.64+.81*pow(saturate(dot(view,n)),.8),clearcoat);
+          // Road dust along sills is local to the body, even on hills.
+          float dirt=1-smoothstep(.18,.83,i.finish.z+.22*(grit-.5)+.1*(fine-.5));
+          spec*=1-.49*dirt;
+          base=lerp(base,half3(.129,.099,.074),.26*dirt);
+       }else if(k==13||k==19){
+          float skyLine=smoothstep(.13,.74,ref.y+.19*ref.x);
+          float veil=.5+.5*cos(ref.y*14+ref.x*7+ref.z*3+i.finish.z*2.5);
+          float belt=.58+.42*smoothstep(1.03,2.52,i.finish.z);
+          spec+=env*(.25+.49*fresnel)*belt+.56*glint+half3(.09,.11,.14)*stripe;
+          spec+=half3(.048,.094,.145)*(.34*veil+.49*skyLine)*AtmoSkyScale();
+          base*=k==19?.89:.25;
+          if(k==19)spec*=.52;
        }else spec+=.1*env+.28*glint;
+    }
+    // Woodland-only materials. Authored, band-limited duff and soil,
+    // no city paving, atlased pools, or straight shader stripes on trails.
+    if(k==26||k==27){
+       float duff=grain(g*.79),leaf=grain(g*float2(6.7,8.9));
+       float clusters=smoothstep(.35,.76,.53*duff+.31*grit+.16*leaf);
+       float pebbles=lerp(.5,grain(g*float2(17,21)),1-smoothstep(.016,.052,pixel));
+       float wet=AtmoFilm(AtmoWetness());
+       base*=lerp(half3(.72,.76,.68),half3(1.19,1.09,.92),clusters);
+       base*=(.92+.19*pebbles)*(1-.19*wet);
+       if(k==27)base+=half3(.019,.012,.006)*smoothstep(.59,.84,leaf)*(.38+.62*duff);
+       contact=0;pool=0;
     }
     if(k==9){
        float moss=grain(uv*.125)*.6+.26*broad+.14*grit;
@@ -213,9 +347,40 @@ Shader "District/Dusk" {
        base*=(.68+.32*fine+.23*grain(uv*9))*(1-.38*site.b);
        base+=half3(.16,.064,.012)*smoothstep(.72,.86,grain(uv*6))*(.14+site.r);
     }
-    if(k==10)base*=.62+.54*grain(uv*float2(2,41))+.13*fine;
+    if(k==10){
+       float fibre=lerp(.26+.48*grit,grain(float2(uv.x*2,uv.y*41+broad*4)),1-smoothstep(.011,.043,footprint.y));
+       base*=.62+.54*fibre+.13*fine;
+    }
+    [branch] if(k==21){
+       // A little exposed marble in the cement matrix. Fade the chips to
+       // their mean before the camera can resolve less than a few pixels.
+       float2 field=uv*22;
+       float2 chipSpan=footprint*22;
+       float2 cell=floor(field);
+       float2 jitter=float2(hash(cell),hash(cell+7.13))-.5;
+       float2 part=abs(frac(field)-.5-.46*jitter);
+       float chip=(1-smoothstep(.15,.26,part.x+.83*part.y));
+       float detail=1-smoothstep(.26,.86,max(chipSpan.x,chipSpan.y));
+       base*=1+detail*chip*(.26*hash(cell-.31)-.107);
+       // Only the two granite sills in front of the rubber trap take
+       // outside rain; the refinished terrazzo remains dry farther inside.
+       float film=(1-smoothstep(-.36,.11,uv.y))*AtmoFilm(AtmoWetness());
+       base*=1-.15*film;
+       float grazing=1-saturate(dot(n,SafeNormalize(_WorldSpaceCameraPos-p)));
+       spec+=half3(.048,.043,.039)*saturate(n.y)*grazing*grazing*(.28+.58*film)*AtmoSkyScale();
+    }
+    [branch] if(k==22){
+       // Glazed 120 mm courses on the lobby dado; washability, not dirt.
+       float course=uv.y*8.33;
+       float mean=max(footprint.y*8.33,.0001);
+       float mortar=1-smoothstep(.010,.010+mean,abs(frac(course+.5)-.5));
+       float wall=1-smoothstep(.22,.80,abs(n.y));
+       base*=1-.17*mortar*wall*(1-smoothstep(.21,.72,mean));
+       float sheen=pow(saturate(dot(n,normalize(float3(-.44,.72,-.486)))),4);
+       spec+=half3(.049,.05,.043)*sheen*wall;
+    }
     Light sun=GetMainLight(TransformWorldToShadowCoord(p));
-    float facing=saturate(dot(n,sun.direction))*sun.shadowAttenuation;
+    float facing=saturate(dot(sunNormal,sun.direction))*sun.shadowAttenuation;
     half3 light=max(AtmoAmbient(),half3(.122,.171,.29))*(.64+.24*n.y)+AtmoKey()*facing;
     light+=half3(.075,.048,.032)*saturate(.6-n.y);
     light+=half3(.127,.049,.012)*contact*AtmoEntrances();
@@ -241,7 +406,6 @@ Shader "District/Dusk" {
     float2 lobby=g-float2(45.45,38.67);
     light+=half3(1,.51,.19)*(.87*exp(-dot(gate,gate)*.43)+.58*exp(-dot(lobby,lobby)*.14))*saturate(1-(p.y-3)*.27)*AtmoEntrances();
     half3 rgb=base*(light+glow)+spec;
-    if(k==2)rgb*=half3(1.51,1.06,.92);
 
     if(k==4)rgb*=half3(.76,.88,1.08);
     if(k==14)rgb*=.7+.3*grit;
@@ -249,11 +413,10 @@ Shader "District/Dusk" {
     if(k==3)rgb*=half3(1.06,1.04,1.03);
     rgb*=1-.58*contact*saturate(1-glow)*(1-cafe);
     if(k==6)rgb*=.77+.34*saturate((h-2)*.27);
-    rgb*=.88+.14*grit;
-    if(k==0||k==2||k==4)rgb*=.82+.13*fine+.21*broad;
-    if(k==2)rgb*=.79+.26*grain(uv*float2(1.7,.31));
+    if(k<1||(k>4&&k!=11))rgb*=.88+.14*grit;
+    if(k==0)rgb*=.82+.13*fine+.21*broad;
     if(k==5)rgb*=.87;
-    if(k==4)rgb+=half3(.054,.074,.104)*AtmoWetness()*smoothstep(.54,.73,.68*broad+.23*grit+.09*fine);
+    if(k==4)rgb+=half3(.054,.074,.104)*AtmoWetness()*smoothstep(.54,.73,.68*broad+.23*grit+.09*fine)*(1-.48*roofRain);
     if(k==6)rgb+=base*max(0,n.y)*(.11+.27*grit);
     if(k==3||k==9)rgb*=.84;
     if(k==15||k==17)rgb+=base*half3(.092,.10,.138);

@@ -4,52 +4,41 @@ using static Forms;
 using V=UnityEngine.Vector2;
 
 public partial class District {
-    static float Axis(float z)=>207.36f-.055f*z;
-    static bool Slot(V p,float r=0)=>p.y>=-31-r&&p.y<=41+r&&Abs(p.x-Axis(p.y))<3+r;
-    static bool Mouth(V p)=>p.y< -11||p.y>32;
-    static float LowLevel(float x,float z){
-        float floor=Lerp(-2.95f,-2.36f,InverseLerp(32,-11,z));
-        return Lerp(floor,Grade(x,z),Max(InverseLerp(-11,-31,z),InverseLerp(32,41,z)));
-    }
-    bool below;
-    bool PassageClear(V p,float r){
-        if(below){
-            if(p.y<=-31||p.y>=41)return true;
-            return Abs(p.x-Axis(p.y))<2.78f-r;
-        }
-        if(!Mouth(p)||!Slot(p,r))return true;
-        return (foot.y<=-31||foot.y>=41)&&Abs(p.x-Axis(p.y))<2.78f-r;
+    // Loaded before Survey visits either half of the same parcel, then
+    // consumed once. Keep the two original reveals if the kit cannot load.
+    Forms gateOne;
+    bool fittedGateOne;
+    void PrepareGateOne(bool baseline,bool check){
+        var art=new Forms();
+        if(!baseline&&Forms.AppendKit("GateOne",art))gateOne=art;
+        else if(!baseline)Debug.LogWarning("Brána 1: using original street frontage.");
+        if(check)Debug.Log($"GATE ONE installed={gateOne!=null} verts={gateOne?.VertexCount??0}");
     }
     void Underpass(){
-        var b=new Forms();
-        for(int i=-31;i<41;i++){
-            float z=i+.5f;
-            b.Box(Axis(z),.026f,z,6.12f,.15f,1.005f,0xb7ad9e,Stone,.14f,-3.15f);
-            foreach(int s in new[]{-1,1}){
-                float x=Axis(z)+s*2.96f;
-                float high=Max(1,Grade(x,z)-LowLevel(x,z)+.6f);
-                b.Box(x,high*.5f,z,.18f,high,1.016f,0x948276,Stone,.08f,-3.15f);
-                b.Box(x-.12f*s,.48f,z,.15f,.31f,1.025f,0x478886,0,.22f,-3.15f);
-                if(i%4==0){
-                    b.Box(x-.125f*s,.83f,z,.16f,.12f,.89f,0xffcb85,0,2.1f);
-                    pools.Spot(x,1.15f,z,2,1.3f,0xffca71,.12f);
-                }
-                if(Mouth(new(x,z))){
-                    b.Box(x-.26f*s,1.13f,z,.087f,.075f,1.06f,silver,Metal,0,-3.15f);
-                    if(i%2==0)b.Box(x-.26f*s,.58f,z,.055f,1.16f,.054f,iron);
-                }
+        BuildPracePassage();
+        // The passage through Building 1 is separate from the lower lane.
+        if(gateOne!=null){
+            gateOne.Finish("Průchod 1",null,false,false);
+            gateOne=null;fittedGateOne=true;
+            // Small, fixed contributions to the existing weather-aware field.
+            // No realtime lights. Darken only the channel and drain sockets.
+            foreach(float x in new[]{199.85f,209.15f}){
+                Dab(new(x,61.32f),3.7f,1,.49f);
+                Dab(new(x,74.77f),3.2f,1,.28f);
             }
+            foreach(float z in new[]{62.6f,68.1f,73.6f})Dab(new(204.5f,z),3.7f,1,.56f);
+            Trace(new(202.32f,59.8f),new(206.69f,59.8f),.76f,2,.56f);
+            foreach(float x in new[]{197.95f,211.06f})Dab(new(x,61.37f),1.2f,2,.72f);
+        }else{
+            var span=new Forms();
+            span.Box(204.5f,2.85f,68.1f,4.92f,3.04f,12.7f,0xac573b,Brick);
+            span.Box(204.5f,4.42f,68.1f,5.08f,.23f,12.87f,concrete,Stone);
+            foreach(float z in new[]{61.68f,74.5f}){
+                span.Box(204.5f,2.99f,z,4.5f,1.84f,.19f,glass,Window,.19f);
+                for(int i=-2;i<=2;i++)span.Box(204.5f+i*.88f,3,z,.097f,1.94f,.25f,silver);
+            }
+            span.Finish("Průchod 1",null,false,false);
         }
-        b.Drape(LowLevel);b.Finish("Podchod • náměstí Práce",null,false,false);
-        // Bridge over the open walkway through the factory frontage.
-        var span=new Forms();
-        span.Box(204.5f,2.85f,68.1f,4.92f,3.04f,12.7f,0xac573b,Brick);
-        span.Box(204.5f,4.42f,68.1f,5.08f,.23f,12.87f,concrete,Stone);
-        foreach(float z in new[]{61.68f,74.5f}){
-            span.Box(204.5f,2.99f,z,4.5f,1.84f,.19f,glass,Window,.19f);
-            for(int i=-2;i<=2;i++)span.Box(204.5f+i*.88f,3,z,.097f,1.94f,.25f,silver);
-        }
-        span.Finish("Průchod 1",null,false,false);
         Block(201.97f,68, .2f,13);Block(207,68,.2f,13);
     }
     void Prace(){
@@ -101,7 +90,7 @@ public partial class District {
             float a=EastZ(x)-5.9f,c=Street(x)+6.8f;
             foreach(float z in new[]{a,c}){
                 town.Rod(new(x,.02f,z),new(x,6.84f,z),.088f,iron);
-                Block(x,z,.17f,.17f);
+                RoundBase(new(x,z),.088f);
                 if(z==a||x==257||x==292)RoadLamp(new(x,z),z==a?V.up:V.down,3.33f,true);
             }
             for(int j=0;j<12;j++)town.Rod(new(x,5.23f,Lerp(a,c,j/12f)),new(x,5.23f,Lerp(a,c,(j+1)/12f)),.024f,iron);
@@ -112,7 +101,7 @@ public partial class District {
                 float dx=3.12f*j+d;
                 town.Rod(new(X(z)+dx,5.1f,z),new(X(z+2)+dx,5.1f,z+2),.031f,iron,0,5);
             }
-            if(z%6!=0)Stripe(new(X(z),z),new(X(z+2),z+2),.14f);
+            if(z%6!=0&&(referenceDistrict||z< -16))Stripe(new(X(z),z),new(X(z+2),z+2),.14f);
         }
         for(int j=-3;j<=3;j++)Stripe(new(117.6f+j*.18f,-72.4f+j*.68f),new(120.2f+j*.18f,-71.5f+j*.68f),.37f);
         for(int j=0;j<8;j++){
@@ -128,11 +117,14 @@ public partial class District {
                 if(i==count-1||i%4==0||i%6==1)continue;
                 int style=(i+count)%6;if(p.y>85&&style==4)style=0;
                 V q=t+right*1.38f;
-                PlaceCar(Vehicle(style,i%2==0?colors[style]:alternate[style]),q,forward*(i%3==0?-1:1));
+                int paint=i%2==0?colors[style]:alternate[style];
+                var model=Vehicle(style,paint);
+                PlaceCar(model,q,forward*(i%3==0?-1:1));
                 for(int k=-1;k<=1;k++){
                     V h=q+k*forward*(profiles[style].l-.91f);
                     Block(h.x,h.y,1.98f,1.98f);
                 }
+                RegisterStreetCar(model,style,paint,q,heading+(i%3==0?180:0),3);
             }
         }
         Row(new(214,90.23f),0,13);Row(new(273,90.84f),0,9);

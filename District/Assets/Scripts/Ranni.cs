@@ -25,6 +25,7 @@ namespace Zlin.Story
         public Leg Goal { get; private set; }
         public Handoff Coffee { get; private set; }
         public bool Active => Goal != Leg.Free;
+        public bool Completed { get; private set; }
         public bool Talking => pages.Count != 0;
         public bool FinalCard => Goal == Leg.Closing && pages.Count == 1;
         public Page Current => pages.Peek();
@@ -43,6 +44,7 @@ namespace Zlin.Story
         public void Start(bool alreadyPastFirstStop = false)
         {
             if (Active) return;
+            Completed = false;
             Goal = Leg.Coffee;
             Coffee = Handoff.Pending;
             ReadRecipe = ReadBoard = DoorsOpen = false;
@@ -59,6 +61,16 @@ namespace Zlin.Story
             Say("ŽANKA", "Doktor nejezdí v noci dvanáct hodin po Zlíně. Dva.");
         }
 
+        // The dispatch journal only restores completed choices, never an unfinished scene.
+        internal void RestoreCheckpoint(bool completed, bool? envelope, bool recipe, bool board)
+        {
+            Cancel();
+            Completed = completed;
+            TookEnvelope = completed ? envelope : null;
+            ReadRecipe = completed && recipe;
+            ReadBoard = completed && board;
+        }
+
         public void Cancel()
         {
             pages.Clear();
@@ -70,7 +82,7 @@ namespace Zlin.Story
         {
             if (!Talking || Choosing) return; // A buffered E can never accept money.
             pages.Dequeue();
-            if (!Talking && Goal == Leg.Closing) Goal = Leg.Free;
+            if (!Talking && Goal == Leg.Closing) { Completed = true; Goal = Leg.Free; }
         }
 
         public void Skip()

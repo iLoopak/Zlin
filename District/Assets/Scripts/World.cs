@@ -19,52 +19,85 @@ public partial class District {
         for(int i=1;i<s.Length;i++)if(x<=s[i].x)return Lerp(s[i-1].y,s[i].y,InverseLerp(s[i-1].x,s[i].x,x));
         return s[^1].y;
     }
+    // Spatial AA on the game camera, before IMGUI. No history to ghost
+    // across cutaways, fast trolleybus wires, camera cuts or bench jumps.
+    static void ConfigureEdgeAA(UniversalAdditionalCameraData setup){
+        var args=System.Environment.GetCommandLineArgs();
+        int i=System.Array.IndexOf(args,"-edgeAA");
+        string option=i>=0&&i+1<args.Length?args[i+1]:null;
+        bool desktop=Application.isEditor||SystemInfo.deviceType==DeviceType.Desktop;
+        bool supported=SystemInfo.graphicsShaderLevel>=35;
+        bool smaa=supported&&(option=="smaa"||desktop&&option!="fxaa");
+        if(i>=0&&option!="fxaa"&&option!="smaa")Debug.LogWarning("AA: expected -edgeAA smaa or -edgeAA fxaa; using platform default.");
+        setup.renderPostProcessing=true;
+        setup.antialiasing=smaa?AntialiasingMode.SubpixelMorphologicalAntiAliasing:AntialiasingMode.FastApproximateAntialiasing;
+        if(smaa)setup.antialiasingQuality=AntialiasingQuality.High;
+        Debug.Log($"AA camera configured: {(smaa?"SMAA High":"FXAA")} shaderLevel={SystemInfo.graphicsShaderLevel}");
+    }
     void BuildWorld(){
         Random.InitState(2106);
         solid=new Material(Resources.Load<Shader>("Dusk"));soft=new Material(Resources.Load<Shader>("Soft"));
+        // One shared district material. Do not fetch textures per parcel.
+        void SurfaceMap(string slot,string name){
+            var map=Resources.Load<Texture2D>("Surfaces/"+name);
+            if(!map)Debug.LogError("Missing surface map: "+name);
+            else solid.SetTexture(slot,map);
+        }
+        SurfaceMap("_RoadAggregate","clean_asphalt_diff_1k");
+        SurfaceMap("_RoadWear","aerial_asphalt_01_diff_1k");
+        SurfaceMap("_Kiln","red_brick_diff_1k");
+        SurfaceMap("_KilnRelief","red_brick_nor_gl_1k");
         roof=new Material(Resources.Load<Shader>("Cutaway"));
         var sun=new GameObject("Evening sun").AddComponent<Light>();
         sun.type=LightType.Directional;sun.transform.rotation=Quaternion.Euler(38,132,0);
         sun.shadows=LightShadows.Soft;sun.shadowStrength=.91f;sun.intensity=1.1f;RenderSettings.sun=sun;
         cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Ink(0x59607c);
-        var setup=cam.GetUniversalAdditionalCameraData();
-        setup.renderPostProcessing=true;setup.antialiasing=AntialiasingMode.FastApproximateAntialiasing;
+        ConfigureEdgeAA(cam.GetUniversalAdditionalCameraData());
         var volume=new GameObject("Dusk").AddComponent<Volume>();volume.isGlobal=true;
         var bloom=volume.profile.Add<Bloom>();bloom.intensity.Override(.122f);bloom.threshold.Override(1.02f);bloom.scatter.Override(.59f);
         var vignette=volume.profile.Add<Vignette>();vignette.intensity.Override(.171f);vignette.smoothness.Override(.54f);
         var tone=volume.profile.Add<Tonemapping>();tone.mode.Override(TonemappingMode.Neutral);
+        if(driveYard){BuildYard();return;}
         if(Showroom())return;
-        Survey();Streets();Prace();StreetCraft();InfillLighting();town.Drape(Grade);pools.Drape(Grade);
+        Survey();Streets();Prace();StreetCraft();InfillLighting();NorthernStreets();StreetLitter();RallyBoard();town.Drape(Grade);pools.Drape(Grade);
         town.Finish("Street furniture");pools.Finish("Patches of light",null,true);
+        FinishLampChunks();FinishLooseProps();
 
         pools=new Forms();Cafe();FinishLight();
         hero=Dress(Look.Courier,ochre,0);human=hero.root;Fleet();
         int[] traffic={1,4,0,3,2,5,0};
         int j=0,k=0;
         foreach(var a in crowd){
-            if(a.person)a.walker=Pedestrian(++k);
+            if(a.person)a.walker=Pedestrian(++k,street:true);
             else if(a.bus){
-                a.rig=Solaris(a.articulated);a.model=a.rig.body;
+                a.rig=Solaris(a.articulated,a.hill!=null);a.model=a.rig.body;
                 a.half=a.articulated?9:6;a.width=1.32f;
             }else{
                 int style=traffic[j++%traffic.Length];
+                a.trafficStyle=style;
                 a.model=Vehicle(style,j>6||style==3?alternate[style]:colors[style],true);
                 a.half=profiles[style].l+.05f;a.width=profiles[style].w+.06f;
             }
         }
     }
     void Draw(float dt){
+        DrawFallenLamps();DrawLooseProps();
         Board(dt);
         foreach(var r in rides)PlaceRide(r,dt);
         foreach(var a in crowd){
-            if(a.person)StepPose(a.walker,a.p,Angle(a.d),dt);
-            else if(a.bus)a.rig.Place(a.p);
+            if(a.person)DrawStreetWalker(a,dt);
+            else if(a.bus)a.rig.Place(a.p,true,a);
             else PlaceCar(a.model,a.p,a.d);
         }
         foreach(var guest in indoors)AtCafe(guest);
+        RallyDraw(dt);
+        ServiceDraw(dt);
+        ArchiveDraw(dt);
+        KilnDraw(dt);
         foreach(var pair in axles)pair.Roll();
         DrawMission(dt);DrawPatrol();
-        Headlamps();Follow(dt);
+        Headlamps();Follow(dt);VrsavaLod();DrawPassengers(dt);
+        if(!contactFidelity)ContactDebugView(Target,clock);
         var dir=F(yaw);Shader.SetGlobalVector("_Car",new Vector4(car.x,car.y,dir.x,dir.y));
     }
 }

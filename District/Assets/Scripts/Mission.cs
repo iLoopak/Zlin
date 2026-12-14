@@ -43,6 +43,9 @@ public partial class District {
 
     void BeginJob(bool retry){
         below=false;atlasOpen=false;doorStart=-10;
+        ResetStreetLamps();ResetLooseProps();
+        ResetWalkerImpacts();
+        RestoreStreetCars();
         foreach(var r in rides)Repair(r);
         ride=rides[0];
         if(retry||driving){driving=false;foot=counter;facing=150;velocity=V.zero;SnapView();}
@@ -134,6 +137,7 @@ public partial class District {
         box.gameObject.SetActive(shown);
         if(carrying&&!driving)Hold(hero,box);
         DrawRanni(dt);
+        DrawNight(dt);
     }
     // Both forearms forward under the box. The box rides on the chest frame.
     void Hold(Figure f,Transform package){

@@ -11,6 +11,7 @@ public partial class District {
         public Vector3 last;
         public bool ready;
         public void Roll(){
+            if(!spin||!spin.gameObject.activeInHierarchy){ready=false;return;}
             Vector3 p=spin.position;
             if(ready){
                 float arc=Vector3.Dot(p-last,spin.parent.forward);
@@ -21,8 +22,10 @@ public partial class District {
         }
     }
     readonly List<WheelPair> axles=new();
-    void Rolling(Transform t,float w,float z,float r,int trim,int spokes){
-        var b=new Forms();Axle(b,w,0,r,trim,spokes,false);
+    void Rolling(Transform t,float w,float z,float r,int trim,int spokes,int coachStyle=-1){
+        var b=new Forms();
+        if(coachStyle>=0)Coachwork.Wheels(b,coachStyle,w,0,r);
+        else Axle(b,w,0,r,trim,spokes,false);
         var pivot=new GameObject("Náprava").transform;pivot.SetParent(t,false);
         pivot.localPosition=new(0,r,z);b.Finish("Kola",pivot).localPosition=Vector3.down*r;
         axles.Add(new WheelPair{spin=pivot,radius=r});
@@ -43,14 +46,20 @@ public partial class District {
         }
         while(n<beams.Length)beams[n++]=new(999,999,1,0);
         Shader.SetGlobalVectorArray("_Beams",beams);
+        Shader.SetGlobalVector("_PlayerLampsOut",PlayerLamps());
     }
     Transform carDoor;
     float doorStart=-10,doorSide;
     V depart;
+    bool scriptedDoor;
     void BeginDoor(V source){
+        bool quick=clock-doorStart<.14f;
         depart=source;doorStart=clock;
         doorSide=Sign(V.Dot(source-car,Right(F(yaw))));
         if(carDoor)carDoor.gameObject.SetActive(false);
+        scriptedDoor=(odvoz.Active||ServiceActive||rideTransferBase)&&!reduceShake;
+        BeginRideTransfer(source,scriptedDoor||quick);
+        if(!scriptedDoor&&handoff.door<=0){carDoor=null;return;}
         carDoor=ride.door;
         if(!carDoor){
             var b=new Forms();
@@ -65,25 +74,34 @@ public partial class District {
         var body=profiles[ride.style];
         carDoor.localPosition=new((body.w-.011f)*doorSide,body.belt-.05f,body.cowl-.23f);
         carDoor.localScale=new(1,body.height/profiles[3].height,1);
-        carDoor.gameObject.SetActive(true);
+        carDoor.localRotation=Quaternion.identity;
+        carDoor.gameObject.SetActive(scriptedDoor);
     }
     void Board(float dt){
-        float u=Clamp01((clock-doorStart)/.48f);
-        if(carDoor&&carDoor.gameObject.activeSelf){
-            carDoor.localRotation=Quaternion.Euler(0,-doorSide*49*Sin(PI*u),0);
-            if(u>=1)carDoor.gameObject.SetActive(false);
+        float u=scriptedDoor&&!ServiceActive&&!reduceShake?Clamp01((clock-doorStart)/.48f):1;
+        var frame=ReadRideTransfer();
+        if(carDoor){
+            float swing=scriptedDoor?49*Sin(PI*u):frame.door;
+            bool showing=scriptedDoor?u<1:swing>.25f;
+            if(showing)carDoor.localRotation=Quaternion.Euler(0,-doorSide*swing,0);
+            if(carDoor.gameObject.activeSelf!=showing)carDoor.gameObject.SetActive(showing);
         }
-        human.gameObject.SetActive(!driving||u<.66f);
-        if(!driving)StepPose(hero,foot,facing,dt);
+        human.gameObject.SetActive(!driving||u<.66f||frame.show);
+        if(ServiceAboard){
+            StepPose(hero,foot,facing,dt,serviceWalk,serviceDeck);
+            if(dt>0)serviceWalk=0;
+            ResetHeroGait();
+        }else if(!driving)DrawHeroGait(dt);
         if(u<1){
             float sit=driving?Ramp(.02f,.72f,u):1-Ramp(0,.65f,u);
             V seat=car+Right(F(yaw))*doorSide*.43f+F(yaw)*.16f;
             V spot=V.Lerp(driving?depart:foot,seat,sit);
-            human.position=Ground(spot,.104f-.41f*sit);
+            human.position=P(spot,FloorAt(spot,ride.inPracePassage)+.104f-.41f*sit);
             if(driving)human.rotation=Quaternion.Euler(0,Angle(seat-depart),0);
             hero.chest.localRotation=(driving?Quaternion.identity:hero.chest.localRotation)*Quaternion.Euler(28*Sin(u*PI),0,0);
         }
-        if(driving)hero.ready=false;
+        if(driving){hero.ready=false;ResetHeroGait();}
 
+        DrawTransferPose(frame);
     }
 }

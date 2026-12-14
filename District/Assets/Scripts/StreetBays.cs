@@ -67,29 +67,4 @@ public partial class District {
             }
         }
     }
-
-    void SignalHead(V p){
-        town.Rod(P(p,.13f),P(p,.54f),.146f,0x676772,0,10,.79f);
-        town.Box(p.x+.04f,1.12f,p.y,.269f,.382f,.19f,iron);
-        town.Box(p.x-.11f,1.12f,p.y,.058f,.27f,.144f,0xf1be35);
-        town.Box(p.x+.18f,4.26f,p.y,.125f,1.49f,.543f,0xdcddcf);
-        town.Box(p.x+.108f,4.26f,p.y,.071f,1.44f,.488f,0x343338);
-        // Six segments around each visor. Both the sunlit rim and dark underside
-        // must read when the camera orbits around the intersection.
-        for(int j=0;j<3;j++){
-            float y=4.66f-j*.4f;
-            town.Rod(new(p.x-.233f,y,p.y),new(p.x-.19f,y,p.y),.178f,iron,0,12);
-            Vector3 back=default,lip=default;
-            for(int k=-3;k<=3;k++){
-                float angle=k*PI/6;
-                var b=new Vector3(p.x-.22f,y+.176f*Cos(angle),p.y+.176f*Sin(angle));
-                var e=b-Vector3.right*(.072f+.168f*Cos(angle));
-                if(k>-3){
-                    town.Facet(back,lip,e,b,0x494954);
-                    town.Facet(back,b,e,lip,0x1e1f29);
-                }
-                back=b;lip=e;
-            }
-        }
-    }
 }

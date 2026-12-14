@@ -177,5 +177,22 @@ namespace Zlin.Atmosphere.Tests
             Assert.IsFalse(cafe.Contains(new Vector3(-12, 3, 38)), "the pavement outside the door");
             Assert.IsFalse(cafe.Contains(new Vector3(-12, 12, 44)), "above the roof while it is in place");
         }
+
+        [Test]
+        public void YawedShelterFollowsItsRoofRatherThanTheWorldAlignedEnvelope()
+        {
+            var center = new Vector3(128, 9.5f, -35);
+            var shelter = new Shelter
+            {
+                min = center - new Vector3(5, 2.5f, 1),
+                max = center + new Vector3(5, 2.5f, 1),
+                yaw = -24
+            };
+            var rotation = Quaternion.Euler(0, shelter.yaw, 0);
+            Assert.IsTrue(shelter.Contains(center + rotation * new Vector3(4.5f, 0, .9f)));
+            Assert.IsFalse(shelter.Contains(center + rotation * new Vector3(0, 0, 1.1f)));
+            Assert.IsFalse(shelter.Contains(center + rotation * new Vector3(2.4f, 2.6f, .8f)));
+            Assert.IsTrue(shelter.Contains(center));
+        }
     }
 }

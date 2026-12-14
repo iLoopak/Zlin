@@ -9,6 +9,7 @@ sealed partial class Forms {
     readonly List<int> indices=new();
     readonly List<Color32> colors=new();
     readonly List<Vector2> props=new();
+    public int VertexCount=>pos.Count;
     public static Material solid,soft;
     public const int Road=1,Brick=2,Stone=3,Roof=4,Window=5,Leaf=6,Tile=7,Metal=8,Grass=9,Wood=10,Paint=11;
     public static Color32 Ink(int hex,byte alpha=255)=>new((byte)(hex>>16),(byte)(hex>>8),(byte)hex,alpha);
@@ -44,6 +45,7 @@ sealed partial class Forms {
         Face(c,d,j,g,color,kind,glow);Face(d,a,e,j,color,kind,glow);
     }
     public void Rod(Vector3 start,Vector3 end,float r,int color,float glow=0,int sides=8,float ratio=1){
+        if(StreetCast)sides=Min(sides,6);
         Vector3 d=(end-start).normalized;
         Vector3 u=Vector3.Cross(d,Abs(d.y)>.9f?Vector3.right:Vector3.up).normalized*r,v=Vector3.Cross(d,u);
         Vector3 a=u;
@@ -58,7 +60,7 @@ sealed partial class Forms {
     }
     public void Orb(float x,float y,float z,float w,float h,float l,int color,int kind=0,float glow=0,int sides=9,int rings=6,float jitter=0){
         int first=pos.Count;
-        if(jitter==0){sides=Max(14,sides);rings=Max(9,rings);}
+        if(jitter==0&&!StreetCast){sides=Max(14,sides);rings=Max(9,rings);}
         var ring=new Vector3[sides+1];var next=new Vector3[sides+1];
         for(int j=0;j<=rings;j++){
             float lat=(j/(float)rings-.5f)*PI;
@@ -82,17 +84,26 @@ sealed partial class Forms {
     }
     // Build a continuous shell through successive horizontal rounded-rectangle sections.
     // z0 and z1 let the front glass rake further back than the rear glass.
-    public void Loft(int color,int kind,params (float y,float width,float z0,float z1,float radius)[] levels){
-        const int steps=9,N=steps*4;
+    public void Loft(int color,int kind,params (float y,float width,float z0,float z1,float radius)[] levels)
+        =>LoftStrip(color,kind,0,levels);
+    // Keep a few intermediate vertices along the straight body panels. Without
+    // them a mid-door impact would only be able to move an entire long face.
+    public void LoftStrip(int color,int kind,int straight,params (float y,float width,float z0,float z1,float radius)[] levels){
+        int steps=StreetCast?4:9,span=steps+straight,N=span*4;
         int first=pos.Count;
         for(int j=0;j<levels.Length;j++){
             var row=levels[j];float r=Min(row.radius,Min(row.width,(row.z1-row.z0)*.5f)*.999f);
-            for(int i=0;i<N;i++){
-                int k=i/steps;
-                float angle=.5f*PI*(k+(i%steps)/(steps-1f));
+            Vector3 Corner(int k,float u){
+                float angle=.5f*PI*(k+u);
                 float x=(k<2?1:-1)*(row.width-r)+Sin(angle)*r;
                 float z=(k==0||k==3?row.z1-r:row.z0+r)+Cos(angle)*r;
-                pos.Add(new(x,row.y,z));norm.Add(Vector3.zero);colors.Add(Ink(color));props.Add(new(kind,0));
+                return new(x,row.y,z);
+            }
+            for(int i=0;i<N;i++){
+                int k=i/span,along=i%span;
+                var point=along<steps?Corner(k,along/(steps-1f)):
+                    Vector3.Lerp(Corner(k,1),Corner((k+1)%4,0),(along-steps+1f)/(straight+1f));
+                pos.Add(point);norm.Add(Vector3.zero);colors.Add(Ink(color));props.Add(new(kind,0));
             }
         }
         int last=pos.Count-N;
@@ -142,10 +153,10 @@ sealed partial class Forms {
         }
         indices.Add(n);indices.Add(n+1);indices.Add(n+2);indices.Add(n);indices.Add(n+2);indices.Add(n+3);
     }
-    public Transform Finish(string name,Transform parent=null,bool transparent=false,bool casts=true){
+    public Transform Finish(string name,Transform parent=null,bool transparent=false,bool casts=true,bool readable=false){
         var mesh=new Mesh{name=name,indexFormat=pos.Count>65000?IndexFormat.UInt32:IndexFormat.UInt16};
         mesh.SetVertices(pos);mesh.SetNormals(norm);mesh.SetColors(colors);mesh.SetUVs(0,props);mesh.SetTriangles(indices,0);
-        mesh.RecalculateBounds();mesh.UploadMeshData(true);
+        mesh.RecalculateBounds();mesh.UploadMeshData(!readable);
         var go=new GameObject(name);go.transform.SetParent(parent,false);
         go.AddComponent<MeshFilter>().sharedMesh=mesh;
         var r=go.AddComponent<MeshRenderer>();r.sharedMaterial=transparent?soft:solid;

@@ -12,7 +12,7 @@ public partial class District : MonoBehaviour
     static V Right(V d)=>new(d.y,-d.x);
     static float Angle(V d)=>Atan2(d.x,d.y)*Rad2Deg;
     static float D(V a,V b)=>(a-b).magnitude;
-    V foot=new(-13.4f,36.1f), velocity, focus;
+    V foot=new(-13.4f,36.1f), velocity, focus, walkMotion;
     float facing=124,accumulator,clock,stride;
     bool driving, interact;
     string warning;
@@ -23,22 +23,30 @@ public partial class District : MonoBehaviour
     class Agent {
         public V p,d;
         public float travel,rate;
+        public V motion,detour;
+        public float waitUntil;
+        public float restAt,restSeconds;
+        public bool yieldingCar;
         public Figure walker;
+        public PedReaction bump;
+        public bool bumpShown;
         public int row;
         public bool person,bus,boulevard,articulated;
         public BusRig rig;
         public float half=2.14f,width=.94f;
+        public int trafficStyle=-1;
         public Transform model;
         public V[] route;
         public float length;
-        public float Span=>row==1?540:522;
+        public HillLine hill;
+        public float Span=>hill!=null?hill.Length:row==1?955:bus?1095:957;
         static V FactoryAxis(float u){
             if(u<=302)return new(u,Street(u,1));
             if(u<=314){
                 float a=(u-302)*.1309f;
                 return new(302+8.9f*Sin(a),94.5f-8.9f*Cos(a));
             }
-            return new(310.9f+Max(0,u-349)*.292f,94.5f+u-314);
+            return u>349?FactoryBend(u):new V(310.9f,94.5f+u-314);
         }
         // Trolleybus stop dwell, patrol state and the agent's own sound.
         public float dwell,moved,flash,since=9;
@@ -46,13 +54,14 @@ public partial class District : MonoBehaviour
         public bool patrol,leaving,chirped;
         public AudioSource voice;
         public V At(float s) {
+            if(hill!=null)return hill.At(Repeat(s,Span));
             if(bus||boulevard){
                 float x=Repeat(s,Span)-154;
                 if(row==1){
                     var tangent=(FactoryAxis(x+.4f)-FactoryAxis(x-.4f)).normalized;
                     return FactoryAxis(x)+Right(tangent)*(rate<0?-1.77f:1.77f);
                 }
-                return new(x,bus?BusZ(x):EastZ(x));
+                return new(x,bus?BusZ(x):ThroughCarZ(x));
             }
             s=Repeat(s,length);
             for(int i=1;i<route.Length;i++){
@@ -68,8 +77,11 @@ public partial class District : MonoBehaviour
         }
         public void Place(){
             p=At(travel);
-            d=(At(travel+.38f)-At(travel-.38f)).normalized;
-            if((bus||boulevard)&&d.x<0)d=-d;
+            if(hill!=null){d=hill.Direction(Repeat(travel,Span));return;}
+            V next=At(travel+.38f),prev=At(travel-.38f);
+            if((bus||boulevard)&&D(next,p)>50)next=p;
+            if((bus||boulevard)&&D(prev,p)>50)prev=p;
+            d=(next-prev).normalized;
             if(rate<0)d=-d;
         }
     }
@@ -81,99 +93,137 @@ public partial class District : MonoBehaviour
         if(placing){x=3.3f-x;z=30.85f-z;}
         walls.Add(new(x-w/2,z-h/2,w,h));
     }
-    static bool Hits(V p, float r,Rect b){
+    bool Hits(V p, float r,Rect b){
         float x=Clamp(p.x,b.xMin,b.xMax)-p.x,z=Clamp(p.y,b.yMin,b.yMax)-p.y;
-        return x*x+z*z<r*r;
+        if(x*x+z*z>=r*r)return false;
+        if(parkedBodies.TryGetValue(b,out var auto))return !auto.bay.taken&&CarShape(auto).Meets(p,r,out _);
+        if(looseByWall.TryGetValue(b,out var prop))return prop.standing.Meets(p,r,out _);
+        if(!roundBases.Contains(b))return true;
+        float reach=r+b.width*.5f;
+        return (b.center-p).sqrMagnitude<reach*reach;
     }
     static bool HitsCar(V p,float r,V q,V d,float half=2.14f,float width=.94f){
         var v=p-q;
         float x=Max(0,Abs(V.Dot(v,Right(d)))-width),z=Max(0,Abs(V.Dot(v,d))-half);
         return x*x+z*z<r*r;
     }
+    static bool Outside(V p,float r)=>ZoneEdge(p)<r;
     bool Solid(V p,float r){
-        if(p.x< -124+r || p.x>334-r || p.y< -150+r || (p.x<86+r&&p.y< -22+r) || p.y>145-r)return true;
-        foreach(var ring in parcels)if(Touches(p,r,ring))return true;
+        if(Outside(p,r))return true;
+        if(HitsParcels(p,r))return true;
         foreach(var b in walls)if(Hits(p,r,b))return true;
-        return false;
+        return HitsFallenLamp(p,r)||HitsLooseProp(p,r);
     }
-    bool Occupied(V p,float r,Agent skip=null){
-        foreach(var a in crowd)if(a!=skip){
-            if(a.person ? D(a.p,p)<r+.31f : HitsCar(p,r,a.p,a.d,a.half,a.width))return true;
+    bool Occupied(V p,float r,Agent skip=null,bool belowStreet=false){
+        foreach(var a in crowd)if(a!=skip&&(!RallyActive||!rallyHidden.Contains(a))&&(!ServiceActive||!serviceHidden.Contains(a))&&(!a.person||NearPerson(a,p,r))){
+            bool hits=a.person?PedestrianBody(a,a.p).Meets(p,r,out _):HitsTraffic(p,r,a);
+            if(hits&&Abs(Footing(a.p)-(belowStreet&&(Slot(p)||OnGhLevel(p,true))?LowLevel(p.x,p.y)+.11f:Footing(p)))<1.29f)return true;
         }
         if(porterOn&&D(porterAt,p)<r+.31f)return true;
         return false;
     }
     bool CanWalk(V p,float r=.32f){
-        if(!PassageClear(p,r))return false;
-        if(below&&Slot(p)&&!Mouth(p))return true;
-        return !Solid(p,r)&&!HitsRide(p,r)&&!Occupied(p,r);
+        if(!PassageClear(p,r)||RallyActive&&RallyBlocked(p,r)||ServiceActive&&ServicePropBlocks(p,r))return false;
+        if(below&&(Slot(p)||OnGhLevel(p,true))&&Grade(p.x,p.y)-LowLevel(p.x,p.y)>1.35f)
+            return !HitsRide(p,r,belowStreet:true);
+        return !Solid(p,r)&&!HitsRide(p,r,belowStreet:below)&&!Occupied(p,r,belowStreet:below);
     }
     void Warn(string s){warning=s; warned=clock+(s.Length>24?2.6f:1.6f);}
     void Use(){
-        if(RanniUse()||MissionUse())return;
+        if(TowerUse()||DepartmentUse()||OdvozUse()||RanniUse()||MissionUse())return;
         if(!driving){
-            var r=NearRide();
+            var r=NearRide()??TakeStreetCar();
             if(r==null)return;
             string no=Refuse(r);
             if(no!=null){Warn(no);return;}
             if(!rode){drivingIntro=clock+6;rode=true;}
             ride=r;BeginDoor(foot);driving=true;velocity=V.zero;stride=0;
             BoardWith(r);Boarded(r);
-        }else{
-            if(Abs(speed)>1.3f){Warn("Nejdřív zabrzdi");return;}
-            V d=F(yaw);
-            // First free door side, as before. During a delivery the free spot nearest the doorway wins.
-            V? best=null;
-            foreach(float side in new[]{1,-1,1.35f,-1.35f,0f})
-            foreach(float offset in new[]{.25f,-.7f,1.3f,-1.5f,-3f,3f}){
-                V p=car+Right(d)*side*1.73f+d*offset;
-                if(!CanWalk(p,.44f))continue;
-                if(Solid(V.Lerp(car,p,.68f),.34f))continue;
-                if(Slot(p)&&Mouth(p))continue;
-                if(best==null||job==Job.Active&&HitsCar(p,1.4f,car,d,ride.half,ride.width)&&D(p,porterAt)<D(best.Value,porterAt))best=p;
-                if(job!=Job.Active)break;
-            }
-            if(best==null){Warn("U dveří není místo");return;}
-            BeginDoor(best.Value);foot=best.Value;facing=Angle(foot-car);driving=false;ride.vel=V.zero;ride.steer=0;
-            LeaveWith(ride);Alighted(ride);
+        }else LeaveCar();
+    }
+    bool LeaveCar(){
+        if(ride.vel.sqrMagnitude>1.3f*1.3f){Warn("Nejdřív zabrzdi");return false;}
+        bool oldBelow=below;
+        below=ride.inPracePassage&&Slot(car);
+        V d=F(yaw);
+        // First free door side, as before. During a delivery the free spot nearest the doorway wins.
+        V? best=null;
+        float end=Max(3f,ride.half+.67f);
+        foreach(float side in new[]{1,-1,1.35f,-1.35f,0f})
+        foreach(float offset in new[]{.25f,-.7f,1.3f,-1.5f,-end,end}){
+            V p=car+Right(d)*side*1.73f+d*offset;
+            if(!CanWalk(p,.44f))continue;
+            if(!below&&Solid(V.Lerp(car,p,.68f),.34f))continue;
+            if(below && (!Slot(p)||Abs(LowLevel(p.x,p.y)-LaneGround(car.x,car.y))>.87f))continue;
+            if(!below&&(Slot(p)&&Mouth(p)||GhOpen(p)))continue;
+            if(best==null||job==Job.Active&&HitsCar(p,1.4f,car,d,ride.half,ride.width)&&D(p,porterAt)<D(best.Value,porterAt))best=p;
+            if(job!=Job.Active)break;
         }
+        if(best==null){below=oldBelow;Warn("U dveří není místo");return false;}
+        BeginDoor(best.Value);foot=best.Value;facing=Angle(foot-car);driving=false;ride.vel=V.zero;ride.steer=0;
+        LeaveWith(ride);Alighted(ride);
+        return true;
     }
     struct Controls {public V axes; public bool shift,brake,use;}
-    void Sim(Controls c){
-        if(ranni.Talking)return;
-        input=c;
-        clock+=Step;
-        if(c.use)Use();
-        if(ranni.Talking)return;
-        if(driving)DriveStep(ride,c);
-        else{
-            float pace=carrying?carrySpeed:c.shift?6.4f:3.35f;
-            velocity=V.MoveTowards(velocity,c.axes.normalized*pace,Step*32);
-            V start=foot;
-            var dx=new V(velocity.x*Step,0);var dz=new V(0,velocity.y*Step);
-            if(CanWalk(foot+dx))foot+=dx;
-            if(CanWalk(foot+dz))foot+=dz;
-            below=Slot(foot)&&(below||Mouth(foot));
-            if(velocity.sqrMagnitude>.02f)facing=MoveTowardsAngle(facing,Angle(velocity),Step*720);
-            stride+=D(start,foot)*4.3f;
+    void MoveOnFoot(Controls c,float pace){
+        velocity=TowerElevated&&tower.lift.Busy?V.zero:V.MoveTowards(velocity,c.axes.normalized*pace,Step*32);
+        V start=foot;
+        var dx=new V(velocity.x*Step,0);var dz=new V(0,velocity.y*Step);
+        if(HeroCanWalk(foot+dx))foot+=dx;
+        if(HeroCanWalk(foot+dz))foot+=dz;
+        if(!TowerElevated){
+            DepartmentStep();
+            if(!DepartmentRaised)below=OnGhLevel(foot,below)||Slot(foot)&&(below||Mouth(foot));
         }
+        if(velocity.sqrMagnitude>.02f)facing=MoveTowardsAngle(facing,Angle(velocity),Step*720);
+        walkMotion=(foot-start)/Step;
+        stride+=D(start,foot)*4.3f;
+        SampleHeroGait();
+    }
+    void Sim(Controls c){
+        if(KilnActive){KilnStep(c);return;}
+        if(ArchiveActive){ArchiveStep(c);return;}
+        if(ServiceActive){ServiceStep(c);return;}
+        if(RallyActive){RallyStep(c);return;}
+        if(StoryTalking||InOpening){OpeningStep();return;}
+        clock+=Step;StepSignals();StepStredovaSignals();
+        TickTower();
+        if(!TowerElevated&&!DepartmentRaised)CheckCarOffer();
+        if(c.use)Use();
+        if(StoryTalking)return;
+        if(odvoz.Active&&((driving&&!odvoz.CanDrive)||odvoz.Goal==Zlin.Story.Odvoz.Leg.Exchange))
+            c=new Controls{brake=true};
+        input=c;
+        walkMotion=V.zero;
+        if(driving){
+            V previous=ride.p;
+            DriveStep(ride,c);
+            CivilianNearDrive(previous,ride);
+        }
+        else MoveOnFoot(c,carrying?carrySpeed:c.shift?6.4f:3.35f);
         foreach(var a in crowd){
+            a.motion=V.zero;
             if(a.bus&&Stop(a))continue;
-            bool blocked=false;
-            for(int i=0;i<3;i++){
+            if(a.person&&(StepWalkerImpact(a)||StepAside(a)||RestOnWalk(a)))continue;
+            bool blocked=a.bus&&(PodMergeWait(a)||BusYieldToHero(a));
+            for(int i=0;i<3&&!blocked;i++){
                 float lead=a.person?.35f:a.half-.16f;
                 V ahead=a.At(a.travel+(a.rate<0?-1:1)*(lead+i*(a.person?.21f:.88f)));
                 float margin=a.person?.38f:a.width+.08f;
-                if((!driving&&!below&& D(ahead,foot)<margin+.45f)||HitsRide(ahead,margin)||Occupied(ahead,margin,a)){blocked=true;break;}
+                if((!a.bus&&D(ahead,foot)<margin+(a.person?.32f:.45f)&&ApproachesHero(ahead))||
+                    HitsRide(ahead,margin)||Occupied(ahead,margin,a)){blocked=true;break;}
             }
             float was=a.travel;
-            if(!blocked){V prev=a.p;a.travel+=a.rate*Pace(a)*Step;a.Place();if(linkTest)CheckCrossing(a,prev);}
+            if(!blocked)AdvanceAgent(a);
             a.moved=Lerp(a.moved,Abs(a.travel-was)/Step,.08f);
         }
-        AttentionStep();MissionStep();
+        StepLooseProps();AttentionStep();MissionStep();
         if(ranni.Active)RanniStep(c);
+        if(odvoz.Active)OdvozStep(c);
+        if(!TowerElevated&&!DepartmentRaised)PassportStep();
+        StepPassengers();
     }
-    // Trolleybuses dwell at two kerbside stops: doors open, chime, doors close, pull away.
+    // Trolleybuses dwell at kerbside stops: doors open, chime, doors close, pull away.
     static readonly float[] stops={47.5f,-44};
     bool Stop(Agent a){
         if(a.dwell>0){
@@ -183,9 +233,11 @@ public partial class District : MonoBehaviour
             if(a.dwell<=0)a.since=0;
             return true;
         }
-        float x=a.p.x,next=a.At(a.travel+a.rate*Step).x;
-        for(int i=0;i<stops.Length;i++){
-            float s=stops[i];
+        float x=a.hill!=null?Repeat(a.travel,a.Span):a.p.x;
+        float next=a.hill!=null?x+a.rate*Step:a.At(a.travel+a.rate*Step).x;
+        var markers=a.hill?.stops??stops;
+        for(int i=0;i<markers.Length;i++){
+            float s=markers[i];
             if(a.served==i){if(Abs(x-s)>6)a.served=-1;continue;}
             if((x-s)*(next-s)<=0&&Abs(x-next)<1){a.dwell=7;a.doors=0;a.served=i;return true;}
         }
@@ -195,8 +247,8 @@ public partial class District : MonoBehaviour
     float Pace(Agent a){
         if(!a.bus)return 1;
         a.since+=Step;
-        float gap=99,x=a.p.x;
-        foreach(float s in stops){float d=(x-s)*Sign(-a.rate);if(d>0&&d<gap)gap=d;}
+        float gap=99,x=a.hill!=null?Repeat(a.travel,a.Span):a.p.x;
+        foreach(float s in a.hill?.stops??stops){float d=(x-s)*Sign(-a.rate);if(d>0&&d<gap)gap=d;}
         return Max(.22f,Min(Clamp01(gap/10),Clamp01(.25f+a.since/3)));
     }
     void AddRoute(float x,float z,float width,float depth,int count,bool walk,bool reverse=false){
@@ -215,10 +267,21 @@ public partial class District : MonoBehaviour
         }
     }
     void Start(){
+        ConfigureContactDebug();
         Application.targetFrameRate=60;
         cam=new GameObject("Follow").AddComponent<Camera>();cam.tag="MainCamera";
         cam.nearClipPlane=.5f;cam.farClipPlane=170;
-        bool startAtLink=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-link")>=0;
+        var args=System.Environment.GetCommandLineArgs();
+        if(System.Array.IndexOf(args,"-driveFeelCheck")>=0){CheckDriveFeel();return;}
+        if(System.Array.IndexOf(args,"-driveReserveCheck")>=0){CheckDriveReserve();return;}
+        driveFeelLegacy=System.Array.IndexOf(args,"-driveFeelLegacy")>=0;
+        bool parkingProof=System.Array.IndexOf(args,"-parkedWearCheck")>=0;
+        if(parkingProof||System.Array.IndexOf(args,"-bodyWearCheck")>=0){
+            driveYard=true;BuildWorld();CheckBodyWear(parkingProof);return;
+        }
+        driveYard=System.Array.IndexOf(args,"-driveFeel")>=0;
+        if(driveYard){BuildWorld();InitSound();ReadOptions();DrawYard(1);return;}
+        bool startAtLink=System.Array.IndexOf(args,"-link")>=0;
         if(startAtLink)foot=new(141.3f,89.3f);
         focus=foot;
         AddRoute(-64,73.94f,31,1.52f,4,true);
@@ -245,22 +308,42 @@ public partial class District : MonoBehaviour
         BuildWorld();
         if(showroom){cam.gameObject.AddComponent<AudioListener>();return;}
         if(startAtLink)car=new(139.5f,89.3f);
-        BuildMission();BakeChart();BeginTest();
-        if(!testing||missionTest)InitSound();else cam.gameObject.AddComponent<AudioListener>();
+        BuildMission();BuildPassengers();BakeChart();BeginTest();
+        BuildPassport();
+        if(!testing||missionTest||civilianAudioCheck)InitSound();else cam.gameObject.AddComponent<AudioListener>();
         Draw(1);
+        PrepareDispatch();
     }
     void Update(){
-        var k=Keyboard.current;
-        if(k!=null&&k.escapeKey.wasPressedThisFrame){if(paused){Pause(false);return;}Application.Quit();}
-        if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
-        if(k!=null&&!paused&&!ranni.Talking&&job!=Job.Results&&k.mKey.wasPressedThisFrame)atlasOpen=!atlasOpen;
-        if(k!=null&&k.f9Key.wasPressedThisFrame)hideHud=!hideHud;
+        TickDistrict();
+        RefreshCivilianCall();
+        ReconcileCarriedSvit();
+    }
+    void TickDistrict(){
+        if(driveYard){YardFrame();return;}
         if(showroom){Catalogue();return;}
+        if(testing&&Application.isBatchMode){RunTest();return;}
+        var k=Keyboard.current;
+        var mouse=Mouse.current;
+        if(!testing)RefreshStoryGuide();
+        if(!testing&&TowerInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(!testing&&DispatchInput(k,mouse))return;
+        // No HUD/debug/atlas/gameplay command is buffered through a film.
+        if(!testing&&InOpening){AdvanceOpeningInput(k,mouse);return;}
+        if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
+        if(k!=null&&!paused&&!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame){
+            atlasOpen=!atlasOpen;
+            if(atlasOpen)PrepareStoryGuide();
+        }
+        if(k!=null&&k.f9Key.wasPressedThisFrame)hideHud=!hideHud;
         if(testing){RunTest();return;}
         if(k==null)return;
-        if(k.pKey.wasPressedThisFrame)Pause(!paused);
-        if(paused){Menu(k);Mix(Time.unscaledDeltaTime);return;}
-        if(RanniInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(StoryGuideInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(!TowerElevated&&!DepartmentRaised&&(KilnInput(k)||!KilnActive&&(ArchiveInput(k)||!ArchiveActive&&(ServiceInput(k)||!ServiceActive&&RallyInput(k))))){
+            Draw(0);Mix(Time.unscaledDeltaTime);return;
+        }
+        if(!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&(OdvozInput(k)||(!odvoz.Active&&RanniInput(k)))){CloseGallery();PassportStep();RefreshStoryGuide();Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!TowerElevated&&!DepartmentRaised)PassportInput(k);
         bool results=job==Job.Results;
         if(results){
             if(k.rKey.wasPressedThisFrame||k.enterKey.wasPressedThisFrame){BeginJob(true);return;}
@@ -269,13 +352,15 @@ public partial class District : MonoBehaviour
         var c=new Controls{axes=new((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0),(k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0)),brake=k.spaceKey.isPressed,shift=k.shiftKey.isPressed};
         if(results)c=new Controls{brake=true};
         float dt=Min(Time.deltaTime,.09f);
-        var mouse=Mouse.current;
         float turn=((k.rightArrowKey.isPressed?1:0)-(k.leftArrowKey.isPressed?1:0))*dt*94;
         if(mouse!=null && mouse.rightButton.isPressed)turn+=mouse.delta.ReadValue().x*.24f;
-        Orbit(turn,mouse==null?0:mouse.scroll.ReadValue().y,!results&&k.rKey.wasPressedThisFrame);
+        if(!InOpening&&!kiln.Intro&&!archive.Comparing)Orbit(turn,mouse==null?0:mouse.scroll.ReadValue().y,!results&&k.rKey.wasPressedThisFrame);
         if(!driving)c.axes=Relative(c.axes);
         accumulator+=dt;
         while(accumulator>=Step){c.use=interact;interact=false;Sim(c);accumulator-=Step;}
-        Draw(dt);Mix(dt);
+        if(k.vKey.wasPressedThisFrame&&!k.kKey.wasPressedThisFrame&&!k.eKey.wasPressedThisFrame&&!k.mKey.wasPressedThisFrame)
+            ToggleCarriedSvit();
+        Draw(dt);if(!TowerElevated&&!DepartmentRaised)GalleryFrame(k,mouse);
+        Mix(dt);
     }
 }
