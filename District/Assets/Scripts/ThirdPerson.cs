@@ -8,11 +8,14 @@ public partial class District {
     // Opt-in street exploration only. The original follow rig keeps tracking
     // under this one, so handing back to a car, a scene or a minigame never
     // drags an old focus across town. Nothing here enters a checkpoint.
-    bool thirdPerson,thirdPersonCheck,shoulderLive,ownsPointer,ignoreWarp,previousVisible;
+    bool thirdPerson,thirdPersonCheck,threeQuarter,threeQuarterCheck,shoulderLive,ownsPointer,ignoreWarp,previousVisible;
     CursorLockMode previousLock;
     float shoulderYaw,shoulderPitch,shoulderLength,shoulderReach,shoulderGround,streetNear;
     const float StreetArm=3.35f,StreetPitch=11f,EyeMargin=.185f;
     const float StreetPivot=1.23f,ClosePivot=1.63f;
+    // The higher preset looks a little ahead of Vojta instead of down at
+    // his shoulders: tilt steers the view, elevation places the arm.
+    const float QuarterArm=8.15f,QuarterPitch=30f,QuarterLift=7.5f,QuarterSide=.92f;
     // Building 1's covered span and fascia, including the lowest lamp at
     // world Y=1.183 (GateOne bake). The old fallback span fits inside the
     // same envelope. A near-plane-sized margin is intentionally shared with
@@ -29,7 +32,9 @@ public partial class District {
     bool ShoulderModal=>atlasOpen||atmosphere&&atmosphere.PanelOpen;
 
     void ConfigureThirdPerson(string[] args){
-        thirdPerson=thirdPersonCheck||!testing&&!Application.isMobilePlatform&&System.Array.IndexOf(args,"-thirdPerson")>=0;
+        bool desktopPlay=!testing&&!Application.isMobilePlatform;
+        threeQuarter=threeQuarterCheck||desktopPlay&&System.Array.IndexOf(args,"-threeQuarter")>=0;
+        thirdPerson=thirdPersonCheck||threeQuarter||desktopPlay&&System.Array.IndexOf(args,"-thirdPerson")>=0;
     }
     void ReleasePointer(){
         if(!ownsPointer)return;
@@ -52,13 +57,14 @@ public partial class District {
     void OnDisable(){ReleasePointer();LeaveShoulder();}
 
     void CentreShoulder(){
-        shoulderYaw=facing;shoulderPitch=StreetPitch;shoulderLength=StreetArm;
+        shoulderYaw=facing;shoulderPitch=threeQuarter?QuarterPitch:StreetPitch;
+        shoulderLength=threeQuarter?QuarterArm:StreetArm;
     }
     void EnterShoulder(){
         if(shoulderLive)return;
         shoulderLive=true;streetNear=cam.nearClipPlane;
-        shoulderGround=HeroFooting(foot);shoulderReach=StreetArm;
-        CentreShoulder();
+        shoulderGround=HeroFooting(foot);
+        CentreShoulder();shoulderReach=shoulderLength;
     }
     void LeaveShoulder(){
         if(!shoulderLive)return;
@@ -73,8 +79,8 @@ public partial class District {
         if(reset)CentreShoulder();
         else {
             shoulderYaw=Repeat(shoulderYaw+keysTurn+pixels.x*.14f,360);
-            shoulderPitch=Clamp(shoulderPitch-pixels.y*.115f,-18,55);
-            shoulderLength=Clamp(shoulderLength*Exp(-wheel*.00086f),2.45f,4.6f);
+            shoulderPitch=Clamp(shoulderPitch-pixels.y*.115f,threeQuarter?-10:-18,55);
+            shoulderLength=Clamp(shoulderLength*Exp(-wheel*.00086f),threeQuarter?6.65f:2.45f,threeQuarter?9.1f:4.6f);
         }
         V forward=F(shoulderYaw);
         return Right(forward)*keys.x+forward*keys.y;
@@ -167,8 +173,8 @@ public partial class District {
         float ground=HeroFooting(foot);
         shoulderGround=Abs(ground-shoulderGround)>.45f?ground:Lerp(shoulderGround,ground,1-Exp(-dt*21));
         V forward=F(shoulderYaw);
-        float pitch=shoulderPitch*Deg2Rad;
-        V offset=Right(forward)*.59f-forward*(Cos(pitch)*shoulderLength);
+        float pitch=(shoulderPitch+(threeQuarter?QuarterLift:0))*Deg2Rad;
+        V offset=Right(forward)*(threeQuarter?QuarterSide:.59f)-forward*(Cos(pitch)*shoulderLength);
         float rise=Sin(pitch)*shoulderLength,span=offset.magnitude;
         float allowed=ShoulderClearance(offset,rise,shoulderGround);
         // Retract on this frame, ease back out only when the view clears.

@@ -20,3 +20,19 @@ Tahle varianta mění pouze volnou chůzi. Aktivní mise, samostatné aktivity, 
 Příkaz zapíná zkušební režim sám. Čekej `ROUTE PASS – third-person free roam` a pět záběrů v `Checks/ThirdPerson/`: výchozí postoj, rozběh po otočení, stažení u zdi, průchod skutečnými dveřmi a Bránu 1 při zvednuté kameře. Test ověří průchod Bránou 1 oběma směry i původní odkrytí stropu bez pohledu za zády. Kontroluje i předání původní kameře auta při nástupu a návrat po vystoupení. Bez okna není na snímcích HUD.
 
 V okně navíc zkus M a Esc, pauzu, přepnutí do jiné aplikace, návrat, dialog u pultu, auto a spuštění z uložené pozice. Ověř uvolnění kurzoru při pauze a v mapě, žádné škubnutí myší po návratu, čitelné nápovědy u zdi a zachovaný původní pohled bez přepínače.
+
+## Vyšší pohled pro srovnání
+
+```sh
+open -n "$PWD/Build/Zlin-Rain.app" --args -threeQuarter -vibrantCity
+```
+
+**Volná jízda** má v této variantě stejný pohyb i otáčení myší. Kamera začíná asi osm metrů za Vojtou, šikmo shora pod úhlem 30°. Vojta zůstává níž v záběru a je vidět víc ulice před ním. **R** vrací nastavení této varianty. Auta, podchody a mise používají stejný pohled jako předtím. Bez přepínače se ve hře nic nemění, bližší varianta zůstává pod `-thirdPerson`. Pokud zadáš oba přepínače, vybere se vyšší varianta.
+
+Snímky se stejnou pozicí, natočením a hodinou dne:
+
+```sh
+./check.command ThreeQuarter 1440 833 -threeQuarterCheck -vibrantCity -atmoTime 14:30 -atmoPause -atmoWeather dry -atmoWet 0 -batchmode
+```
+
+V `Checks/ThreeQuarter/` jsou dvojice od kavárny (01/02), po chůzi k rohu (03/04), z pohledu na Březnickou (05/06) a ze stejného auta (07/08, pohled má zůstat stejný). V logu čekej `ROUTE PASS – three-quarter framing and same vehicle camera`. Test mimo záběry ověřuje i běh po otočení, stažení u zdi kavárny, strop Brány 1 a návrat pěší kamery po vystoupení.

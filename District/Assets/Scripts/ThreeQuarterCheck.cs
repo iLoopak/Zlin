@@ -1,0 +1,144 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+using V=UnityEngine.Vector2;
+
+public partial class District {
+    int quarterFailures,quarterRoadBefore;
+    float quarterPoseHeading,quarterPoseClock,quarterAvatarBefore,quarterHorizonBefore,quarterDriveFov;
+    V quarterPoseFoot,quarterRideAt;
+    Vector3 quarterDriveEye,quarterDriveForward;
+    void QuarterNeed(bool ok,string what){
+        if(!ok)quarterFailures++;
+        Debug.Log($"THREE QUARTER {(ok?"ok":"FAIL")} {what}");
+    }
+    void QuarterStage(V p,float heading){
+        foot=p;facing=heading;velocity=walkMotion=V.zero;
+        SnapView();Draw(1);
+    }
+    void QuarterPreset(bool above,float heading){
+        LeaveShoulder();threeQuarter=above;
+        // Hold the person and simulation at the identical pose for both takes.
+        // Control yaw through the real rig rather than placing a photo camera.
+        ShoulderAxes(V.zero,V.zero,0,0,true);
+        ShoulderAxes(V.zero,new V(DeltaAngle(shoulderYaw,heading)/.14f,0),0,0,false);
+        Follow(1);
+    }
+    static bool QuarterInFrame(Vector3 v)=>v.z>.08f&&v.x>.03f&&v.x<.97f&&v.y>.015f&&v.y<.985f;
+    int QuarterRoadMarks(){
+        // Use the ordinary street and inbound lane axes at the Březnická
+        // junction. This checks their inclusion in the frustum, not occlusion.
+        int n=0;
+        for(int x=100;x<=140;x+=2)
+            foreach(float z in new[]{Street(x)-2,Street(x),BusZ(x),EastZ(x),EastZ(x)-3})
+                if(QuarterInFrame(cam.WorldToViewportPoint(Ground(new V(x,z)))))n++;
+        return n;
+    }
+    void QuarterPair(bool above,float heading,string label,bool junction=false){
+        QuarterPreset(above,heading);
+        var eye=cam.transform.position;float floor=HeroFooting(foot);
+        var head=cam.WorldToViewportPoint(P(foot,floor+1.85f));
+        var sole=cam.WorldToViewportPoint(P(foot,floor));
+        var horizon=cam.WorldToViewportPoint(eye+1000*P(F(bearing),0)).y;
+        float mounted=(eye-P(foot,floor+StreetPivot)).magnitude;
+        float middle=(head.y+sole.y)*.5f,height=head.y-sole.y;
+        int marks=junction?QuarterRoadMarks():0;
+        if(!above){
+            quarterPoseFoot=foot;quarterPoseHeading=facing;quarterPoseClock=clock;
+            quarterAvatarBefore=height;quarterHorizonBefore=horizon;quarterRoadBefore=marks;
+            QuarterNeed(Abs(mounted-StreetArm)<.09f&&Abs(shoulderPitch-11)<.01f&&horizon<.72f,
+                $"{label}: unaltered shoulder arm {mounted:F2}m, horizon {horizon:F2}");
+        }else{
+            QuarterNeed(foot==quarterPoseFoot&&facing==quarterPoseHeading&&clock==quarterPoseClock,
+                $"{label}: same simulation clock and player pose");
+            QuarterNeed(mounted>7.5f&&mounted<8.9f&&Abs(shoulderPitch-30)<.01f&&
+                QuarterInFrame(head)&&QuarterInFrame(sole)&&nearBody.Count==0&&middle>.27f&&middle<.41f&&
+                height<quarterAvatarBefore*.48f&&horizon>.96f&&horizon-quarterHorizonBefore>.28f,
+                $"{label}: arm {mounted:F2}m, player center {middle:F2}, height {height:F2}, horizon {horizon:F2}");
+            if(junction)QuarterNeed(marks>quarterRoadBefore,
+                $"Březnická road marks in frustum {quarterRoadBefore} → {marks}/105");
+        }
+        Debug.Log($"THREE QUARTER VIEW {label} clock={clock:F3} foot={foot} bearing={bearing:F1} road={marks}");
+    }
+    void QuarterCapture(string name){
+        if(atmosphere){
+            atmosphere.SetTime(14.5);atmosphere.RainAnimationTime=7.2f;atmosphere.Refresh();
+        }
+        Checkpoint(name);
+    }
+    void QuarterFrames(){
+        if(delay-->0)return;
+        switch(stage){
+        case 0:
+            Draw(1);
+            QuarterPair(false,124,"spawn");QuarterCapture("01-spawn-shoulder");return;
+        case 1:
+            QuarterPair(true,124,"spawn");QuarterCapture("02-spawn-three-quarter");return;
+        case 2:{
+            QuarterPreset(true,90);
+            V start=foot;
+            V move=ShoulderAxes(V.up,V.zero,0,0,false);
+            var c=new Controls{axes=V.up,walkAxes=move};
+            for(int i=0;i<350;i++)Sim(c);
+            Draw(1);
+            QuarterNeed(foot.x-start.x>12&&Abs(foot.y-start.y)<.10f&&Abs(DeltaAngle(facing,90))<.25f,
+                $"walked to the actual café corner using camera-forward W: {foot}");
+            QuarterPair(false,124,"corner");QuarterCapture("03-corner-shoulder");return;
+        }
+        case 3:
+            QuarterPair(true,124,"corner");QuarterCapture("04-corner-three-quarter");return;
+        case 4:
+            QuarterStage(new V(111.6f,19.5f),160);
+            QuarterPair(false,160,"junction",true);QuarterCapture("05-breznicka-shoulder");return;
+        case 5:
+            QuarterPair(true,160,"junction",true);QuarterCapture("06-breznicka-three-quarter");return;
+        case 6:{
+            V start=foot;
+            V move=ShoulderAxes(V.up,new(60/.14f,0),0,0,false);
+            for(int i=0;i<24;i++)Sim(new Controls{axes=V.up,walkAxes=move,shift=true});
+            Draw(Step);
+            QuarterNeed(V.Dot((foot-start).normalized,F(bearing))>.95f&&
+                Abs(DeltaAngle(bearing,220))<.05f&&Abs(velocity.magnitude-6.4f)<.05f,
+                "orbit, sprint and heading motion use the view basis");
+            QuarterStage(new V(-13.4f,39.27f),180);QuarterPreset(true,180);
+            QuarterNeed(shoulderReach<.4f&&nearBody.Count>0,"same café wall clips the new arm on the first frame");
+            QuarterStage(new V(204.5f,68.1f),0);QuarterPreset(true,0);
+            ShoulderAxes(V.zero,new(0,-10000),0,-10000,false);Follow(1);
+            QuarterNeed(cam.transform.position.y<1.10f&&Shader.GetGlobalFloat("_Arch")<.5f,
+                $"raised wide camera still fits under the actual arcade ceiling at {cam.transform.position.y:F3}m");
+            ride=rides[0];
+            var r=ride;
+            QuarterStage(r.p-Right(F(yaw))*(r.width+.55f)+F(yaw)*.29f,yaw);
+            threeQuarter=true;
+            Sim(new Controls{axes=V.up,walkAxes=V.left,use=true});Draw(Step);
+            QuarterNeed(driving&&input.axes==V.up&&!shoulderLive&&cam.nearClipPlane>.49f,
+                "ordinary steering and immediate fallback on vehicle entry");
+            for(int i=0;i<45;i++)Sim(default);
+            threeQuarter=false;Draw(2);quarterRideAt=car;quarterPoseClock=clock;
+            quarterDriveEye=cam.transform.position;quarterDriveForward=cam.transform.forward;
+            quarterDriveFov=cam.fieldOfView;QuarterCapture("07-car-shoulder");return;
+        }
+        case 7:
+            threeQuarter=true;Follow(0);
+            QuarterNeed(driving&&car==quarterRideAt&&clock==quarterPoseClock&&
+                (cam.transform.position-quarterDriveEye).magnitude<.003f&&
+                (cam.transform.forward-quarterDriveForward).magnitude<.001f&&
+                Abs(cam.fieldOfView-quarterDriveFov)<.001f&&!shoulderLive,
+                "same car angle, position and field of view with the new flag");
+            QuarterCapture("08-car-three-quarter");return;
+        default:
+            Sim(new Controls{use=true});Draw(Step);
+            QuarterNeed(!driving&&!shoulderLive&&cam.nearClipPlane>.49f,"original view until the door settles");
+            for(int i=0;i<55;i++)Sim(default);
+            Draw(55*Step);
+            QuarterNeed(ShoulderView&&shoulderLive&&Abs(shoulderPitch-30)<.01f&&
+                Abs(DeltaAngle(bearing,facing))<.05f&&cam.nearClipPlane<.10f,
+                "releases the original door view then restores a centered wide walk");
+            if(quarterFailures>0){
+                Debug.LogError($"THREE QUARTER {quarterFailures} errors");Application.Quit(2);
+            }else{
+                Debug.Log("ROUTE PASS – three-quarter framing and same vehicle camera");Application.Quit();
+            }
+            return;
+        }
+    }
+}
