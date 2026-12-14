@@ -190,6 +190,9 @@ Shader "District/Dusk" {
        // between factory, café and warehouse survive. No second mortar grid.
        half3 fired=clamp(clay*half3(3.61,7.25,11.68),.34,2.35);
        base*=half3(1.24,1.12,1.10)*lerp(half3(1,1,1),fired,.68);
+       // Kiln red and warm terracotta; don't add red to the pale mortar.
+       float firedRed=saturate((base.r-base.g)*4);
+       base*=1+half3(.145,.012,-.042)*firedRed*AtmoCityColour();
        float foot=1-smoothstep(.07,.46,h+.09*(grit-.5));
        float splash=foot*AtmoWetness()*saturate(1-abs(n.y));
        base*=(1-.11*foot)*(1-half3(.32,.23,.14)*splash);
@@ -342,6 +345,8 @@ Shader "District/Dusk" {
        contact=0;pool=0;
     }
     if(k==9){
+       // Keep variation in moss and dry grass; remove the brown cast in sunlight.
+       base*=1+half3(-.052,.205,.048)*AtmoCityColour();
        float moss=grain(uv*.125)*.6+.26*broad+.14*grit;
        base*=lerp(half3(.49,.65,.68),half3(1.36,1.14,.73),moss);
        base*=(.68+.32*fine+.23*grain(uv*9))*(1-.38*site.b);

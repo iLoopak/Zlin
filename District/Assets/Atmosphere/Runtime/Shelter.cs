@@ -111,7 +111,7 @@ namespace Zlin.Atmosphere
             Shader.SetGlobalVectorArray(ShelterMax, maxs);
             Shader.SetGlobalFloat(ShelterCount, count);
 
-            Shader.SetGlobalVector(Ambient, V(look.ambient, 0));
+            Shader.SetGlobalVector(Ambient, V(look.ambient, look.cityColour));
             Shader.SetGlobalVector(Key, V(look.key, 0));
             Shader.SetGlobalVector(Haze, V(look.haze, look.hazeAmount));
             Shader.SetGlobalVector(Sky, V(look.skyTint, look.skyScale));

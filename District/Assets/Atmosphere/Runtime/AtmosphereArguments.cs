@@ -6,7 +6,7 @@ namespace Zlin.Atmosphere
 {
     /// <summary>
     /// Command-line switches for checks and captures, read once when a director wakes up:
-    /// <c>-atmoOff</c> original look, <c>-atmoTime 23:30</c>, <c>-atmoSpeed 0</c>, <c>-atmoPause</c>,
+    /// <c>-vibrantCity</c> sunlit city, <c>-atmoOff</c> original look, <c>-atmoTime 23:30</c>, <c>-atmoSpeed 0</c>, <c>-atmoPause</c>,
     /// <c>-atmoWeather rain|dry</c> (settled at once), <c>-atmoWet 0.4</c>, <c>-atmoSchedule off</c>, <c>-atmoDev</c>.
     /// </summary>
     public static class AtmosphereArguments
@@ -41,6 +41,14 @@ namespace Zlin.Atmosphere
 
         internal static void ApplyTo(AtmosphereDirector d)
         {
+            // A standalone preview starts in the afternoon. An explicit time, a loaded save
+            // and mission-controlled dawn/dusk still win. Never force weather or road grip.
+            if (Has("-vibrantCity") && !Has("-atmoOff"))
+            {
+                d.profile.vibrantCity = true;
+                d.startHour = 14.5;
+                Debug.Log("ATMOSPHERE vibrant city (-vibrantCity)");
+            }
             if (Has("-atmoDev")) d.developerControls = AtmosphereDirector.DeveloperControls.Always;
             if (TryHour(Value("-atmoTime"), out double hour)) d.startHour = hour;
             if (TryFloat(Value("-atmoSpeed"), out float speed)) d.timeScale = Mathf.Max(0, speed);
