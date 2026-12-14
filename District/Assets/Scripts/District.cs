@@ -278,6 +278,7 @@ public partial class District : MonoBehaviour
         cam=new GameObject("Follow").AddComponent<Camera>();cam.tag="MainCamera";
         cam.nearClipPlane=.5f;cam.farClipPlane=170;
         var args=System.Environment.GetCommandLineArgs();
+        ConfigureDevMapWarp(args);
         if(System.Array.IndexOf(args,"-driveFeelCheck")>=0){CheckDriveFeel();return;}
         if(System.Array.IndexOf(args,"-driveReserveCheck")>=0){CheckDriveReserve();return;}
         driveFeelLegacy=System.Array.IndexOf(args,"-driveFeelLegacy")>=0;
@@ -339,14 +340,13 @@ public partial class District : MonoBehaviour
         // No HUD/debug/atlas/gameplay command is buffered through a film.
         if(!testing&&InOpening){AdvanceOpeningInput(k,mouse);return;}
         if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
-        if(k!=null&&!paused&&!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame){
-            atlasOpen=!atlasOpen;
-            if(atlasOpen)PrepareStoryGuide();
-        }
+        if(k!=null&&k.mKey.wasPressedThisFrame||DevWarpPadMenu)ToggleCityPlan();
         if(k!=null&&k.f9Key.wasPressedThisFrame)hideHud=!hideHud;
         if(testing){RunTest();return;}
+        if(devMapWarp&&hideHud)DismissCityPlan();
+        if(DevWarpInput(k,mouse)){Mix(Time.unscaledDeltaTime);return;}
         if(k==null)return;
-        if(StoryGuideInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(!ShowDevWarpSheet&&StoryGuideInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
         if(!TowerElevated&&!DepartmentRaised&&(KilnInput(k)||!KilnActive&&(ArchiveInput(k)||!ArchiveActive&&(ServiceInput(k)||!ServiceActive&&RallyInput(k))))){
             Draw(0);Mix(Time.unscaledDeltaTime);return;
         }
