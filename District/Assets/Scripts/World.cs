@@ -77,6 +77,7 @@ public partial class District {
                 RegisterTrafficCar(a,style,j>6||style==3?alternate[style]:colors[style]);
             }
         }
+        BuildSvitVerge();
     }
     void Draw(float dt){
         DrawFallenLamps();DrawLooseProps();
