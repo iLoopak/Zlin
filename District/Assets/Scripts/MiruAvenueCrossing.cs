@@ -44,7 +44,7 @@ public partial class District {
         }
         // Keep the entire old crossing if either pavement or the kit has moved.
         if(left!=511||right!=511)return false;
-        return LoadKit("MiruAvenueCrossing",false);
+        return LoadKit("MiruAvenueCrossing",false,miruPaintWear?WearMiruPaint:null);
     }
     bool DrawMiruZebraKerb(V a,V b){
         if(!miruZebraReady||!MiruZebraEdge(a,b,out float lo,out float hi,out _))return false;
@@ -87,6 +87,13 @@ public partial class District {
                 miruZebraDashes!=(installed?2:0)||miruZebraOld!=(installed?1:0)){
                 Fail($"art={miruZebraReady} kerb spans={miruZebraEdges} dashes={miruZebraDashes} old crossing={miruZebraOld}");return;
             }
+            if(miruPaintProof){
+                int expected=installed&&miruPaintWear?11:0;
+                if(miruWornStrokeCount!=expected||miruWornPaintTriangles!=(expected==0?0:74)){
+                    Fail($"wear strokes={miruWornStrokeCount} triangles={miruWornPaintTriangles}");return;
+                }
+                Debug.Log($"MIRU PAINT wear={expected!=0}; {miruWornStrokeCount} marked contours, {miruWornPaintTriangles} original paint triangles, unchanged mesh bounds.");
+            }
             int positions=0;
             foreach(float side in new[]{-.49f,0,.49f})
                 for(int i=1;i<miruZebraWalk.Length;i++){
@@ -106,7 +113,11 @@ public partial class District {
         }
         driving=below=false;hideHud=true;velocity=walkMotion=V.zero;
         foot=focus=stage==2?new V(760,82.2f):miruZebraWalk[1];
-        var (label,at,h,look,g)=stage switch{
+        var (label,at,h,look,g)=miruPaintProof?(stage switch{
+            0=>("01-miru-paint-near",miruZebraCentre-1.10f*miruZebraAlong+6.46f*miruZebraNorth,1.66f,miruZebraCentre+.9f*miruZebraNorth,.2f),
+            1=>("02-miru-paint-contour",miruZebraCentre-4.9f*miruZebraAlong+6.72f*miruZebraNorth,7.15f,miruZebraCentre,.06f),
+            _=>("03-miru-paint-approach",miruZebraCentre+12f*miruZebraAlong+2.55f*miruZebraNorth,1.58f,miruZebraCentre,.54f)
+        }):stage switch{
             0=>("01-miru-prijezd",miruZebraCentre+12f*miruZebraAlong+2.55f*miruZebraNorth,1.58f,miruZebraCentre,.54f),
             1=>("02-miru-oba-nastupy",miruZebraCentre-4.9f*miruZebraAlong+7.82f*miruZebraNorth,7.15f,miruZebraCentre,.06f),
             _=>("03-puvodni-zebra-pryc",new V(768.75f,77.68f),5.78f,new V(760,79.7f),.08f)

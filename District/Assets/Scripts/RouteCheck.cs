@@ -168,7 +168,7 @@ public partial class District {
         if(SkolniSignalProof){SkolniSignalFrames();return;}
         if(osvWestProof){OsvWestFrames();return;}
         if(gahEastProof){GahEastFrames();return;}
-        if(miruZebraProof){MiruZebraFrames();return;}
+        if(miruZebraProof||miruPaintProof){MiruZebraFrames();return;}
         if(gahurovaCheck){GahurovaFrames();return;}
         if(ProspektCheck){ProspektFrames();return;}
         if(pracePassageCheck){PracePassageFrames();return;}

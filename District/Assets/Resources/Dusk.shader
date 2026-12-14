@@ -52,8 +52,31 @@ Shader "District/Dusk" {
     float2 cover=jointAxes(cell,span,joint);
     return cover.x+(1-cover.x)*cover.y;
  }
- struct Out {float4 pos:SV_POSITION; float3 p:TEXCOORD0; half3 n:TEXCOORD1; half3 col:COLOR; float2 info:TEXCOORD2; float3 finish:TEXCOORD3;};
- Out vert(float4 p:POSITION,float2 info:TEXCOORD0,half4 col:COLOR,float3 normal:NORMAL){
+ // Mark-local coordinates in metres (xy), plus continuous normalised
+ // offsets from its rectangular core (zw). Chipping follows an authored
+ // stroke boundary instead of every mesh triangle's tessellation.
+ float TrafficPaintLoss(float4 data,float strength){
+    float2 s=data.xy;
+    float2 metres=fwidth(s);
+    float2 edgeMetres=max(0,1-abs(data.zw))*metres/max(fwidth(data.zw),.00001);
+    float pixels=max(metres.x,metres.y);
+    float chipAA=1-smoothstep(.018,.087,pixels);
+    float wearAA=1-smoothstep(.10,.30,pixels);
+    // Two faint wheel tracks per model lane, in continuous world scale.
+    // Filter the unwrapped coordinate, not the step of its lane index.
+    const float lanePitch=3.15;
+    float wheel=abs(abs(frac(s.y/lanePitch+.5)-.5)*lanePitch-.77);
+    float wander=.17*(grain(s*float2(.63,1.21)+float2(6.7,2.1))-.5);
+    float track=1-smoothstep(.15,.43,max(0,wheel-wander));
+    float abrasion=smoothstep(.33,.75,grain(s*float2(1.7,5.1)+float2(8.9,37.1)));
+    float shallow=smoothstep(.44,.77,grain(s*float2(3.2,5.7)+float2(2.4,16.9)));
+    float grainChip=smoothstep(.53,.86,grain(s*float2(37.1,52.3)+float2(17.2,4.7)));
+    float rim=1-smoothstep(.008,.045,min(edgeMetres.x,edgeMetres.y));
+    return min(.315,saturate(strength)*((.036*shallow+.29*track*abrasion)*wearAA+
+                   (.080*track+.140*rim)*grainChip*chipAA));
+ }
+ struct Out {float4 pos:SV_POSITION; float3 p:TEXCOORD0; half3 n:TEXCOORD1; half3 col:COLOR; float2 info:TEXCOORD2; float3 finish:TEXCOORD3; float4 roadPaint:TEXCOORD4;};
+ Out vert(float4 p:POSITION,float2 info:TEXCOORD0,float4 roadPaint:TEXCOORD1,half4 col:COLOR,float3 normal:NORMAL){
     // Kind 19 is the shallow cabin relief in Solaris. Reflect the same
     // plane across the passengers and pane, not a chrome head.
     if(info.x==19)normal=float3(sign(p.x),0,0);
@@ -61,7 +84,7 @@ Shader "District/Dusk" {
     // Oblique object-space grain: no axis switch on a rotating sleeve or axle.
     o.finish=float3(.76*p.x+.65*p.z,p.y+.33*p.z-.28*p.x,p.y);
     if(info.x==21||info.x==22)o.finish=p.xzy; // local axes for the Tržnice finishes
-    o.col=col.rgb*col.rgb;o.info=info;return o;
+    o.col=col.rgb*col.rgb;o.info=info;o.roadPaint=roadPaint;return o;
  }
  half4 frag(Out i):SV_Target {
     float3 p=i.p,n=SafeNormalize((float3)i.n);
@@ -74,7 +97,9 @@ Shader "District/Dusk" {
     int k=(int)round(i.info.x);
     bool brezPavers=k==24; // BrezWalk-only finish; all other render logic still sees Stone.
     if(brezPavers)k=3;
-    float glow=i.info.y;
+    bool wornPaint=k==25; // opt-in, no existing Paint (11) props are remapped.
+    if(wornPaint)k=11;
+    float glow=wornPaint?0:i.info.y; // strength is data, never emission.
     half3 base=i.col;
     float atmoGlow=k==18?AtmoLamps():AtmoGlowScale(k,glow,p);if(k==5)base=AtmoWindowBase(base,glow,atmoGlow);glow*=atmoGlow;
     float2 uv=abs(n.y)>.65?g:float2(abs(n.z)>.65?p.x:p.z,p.y);
@@ -132,6 +157,13 @@ Shader "District/Dusk" {
           // repeat over upright signs or fixtures that also use this material.
           float wearMark=smoothstep(.63,.98,fine)*saturate(n.y);
           base*=.825+.36*gritStone-.069*wearMark;
+          if(wornPaint){
+             float exposed=TrafficPaintLoss(i.roadPaint,i.info.y);
+             // Blend down to the binder; the opaque footprint, track borders
+             // and paint specular lighting remain, including in rain/night.
+             half3 binder=half3(.083,.080,.076)*(.945+.43*gritStone);
+             base=lerp(base,binder,exposed);
+          }
        }
        base*=(1-.12*tracks*damp-.32*water-.31*drain)*AtmoDryLift(damp);
        float streak=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas+float2((ripple-.5)*.002,3.8/max(_StreetExtent.y,1.0))).g*AtmoLamps();

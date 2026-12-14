@@ -155,7 +155,9 @@ sealed partial class Forms {
     }
     public Transform Finish(string name,Transform parent=null,bool transparent=false,bool casts=true,bool readable=false){
         var mesh=new Mesh{name=name,indexFormat=pos.Count>65000?IndexFormat.UInt32:IndexFormat.UInt16};
-        mesh.SetVertices(pos);mesh.SetNormals(norm);mesh.SetColors(colors);mesh.SetUVs(0,props);mesh.SetTriangles(indices,0);
+        mesh.SetVertices(pos);mesh.SetNormals(norm);mesh.SetColors(colors);mesh.SetUVs(0,props);
+        if(roadPaintUv!=null)mesh.SetUVs(1,roadPaintUv);
+        mesh.SetTriangles(indices,0);
         mesh.RecalculateBounds();mesh.UploadMeshData(!readable);
         var go=new GameObject(name);go.transform.SetParent(parent,false);
         go.AddComponent<MeshFilter>().sharedMesh=mesh;
