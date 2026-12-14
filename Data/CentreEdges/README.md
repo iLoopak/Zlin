@@ -8,8 +8,8 @@ Krabice nejsou bonusy ani vstupy, nic se nemění v příběhu či ukládání.
 | Stávající průčelí | Co přibylo | Proč zde |
 | --- | --- | --- |
 | Pekárna · 33903899 | Nízká otevřená vratná přepravka a malý přelepený karton, oba bez potisku | Při bočním konci výlohy na existující dlažbě, mimo vstup a pěší pruh |
-| Banka · 33903920 | Šedozelený plechový koš s krytou dvojitou štěrbinou | Úzký pás za chodníkem, z původní osy dveří se neuhýbá |
-| Lékárna · 55781162 | Olivový kulatý koš s průhledem do vnitřní vložky | Zadní okraj zeleně, ne dodávka ani předmět uprostřed chodníku |
+| Banka · 33903920 | Šedozelený plechový koš s krytou dvojitou štěrbinou | Na okraji mělkého předprostoru těsně u výlohy, mimo osu dveří |
+| Lékárna · 55781162 | Olivový kulatý koš s průhledem do vnitřní vložky | Na okraji původní dlažby u konce výlohy, mimo vstup a hlavní pěší stopu |
 
 Modely jsou autorské, bez obrazových podkladů, textur, převzaté grafiky,
 nových názvů nebo značek. Tvar určuje ohyb plechu, zapuštěné víko, otvory
@@ -19,13 +19,15 @@ a 116 088 B. Zůstávají v existujících dlaždicích mobilního mobiliáře.
 
 Na normálním startu instalace vyžaduje, aby původní výloha skutečně prošla
 kontrolou parcely a načtením dílu. Při chybě se nevloží celý příslušný shluk,
-ne jen část. Před instalací se prověří druh povrchu pod středem a rohy obrysu,
+ne jen část. Před instalací se prověří vrstva atlasu pod středem a rohy obrysu,
 rozptyl výšek, existující kolize, pěší pruhy a vozidlové trasy kolem obálky.
 Po posunutí se dál používá stejný výpočet kontaktu, poškození, animace i
 obnovení jako u ostatního mobiliáře. Pohyb má navíc prostorovou horní mez:
 pokud se celý obrys nevejde do kapsy, její okraj nepřekročí. Nic se nerozsypává
 do jízdního pruhu ani do vchodu. Pět původních přemístitelných košů,
-lavičky a sedáky zůstávají stejné.
+lavičky a sedáky zůstávají stejné. U banky a lékárny je podklad v atlasu
+vedený jako zeleň, nad ní ale leží původní dlažba exportovaná s výlohami.
+Kontaktní kontrola nepředpokládá, že je na tom místě ve hře vidět tráva.
 
 Půdorysy: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 (ODbL 1.0); podklad výšek © ČÚZK, DMR 5G (CC BY 4.0).
