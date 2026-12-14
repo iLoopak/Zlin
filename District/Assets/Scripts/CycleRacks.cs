@@ -2,6 +2,36 @@ using UnityEngine;
 using V=UnityEngine.Vector2;
 
 public partial class District {
+    bool cycleRacksProof;
+    void CycleRackFrames(){
+        if(delay-->0)return;
+        var sites=new (string title,string key,V midpoint,V eye,int tris)[]{
+            ("CycleRack 2:3","14",new(160.35f,216.28f),new(161.11f,211.5f),7128),
+            ("CycleRack • UTB","utb",new(258,242.35f),new(259,237.55f),4210),
+            ("CycleRack • Kongresové centrum","kongres",new(461.7f,-128.63f),new(461,-133.43f),7128),
+            ("CycleRack • Sad Svobody","sad",new(506.7f,214.15f),new(506,209.35f),3722),
+            ("CycleRack • Kino","kino",new(815.15f,180),new(810.35f,181),804)
+        };
+        if(stage>=sites.Length){
+            Debug.Log("ROUTE PASS – five authored cycle-rack meshes and footprints");
+            Application.Quit();return;
+        }
+        var site=sites[stage];
+        var obj=GameObject.Find(site.title);
+        var mesh=obj?obj.GetComponent<MeshFilter>()?.sharedMesh:null;
+        V stand=site.key=="kino"?site.midpoint+V.right*.153f:site.midpoint;
+        if(!mesh||mesh.GetIndexCount(0)!=3u*site.tris||!Solid(stand,.08f)){
+            Debug.LogError($"RACK {site.title} missing mesh, unexpected triangles, or footprint");
+            Application.Quit(2);return;
+        }
+        foot=focus=site.eye;hideHud=true;
+        Draw(2);
+        cam.fieldOfView=48;
+        cam.transform.position=Ground(site.eye,1.66f);
+        cam.transform.LookAt(Ground(site.midpoint,.55f));
+        Shader.SetGlobalFloat("_Lift",0);
+        Checkpoint(site.key);
+    }
     void InstallCycleRacks(){
         var source=new Forms();
         if(!Forms.AppendKit("CycleRack",source))return;

@@ -23,6 +23,8 @@ public partial class District {
         realtime=System.Array.IndexOf(args,"-realtime")>=0;testing=true;folder=args[i+1];Directory.CreateDirectory(folder);delay=10;
         rideTransferCheck=System.Array.IndexOf(args,"-rideTransferCheck")>=0;
         if(rideTransferCheck)return;
+        cycleRacksProof=System.Array.IndexOf(args,"-cycleRacksProof")>=0;
+        if(cycleRacksProof)return;
         recordEdge=System.Array.IndexOf(args,"-recordEdge")>=0;walkingTest=recordEdge||System.Array.IndexOf(args,"-walkEast")>=0;
         proof=System.Array.IndexOf(args,"-proof")>=0;
         benchmark=proof||System.Array.IndexOf(args,"-bench")>=0;
@@ -121,6 +123,7 @@ public partial class District {
     float[] distance0;
     int orbitFrames;
     void RunTest(){
+        if(cycleRacksProof){CycleRackFrames();return;}
         if(contactFidelity){ContactFidelityFrame();return;}
         if(journeyCheck){JourneyFrames();return;}
         if(civilianAudioCheck){CheckCivilianAudio();return;}
