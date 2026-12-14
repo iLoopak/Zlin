@@ -29,6 +29,7 @@ public partial class District {
         routeFilm=System.Array.IndexOf(args,"-film")>=0;
         longDrive=southTrip=routeFilm||System.Array.IndexOf(args,"-south")>=0;
         linkTest=System.Array.IndexOf(args,"-link")>=0;
+        cityLightCheck=System.Array.IndexOf(args,"-cityLightCheck")>=0;
         survey=System.Array.IndexOf(args,"-site")>=0;
         recordCast=System.Array.IndexOf(args,"-recordCast")>=0;
         checkCast=recordCast||System.Array.IndexOf(args,"-castCheck")>=0;
@@ -155,6 +156,7 @@ public partial class District {
         }
         if(walkingTest){WalkCheck();return;}
         if(linkTest){LinkTest();return;}
+        if(cityLightCheck){CityLightFrames();return;}
         if(survey){SiteFrames();return;}
         if(checkCast){CastFrames();return;}
         if(missionTest){MissionFrames();return;}

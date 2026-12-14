@@ -65,12 +65,53 @@ namespace Zlin.Atmosphere.Tests
         }
 
         [Test]
-        public void LookChangesSmoothlyThroughAFullDay()
+        public void VibrantCityOpensOnlyClearDaySightlinesAndKeepsWeatherAndNight()
+        {
+            var original = DayCycleProfile.CreateDefault();
+            var city = DayCycleProfile.CreateDefault();
+            Assert.IsFalse(original.vibrantCity, "colour preview must be opt-in");
+            city.vibrantCity = true;
+            var dry = WeatherState.Settled(WeatherKind.Dry, 0);
+            var rain = WeatherState.Settled(WeatherKind.Rain, 1);
+            AtmosphereLook At(DayCycleProfile p, double h, WeatherState w) =>
+                AtmosphereLook.Evaluate(Solar, p, h, w, null);
+            var a = At(original, 14.5, dry);
+            var b = At(city, 14.5, dry);
+            Assert.AreEqual(0, a.cityColour);
+            Assert.AreEqual(1, b.cityColour);
+            Assert.That(Luma(b.ambient), Is.GreaterThan(Luma(a.ambient)));
+            Assert.That(b.background.b, Is.GreaterThan(b.background.r));
+            Assert.That(b.key.x, Is.GreaterThan(b.key.z));
+            Assert.AreEqual(a.keyRotation, b.keyRotation);
+            Assert.AreEqual(a.shadowStrength, b.shadowStrength);
+            Assert.That(b.hazeStart, Is.InRange(a.hazeStart + 1, a.hazeStart + 10));
+            Assert.That(b.hazeAmount, Is.InRange(.25f, .29f));
+
+            var rainy = At(city, 14.5, rain);
+            var before = At(original, 14.5, rain);
+            Assert.AreEqual(before.hazeStart, rainy.hazeStart);
+            Assert.AreEqual(before.hazeAmount, rainy.hazeAmount);
+            Assert.AreEqual(before.wetness, rainy.wetness);
+            Assert.AreEqual(before.rain, rainy.rain);
+            Assert.That(rainy.cityColour, Is.LessThan(b.cityColour));
+
+            const double dawn = 5 + 46.0 / 60;
+            var morning = At(city, dawn, dry);
+            Assert.AreEqual(At(original, dawn, dry).lamps, morning.lamps);
+            Assert.AreEqual(a.hazeStart, morning.hazeStart);
+            Assert.AreEqual(a.hazeStart, At(city, AtmosphereDefaults.StartHour, dry).hazeStart);
+            Assert.AreEqual(At(original, 1, rain), At(city, 1, rain), "no night lift");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LookChangesSmoothlyThroughAFullDay(bool vibrant)
         {
             var profile = DayCycleProfile.CreateDefault();
+            profile.vibrantCity = vibrant;
             var dry = WeatherState.Settled(WeatherKind.Dry, 0);
             var previous = AtmosphereLook.Evaluate(Solar, profile, 0, dry, null);
-            float ambient = 0, key = 0, lamps = 0, angle = 0;
+            float ambient = 0, key = 0, lamps = 0, angle = 0, haze = 0, colour = 0;
             for (int s = 1; s <= 1440 * 2; s++)   // every 30 game seconds, 00:00 to 24:00
             {
                 var l = AtmosphereLook.Evaluate(Solar, profile, s / 120.0, dry, null);
@@ -78,12 +119,16 @@ namespace Zlin.Atmosphere.Tests
                 key = Mathf.Max(key, Mathf.Abs(Luma(l.key) - Luma(previous.key)));
                 lamps = Mathf.Max(lamps, Mathf.Abs(l.lamps - previous.lamps));
                 angle = Mathf.Max(angle, Quaternion.Angle(l.keyRotation, previous.keyRotation));
+                haze = Mathf.Max(haze, Mathf.Abs(l.hazeStart - previous.hazeStart));
+                colour = Mathf.Max(colour, Mathf.Abs(l.cityColour - previous.cityColour));
                 previous = l;
             }
             Assert.That(ambient, Is.LessThan(.006f), "ambient luminance step per 30 s");
             Assert.That(key, Is.LessThan(.012f), "key luminance step per 30 s");
             Assert.That(lamps, Is.LessThan(.06f), "lamps fade over minutes, not at once");
             Assert.That(angle, Is.LessThan(.3f), "key light turns less than 0.3° per 30 s");
+            Assert.That(haze, Is.LessThan(.1f), "visibility fades continuously");
+            Assert.That(colour, Is.LessThan(.01f), "no palette switch at dawn or dusk");
         }
 
         [Test]

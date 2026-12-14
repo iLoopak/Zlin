@@ -36,6 +36,7 @@ namespace Zlin.Atmosphere
             l.cloud = c;
             l.rain = r;
             l.wetness = weather.wetness;
+            l.hazeStart = LegacyHazeStart - 15 * r;
 
             if (profile.vibrantCity)
             {
@@ -53,7 +54,11 @@ namespace Zlin.Atmosphere
                     Color.Lerp(new Color(.83f, .61f, .54f, 1), new Color(.36f, .73f, .965f, 1), sun),
                     rise * (.35f + .65f * clear));
                 sky.haze = Vector3.Lerp(sky.haze, new Vector3(.52f, .72f, .93f), sun * clear);
-                sky.hazeAmount *= 1 - .27f * sun * clear;
+                // Open the middle distance only in clear daylight. Keep the 104 m
+                // shoulder of the fog curve, far clip and the weather falloff.
+                float visibility = Smooth(6, 22, l.sunElevation) * clear * (1 - r);
+                l.hazeStart += 10 * visibility;
+                sky.hazeAmount *= 1 - .27f * sun * clear - .07f * visibility;
                 // Reflected sky reads a little cooler than sunlit stone. Leave
                 // highlights on paint/glass alone: they already receive a specular pass.
                 sky.skyTint = Vector3.Lerp(sky.skyTint, new Vector3(3.2f, 3.65f, 3.94f), sun * clear);
@@ -68,7 +73,6 @@ namespace Zlin.Atmosphere
             var hazeGrey = Luminance(sky.haze) * new Vector3(1, 1.02f, 1.08f) * 1.05f;
             l.haze = Vector3.Lerp(sky.haze, hazeGrey, .6f * c);
             l.hazeAmount = Mathf.Min(.82f, sky.hazeAmount + .12f * c);
-            l.hazeStart = LegacyHazeStart - 15 * r;
             l.skyTint = Vector3.Lerp(sky.skyTint, Luminance(sky.skyTint) * new Vector3(1, 1, 1.05f), .5f * c);
             l.skyScale = sky.skyScale * (1 - .2f * c);
             float bgGrey = sky.background.grayscale * .9f;

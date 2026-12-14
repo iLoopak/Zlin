@@ -1,6 +1,40 @@
 using UnityEngine;
 using System.IO;
 public partial class District {
+    bool cityLightCheck;
+    // Ground-level QA only: no extended far clip, lifted haze or forced sky.
+    // The pair of launches uses the same scene, weather and in-game clock.
+    void CityLightFrames(){
+        if(delay-->0)return;
+        if(!atmosphere||!atmosphere.isActiveAndEnabled){
+            Debug.LogError("CITY LIGHT needs the atmosphere director");Application.Quit(2);return;
+        }
+        if(stage>=3){
+            Debug.Log("ROUTE PASS – city light: boulevard, café, villa");
+            Application.Quit();return;
+        }
+        var (label,eye,aim,height,angle)=stage switch{
+            0=>("01-bati",new Vector2(-33,10.15f),new Vector2(32,3.8f),2.25f,54f),
+            1=>("02-kavarna",new Vector2(-15.3f,30.9f),new Vector2(-10.5f,41),2.4f,52f),
+            _=>("03-vila",VillaPoint(11,-20),VillaPoint(11,2),2.75f,55f)
+        };
+        // Draw prepares the live scene and cutaways first, not an alternate art rig.
+        if(stage==2)foot=focus=VillaPoint(11,-9);
+        Draw(2);
+        Shader.SetGlobalFloat("_Lift",0);
+        float ground=Grade(eye.x,eye.y);
+        cam.transform.position=P(eye,ground+height);
+        cam.transform.LookAt(P(aim,ground+height+(stage==2?2.75f:.55f)));
+        cam.fieldOfView=angle;
+        atmosphere.RainSurfaceHeight=ground;
+        // SubmitRenderRequest can run before the director's own LateUpdate.
+        atmosphere.RainAnimationTime=7.2f;
+        atmosphere.Refresh();
+        var sky=atmosphere.Look;
+        Debug.Log($"CITY LIGHT {label} hour={atmosphere.ClockHour:F4} rain={sky.rain:F2} wet={sky.wetness:F2} haze={sky.hazeStart:F2}/{sky.hazeAmount:F3} colour={sky.cityColour:F3}");
+        Checkpoint(label);
+    }
+
     bool survey;
     void SiteFrames(){
         if(delay-->0)return;
