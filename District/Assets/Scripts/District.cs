@@ -164,7 +164,7 @@ public partial class District : MonoBehaviour
         LeaveWith(ride);Alighted(ride);
         return true;
     }
-    struct Controls {public V axes; public bool shift,brake,use;}
+    struct Controls {public V axes; public bool shift,brake,use; public V? walkAxes;}
     void MoveOnFoot(Controls c,float pace){
         velocity=TowerElevated&&tower.lift.Busy?V.zero:V.MoveTowards(velocity,c.axes.normalized*pace,Step*32);
         V start=foot;
@@ -191,6 +191,8 @@ public partial class District : MonoBehaviour
         if(!TowerElevated&&!DepartmentRaised)CheckCarOffer();
         if(c.use)Use();
         if(StoryTalking)return;
+        // E may switch owners mid-frame. Never steer a car with rotated walking axes.
+        if(!driving&&c.walkAxes.HasValue)c.axes=c.walkAxes.Value;
         if(odvoz.Active&&((driving&&!odvoz.CanDrive)||odvoz.Goal==Zlin.Story.Odvoz.Leg.Exchange))
             c=new Controls{brake=true};
         input=c;
@@ -312,12 +314,14 @@ public partial class District : MonoBehaviour
         BuildPassport();
         if(!testing||missionTest||civilianAudioCheck)InitSound();else cam.gameObject.AddComponent<AudioListener>();
         Draw(1);
+        ConfigureThirdPerson(args);
         PrepareDispatch();
     }
     void Update(){
         TickDistrict();
         RefreshCivilianCall();
         ReconcileCarriedSvit();
+        if(thirdPerson)SyncShoulderPointer();
     }
     void TickDistrict(){
         if(driveYard){YardFrame();return;}
@@ -353,9 +357,12 @@ public partial class District : MonoBehaviour
         if(results)c=new Controls{brake=true};
         float dt=Min(Time.deltaTime,.09f);
         float turn=((k.rightArrowKey.isPressed?1:0)-(k.leftArrowKey.isPressed?1:0))*dt*94;
-        if(mouse!=null && mouse.rightButton.isPressed)turn+=mouse.delta.ReadValue().x*.24f;
-        if(!InOpening&&!kiln.Intro&&!archive.Comparing)Orbit(turn,mouse==null?0:mouse.scroll.ReadValue().y,!results&&k.rKey.wasPressedThisFrame);
-        if(!driving)c.axes=Relative(c.axes);
+        if(ShoulderView)ShoulderInput(ref c,k,mouse,turn);
+        else {
+            if(mouse!=null && mouse.rightButton.isPressed)turn+=mouse.delta.ReadValue().x*.24f;
+            if(!InOpening&&!kiln.Intro&&!archive.Comparing)Orbit(turn,mouse==null?0:mouse.scroll.ReadValue().y,!results&&k.rKey.wasPressedThisFrame);
+            if(!driving)c.axes=Relative(c.axes);
+        }
         accumulator+=dt;
         while(accumulator>=Step){c.use=interact;interact=false;Sim(c);accumulator-=Step;}
         if(k.vKey.wasPressedThisFrame&&!k.kKey.wasPressedThisFrame&&!k.eKey.wasPressedThisFrame&&!k.mKey.wasPressedThisFrame)

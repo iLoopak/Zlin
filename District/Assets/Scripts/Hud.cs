@@ -62,7 +62,7 @@ public partial class District {
             Entry("W A S D",driving?"Jízda a řízení":"Chůze");
             Entry(driving?"Mezerník":"Shift",driving?"Ruční brzda":"Běh");
             Entry("E",driving?"Vystoupit":"Nastoupit / použít");
-            Entry("Pravá myš","Otáčení kamery");
+            Entry(ShoulderView?"Myš":"Pravá myš","Otáčení kamery");
             Entry("Kolečko","Přiblížení");
             Entry("R","Srovnat kameru");
             Entry("M","Městský plán");
@@ -122,7 +122,9 @@ public partial class District {
         if(!driving&&job!=Job.Results){
             var p=cam.WorldToScreenPoint(below?P(foot,LowLevel(foot.x,foot.y)+2.38f):P(foot,HeroFooting(foot)+2.27f));
             var pos=new V(p.x/scale,h-p.y/scale-5);
-            Icon(arrow,pos,16,dark,180);Icon(arrow,pos,12,amber,180);
+            // A compressed shoulder view can put the old above-head hint behind the lens.
+            if(ShoulderView)pos=new(w*.5f,h-116);
+            else {Icon(arrow,pos,16,dark,180);Icon(arrow,pos,12,amber,180);}
             if(TowerCanChoose&&towerCard==0)Hint(pos.x-78,pos.y-48,"E","Vybrat patro",156);
             else if(AtTowerExhibit&&towerCard==0)Hint(pos.x-96,pos.y-48,"E",tower.lift.Floor==1?"Prohlédnout výkres":"Rozhlédnout se",192);
             else if(AtDepartmentView&&towerCard==0)Hint(pos.x-95,pos.y-48,"E","Podívat se do atria",190);
@@ -143,7 +145,9 @@ public partial class District {
                 Hint(pos.x-80,pos.y-48,"E",Refuse(r)!=null?"Jen auto Ranní":r.Alive?"Nastoupit":"Nastoupit · na odpis",160);
             }
             else if(NearStreetCar() is Ride next){
-                Pin(Screen2(Ground(next.p,profiles[next.style].height+.55f),scale,h),offer==next?alarm:amber);
+                var anchor=Ground(next.p,profiles[next.style].height+.55f);
+                if(!ShoulderView||cam.WorldToScreenPoint(anchor).z>cam.nearClipPlane)
+                    Pin(Screen2(anchor,scale,h),offer==next?alarm:amber);
                 string text=offer==next?"Potvrdit krádež":"Ukrást · "+next.label;
                 Hint(pos.x-94,pos.y-48,"E",text,188);
                 if(offer==next)Fill(new(pos.x-94,pos.y-21,188*Clamp01((offerUntil-clock)/confirmWindow),2),alarm);
