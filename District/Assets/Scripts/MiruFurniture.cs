@@ -11,6 +11,7 @@ public partial class District {
     const float MiruColumnRadius=.545f,MiruBoardRadius=.29f;
     bool miruFurnitureCheck,miruFurnitureWanted,miruNotices,miruLampBuilt;
     LooseProp miruBasket;
+    bool miruRoadSurfaceClear;
 
     bool MiruLawn(V p,float radius){
         if(Surface(p)!=27 || ZoneEdge(p)<radius || Solid(p,radius+.12f))return false;
@@ -84,6 +85,17 @@ public partial class District {
         return true;
     }
 
+    void CaptureMiruRoadSurface(){
+        // BakeChart releases the uncompressed atlas. Capture only the road
+        // witness after passenger paths exist and while its bytes still live.
+        if(!miruFurnitureCheck||chartBytes==null)return;
+        var h=passengerBus?.hill;
+        if(h==null||h.stops.Length==0)return;
+        for(int i=0;i<=88;i++)
+            if(Surface(h.At(h.stops[0]-24+i*.5f))!=137)return;
+        miruRoadSurfaceClear=true;
+    }
+
     bool MiruApproachesClear(){
         // Existing pedestrian passage in front of the lawn and the parallel
         // open lawn edge behind the props. No new route or collision sampling
@@ -94,11 +106,11 @@ public partial class District {
         // Exact bus route centerline outside the collision seam. Use the
         // player's normal contact hull across the whole 44 m of roadway.
         var h=passengerBus?.hill;
-        if(h==null||h.stops.Length==0)return false;
+        if(!miruRoadSurfaceClear||h==null||h.stops.Length==0)return false;
         for(int i=0;i<=88;i++){
             float s=h.stops[0]-24+i*.5f;
             V p=h.At(s);
-            if(Surface(p)!=137||!CanDrive(p,Angle(h.Direction(s))))return false;
+            if(!CanDrive(p,Angle(h.Direction(s))))return false;
         }
         return true;
     }

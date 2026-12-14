@@ -314,7 +314,7 @@ public partial class District : MonoBehaviour
         BuildWorld();
         if(showroom){cam.gameObject.AddComponent<AudioListener>();return;}
         if(startAtLink)car=new(139.5f,89.3f);
-        BuildMission();BuildPassengers();BakeChart();BeginTest();
+        BuildMission();BuildPassengers();CaptureMiruRoadSurface();BakeChart();BeginTest();
         BuildPassport();
         if(!testing||missionTest||civilianAudioCheck)InitSound();else cam.gameObject.AddComponent<AudioListener>();
         Draw(1);
