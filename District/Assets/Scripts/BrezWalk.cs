@@ -23,8 +23,8 @@ public partial class District {
         if(ClassicMap)return;
         var args=Environment.GetCommandLineArgs();
         bool check=Array.IndexOf(args,"-streetTest")>=0&&Array.IndexOf(args,"-brezWalkProof")>=0;
-        if(Array.IndexOf(args,"-brezWalkStudy")<0&&!check)return;
-        if(check&&Array.IndexOf(args,"-brezWalkBase")>=0)return;
+        if(Array.IndexOf(args,"-brezWalkOriginal")>=0||
+           check&&Array.IndexOf(args,"-brezWalkBase")>=0)return;
         var data=Resources.Load<TextAsset>("BreznickaWalk");
         if(!data)return;
         try{

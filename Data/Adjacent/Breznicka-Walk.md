@@ -1,3 +1,5 @@
+> Výchozí hra: spojka je po ověření nativní trasy zapnutá. `-brezWalkOriginal` ji dočasně vypíná. Vozovka Březnické se nemění.
+
 # Březnická · západní pěší spojka
 
 První jihozápadní výplň mezi dvěma skutečnými pěšími vstupy, nikoli nová
