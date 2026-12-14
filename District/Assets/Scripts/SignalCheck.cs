@@ -83,6 +83,8 @@ public partial class District {
             if(!signalSurveySampled){FailCheck("missing raw survey sample");return;}
             if(signalSurveyError!=null){FailCheck(signalSurveyError);return;}
             if(!districtKit){FailCheck("missing DistrictKit; cycle pavement and paint fell back");return;}
+            if(!BrezSplitPaintCheck()){FailCheck($"splitter fit {brezSplitRestored}; chart cells {brezSplitChartPixels}");return;}
+            Debug.Log($"SIGNALS detached patch restored to road={brezSplitRestored}, {brezSplitChartPixels} display pixels, no semantic or collision change.");
             // Probe permanent obstacles only, not a random vehicle passing
             // the crossing at the moment this test starts.
             bool Clear(string role,V[] axis){
