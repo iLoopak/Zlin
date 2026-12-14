@@ -40,6 +40,7 @@ public partial class District {
             Debug.LogError("CAPTURE unsupported URP render request");
             checkRequest=null;Application.Quit(2);return;
         }
+        if(skyMotionPair!=null){WriteSkylineMotionPair();return;}
         if(SubmitSkylineCapture())RenderPipeline.SubmitRenderRequest(cam,checkRequest);
     }
 
@@ -78,6 +79,7 @@ public partial class District {
         ResumeClock();
         DestroyContactDebug();
         DisposeLampLighting();
+        RestoreSkyBenchPacing();
         DisposeSkyline();
         if(!checkTarget)return;
         checkRequest=null;

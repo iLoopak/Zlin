@@ -19,9 +19,10 @@ public partial class District {
     void BeginTest(){
         var args=System.Environment.GetCommandLineArgs();int i=System.Array.IndexOf(args,"-streetTest");
         if(i<0)return;
-        ConfigureCapture(args);
+        ConfigureSkylineProof(args);
+        if(!skylineBench)ConfigureCapture(args);
         realtime=System.Array.IndexOf(args,"-realtime")>=0;testing=true;folder=args[i+1];Directory.CreateDirectory(folder);delay=10;
-        if(skylineCheck)return;
+        if(skylineCheck||skylineBench||skylineMotion)return;
         rideTransferCheck=System.Array.IndexOf(args,"-rideTransferCheck")>=0;
         if(rideTransferCheck||svitVergeCheck||miruFurnitureCheck||devMapWarpCheck)return;
         cycleRacksProof=System.Array.IndexOf(args,"-cycleRacksProof")>=0;
@@ -125,6 +126,8 @@ public partial class District {
     int orbitFrames;
     void RunTest(){
         if(devMapWarpCheck){CheckDevMapWarp();return;}
+        if(skylineBench){SkylineBenchFrames();return;}
+        if(skylineMotion){SkylineMotionFrames();return;}
         if(skylineCheck){SkylineFrames();return;}
         if(platformSeatProof){PlatformSeatFrames();return;}
         if(cycleRacksProof){CycleRackFrames();return;}
