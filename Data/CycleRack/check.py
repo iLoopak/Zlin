@@ -1,5 +1,6 @@
 """Read the deployed mesh and collision footprint against the shipping North tile."""
 import gzip
+from itertools import combinations
 import json
 from pathlib import Path
 import re
@@ -7,7 +8,7 @@ from struct import unpack_from
 import sys
 
 import numpy as np
-from shapely import LineString, Polygon, box, distance, linestrings, polygons, union_all
+from shapely import LineString, Point, Polygon, box, distance, linestrings, polygons, union_all
 
 DATA = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(DATA/'Shopfronts'))
@@ -16,8 +17,10 @@ from lot import Tile, RES
 site = Tile('North',extras=True)
 src = RES.parent/'Scripts'
 north = (src/'North.cs').read_text()
-assert north.count('LoadKit("CycleRack")')==1
-placement = re.search(r'LoadKit\("CycleRack"\)\)\s*Block\(([^)]+)\)',north)
+assert north.count('InstallCycleRacks();')==1
+family = (src/'CycleRacks.cs').read_text()
+assert family.count('AppendKit("CycleRack",source)')==1
+placement = re.search(r'Block\(([^)]+)\)',family)
 x,z,width,depth = map(float,placement[1].replace('f','').split(','))
 stand = box(x-width/2,z-depth/2,x+width/2,z+depth/2)
 
@@ -79,3 +82,89 @@ loop = (src/'NorthCheck.cs').read_text().split('factoryLoop={')[1].split('};')[0
 points = [tuple(map(float,p.replace('f','').split(','))) for p in re.findall(r'new\(([^)]+)\)',loop)]
 gap('NorthCheck drive',LineString(points),1.05)
 print('PASS: full static footprint on North paving and clear of routes')
+
+# AppendKit remaps in first-use order. Preserve three disjoint draw ranges.
+assert (n,count,len(raw))==(20244,21384,733356)
+assert np.all(np.diff(np.unique(tris,return_index=True)[1])>0)
+ranges = [(0,2331,0,2412),(2331,10610,2412,11166),(10610,n,11166,count)]
+for lo,hi,start,end in ranges:
+    assert np.array_equal(np.unique(tris.ravel()[start:end]),np.arange(lo,hi))
+    if lo:
+        assert f'Bike({lo},{hi},{start},{end},' in family
+assert pos[:2331,2].min()>z+.06 and pos[2331:10610,0].max()<x<pos[10610:,0].min()
+
+def drive(filename, field):
+    route = (src/filename).read_text().split(field+'={')[1].split('};')[0]
+    return LineString([tuple(map(float,p.replace('f','').split(',')))
+                       for p in re.findall(r'new\(([^)]+)\)',route)])
+
+def obstacles(tile, region):
+    ways = json.loads(gzip.decompress((DATA/'Survey'/f'{region}.json.gz').read_bytes()))[1]
+    # Area polygons are the aprons themselves. Preserve every linear path,
+    # including cycleways, steps and the entry corridors into the cinema.
+    routes = [LineString(coords) for kind,coords,*meta in ways.values()
+              if kind in ('footway','pedestrian','steps','path','cycleway','platform','corridor')
+              and (not meta or not meta[1])]
+    road,paving,parking = [polygons(np.array(layer).reshape(-1,3,2)) for layer in tile.layers[:3]]
+    return paving, {
+        'path':(routes,1.4+.37), 'road':(road,1.08), 'parking':(parking,1.08),
+        'kerb':(linestrings(np.array(tile.curb).reshape(-1,2,2)),.095),
+        'parcel':([Polygon(lot[2]) for lot in tile.lots.values()],.95),
+        'seats/trees':([box(u-1,w-.31,u+1,w+.31) for u,w in tile.trees+tile.seats],.37),
+        'drive':([drive('NorthCheck.cs','factoryLoop'),drive('CentreCheck.cs','centreLoop')],1.08),
+        'crowd':([box(u-w/2,v-d/2,u+w/2,v+d/2) for u,v,w,d in
+                  [(260,245,39,2.1),(148,257.9,69,11.8),(746,191,16,19),
+                   (792,193,12,15),(495,119,24,1.7)]],.37),
+        'event':(box(730,170,786,215),1.08)
+    }
+
+centre = Tile('Centre',extras=True)
+tiles = {'UTB':site,'Kongresové centrum':centre,'Sad Svobody':centre,'Kino':centre}
+checks = {site:obstacles(site,'north'),centre:obstacles(centre,'centre')}
+placements = re.findall(r'Place\("([^"]+)",([^)]*)\);',family)
+assert len(placements)==4 and set(dict(placements))==set(tiles)
+anchors = [Point(x,z)]
+paints = {0x207579,0xd79540}
+total = 0
+for name,args in placements:
+    u,w,turn,diamond,step = args.split(',')
+    u,w = float(u.rstrip('f')),float(w.rstrip('f'))
+    turn,diamond,step = int(turn),int(diamond,0),int(step,0)
+    assert turn in (0,1,2)
+    assert min(distance(Point(u,w),anchors))>90
+    anchors.append(Point(u,w))
+    for color in (diamond,step):
+        if color:
+            assert color not in paints
+            paints.add(color)
+    tile = tiles[name]
+    paving,limits = checks[tile]
+    # Test the entire enclosing rectangle, including unused space in single bays.
+    area = box(u-2,w-.32,u+2,w+.32) if turn!=1 else box(u-.32,w-2,u+.32,w+2)
+    assert union_all(paving[distance(area,paving)<.01]).covers(area),name
+    gaps = {}
+    for key,(items,minimum) in limits.items():
+        gaps[key] = distance(area,items).min()
+        assert gaps[key]>minimum,(name,key,gaps[key])
+    # Wheel contacts are a metre apart. Check the grade along each bicycle
+    # against the straight line joining its contacts, including tyre overhang.
+    for offset,paint in [(-1.065,diamond),(1.065,step)]:
+        if not paint:
+            continue
+        def grade(q):
+            a = q+(-offset if diamond and step else offset)
+            return tile.grade(u+a*(1-turn),w-(a if turn==1 else 0))
+        left,right = grade(-.54),grade(.54)
+        assert abs(right-left)<.06
+        assert max(abs(grade(q)-(left+(right-left)*(q+.54)/1.08))
+                   for q in np.linspace(-.9,.9,41))<.01
+    tris_here = sum((last-first)//3 for (_,_,first,last),used in zip(ranges,(True,diamond,step)) if used)
+    total += tris_here
+    print(f'{name}: {tris_here} tris, path {gaps["path"]:.2f} m, road {gaps["road"]:.2f} m, crowd {gaps["crowd"]:.2f} m')
+assert total==15864 and len(paints)==6
+# A solid parcel intervenes even on the shortest ground-level sightline.
+walls = [Polygon(lot[2]) for tile in checks for lot in tile.lots.values()]
+for a,b in combinations(anchors,2):
+    line = LineString([a,b])
+    assert any(line.intersection(wall).length>2 for wall in walls),(a,b)
+print('PASS: five separate sites, four additional bicycles, one packed mesh')

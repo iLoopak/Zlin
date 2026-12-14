@@ -200,9 +200,7 @@ public partial class District {
     }
 
     void InstituteSquare(){
-        // Fixed stand in the south recess of 14. The kit already follows North's grade.
-        if(!referenceDistrict && Forms.LoadKit("CycleRack"))
-            Block(160.35f,216.28f,4f,.64f);
+        if(!referenceDistrict)InstallCycleRacks();
         for(int x=112;x<=192;x+=4)
             Stripe(new(x,241),new(x,275),.038f,0x927c6a,.114f,.009f);
         for(int j=0;j<8;j++){
