@@ -119,6 +119,18 @@ public partial class District {
         if(delay-->0)return;
         switch(stage){
         case 0:
+            var size=new V(1440,833);
+            QuarterNeed(RemoteDrag(new V(100,100),size,true,true)==V.zero&&
+                RemoteDrag(new V(200,120),size,true,false)==new V(100,20),
+                "remote mouse drag uses absolute movement, not locked delta");
+            QuarterNeed(RemoteDrag(new V(1440,120),size,true,false)==V.zero&&
+                RemoteDrag(new V(900,120),size,true,false)==V.zero&&
+                RemoteDrag(new V(950,125),size,true,false)==new V(50,5),
+                "remote mouse exit and re-entry re-anchor without a jump");
+            QuarterNeed(RemoteDrag(new V(960,130),size,false,false)==V.zero&&
+                RemoteDrag(new V(440,230),size,true,true)==V.zero,
+                "releasing and pressing again cannot move the camera");
+            remoteDragReady=false;
             Draw(1);
             QuarterPair(false,124,"spawn");QuarterCapture("01-spawn-shoulder");return;
         case 1:

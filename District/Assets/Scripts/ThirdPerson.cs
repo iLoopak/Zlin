@@ -9,6 +9,8 @@ public partial class District {
     // under this one, so handing back to a car, a scene or a minigame never
     // drags an old focus across town. Nothing here enters a checkpoint.
     bool thirdPerson,thirdPersonCheck,threeQuarter,threeQuarterCheck,shoulderLive,ownsPointer,ignoreWarp,previousVisible;
+    bool remoteMouse,remoteDragReady;
+    V remoteDragPosition;
     CursorLockMode previousLock;
     float shoulderYaw,shoulderPitch,shoulderLength,shoulderReach,shoulderGround,streetNear;
     const float StreetArm=3.35f,StreetPitch=11f,EyeMargin=.185f;
@@ -37,6 +39,7 @@ public partial class District {
         bool close=Has("-thirdPerson"),legacy=Has("-topDown");
         threeQuarter=threeQuarterCheck||desktopPlay&&!legacy&&(Has("-threeQuarter")||!close);
         thirdPerson=thirdPersonCheck||threeQuarter||desktopPlay&&!legacy&&close;
+        remoteMouse=Has("-remoteMouse");
         if(!testing)Debug.Log($"STREET CAMERA {(threeQuarter?"three-quarter":thirdPerson?"shoulder":"original")}");
     }
     void ReleasePointer(){
@@ -46,8 +49,9 @@ public partial class District {
     }
     void SyncShoulderPointer(){
         if(testing||!ShoulderView||ShoulderModal||!Application.isFocused||Mouse.current==null){
-            ReleasePointer();return;
+            remoteDragReady=false;ReleasePointer();return;
         }
+        if(remoteMouse){ReleasePointer();return;}
         if(!ownsPointer){
             previousLock=Cursor.lockState;previousVisible=Cursor.visible;ownsPointer=true;ignoreWarp=true;
         }
@@ -56,8 +60,8 @@ public partial class District {
         }
         Cursor.visible=false;
     }
-    void OnApplicationFocus(bool focused){if(!focused)ReleasePointer();}
-    void OnDisable(){ReleasePointer();LeaveShoulder();}
+    void OnApplicationFocus(bool focused){if(!focused){remoteDragReady=false;ReleasePointer();}}
+    void OnDisable(){remoteDragReady=false;ReleasePointer();LeaveShoulder();}
 
     void CentreShoulder(){
         shoulderYaw=facing;shoulderPitch=threeQuarter?QuarterPitch:StreetPitch;
@@ -70,6 +74,7 @@ public partial class District {
         CentreShoulder();shoulderReach=shoulderLength;
     }
     void LeaveShoulder(){
+        remoteDragReady=false;
         if(!shoulderLive)return;
         shoulderLive=false;
         if(cam)cam.nearClipPlane=streetNear;
@@ -88,13 +93,27 @@ public partial class District {
         V forward=F(shoulderYaw);
         return Right(forward)*keys.x+forward*keys.y;
     }
+    // Remote control may deliver absolute positions but no locked deltas.
+    // Sample only inside the window and re-anchor on each press/re-entry.
+    V RemoteDrag(V position,V size,bool held,bool began){
+        if(!held||position.x<0||position.y<0||position.x>=size.x||position.y>=size.y){
+            remoteDragReady=false;return V.zero;
+        }
+        V delta=remoteDragReady&&!began?position-remoteDragPosition:V.zero;
+        remoteDragPosition=position;remoteDragReady=true;
+        return delta;
+    }
     void ShoulderInput(ref Controls c,Keyboard k,Mouse mouse,float turn){
         if(ShoulderModal||!Application.isFocused){
-            c=default;interact=false;return;
+            remoteDragReady=false;c=default;interact=false;return;
         }
         bool read=mouse!=null&&ownsPointer&&Cursor.lockState==CursorLockMode.Locked&&!ignoreWarp;
-        c.walkAxes=ShoulderAxes(c.axes,read?mouse.delta.ReadValue():V.zero,turn,
-            read?mouse.scroll.ReadValue().y:0,k.rKey.wasPressedThisFrame);
+        V pixels=read?mouse.delta.ReadValue():V.zero;
+        if(remoteMouse&&mouse!=null)
+            pixels=RemoteDrag(mouse.position.ReadValue(),new V(Screen.width,Screen.height),
+                mouse.rightButton.isPressed,mouse.rightButton.wasPressedThisFrame);
+        c.walkAxes=ShoulderAxes(c.axes,pixels,turn,
+            (read||remoteMouse)&&mouse!=null?mouse.scroll.ReadValue().y:0,k.rKey.wasPressedThisFrame);
         ignoreWarp=false;
     }
 
