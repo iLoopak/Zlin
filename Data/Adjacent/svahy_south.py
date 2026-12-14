@@ -72,4 +72,3 @@ if __name__=='__main__':
     else:
         raise SystemExit('usage: python3 Data/Adjacent/svahy_south.py [--verify]')
     print(f'{OUTPUT.name}: +{DELTA.area:.0f} m², {len(data)} B, sha256 {sha256(data).hexdigest()}')
-
