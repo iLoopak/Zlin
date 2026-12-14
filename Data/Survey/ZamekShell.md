@@ -55,9 +55,29 @@ referenčních bodů, podklad nebo výšky, modul se vůbec nepřipojí.
 Jedno sdílené dokončení z `District/Dusk`, jedna aktivní síť ve
 výhledu pro daný pohled a pass. Ve střední/daleké verzi zůstává
 zkosená střecha, průhled dvorem, sloupy a zábradlí; mizí malá ostění,
-příčky, patky, ozdoby a lemování stojatých spojů. Velikost LOD bere
-výšku průčelí 21,4 m místo maximální šířky půdorysu a spád je 24,5 %
-obrazu. Nejde o měření snímkové frekvence.
+příčky, patky a ozdoby. Velikost LOD bere výšku průčelí 21,4 m
+místo maximální šířky půdorysu a spád je 24,5 % obrazu.
+Nejde o měření snímkové frekvence.
+
+### Matná střecha – revize 2
+
+První nativní denní snímek ukázal bílé tečkování podél ohybů
+i jemné opakované čáry na ploše. Výška posunutí nestačila:
+vodorovné pásy opomíjely skutečný průběh lomu (11 z 24 ploch
+protínalo povrch až o 15,7 cm) a představené stojaté pásky míjely
+lom trojúhelníků (207 z 1 120 protínalo plochu až o 16,3 cm).
+Původní sdílený shader navíc kreslil vlastní síť spár a kovové
+pásky měly odlesky. Zvětšování offsetu by čáry jen zvedlo nad střechu.
+
+Všechny pásky nad lomy a všechny stojaté pásky jsou pryč.
+Čtyři obecné odstíny matné šedozelené jsou součástí 144
+nezměněných trojúhelníků. Obě římsy mají místo překrývajících
+pásků souvislý ztmavený okapní pás se zkosenými viditelnými
+rohy. Zůstává jeden materiál, stejný renderer a obecné denní
+i noční světlo, stíny a mlha. Jen značka CastleRoof 28 v
+`District/Assets/Resources/Dusk.shader` vynechává procedurální
+spáry, lesk a šum. Tvar a vzhled obyčejných střech města
+ani obě střešní oka, okna a vstup se nemění.
 
 ## Kontroly a spuštění
 
@@ -66,16 +86,19 @@ obrazu. Nejde o měření snímkové frekvence.
   Původních 290 testovacích volání RNG, jeden záznam parcely a
   původní `Obstacle` v běžném A/B režimu beze změny. Dvě sondy do
   dvora a podesty zůstaly neprůchozí, obvodový chodník je průchozí.
-- Přesný offline výstup modelu: **11 969 / 3 606 trojúhelníků**.
-  Přízemní ozdoby a římsy nejvýš 24 cm přes obrys, nejméně 2,10 m
-  od skutečné osy chodníku. Otvor dvora bez střechy je 213,44 m²
-  u obou LOD; detailní plechová hrana přečnívá nad asi 8,79 m².
-  Před a po v Blenderu ze stejného stanoviště, bez externích
-  obrázků: stejný výtvarný předprostor a testovací terén v obou
-  obrázcích. Není to screenshot Unity.
-- Ještě zkusit nativní světlo ve dne/večer, stabilitu přepnutí LOD a
-  západní/východní hranici obálky za pohybu. Check venkovního
-  přístupu není návrhem na otevření dveří.
+- Matná revize: **10 723 / 3 656 trojúhelníků** (dříve 11 969 /
+  3 606). Všechny souřadnice 144 střešních ploch i maxima/minima
+  celé obálky jsou shodné. Zbývajících 10 461 / 3 394 ploch mimo
+  střechu je shodných včetně barev a značek materiálu. Otvor
+  dvora 213,44 m² zůstává, s jednotnou okapní hranou je
+  viditelných 204,63 m² ve všech LOD. Zbývající plánové
+  nepřesnosti podél capu jsou pod 0,036 mm napříč.
+- První nativní běh před matnou úpravou potvrdil geometrii a
+  odhalil tento problém. Matnou revizi je nutné nativně porovnat
+  ze stejného stanoviště ve dne i v noci; zvlášť přepnutí LOD
+  za pohybu a případný pohyb po hraně v nadhledu. Test venkovní
+  chůze není návrhem na otevření dveří. Obrazový test Blenderu
+  geometrie první verze nepoužíval produkční světlo ani shader.
 
 ```sh
 ./build.command

@@ -62,8 +62,11 @@ public partial class District {
         public int Triangles{get;private set;}
         const float Eave=6.36f,CourtEave=5.96f,Knee=9.14f,Ridge=11.46f,Parapet=-2.50f,Floor=-8.40f;
         const int Lime=0xe6ded0,White=0xf0e9da,Warm=0xceb997,Base=0xc0bdb3,
-            Ash=0x545e5d,Steel=0x5e6f6b,Shingle=0x637772,Upper=0x9aaea3,
-            Seam=0x7f938a,Weath=0x6e8178,Glass=0x415055,Dark=0x343b3c;
+            Ash=0x545e5d,Steel=0x5e6f6b,Weath=0x6e8178,Glass=0x415055,Dark=0x343b3c;
+        // Room-tone variation between the slopes, not a second seam grid.
+        // CastleRoof is the matte, vertex-colour finish in District/Dusk.
+        const int CastleRoof=28,Shingle=0x5c6e6a,Upper=0x8fa097,InnerUpper=0x84928b,InnerLower=0x596965;
+        const float EaveSkinLift=.109f;
         public CastleShellArtist(bool near){close=near;}
         Vector3 Pos(V q,float h){var p=q.x*shellU+q.y*shellT;return new Vector3(p.x,h,p.y);}
         static Vector3 Nrm(V v)=>new(v.x*shellU.x+v.y*shellT.x,0,v.x*shellU.y+v.y*shellT.y);
@@ -107,7 +110,39 @@ public partial class District {
             // Closed lips, visible shadow reveal below on the game camera.
             RailRect(a,b,n,court?.065f:.12f,h-.28f,h-.12f,Warm,Stone);
             RailRect(a,b,n,court?.16f:.24f,h-.12f,h+.035f,White,Stone);
-            RailRect(a,b,n,court?.15f:.21f,h+.034f,h+.125f,Ash,Metal);
+        }
+        void RoofLip(V[] ring,float eave,bool court){
+            // The dark drip edge and cap are one band adjoining the skin;
+            // strips with loose ends used to overlap at these corners.
+            int count=ring.Length;
+            float facing=court?-1:1,depth=court?.15f:.21f;
+            float low=eave+.035f,high=eave+.125f,skin=eave+EaveSkinLift;
+            var along=new V[count];var normal=new V[count];
+            var enter=new V[count];var exit=new V[count];
+            for(int j=0;j<count;j++){
+                along[j]=(ring[(j+1)%count]-ring[j]).normalized;
+                normal[j]=facing*new V(along[j].y,-along[j].x);
+            }
+            for(int j=0;j<count;j++){
+                int previous=(j+count-1)%count;
+                V q=ring[j],p=along[previous],s=along[j];
+                V n0=normal[previous],n1=normal[j];
+                if(facing*(p.x*s.y-p.y*s.x)>0){
+                    // Bevel the widening side, rather than extending a
+                    // diagonal miter past the original roof silhouette.
+                    enter[j]=q+depth*n0;exit[j]=q+depth*n1;
+                    Tri(Pos(q,skin),Pos(enter[j],high),Pos(exit[j],high),Vector3.up,Ash,CastleRoof);
+                    Span(enter[j],exit[j],low,high,(n0+n1).normalized,Ash,CastleRoof);
+                }else{
+                    // The pinching side shares its true offset intersection.
+                    enter[j]=exit[j]=q+depth*(n0+n1)/(1+V.Dot(n0,n1));
+                }
+            }
+            for(int j=0;j<count;j++){
+                int k=(j+1)%count;V a=exit[j],b=enter[k];
+                Span(a,b,low,high,normal[j],Ash,CastleRoof);
+                Quad(Pos(ring[j],skin),Pos(ring[k],skin),Pos(b,high),Pos(a,high),Vector3.up,Ash,CastleRoof);
+            }
         }
         void Columns(float face,float min,float width,float baseY,float deck,bool east){
             int count=east?6:4,side=close?12:6;
@@ -308,7 +343,7 @@ public partial class District {
             }
             public V Chord(float t)=>Lerp2(Points[0],Points[^1],t);
         }
-        static readonly float[] hipY={Eave+.109f,Knee,Ridge,Knee-.95f,CourtEave+.109f};
+        static readonly float[] hipY={Eave+EaveSkinLift,Knee,Ridge,Knee-.95f,CourtEave+EaveSkinLift};
         V SpanHip(FoldPath o,FoldPath i,int level,float t){
             V a=o.At(t),b=i.At(t),os=o.Chord(t),ins=i.Chord(t);
             return level switch{
@@ -324,38 +359,18 @@ public partial class District {
             foreach(float t in o.Knots)if(t>.0001f&&t<.9999f)cuts.Add(t);
             foreach(float t in i.Knots)if(t>.0001f&&t<.9999f)cuts.Add(t);
             cuts.Sort();
-            Vector3 At(int n,float t,float lift=0)=>Pos(SpanHip(o,i,n,t),hipY[n]+lift);
+            Vector3 At(int n,float t)=>Pos(SpanHip(o,i,n,t),hipY[n]);
             for(int j=1;j<cuts.Count;j++){
                 float a=cuts[j-1],b=cuts[j];
                 if(b-a<1e-5f)continue;
                 for(int k=0;k<4;k++){
-                    int ink=k==0?Shingle:k==1?Upper:k==2?0x8e9f95:Steel;
-                    Quad(At(k,a),At(k,b),At(k+1,b),At(k+1,a),Vector3.up,ink,RoofKind());
-                }
-            }
-            float wide=D(outside[0],outside[^1]);
-            for(int k=1;k<=3;k++){
-                float margin=k==2?.077f:.044f;
-                var a0=SpanHip(o,i,k,0);var a1=SpanHip(o,i,k,1);
-                V n=new((a1-a0).normalized.y,-(a1-a0).normalized.x);
-                int ink=k==2?Seam:Weath;
-                Plan(a0-n*margin,a1-n*margin,a1+n*margin,a0+n*margin,hipY[k]+.04f,ink,Metal);
-            }
-            // Fine standing joints share the skin's slope and taper through
-            // the four hips. No bitmap pattern or fake grunge overlay.
-            if(!close)return;
-            int number=Max(1,RoundToInt(wide/1.09f));
-            float dt=.028f/Max(1,wide);
-            for(int j=1;j<number;j++){
-                float t=j/(float)number;
-                for(int k=0;k<4;k++){
-                    float a=Max(0,t-dt*(k==0?.97f:.52f)),b=Min(1,t+dt*(k==0?.97f:.52f));
-                    Quad(At(k,a,.023f),At(k,b,.023f),At(k+1,b,.023f),At(k+1,a,.023f),
-                        Vector3.up,k%2==0?Weath:Seam,Metal);
+                    int ink=k==0?Shingle:k==1?Upper:k==2?InnerUpper:InnerLower;
+                    // Preserve the single skin across each fold. A flat
+                    // ribbon above a bent hip crosses it, even with bias.
+                    Quad(At(k,a),At(k,b),At(k+1,b),At(k+1,a),Vector3.up,ink,CastleRoof);
                 }
             }
         }
-        int RoofKind()=>Forms.Roof; // shared procedural roof finish;
         void Eyelet(float z){
             float x=-3.46f, h=8.18f;
             int steps=close?18:8;
@@ -397,6 +412,7 @@ public partial class District {
             Roof(new[]{r[1],r[2],r[5],r[6]},new[]{c[1],c[2],c[3],c[4],c[5],c[6]});
             Roof(new[]{r[6],r[7],r[8],r[9]},new[]{c[6],c[7]});
             Roof(new[]{r[9],r[10],r[13],r[14],r[17],r[0]},new[]{c[7],c[8],c[9],c[0]});
+            RoofLip(main,Eave,false);RoofLip(c,CourtEave,true);
             Mark("Roof");Balcony(true);Balcony(false);
             Eyelet(-2.01f);Eyelet(.57f);
             Chimney(-35.25f,-11.2f,9.43f,2.48f,.68f,.61f);
