@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "id": "kfbz-15",
+  "title": "KFBZ · vstup z platformy do budovy 15",
+  "scope": "Jeden modul ve stávajícím jižním průčelí, bez otevření interiéru.",
+  "era": "Výrobní objekt z let 1946–49; zobrazen vstup po konverzi pro instituci (od 2013).",
+  "parcel": {
+    "osm_way": 55729309,
+    "survey": "Data/Survey/North.md",
+    "anchor": "North; pole číslo 6 od východu, střed X159,019 / Z276,307, herní rozteč 6,167 m.",
+    "preserves": "Vizuální výměna jednoho pole; terén, fyzická stěna, návaznost na platformu a světelný otisk beze změny."
+  },
+  "interpretation": "Zjednodušený karusel, boční skla a vlastní povrch. Číslo pole i rozteč z os hodnoceného objektu, ne z obecného předpokladu.",
+  "sources": {
+    "design": [
+      {
+        "url": "https://zam.zlin.eu/stezka/3-tovarni-areal",
+        "use": "Rytmus továrního skeletu, ne dokumentace dnešního vstupu."
+      },
+      {
+        "url": "https://www.14-15.cz/wcd/motives/pronajem/plan-platforma.pdf",
+        "use": "Osa karuselu, schody a šířka vstupu vůči poli."
+      }
+    ],
+    "current": [
+      {
+        "url": "https://www.14-15.cz/24865-pro-navstevniky",
+        "use": "Historie objektu a knihovna v budově 15, nikoli 14."
+      },
+      {
+        "url": "https://www.kfbz.cz/sluzby-pro-zrakove-znevyhodnene",
+        "use": "Rozlišení hlavního vstupu z platformy a spodního přístupu."
+      }
+    ],
+    "footprint": [
+      {
+        "url": "https://www.openstreetmap.org/way/55729309",
+        "use": "Jižní hrana budovy 15 ve výřezu North."
+      }
+    ],
+    "grade": [
+      {
+        "url": "https://ags.cuzk.gov.cz/arcgis2/rest/services/dmr5g/ImageServer",
+        "use": "Zachování stávajícího spádu platformy a terénu výřezu North."
+      }
+    ]
+  },
+  "triangles": {
+    "near": 1512,
+    "far": null,
+    "why": "Vložka ZCK1 se sloučí do existujícího rendereru a nemá samostatný vzdálený mesh."
+  },
+  "files": {
+    "District/Assets/Resources/LibraryEntry.bytes": "2bdbe1d1ddb82e5d5e0d56984fb1cd10a02680586b5b6b69c4ca8ead35497487",
+    "District/Assets/Resources/LibraryEntry.bytes.meta": "6c5607144b99d3aa65c4a6af3f92ffd523348ad09f0604408da7dbf0f61d4b95",
+    "Data/Library15/bake.py": "c8a44f842d893bd1d31195ef11e13a625fed4e494e583cc2bd12024252fe2954",
+    "Data/Library15/check.py": "3f9ed352618ba6a119e722079f32336e24d10a2dac674dc329830d044fdaf65a"
+  },
+  "hooks": {
+    "library-identity": "3977842389f397927733dcb2fa50044322c8fb4581e79d28fc3e3d8650833112",
+    "library-entry": "704c42fbfac14cb953818a0e271a977aa76f835d61ddbd5f38247d31f9871bad",
+    "library-portal": "afe702e35453039df141c2be53a363be636c66e7632b92d81b3ddc7b96440456",
+    "library-windows": "938c7fecbcdbba3b885453a9a47ca7d8e19be59fa2ad68793d60fe079c3a5844"
+  },
+  "proof": [
+    {
+      "kind": "data",
+      "status": "passed",
+      "label": "Offline kontrola stávající hrany, výšek, geometrie vložky a původního stínu/překážky podle lokálního záznamu.",
+      "record": "Data/Library15/README.md"
+    },
+    {
+      "kind": "unity",
+      "status": "pending",
+      "label": "Zkontrolovat ze vstupní osy a při průchodu kolem knihovny, nikoli změnu vstupu interiéru.",
+      "record": "Data/Library15/README.md"
+    }
+  ]
+}

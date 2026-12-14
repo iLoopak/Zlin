@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "id": "utb-u13",
+  "title": "Univerzitní centrum UTB · U13",
+  "scope": "Vnější plášť rektorátu a univerzitní knihovny, bez nového průchodu.",
+  "era": "Současné univerzitní centrum z konce nultých let; ne tovární třináctka.",
+  "parcel": {
+    "osm_way": 40671400,
+    "survey": "Data/Survey/Centre.md",
+    "anchor": "Centre; 42 bodů průřezu, top 25,7 m; vizuální obrys doplňuje jih za řezem Z=−176.",
+    "preserves": "Původní herní obálka, niveleta a hranice hratelnosti (Z ≥ −169); průchod 85567866 i samostatné KC zůstávají."
+  },
+  "interpretation": "Dvě křídla, komunikační věže a atrium se stíněním podle stran; odstíny a detaily jsou vlastní. Při jiných kotvách zůstane generický dům.",
+  "sources": {
+    "design": [
+      {
+        "url": "https://zam.zlin.eu/ostatni/381-eva-jiricna",
+        "use": "Autorství a společný kontext s KC."
+      },
+      {
+        "url": "https://www.aidesign.cz/work/library-building-tomas-bata-university",
+        "use": "Rozdílné fasády, věže, atrium a pět nadzemních podlaží."
+      }
+    ],
+    "current": [
+      {
+        "url": "https://www.utb.cz/univerzita/o-univerzite/mapa-arealu-utb/",
+        "use": "Označení a současná náplň U13."
+      }
+    ],
+    "footprint": [
+      {
+        "url": "https://www.openstreetmap.org/way/40671400",
+        "use": "Samostatná parcela na jih od KC."
+      }
+    ],
+    "grade": [
+      {
+        "url": "https://ags.cuzk.gov.cz/arcgis2/rest/services/dmr5g/ImageServer",
+        "use": "Terén před hlavním vstupem."
+      },
+      {
+        "url": "https://ags.cuzk.gov.cz/arcgis2/rest/services/dmp/ImageServer",
+        "use": "Orientační nadmořské výšky střechy, ne projektové kóty."
+      }
+    ]
+  },
+  "triangles": {
+    "near": 12034,
+    "far": 3062,
+    "why": "Offline měření, jeden aktivní renderer. Blízké lamely se neduplikují v dálce."
+  },
+  "files": {
+    "District/Assets/Scripts/UniversityCentre.cs": "0245435523f3d786381001ada846857ff9cb64ef2a836cab77217854b33f6afe",
+    "District/Assets/Scripts/UniversityCentre.cs.meta": "8841c3896b9431a7a54387b47809d35a376f1357379b0caebc38cd0120a5cf6e"
+  },
+  "hooks": {
+    "u13-install": "39911160ce71692cac50af45c0a73c6afd3bf3fa96d8e18c975e3eb8dbe23819"
+  },
+  "proof": [
+    {
+      "kind": "data",
+      "status": "passed",
+      "label": "Síť a kotvy ověřeny v .NET s náhradami Unity API.",
+      "record": "Data/Survey/UniversityCentre.md"
+    },
+    {
+      "kind": "blender",
+      "status": "passed",
+      "label": "A/B skutečných sítí KC + U13 na registrovaném terénu.",
+      "record": "Data/Survey/UniversityCentre.md"
+    },
+    {
+      "kind": "unity",
+      "status": "pending",
+      "label": "Potvrdit běžný start, den/noc, obě čela, průchod a přechod detailu.",
+      "record": "Data/Survey/UniversityCentre.md"
+    }
+  ]
+}

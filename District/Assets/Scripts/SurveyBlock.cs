@@ -29,7 +29,9 @@ public partial class District {
             }
             return;
         }
+        // ARCHITECTURE:BEGIN library-identity
         bool museum=id==55729311,library=id==55729309,art=museum||library;
+        // ARCHITECTURE:END library-identity
         bool lab=id==159978952,steel=levels==1,warehouse=id==55729304;
         int cladding=lab?0xd4c9b8:steel?0x788586:warehouse?0x914f37:art?0xc97856:0xb65a40;
         int frame=art?0xe1d4bb:lab?0x777e81:0xb7a693;
@@ -49,6 +51,7 @@ public partial class District {
                 V p=start+x*axis+inset*normal;
                 b.Box(p.x,y,p.y,w,h,depth,color,kind,glow,turn);
             }
+            // ARCHITECTURE:BEGIN library-entry
             // 15 only, platform elevation. Keep the parcel solid. A changed
             // survey or absent kit must leave the entire procedural bay intact.
             bool entry=library&&!referenceDistrict&&levels==6&&Abs(top-16.1f)<.01f
@@ -65,6 +68,7 @@ public partial class District {
                 Wall(a,c,-1.35f,top);
                 Wall(a,c,floor-2,-5.46f);
             }else Panel(len/2,(floor-2+top)/2,-.18f,len+.03f,rise+2,.36f,cladding,steel?Metal:lab?Stone:Brick);
+            // ARCHITECTURE:END library-entry
             Panel(len/2,top+.2f,-.05f,len+.12f,.51f,.31f,frame,Stone);
             Panel(len/2,top+.49f,-.05f,len+.18f,.077f,.4f,iron,Metal);
             if(len>2.65f){
@@ -82,8 +86,10 @@ public partial class District {
                         for(int k=0;k<6;k++)Panel(cx,footLevel+.68f+.39f*k,.112f,pitch-.55f,.054f,.045f,0x959b98);
                         continue;
                     }
+                    // ARCHITECTURE:BEGIN library-portal
                     bool portal=entry&&j==6;
                     if(!portal)Panel(cx,footLevel+.21f,.068f,pitch,.65f,.14f,0x807569,Stone);
+                    // ARCHITECTURE:END library-portal
                     for(int k=0;k<levels;k++){
                         float y=top-.49f-(k+.5f)*storey;
                         float h=Min(storey*(art?.72f:lab?.66f:warehouse?.44f:.54f),2*(y-footLevel-.31f));
@@ -93,7 +99,9 @@ public partial class District {
                         float glow=warm?R(.34f,.78f):.022f;
                         // Preserve the survey RNG stream and light map even in the replaced bay.
                         if(art&&k>=levels-2&&warm)Dab(mid+normal*.57f,4.52f,1,.43f);
+                        // ARCHITECTURE:BEGIN library-windows
                         if(portal&&k>=levels-2)continue;
+                        // ARCHITECTURE:END library-windows
                         Panel(cx,y,.028f,w,h,.082f,warm?0xffbe7d:lab?0x576777:0x435768,Window,glow);
                         Panel(cx,y-h*.5f,.116f,w,.11f,.22f,frame,Stone);
                         Panel(cx,y+h*.19f,.095f,w,.076f,.121f,frame);
