@@ -232,6 +232,7 @@ public partial class District {
         Point(new(446,-100),paper,compact?"KC":"Kongresové centrum");
         Point(new(382,451),paper,"Most");
         Point(new(363,589),paper,"Čepkov");
+        if(HasCepkovRiver&&full)Point(new(329.92f,520.16f),paper,"Nábřeží · pěšky");
         Point(new(88,981),paper,"Pod Babou");
         Point(new(495,1240),paper,"Družstevní",true);
         Point(new(607,979),amber,"Slunečná");

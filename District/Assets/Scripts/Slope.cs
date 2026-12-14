@@ -23,6 +23,7 @@ public partial class District {
         if(okruzniBlock&&p.x>=778&&p.x<OkruzniEast&&p.y>=OkruzniSouth&&p.y<=OkruzniNorth)
             return OkruzniZoneName(p);
         if(slunecnaBlock&&p.x>646&&p.y>=SlunecnaSouth&&p.y<=SlunecnaNorth)return "Okružní · za Slunečnou";
+        if(OnCepkovRiver(p))return "Čepkov · u řeky";
         if(p.y<552)return "Most přes Dřevnici";
         if(p.y<750)return p.x>436?"Čepkov":p.x< -24?"Mladcovská":"Gahurova · Čepkov";
         if(p.x<195)return p.y<941?"K Pasekám":"Pod Babou";

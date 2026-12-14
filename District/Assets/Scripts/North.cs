@@ -44,7 +44,8 @@ public partial class District {
         return points;
     }
     void SurveyTile(string asset) {
-        using var f=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>(asset).bytes));
+        byte[] packed=Resources.Load<TextAsset>(asset).bytes;
+        using var f=new BinaryReader(new MemoryStream(packed));
         if(f.ReadInt32()!=0x31304c5a)throw new InvalidDataException(asset+": expected ZL01");
         int x0=f.ReadInt32(),z0=f.ReadInt32(),x1=f.ReadInt32(),z1=f.ReadInt32();
         for(int z=z0;z<=z1;z+=4)
@@ -142,6 +143,7 @@ public partial class District {
             for(int i=0;i<width;i++)chartBytes[4*(first+i)]=f.ReadByte();
         }
         if(f.BaseStream.Position!=f.BaseStream.Length)throw new InvalidDataException(asset+": extra bytes");
+        if(asset=="Slope")LoadCepkovRiver(packed);
     }
 
     void GrowSurvey(BinaryReader site){
