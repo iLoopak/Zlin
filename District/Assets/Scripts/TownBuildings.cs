@@ -122,6 +122,7 @@ public partial class District {
         // Preserve the procedural window RNG sequence for the next streets.
         if(villa)return;
         if(sportovni!=null&&id==SportovniShellId)return;
+        if(id==40671400&&InstallUniversity(ring,top,floor))return;
         if(hall){
             b.Box(715,top+1.66f,208,6.8f,3.35f,6.52f,0xa95742,Brick,0,23);
             b.Box(715,top+4.32f,208,7.3f,2.1f,7,0x6a4840,Roof,0,23,.54f);
