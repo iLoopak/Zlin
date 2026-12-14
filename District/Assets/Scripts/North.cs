@@ -49,6 +49,7 @@ public partial class District {
         if(f.ReadInt32()!=0x31304c5a)throw new InvalidDataException(asset+": expected ZL01");
         int x0=f.ReadInt32(),z0=f.ReadInt32(),x1=f.ReadInt32(),z1=f.ReadInt32();
         if(asset=="Centre")ReadProspekt(f.BaseStream);
+        bool kucForecourt=asset=="Centre"&&FitsKucForecourt(packed);
         for(int z=z0;z<=z1;z+=4)
         for(int x=x0;x<=x1;x+=4)terrain[(x+144)/4,(z+176)/4]=f.ReadSingle();
         for(int count=f.ReadInt32();count>0;count--){
@@ -68,6 +69,8 @@ public partial class District {
         foreach(var layer in new[]{(0x494850,Road),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
             layerIndex++;
             var v=ReadSurveyPoints(f);
+            bool kuc=kucForecourt&&layerIndex==3&&v.Length==KucGrassVertices;
+            int kucRun=0;
             for(int i=0;i<v.Length;i+=3){
                 if(original&&!BeforeCentre(v,i))continue;
                 // The independent stair and landing meshes occupy the exact
@@ -82,7 +85,11 @@ public partial class District {
                     ink=CeBayInk(mid,PodInk(mid,ink,layer.Item2),layer.Item2);
                 }
                 if(soil&&layer.Item2==Grass&&DressVyletniGrass(g,v[i],v[i+1],v[i+2],ink))continue;
-                g.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),ink,layer.Item2);
+                int kind=layer.Item2;
+                if(kuc&&KucStoneFace(i/3,ref kucRun)){
+                    ink=0xb6aca8;kind=Stone;kucForecourtApplied++;
+                }
+                g.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),ink,kind);
             }
         }
         foreach(var chunk in ground)chunk.Value.Finish(asset+" • ČÚZK DMR 5G / OSM "+chunk.Key,null,false,false);

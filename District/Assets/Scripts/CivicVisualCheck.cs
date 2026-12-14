@@ -11,8 +11,8 @@ public partial class District {
             bool kc=GameObject.Find("Zlín / město / 40671845");
             bool u13=GameObject.Find("Zlín / město / 40671400");
             Debug.Log($"CIVIC installed: congress={kc} u13={u13} library={civicLibraryInstalled}");
-            bool ok=kc&&u13&&civicLibraryInstalled;
-            if(ok)Debug.Log("ROUTE PASS – civic replacement art loaded for both Centre parcels and Library 15.");
+            bool ok=kc&&u13&&civicLibraryInstalled&&CheckKucForecourt();
+            if(ok)Debug.Log("ROUTE PASS – civic art and Kongresové centrum–U13 walk.");
             Application.Quit(ok?0:2);return;
         }
         var (name,anchor,eye,aim,fov)=stage switch{
