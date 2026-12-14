@@ -54,8 +54,9 @@ public partial class District {
     void SetSkylineVisible(bool value) {
         if(skylineVisible==value)return;
         skylineVisible=value;
-        skylineCamera.enabled=value&&!Application.isBatchMode;
-        skylineRoot.SetActive(value);skylineSkybox.enabled=value;
+        if(skylineCamera)skylineCamera.enabled=value&&!Application.isBatchMode;
+        if(skylineRoot)skylineRoot.SetActive(value);
+        if(skylineSkybox)skylineSkybox.enabled=value;
         if(value) {
             skylineOriginalClear=cam.clearFlags;skylineOriginalMask=cam.cullingMask;
             cam.clearFlags=CameraClearFlags.Skybox;cam.cullingMask&=~(1<<skylineLayer);
@@ -99,7 +100,7 @@ public partial class District {
     }
     void SyncSkylineTint() {
         var clear=cam.backgroundColor;
-        skylineCamera.backgroundColor=clear;
+        skylineCamera.backgroundColor=new Color(clear.r,clear.g,clear.b,0);
         skylineMaterial.SetColor(SkylineClearId,clear);
         skylineBackdrop.SetColor(SkylineClearId,clear);
     }
