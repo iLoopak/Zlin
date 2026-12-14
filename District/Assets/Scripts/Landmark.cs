@@ -23,6 +23,7 @@ public partial class District {
             Obstacle(8.5f,61.5f,6.6f,6,71);Obstacle(82.5f,60,7,4,71);
         }else Obstacle((left+right)/2,(low+high)/2,right-left,high-low,top);
         bool departmentFront=store&&DepartmentFacadeFits(ring,top,entrance);
+        bool departmentPatio=departmentFront&&DepartmentTerraceRequested;
         float eaves=departmentFront?DepartmentFront.Cornice(top):top;
         for(int i=0;i<triangles.Length;i+=3)b.Triangle(P(triangles[i],eaves),P(triangles[i+1],eaves),P(triangles[i+2],eaves),deck?0x87858a:0x747580,Roof);
         V a=ring[^1];
@@ -67,8 +68,8 @@ public partial class District {
             }else Panel(span/2,(eaves-9)/2,-.18f,span+.03f,eaves+9,.36f,cladding,face);
             if(departmentFront){
                 var facade=new DepartmentFront(this,b,entrance,a,t,len,edge,bays,top);
-                facade.Build();
-                if(door)facade.Crown(top);
+                facade.Build(departmentPatio);
+                if(door)facade.Crown(top,departmentPatio);
                 a=end;continue;
             }
             Panel(span/2,top+.26f,-.08f,span+.09f,.64f,.28f,concrete,Stone);
@@ -309,6 +310,10 @@ public partial class District {
         if(entrance!=null){
             entrance.soffit=canopyRoof;
             FitLandmarkRoom(entrance,exterior,firstObstacle,entranceSigns);
+            if(departmentPatio){
+                terrace=new DepartmentTerrace(this,entrance,ring);
+                terrace.Build(exterior);
+            }
             if(tower)PrepareTower(entrance,ring);
         }
     }

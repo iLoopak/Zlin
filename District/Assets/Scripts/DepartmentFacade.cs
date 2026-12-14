@@ -53,7 +53,7 @@ public partial class District {
 
         // Two tall shop windows, four office rows, three unusually thin top rows.
         // Narrow stair slots only on the recessed flanks of the southern return.
-        public void Build(){
+        public void Build(bool patio){
             bool front=edge==room.edge,stair=edge==4||edge==6,rear=edge==5;
             Box(len*.5f,lip+.112f,-.07f,len+.05f,.28f,.42f,Chalk);
             Box(len*.5f,lip+.298f,-.011f,len+.31f,.10f,.56f,Glint,Metal);
@@ -92,7 +92,7 @@ public partial class District {
                     if(variation==5||variation==8)
                         Sheet(x+w*.12f,y+h*.32f,.063f,w*.228f,h*.235f,0x918a7c,Metal);
                     for(int m=-1;m<=1;m++)Sheet(x+m*w*.25f,y,.074f,.064f,h,Enamel);
-                    if(front&&level==0)WindowDressing(x,y-h*.5f,i,w,h);
+                    if(front&&level==0)WindowDressing(x,y-h*.5f,i,w,h,patio);
                 }
                 // Independent vertical reveals rather than drainpipes on a smooth façade.
                 Box(i*pitch+.002f,lip-14.35f,.036f,.34f,28.57f,.088f,Chalk);
@@ -103,7 +103,7 @@ public partial class District {
             }
             if(front){
                 // The two lean projecting strips flank the open centre. No posts on the approach.
-                foreach(float x in new[]{2*pitch,len-2*pitch}){
+                if(!patio)foreach(float x in new[]{2*pitch,len-2*pitch}){
                     Box(x,9.04f,1.08f,4*pitch,.117f,2.18f,Alloy,Metal);
                     Box(x,9.00f,2.138f,4*pitch+.07f,.189f,.11f,Enamel,Metal);
                     Box(x,9.112f,2.151f,4*pitch+.12f,.031f,.12f,Glint,Metal);
@@ -115,6 +115,15 @@ public partial class District {
                 }
                 string[] words={"KNIHY","DÁRKY","PAPÍR","KÁVA","BISTRO","TEXTIL","PASÁŽ","OBUV","KVĚTINY","ŠPERKY","MASÁŽE","DÍLNA","HRAČKY"};
                 for(int i=0;i<words.Length;i++)Word((i+.5f)*pitch,deck+3.625f+MallRise,.118f,words[i],.53f,false);
+                if(patio){
+                    void Plaque(float x,float w,string copy){
+                        Box(x,8.887f,.149f,w,.345f,.091f,Enamel,Metal);
+                        Word(x,8.887f,.214f,copy,.212f,true);
+                    }
+                    Plaque(15.37f,2.52f,"KAVÁRNA");
+                    Plaque(32.34f,3.01f,"BISTRO ASIE");
+                    Plaque(68.05f,3.02f,"RESTAURACE");
+                }
             }
         }
 
@@ -128,7 +137,7 @@ public partial class District {
                 b.Facet(from+a,from+v,to+v,to+a,Alloy);
             }
         }
-        void WindowDressing(float x,float y,int bay,float w,float h){
+        void WindowDressing(float x,float y,int bay,float w,float h,bool patio){
             // Four shop lights. Front inserts stay within 22 cm of the wall and
             // outside the door bay. Dressed by use, not by the district random seed.
             const int Brass=0xc39c5d,Walnut=0x774938,Bone=0xefdec0,Blue=0x639498,Rust=0xb85535;
@@ -141,7 +150,38 @@ public partial class District {
                     Box(j,up,.122f,1.221f,.056f,.13f,Walnut,Wood);
                     Sheet(j,up+.032f,.194f,1.23f,.028f,Brass);
                 }
-                if(bay==5||bay==7){
+                int dining=patio&&(bay==1||bay==2||bay==3)?1:patio&&(bay==4||bay==5)?2:
+                    patio&&(bay==9||bay==11||bay==12)?3:0;
+                if(dining!=0){
+                    float bench=high+.238f;
+                    int tint=dining==1?Walnut:dining==2?0x527471:0xc2a17d;
+                    Sheet(j,bench-.184f,.108f,1.127f,.574f,tint,dining==1?Wood:0);
+                    Shelf(bench);
+                    if(dining==1){
+                        for(int r=-1;r<=1;r++){
+                            float u=j+r*.312f;
+                            Sheet(u,bench+.223f,.119f,.273f,.086f,Bone);
+                            Sheet(u,bench+.162f,.122f,.09f,.126f,Brass);
+                            Sheet(u-r*.022f,bench+.274f,.128f,.175f,.071f,m%3==0?Rust:0xc99d80);
+                        }
+                    }else if(dining==2){
+                        for(int r=-1;r<=1;r++){
+                            float u=j+r*.322f;
+                            Sheet(u,bench+.129f,.124f,.249f,.053f,Brass);
+                            Sheet(u,bench+.173f,.128f,.216f,.093f,m%2==0?Blue:Bone);
+                            Sheet(u-.032f,bench+.234f,.124f,.082f,.035f,col);
+                        }
+                    }else{
+                        Sheet(j-.37f,bench+.315f,.134f,.237f,.398f,0x977257,Wood);
+                        Sheet(j+.34f,bench+.315f,.134f,.237f,.398f,0x977257,Wood);
+                        Sheet(j,bench+.166f,.146f,.872f,.146f,Bone);
+                        Sheet(j,bench+.275f,.147f,.08f,.106f,0xecc097);
+                    }
+                    float lamp=y+h-.744f+(bay+m*2)%3*.091f;
+                    Sheet(j,lamp+.204f,.119f,.027f,.523f,Enamel);
+                    Sheet(j,lamp,.14f,.38f,.152f,tint);
+                    Sheet(j,lamp-.084f,.148f,.337f,.034f,0xffdba0,0,.92f);
+                }else if(bay==5||bay==7){
                     // Two middle shops: hung coats opposite staggered pairs of shoes.
                     if(bay==5){
                         Sheet(j,y+2.32f,.11f,w*.25f,.047f,Brass);
@@ -217,24 +257,24 @@ public partial class District {
                 Box(cx+1.525f*j,y+1.59f,.209f,.037f,1.73f,.048f,0xffdc9a,0,1.12f);
             }
         }
-        public void Crown(float top){
+        public void Crown(float top,bool patio){
             // Long inset glass lantern. The sampled central roof stays at +44.2 m;
             // it is the outer ledge that steps down, not a new storey stacked on top.
             float mid=len*.5f,w=len-10.06f;
             Box(mid,lip+2.23f,-9.41f,w,4.49f,12.61f,0x36515e,Window,.087f);
-            Box(mid,top-.49f,-9.41f,w+.08f,.951f,12.69f,0x273b44,Metal);
+            Box(mid,patio?top-.13f:top-.49f,-9.41f,w+.08f,patio?.274f:.951f,12.69f,0x273b44,Metal);
             Box(mid,top-.052f,-9.41f,w+.168f,.132f,12.78f,0x394751,Roof);
             Box(mid,lip+.238f,-9.41f,w+.125f,.45f,12.753f,0x263b43,Metal);
             for(int k=-19;k<=19;k++){
                 float x=mid+k*w/38;
-                Box(x,lip+1.982f,-9.41f,.062f,3.18f,12.72f,Enamel,Metal);
+                Box(x,lip+(patio?2.32f:1.982f),-9.41f,.062f,patio?3.858f:3.18f,12.72f,Enamel,Metal);
                 if(k<19){
                     float xc=x+w/76;
-                    Sheet(xc,lip+2.01f,-3.089f,w/38-.07f,3f,k%7==3?0x5c767b:0x415e6e,Window,k%5==1?.34f:.095f);
+                    Sheet(xc,lip+(patio?2.36f:2.01f),-3.089f,w/38-.07f,patio?3.70f:3f,k%7==3?0x5c767b:0x415e6e,Window,k%5==1?.34f:.095f);
                     if(k%8==0)Sheet(xc,lip+2.92f,-3.078f,w/38-.08f,1.09f,0x668086,Window,.11f);
                 }
             }
-            for(int k=-3;k<=3;k++)Box(mid,lip+1.982f,-9.41f+1.63f*k,w+.087f,3.18f,.064f,Enamel,Metal);
+            for(int k=-3;k<=3;k++)Box(mid,lip+(patio?2.32f:1.982f),-9.41f+1.63f*k,w+.087f,patio?3.858f:3.18f,.064f,Enamel,Metal);
             // The orthogonal southern projection ends in an open, five-bay concrete crown.
             Box(mid,lip+2.24f,-22.929f,31.25f,4.493f,14.46f,Chalk);
             Box(mid,top-.105f,-22.94f,31.4f,.244f,14.55f,0x8e9694,Roof);
@@ -254,7 +294,7 @@ public partial class District {
                 Box(x,top+.881f,-3.586f,.069f,1.771f,.093f,Alloy,Metal);
                 Stay(Point(x,top+1.346f,-3.573f),Point(x,top,-4.73f),.042f);
             }
-            Word(mid,top+.986f,-3.402f,"OBCHODNÍ DŮM",1.615f,true,1.43f);
+            Word(mid,top+(patio?1.103f:.986f),-3.402f,"OBCHODNÍ DŮM",1.615f,!patio,1.43f);
         }
 
         // Original sign shop alphabet. Each XY pair is a point in an eight-unit cap;

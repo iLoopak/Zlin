@@ -29,6 +29,10 @@ public partial class District {
         // A matching route alone would also pass if the footprint guard fell back.
         if(DepartmentFacadeRequested)
             Expect(s.hullSigns!=null&&s.hullSigns.Count==0,"new department façade is active, all signs integrated into hull");
+        if(DepartmentTerraceRequested){
+            Expect(terrace!=null&&terrace.Clear(this),"terrace preserves the corner walk, north aisle and original approach");
+            if(terrace!=null)Debug.Log($"OD terrace: {terrace.Sections} roof runs / {terrace.Posts} posts / {terrace.Planters} planters / {terrace.Tables} tables / {terrace.Chairs} chairs / {terrace.GlassQuads} glass panels / {terrace.Solids} visible collisions");
+        }
         V turn=new(0,3.18f),start=new(MallStairX,MallStairLow-.51f),landing=new(MallStairX,MallStairHigh+.79f);
         foreach(var r in rides)
             Expect(Blocked(r,s.At(0,.31f),s.yaw,out _)==1&&Blocked(r,s.At(0,.31f),s.yaw+87,out _)==1,

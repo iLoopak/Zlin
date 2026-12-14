@@ -43,3 +43,5 @@ Ve zkušebním běhu .NET 8 bez grafiky prošel scénář `-departmentCheck` s n
 ```
 
 Porovnat `01-severni-vstup`, `02-obchodni-hala` a `06-navrat` v obou složkách `Checks`. Při požadavku na nový plášť test odmítne tichý návrat k původním dvěma nápisům. V běžné hře s přepínačem ještě zkontrolovat změnu kamery v prahu, čitelnost z Tržnice, odlesky a noční déšť. Srovnávací rendery z Blenderu vycházejí z obou skutečných sítí vsazených do výřezu terénu, ale bez mobiliáře, sousedních budov, interiéru a postav; náhražka světla, skla a původních textů není snímkem Unity/Metal.
+
+Pozdější vizuální doplnění: [přístřešky, výlohy a terasy](Terraces.md).
