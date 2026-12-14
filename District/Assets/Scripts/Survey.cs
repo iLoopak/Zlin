@@ -41,6 +41,7 @@ public partial class District {
     }
     static float TerrainHeight(float x,float z){
         if(terrain==null)return 0;
+        if(BrezPatchGrade(x,z,out float fix))return fix;
         if(ForestGrade(x,z,out float h))return h;
         float lift=ProspektLift(x,z);
         // A wider surveyed tile on the hill does not extend the eastern
@@ -71,7 +72,9 @@ public partial class District {
     }
     void Survey(){
         LoadCornerKits();
-        using var f=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Site").bytes));
+        byte[] site=Resources.Load<TextAsset>("Site").bytes;
+        FindBrezWalk(site);
+        using var f=new BinaryReader(new MemoryStream(site,false));
         V[] Read(){
             V[] pts=new V[f.ReadInt32()];
             for(int i=0;i<pts.Length;i++)pts[i]=new(f.ReadSingle(),f.ReadSingle());
@@ -91,7 +94,10 @@ public partial class District {
         var ground=new Forms();
         foreach(var layer in new[]{(0xab9f90,Stone),(0x494850,Road),(0xd6ac91,Stone),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
             var v=Read();
-            for(int i=0;i<v.Length;i+=3)if(BeforeCentre(v,i)&&Min(v[i].y,Min(v[i+1].y,v[i+2].y))<NorthJoin)ground.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
+            for(int i=0;i<v.Length;i+=3)
+                if(BeforeCentre(v,i)&&Min(v[i].y,Min(v[i+1].y,v[i+2].y))<NorthJoin&&
+                   !BrezTile(brezWalk,(v[i]+v[i+1]+v[i+2])/3))
+                    ground.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
         }
         // The old background extends to z180. Cut at a shared 4 m row, not
         // the former gameplay bound (145), so there is never a second floor.
@@ -126,6 +132,7 @@ public partial class District {
             town.Rod(P(p,6.3f),new(x,5.25f,BusZ(x)+2),.024f,iron);
         }
         GrowSurvey(f);
+        FinishBrezWalk();
         Margins(curb);
         ground.Finish("ČÚZK • DMR 5G / OSM • Svit",null,false,false);
     }

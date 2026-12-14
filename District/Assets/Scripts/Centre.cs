@@ -7,7 +7,7 @@ public partial class District {
     const int CentreJoin=336,EastLimit=906,SurveyEast=932;
     static bool ClassicMap=>System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-classicMap")>=0;
     static float ZoneEdge(V p){
-        float ground=Max(Max(BaseZoneEdge(p),CentreNorthWalkEdge(p)),SportovniWalk(p));
+        float ground=Max(Max(BaseZoneEdge(p),CentreNorthWalkEdge(p)),Max(SportovniWalk(p),BrezWalkEdge(p)));
         if(HasCepkovRiver)ground=Max(ground,CepkovRiverEdge(p));
         return vrsava==null?ground:Max(ground,Max(TrailEdge(p),StredovaWalkEdge(p)));
     }
@@ -68,6 +68,7 @@ public partial class District {
     }
 
     static string CentreName(V p){
+        if(BrezWalkEdge(p)>0&&BaseZoneEdge(p)<-.12f)return "Březnická · pěší spojka";
         if(PrintDepth(p)>=0)return "Tisk pod kaštany";
         if(p.x<410)return p.y> -36?"Gahurova":"náměstí T. G. Masaryka";
         if(Abs(p.y-BusZ(p.x)+3)<9)return "třída Tomáše Bati";
