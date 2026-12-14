@@ -81,6 +81,7 @@ public partial class District {
         DisposeLampLighting();
         RestoreSkyBenchPacing();
         DisposeSkyline();
+        DisposeWoodlandFlora();
         if(!checkTarget)return;
         checkRequest=null;
         checkTarget.Release();Destroy(checkTarget);

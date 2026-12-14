@@ -41,6 +41,7 @@ public partial class District {
 
     void BuildVrsavaTrail(){
         if(vrsava==null)return;
+        LoadWoodlandFlora();
         var rng=Random.state;
         try{
             Random.InitState(991716);
@@ -184,7 +185,9 @@ public partial class District {
     V trailLodLast=new(float.MinValue,0);
     void VrsavaLod(){
         var v=vrsava;
-        if(v==null||D(trailLodLast,Target)<7.5f)return;
+        if(v==null)return;
+        UpdateFloraLods();
+        if(D(trailLodLast,Target)<7.5f)return;
         trailLodLast=Target;
         var rng=Random.state;
         try{
@@ -196,7 +199,12 @@ public partial class District {
                     // at once; leave a bit of hysteresis before retiring.
                     var g=new Forms();
                     Random.InitState(6179+31*tile.x+521*tile.z);
-                    foreach(var t in tile.trees)TrailCrown(t,g,true);
+                    var study=MountFloraNear(tile);
+                    // The discarded original still advances the legacy RNG
+                    // exactly once. Neighbouring crowns and verge details
+                    // must not change when substituting a single renderer.
+                    foreach(var t in tile.trees)
+                        TrailCrown(t,study!=null&&t.p.Equals(study.stock.p)?new Forms():g,true);
                     TrailVerges(tile,g);
                     tile.near=g.Finish("Porost • kmeny a podrost",tile.art,false,true);
                     tile.far.gameObject.SetActive(false);
@@ -205,6 +213,7 @@ public partial class District {
                     // a long out-and-back must not keep retired close LODs.
                     var filter=tile.near.GetComponent<MeshFilter>();
                     if(filter&&filter.sharedMesh)UnityEngine.Object.Destroy(filter.sharedMesh);
+                    RetireFlora(FloraCell(tile));
                     UnityEngine.Object.Destroy(tile.near.gameObject);
                     tile.near=null;tile.far.gameObject.SetActive(true);
                 }
