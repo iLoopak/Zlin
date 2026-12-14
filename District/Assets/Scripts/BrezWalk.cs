@@ -10,11 +10,14 @@ public partial class District {
     const int BrezX=-48,BrezZ=-108,BrezW=33,BrezH=17;
     const int BrezMapX=-44,BrezMapZ=-98,BrezMapW=264,BrezMapH=160;
     const int BrezJoinEast=60,BrezJoinNorth=-40;
+    const int BrezPavers=24; // Dusk's private ground finish for this connector.
+    const string BrezLayoutDigest="GtnVzA9OgoIEZbsumcrDmqDheVnY19LKFD1odLy35qQ=";
     static BrezSheet brezWalk;
     sealed class BrezSheet {
         public float[] grade;
         public byte[] cells,ink;
         public V[] aperture,axis,trees;
+        public bool directionCourses;
         public readonly V[][] mesh=new V[3][];
     }
 
@@ -28,7 +31,8 @@ public partial class District {
         var data=Resources.Load<TextAsset>("BreznickaWalk");
         if(!data)return;
         try{
-            using var f=new BinaryReader(new MemoryStream(data.bytes,false));
+            var bytes=data.bytes;
+            using var f=new BinaryReader(new MemoryStream(bytes,false));
             if(f.BaseStream.Length>700000||f.ReadUInt32()!=0x3157425A||
                f.ReadInt32()!=BrezX||f.ReadInt32()!=BrezZ||f.ReadInt32()!=BrezW||f.ReadInt32()!=BrezH||
                f.ReadInt32()!=BrezMapX||f.ReadInt32()!=BrezMapZ||
@@ -77,6 +81,10 @@ public partial class District {
                 }
             }
             if(f.BaseStream.Position!=f.BaseStream.Length)throw new InvalidDataException("Nadbytečná data.");
+            // The finish is calibrated to these surveyed edges. Other valid
+            // sheets still load, but use the legacy Stone rather than stale UVs.
+            b.directionCourses=Array.IndexOf(args,"-brezWalkWorldStone")<0&&
+                Convert.ToBase64String(sha.ComputeHash(bytes))==BrezLayoutDigest;
             brezWalk=b;
         }catch(Exception e)when(e is IOException||e is InvalidDataException){
             Debug.LogWarning("Březnická: "+e.Message+" Původní hranice zůstává.");
@@ -120,11 +128,12 @@ public partial class District {
         var b=brezWalk;
         if(b==null)return;
         var inks=new[]{0xb6aca8,0xb0a69a,0x697341};
-        var kinds=new[]{Stone,Stone,Grass};
+        int pavement=b.directionCourses?BrezPavers:Stone;
         for(int j=0;j<b.mesh.Length;j++){
             var model=new Forms();var v=b.mesh[j];
+            int finish=j<2?pavement:Grass;
             for(int i=0;i<v.Length;i+=3)
-                model.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),inks[j],kinds[j]);
+                model.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),inks[j],finish);
             model.Finish("Březnická • pěší spojka, vrstva "+j,null,false,false);
             b.mesh[j]=null;
         }

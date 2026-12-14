@@ -20,6 +20,7 @@ Shader "District/Dusk" {
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
  #include_with_pragmas "Assets/Atmosphere/Shaders/AtmosphereHooks.hlsl"
+ #include "Assets/Resources/BrezPavers.hlsl"
 
  float4 _Car;
  float _Lift,_Studio,_Under,_Arch;
@@ -71,6 +72,8 @@ Shader "District/Dusk" {
     if(_Under>.5 && p.x>=373.18 && p.x<=395.42 && abs(p.z-262.869-(p.x-373.4099)*.08627)<1.50 && p.y> -8.67)discard;
     if(_Arch>.5 && p.z>61 && p.z<75 && abs(p.x-204.5)<2.51 && p.y>1.17)discard;
     int k=(int)round(i.info.x);
+    bool brezPavers=k==24; // BrezWalk-only finish; all other render logic still sees Stone.
+    if(brezPavers)k=3;
     float glow=i.info.y;
     half3 base=i.col;
     float atmoGlow=k==18?AtmoLamps():AtmoGlowScale(k,glow,p);if(k==5)base=AtmoWindowBase(base,glow,atmoGlow);glow*=atmoGlow;
@@ -204,6 +207,13 @@ Shader "District/Dusk" {
        float2 courses=k==4 ? float2(.86,.21) : (square ? float2(2,2.5) : float2(1/.60,2.5));
        float2 slab=paving*courses;
        float2 span=fwidth(slab);
+       float2 courseTangent=float2(1,0);
+       bool directed=brezPavers&&pavingTop;
+       if(directed){
+          BrezPaverCoordinates laid=BrezPaving(g);
+          slab=laid.cell;span=laid.span;courses=laid.scale;
+          courseTangent=laid.tangent;base=laid.tint;
+       }
        float slabAA=1-smoothstep(.31,.77,max(span.x,span.y));
        float wet,rain;AtmoGroundWater(p,wet,rain);
        float wetness=AtmoFilm(wet);
@@ -217,7 +227,8 @@ Shader "District/Dusk" {
           float joint=gap.x+(1-gap.x)*gap.y;
           float2 bevel=jointAxes(slab,span,.025*courses)-gap;
           bevel*=sign(frac(slab)-.5)*slabAA;
-          if(square)bevel=float2(.98*bevel.x-.2*bevel.y,.2*bevel.x+.98*bevel.y);
+          if(directed)bevel=courseTangent*bevel.x+BrezLeft(courseTangent)*bevel.y;
+          else if(square)bevel=float2(.98*bevel.x-.2*bevel.y,.2*bevel.x+.98*bevel.y);
           sunNormal=SafeNormalize(n+float3(bevel.x,0,bevel.y)*.39);
           float batch=hash(floor(slab))-.5;
           // Pigment differs between pours. Fine pores and a compressed
@@ -229,7 +240,7 @@ Shader "District/Dusk" {
           // Use full darker courses, not strips across the middle of a slab.
           float2 stripe=frac(floor(slab)/(square?float2(12,15):float2(12,12)));
           float band=1-step(.055,square?min(stripe.x,stripe.y):stripe.y);
-          base*=lerp(half3(1,1,1),half3(.83,.86,.89),band*slabAA);
+          if(!directed)base*=lerp(half3(1,1,1),half3(.83,.86,.89),band*slabAA);
           base*=1-site.b*.15;
           float wick=jointCoverage(slab,span,(.052+.034*grit)*courses)*slabAA;
           patch=smoothstep(.57,.84,.59*broad+.26*grit+.15*fine+.145*wick);

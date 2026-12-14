@@ -11,8 +11,16 @@ public partial class District {
             Application.Quit(2);
         }
         bool active=brezWalk!=null;
+        string[] args=stage<3?System.Environment.GetCommandLineArgs():null;
+        bool close=args!=null&&System.Array.IndexOf(args,"-brezWalkPavingDetail")>=0;
         if(stage==0){
-            bool reference=ClassicMap||System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-brezWalkBase")>=0;
+            bool world=System.Array.IndexOf(args,"-brezWalkWorldStone")>=0;
+            bool reference=ClassicMap||System.Array.IndexOf(args,"-brezWalkBase")>=0||
+                System.Array.IndexOf(args,"-brezWalkOriginal")>=0;
+            if(close&&active&&brezWalk.directionCourses==world){
+                Fail("unexpected paving finish (stale layout or ignored reference switch)");return;
+            }
+            if(active)Debug.Log("BŘEZNICKÁ PAVERS "+(brezWalk.directionCourses?"tangent courses + mitred header":"legacy world grid"));
             V low=new(56.6124f,-92.2548f);
             if(reference==active||(ZoneEdge(low)>0)!=active||DriveZoneEdge(low)>=0||
                (ZoneEdge(new V(-30.8f,-20.3f))<=0)||(ZoneEdge(new V(87.55f,-40.2f))<=0)||
@@ -24,7 +32,8 @@ public partial class District {
             var shot=stage==0?("01-zapadni-styk",new V(-27.9f,-22.3f),130f):
                      stage==1?("02-oblouk-na-svahu",new V(57.7f,-90.7f),332f):
                               ("03-vychodni-navrat",new V(84.6f,-46.1f),26f);
-            foot=focus=shot.Item2;orbit=desiredOrbit=facing=shot.Item3;magnification=1;hideHud=true;
+            foot=focus=shot.Item2;orbit=desiredOrbit=facing=shot.Item3;
+            magnification=stage==1&&close?.72f:1f;hideHud=true;
             Draw(2);Checkpoint(shot.Item1);return;
         }
         if(!active){Debug.Log("ROUTE PASS – Březnická reference; outside the old boundary stays closed.");Application.Quit();return;}

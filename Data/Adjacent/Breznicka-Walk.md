@@ -77,8 +77,38 @@ Na Macu, z kořene herního repozitáře:
 ~~~
 
 Shodné záběry: `01-zapadni-styk`, `02-oblouk-na-svahu`,
-`03-vychodni-navrat`. Volný soukromý průchod povoluje
-`-brezWalkStudy`, `-classicMap` jej ponechá zavřený. Bez příznaku
-není první studie v normální hře aktivní. Offline C# kontrola
-používá zástupná Unity API; diagnostický render z Blenderu ověřuje
-povrchy a styk sítí, ne nativní světlo, stíny nebo čas snímku.
+`03-vychodni-navrat`. `-brezWalkOriginal` a `-classicMap`
+ponechají spojku zavřenou. Offline C# kontrola používá zástupná
+Unity API; diagnostický render ověřuje povrchy a styk sítí,
+ne nativní světlo, stíny nebo čas snímku.
+
+## Pokládka v ostrém oblouku
+
+Dlažba věrně navazuje na osy existujících ramen; není to změna
+zaměřeného půdorysu. Uzel X 56,6124 / Z −92,2548 odděluje
+přímé západní řady a východní oblouk (R 46,77 m), který plynule
+přejde do tečny. Rozměr 600 × 400 mm je stejný na obou ramenech.
+Délka každé soustředné řady vychází z jejího poloměru, takže se
+kostky uvnitř oblouku nemačkají a jejich líc se na vnější straně
+nerozpíná. Směr se v ostrém uzlu změní v pokosu širokém 320 mm,
+ne plynulým zkroucením dlaždic. Vzhled pokládky je autorský,
+nikoli tvrzení o přesném rozměru reálných kamenů.
+
+Pouze dvě dlažební vrstvy tohoto výřezu dostanou vlastní příznak
+v existujícím shaderu. Vrcholy, výškopis, atlas i kolize jsou
+stejné. Jiný platný balíček si kvůli bezpečnosti ponechá starou
+pokládku; neplatná data nadále vypínají celý výřez. Ostatní
+kámen a chodníky nejsou dotčené.
+
+Stejná kamera a stejný terén, levá varianta se starou pokládkou:
+
+~~~sh
+./build.command
+./check.command brez-pavers-before 1440 833 -fast -brezWalkProof -brezWalkPavingDetail -brezWalkWorldStone
+./check.command brez-pavers-after 1440 833 -fast -brezWalkProof -brezWalkPavingDetail
+~~~
+
+Podstatná dvojice je `02-oblouk-na-svahu`; detail používá stejné
+přiblížení tohoto záběru v obou variantách. Oba průchody i ostatní kamery
+následují stejně. Pro porovnání dálky spusť tytéž příkazy bez
+`-brezWalkPavingDetail`.
