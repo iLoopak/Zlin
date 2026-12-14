@@ -241,16 +241,18 @@ public partial class District {
                     q.Ground(u,v,Min(u+SkyChunk,SkyWidth-1),Min(v+SkyChunk,SkyHeight-1),elevation,shade);
                 }
             for(int i=0;i<houses;i++) {
-                V center=new V(r.ReadInt16(),r.ReadInt16())*.1f;
-                float width=r.ReadUInt16()*.1f, depth=r.ReadUInt16()*.1f, angle=r.ReadInt16()*.1f,
-                      rise=r.ReadUInt16()*.1f, peak=r.ReadUInt16()*.1f;
+                int x=r.ReadInt16(),z=r.ReadInt16(),width=r.ReadUInt16(),depth=r.ReadUInt16(),
+                    angle=r.ReadInt16(),rise=r.ReadUInt16(),peak=r.ReadUInt16();
                 int tone=r.ReadByte();
-                if(center.x< -940||center.x>1380||center.y< -1000||center.y>655||width<3.7f||width>137||
-                   depth<3||depth>57.2f||Abs(angle)>90||rise<3||rise>22.6f||peak>3.9f||tone>=skylinePaint.Length)
+                // Match bake.py's actual quantized bounds, including the
+                // up-to-3% height variation applied after the 22.5 m cap.
+                if(x< -9400||x>13800||z< -10000||z>6550||width<38||width>1363||
+                   depth<30||depth>570||Abs(angle)>900||rise<30||rise>232||peak>38||tone>=skylinePaint.Length)
                     throw new InvalidDataException("invalid roof bounds");
+                V center=new V(x,z)*.1f;
                 int u=FloorToInt((center.x-SkyX)/(SkyStep*SkyChunk)),
                     v=FloorToInt((center.y-SkyZ)/(SkyStep*SkyChunk));
-                SkylineHouse(groups[v,u],elevation,center,width,depth,angle,rise,peak,tone);
+                SkylineHouse(groups[v,u],elevation,center,width*.1f,depth*.1f,angle*.1f,rise*.1f,peak*.1f,tone);
             }
             foreach(var q in groups)skylineTriangles+=q.Count;
             if(skylineTriangles>16800)throw new InvalidDataException("triangle cap");
