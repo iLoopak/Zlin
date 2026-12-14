@@ -137,8 +137,10 @@ public partial class District {
                 for(;next<len;next+=9,index++){
                     V p=path[j-1]+next*d+offset*n;
                     if(Surface(p)!=137)continue;
-                    foreach(float margin in new[]{-1.55f,1.55f})
-                        if(Surface(p+margin*n)==137)Mark(p+margin*n,p+margin*n+3*d,.136f);
+                    foreach(float margin in new[]{-1.55f,1.55f}){
+                        V a=p+margin*n,b=a+3*d;
+                        if(Surface(a)==137&&(path!=eastStreet||PassOsvWestDivider(a,b)))Mark(a,b,.136f);
+                    }
                     if(index%3!=phase)continue;
                     V lamp=p+n*(index%2==0?7.34f:-7.34f);
                     if(!Solid(lamp,1.12f)&&Surface(lamp)!=137)RoadLamp(lamp,p-lamp);
