@@ -4,6 +4,11 @@ using static Forms;
 using V=UnityEngine.Vector2;
 
 public partial class District {
+    // Faces read across the road. Call boxes face the waiting space on
+    // their OWN side, not the carriageway. Positions are in Site coordinates.
+    static (V post,V wait) BrezWalkWest=>(new(117.4f,-13.6f),new(117.14f,-12.77f));
+    static (V post,V wait) BrezWalkEast=>(new(140.5f,-12.335f),new(139.7f,-12.6f));
+
     void BreznickaSignals(){
         // Group the lit lenses by circuit, not by signal. Three/four active
         // small meshes; posts, unlit lenses and stencils stay in the town batch.
@@ -15,8 +20,11 @@ public partial class District {
         SignalPost(circuits,new(137.1f,-17.35f),new(-.51f,-1),3);
         // Both landing posts look INTO the crossing; the waiting pedestrian
         // reads the far face, never a miniature copy of a vehicle light.
-        SignalPost(circuits,new(118,-13.6f),new(1,.07f),6);
-        SignalPost(circuits,new(139.9f,-12.1f),new(-1,-.07f),6);
+        void WalkHead((V post,V wait) here,V opposite){
+            SignalPost(circuits,here.post,opposite-here.post,6,button:here.wait-here.post);
+        }
+        WalkHead(BrezWalkWest,BrezWalkEast.wait);
+        WalkHead(BrezWalkEast,BrezWalkWest.wait);
         for(int i=0;i<circuits.Length;i++){
             circuits[i].Drape(Grade);
             var t=signalLights[i]=circuits[i].Finish("Březnická · okruh "+i,null,false,false);
@@ -26,7 +34,7 @@ public partial class District {
         BreznickaPaint();
     }
 
-    void SignalPost(Forms[] lights,V p,V toward,int start,bool median=false){
+    void SignalPost(Forms[] lights,V p,V toward,int start,bool median=false,V button=default){
         const int frame=0x172125,lip=0x475254;
         bool ped=start==6;
         V eye=toward.normalized,side=Right(eye);
@@ -46,9 +54,11 @@ public partial class District {
         Plate(h,.205f,.539f,span-.056f,.032f,frame);
         Plate(h,.26f,.432f,span-.148f,.144f,0x243138);
         if(ped){
-            Plate(1.11f,.117f,.232f,.335f,.153f,frame);
-            Plate(1.11f,.2f,.19f,.287f,.07f,0xeaab25);
-            town.Rod(At(0,1.12f,.231f),At(0,1.12f,.258f),.061f,graphite);
+            V face=button.normalized;
+            V back=p+face*.117f,cap=p+face*.2f;
+            town.Box(back.x,1.11f,back.y,.232f,.335f,.153f,frame,Metal,0,Angle(face));
+            town.Box(cap.x,1.11f,cap.y,.19f,.287f,.07f,0xeaab25,Metal,0,Angle(face));
+            town.Rod(P(p+face*.231f,1.12f),P(p+face*.258f,1.12f),.061f,graphite);
         }else PriorityPlate(p,eye,median,start==3);
 
         for(int i=0;i<(ped?2:3);i++){

@@ -92,12 +92,17 @@ public partial class District {
             Building(id,h,ring,tris,entrance);
         }
         var ground=new Forms();
+        int layerIndex=0;
         foreach(var layer in new[]{(0xab9f90,Stone),(0x494850,Road),(0xd6ac91,Stone),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
             var v=Read();
+            bool looseIslandLayer=layerIndex++==0;
+            if(looseIslandLayer)brezSplitRestored=FitLooseBrez(v);
             for(int i=0;i<v.Length;i+=3)
                 if(BeforeCentre(v,i)&&Min(v[i].y,Min(v[i+1].y,v[i+2].y))<NorthJoin&&
-                   !BrezTile(brezWalk,(v[i]+v[i+1]+v[i+2])/3))
-                    ground.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),layer.Item1,layer.Item2);
+                   !BrezTile(brezWalk,(v[i]+v[i+1]+v[i+2])/3)){
+                    bool asphalt=looseIslandLayer&&brezSplitRestored&&IsLooseBrezFace(v[i],v[i+1],v[i+2]);
+                    ground.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),asphalt?0x494850:layer.Item1,asphalt?Road:layer.Item2);
+                }
         }
         // The old background extends to z180. Cut at a shared 4 m row, not
         // the former gameplay bound (145), so there is never a second floor.

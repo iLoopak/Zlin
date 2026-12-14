@@ -28,6 +28,7 @@ public partial class District {
             if(edge<0)pixels[i]=Color.clear;
             else pixels[i]=edge<2?rim:palette[chartBytes[4*i]];
         }
+        ColourBrezSplitPlan(pixels,palette);
         PrepareDevWarpStops();
         PrepareSignalSurveyCheck();
         PreparePodBabouAudit();
