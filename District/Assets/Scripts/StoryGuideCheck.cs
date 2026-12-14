@@ -20,7 +20,22 @@ public partial class District {
             "fresh atlas recommends Ranní and can point to its actual entrance without an automatic pin");
         Snap("g00-stopy-v-planu");yield return default;
 
-        foreach(var size in new[]{new V(1313,760),new V(1351,760),new V(1250,938),new V(790,1150)}){
+        foreach(var size in new[]{new V(1342,760),new V(1313,760),new V(1760,780),
+                new V(1250,938),new V(790,1150),new V(760,440)}){
+            var view=CityAtlasView(size.x,size.y,true,false);
+            var map=view.area;
+            var panel=StoryGuidePanelRect(map,size.x,size.y,view.sidebar);
+            V westSouth=view.At(new V(-135,-180));
+            V eastNorth=view.At(new V((PlanWidth-270)*.5f,(PlanHeight-360)*.5f));
+            V centre=view.At(V.zero);
+            V east=view.At(new V(200,0)),north=view.At(new V(0,200));
+            Expect(view.sidebar>0&&map.x>=20&&map.y>=54&&map.yMax+35<=size.y&&
+                panel.x>=map.xMax+26&&panel.xMax<=size.x-26+.01f&&panel.y>=54&&
+                panel.yMax<=size.y-42+.01f&&panel.height>=262,
+                $"actual atlas extent, heading, bottom credit and story panel fit {size.x} by {size.y}");
+            Expect(D(westSouth,new V(map.xMin,map.yMax))<.03f&&D(eastNorth,new V(map.xMax,map.yMin))<.03f&&
+                Abs(east.x-centre.x-(centre.y-north.y))<.01f&&north.y<centre.y,
+                "complete atlas origin/extent and square metres hold at the actual UI scale");
             float width=Min(size.x-114,(size.y-148)*mapW/mapH),height=width*mapH/mapW;
             var original=new Rect((size.x-width)/2,(size.y-height)/2+6,width,height);
             float sidebar=Min(286,size.x*.33f);

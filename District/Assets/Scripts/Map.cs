@@ -162,13 +162,15 @@ public partial class District {
     }
     AtlasView CityAtlasView(float w,float h,bool full,bool warpSheet){
         float planW=PlanWidth,planH=PlanHeight;
-        float width=full?Min(w-114,(h-148)*planW/planH):208;
+        float width=full?Min(Max(1,w-114),Max(1,h-148)*planW/planH):208;
         float height=full?width*planH/planW:139;
         float x=full?(w-width)/2:23,y=full?(h-height)/2+6:h-height-47;
         float sidebar=full&&!warpSheet&&StoryGuideLayout(w,h)?Min(286,w*.33f):0;
         var area=warpSheet?DevWarpMapArea(w,h,planW,planH):StoryGuideMapRect(w,new Rect(x,y,width,height),sidebar);
+        // A full atlas is an overview, not the player-centred minimap.
+        if(full)return new(area,area.width/planW,0,0,sidebar);
         V focus=Chart(Target);
-        float span=full?planW:driving?469:337;
+        float span=driving?469:337;
         float ratio=area.width/span;
         float left=Clamp(focus.x-span*.5f,0,planW-span);
         float bottom=Clamp(focus.y-area.height*.5f/ratio,0,Max(0,planH-area.height/ratio));
@@ -330,7 +332,7 @@ public partial class District {
                     Icon(disc,story,d-7,deskInk);
                 }else StorySeal(story,full?19:13);
             }
-            if(full)StoryGuideCard(new Rect(area.xMax+Min(57,w-area.xMax-sidebar-26),y,sidebar,height));
+            if(full)StoryGuideCard(StoryGuidePanelRect(area,w,h,sidebar));
         }
         if(full&&!warpSheet&&PassActive)PassportItinerary(area,w);
         float angle=driving?yaw:facing;
