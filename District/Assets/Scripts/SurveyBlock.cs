@@ -56,6 +56,7 @@ public partial class District {
                 &&Abs(floor+10.6509f)<.01f&&Abs(Grade(159.01876f,276.30714f)+4.71667f)<.01f
                 &&Forms.AppendKit("LibraryEntry",b);
             if(entry){
+                civicLibraryInstalled=true;
                 float a=len*6/15+.17f,c=len*7/15-.17f;
                 void Wall(float l,float r,float bottom,float cap)=>
                     Panel((l+r)/2,(bottom+cap)/2,-.18f,r-l,cap-bottom,.36f,cladding,Brick);

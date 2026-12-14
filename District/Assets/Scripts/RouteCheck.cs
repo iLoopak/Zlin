@@ -23,7 +23,7 @@ public partial class District {
         if(!skylineBench)ConfigureCapture(args);
         realtime=System.Array.IndexOf(args,"-realtime")>=0;testing=true;folder=args[i+1];Directory.CreateDirectory(folder);delay=10;
         if(skylineCheck||skylineBench||skylineMotion)return;
-        if(ProspektCheck)return;
+        if(ProspektCheck||CivicVisualCheck)return;
         rideTransferCheck=System.Array.IndexOf(args,"-rideTransferCheck")>=0;
         cepkovRiverCheck=System.Array.IndexOf(args,"-cepkovRiverCheck")>=0;
         centreNorthCheck=System.Array.IndexOf(args,"-centreNorthCheck")>=0;
@@ -132,6 +132,7 @@ public partial class District {
     float[] distance0;
     int orbitFrames;
     void RunTest(){
+        if(CivicVisualCheck){CivicVisualFrames();return;}
         if(cepkovRiverCheck){CepkovRiverFrames();return;}
         if(centreNorthCheck){CentreNorthFrames();return;}
         if(devMapWarpCheck){CheckDevMapWarp();return;}
