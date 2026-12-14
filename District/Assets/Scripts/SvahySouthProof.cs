@@ -33,7 +33,7 @@ public partial class District {
             Application.Quit(2);
         }
         if(stage==0){
-            bool reference=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-svahySouthBase")>=0;
+            bool reference=ClassicMap||System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-svahySouthBase")>=0;
             if(reference==svahySouth||!okruzniBlock){Fail("unexpected survey state");return;}
             if((ZoneEdge(new V(706,833))>0)!=svahySouth||ZoneEdge(new V(799,835))>=0||
                ZoneEdge(new V(700,783))>=0||ZoneEdge(new V(646,976))<1){

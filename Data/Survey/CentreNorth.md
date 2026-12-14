@@ -30,11 +30,11 @@ u mostovky; jeho výškové uspořádání se nemění. Žádné otevření pod�
 Ve stejném atlasu se odhalí stávající třídy bez starého okraje přes nové
 vstupy. U Vodní se také vrátí klasifikace skutečného asfaltu v krátkém
 překryvu původních listů, kde atlas chybně kreslil trávu. Hra tím žádnou
-vozovku nepřekládá ani neotvírá pro auta. `-centreNorthWedge` odemkne pěší část a atlas, ale jízdní hranici
+vozovku nepřekládá ani neotvírá pro auta. Výchozí režim odemkne pěší část a atlas, ale jízdní hranici
 nemění. Jízdní pokus v doloženém směru vůz na úzkém lomu Vodní u `(492,17;
 357,60)` zastavil. Rozšíření hráčské oblasti ani simulace vozu se kvůli
 němu nemění; před otevřením auta je nutná samostatná kontrola skutečného
-napojení. Výchozí hra, referenční režim nebo neplatný prostředek drží
+napojení. Volba `-classicMap`, referenční režim nebo neplatný prostředek drží
 původní hranice.
 
 ## Zdroj a reprodukce
@@ -51,8 +51,8 @@ python3 Data/Survey/check-centre.py
 python3 Data/Survey/check-joins.py
 python3 Data/Survey/check-gahurova.py
 ./build.command
-./check.command centrum-sever-a 1440 833 -centreNorthCheck -atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
-./check.command centrum-sever-b 1440 833 -centreNorthCheck -centreNorthWedge -atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
+./check.command centrum-sever-a 1440 833 -centreNorthCheck -classicMap -atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
+./check.command centrum-sever-b 1440 833 -centreNorthCheck -atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
 ```
 
 A ověřuje uzavřený původní plánek. B vede skutečným pohybem přes park oběma

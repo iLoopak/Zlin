@@ -1,6 +1,6 @@
 # Čepkov · pěší pokračování k Dřevnici
 
-Studie `-cepkovRiver` doplňuje **první malý blok**, ne celý prázdný pás na
+Hra výchozím nastavením doplňuje **první malý blok**, ne celý prázdný pás na
 plánu. Tmavá šířka u Gahurovy není všude chybějící 3D terén. V pásu mezi
 centrem a Čepkovem (`Z=328…552 m`) už `North`, `Centre` a `Slope` pokrývají
 souvislý podklad západně od `X=668 m`. Plán ale ukazoval jen současný
@@ -31,7 +31,7 @@ zůstávají beze změny. Vedlejší `CepkovRiverBank.bytes` obsahuje kontrolova
 obrys pěšího úseku a třídy atlasu odvozené z existujících triangulovaných
 povrchů. Ve starém atlasu se zapíší jen prázdné buňky a odstraní se jen
 zastaralý okraj plánu v místě, kde už je cesta průchozí. Staré údaje o vodě,
-trati a mostu se nepřekreslují. Výchozí hra i `-referenceDistrict` zachovají
+trati a mostu se nepřekreslují. Volby `-classicMap` a `-referenceDistrict` zachovají
 původní obrys. Chybějící, vadný prostředek nebo jiný hash `Slope` pilot vypne.
 
 ## Zdroj a kontrola
@@ -48,10 +48,10 @@ python3 Data/Survey/check-slope.py
 python3 Data/Survey/check-joins.py
 python3 Data/Survey/check-gahurova.py
 ./build.command
-./check.command cepkov-reka-a 1440 833 -cepkovRiverCheck -atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
-./check.command cepkov-reka-b 1440 833 -cepkovRiverCheck -cepkovRiver -atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
-./check.command cepkov-most 1280 720 -svahy -cepkovRiver -batchmode
-open -n Build/Zlin-Rain.app --args -cepkovRiver
+./check.command cepkov-reka-a 1440 833 -cepkovRiverCheck -classicMap -atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
+./check.command cepkov-reka-b 1440 833 -cepkovRiverCheck -atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
+./check.command cepkov-most 1280 720 -svahy -batchmode
+open -n Build/Zlin-Rain.app
 ```
 
 A ověří uzavřený výchozí stav. B projde skutečnými pěšími kroky obě větve

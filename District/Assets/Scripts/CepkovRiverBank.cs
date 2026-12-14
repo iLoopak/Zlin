@@ -11,7 +11,7 @@ public partial class District {
     bool cepkovRiverCheck;
     int cepkovRiverInk;
     static bool HasCepkovRiver=>cepkovRiverRings!=null;
-    static bool WantsCepkovRiver=>Array.IndexOf(Environment.GetCommandLineArgs(),"-cepkovRiver")>=0;
+    static bool WantsCepkovRiver=>!ClassicMap;
     // Existing 3D terrain; this deliberately does not enter DriveZoneEdge,
     // move the bridge, or add a new bus/car route behind the walk.
     static float CepkovRiverEdge(V p){

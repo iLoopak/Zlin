@@ -11,7 +11,6 @@ public partial class District {
     static V[][] centreNorthFoot;
     bool centreNorthCheck;
     int centreNorthInk;
-    static bool CentreNorthArg(string value)=>Array.IndexOf(Environment.GetCommandLineArgs(),value)>=0;
     static float CentreNorthEdge(V p,V[][] rings){
         if(rings==null||p.x<430||p.x>551||p.y<320||p.y>362)return float.NegativeInfinity;
         bool pass=false;float d=40000;
@@ -29,7 +28,7 @@ public partial class District {
     static bool OnCentreNorth(V p)=>p.y>328&&CentreNorthWalkEdge(p)>=0;
     void LoadCentreNorth(){
         centreNorthFoot=null;centreNorthInk=0;
-        if(referenceDistrict||!CentreNorthArg("-centreNorthWedge"))return;
+        if(referenceDistrict||ClassicMap)return;
         var package=Resources.Load<TextAsset>("CentreNorthWedge");
         var centre=Resources.Load<TextAsset>("Centre");var slope=Resources.Load<TextAsset>("Slope");
         if(!package||!centre||!slope||chartBytes==null){Debug.LogWarning("CENTRE NORTH: pilot data missing; keeping old boundary.");return;}
@@ -99,7 +98,7 @@ public partial class District {
         void Fail(string hint){Debug.LogError("CENTRE NORTH: "+hint);Application.Quit(2);}
         var mid=CentreNorthParkWalk[2];var road=new V(481,350.9f);var oldBridge=new V(BridgeX(459),459);
         if(stage==0){
-            bool want=CentreNorthArg("-centreNorthWedge")&&!referenceDistrict;
+            bool want=!ClassicMap&&!referenceDistrict;
             if(want!=(centreNorthFoot!=null)||want&&centreNorthInk==0){Fail("pilot/atlas mode mismatch");return;}
             if(Solid(oldBridge,.32f)||DriveZoneEdge(oldBridge)<5||ZoneEdge(new(470,415))>=0||
                DriveZoneEdge(new(490.41f,365.75f))>=0||DriveZoneEdge(new(516.41f,358.18f))>=0||DriveZoneEdge(road)>=0){Fail("bridge, railroad, or road mode changed unexpectedly");return;}

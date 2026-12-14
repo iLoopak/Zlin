@@ -5,6 +5,7 @@ using V=UnityEngine.Vector2;
 
 public partial class District {
     const int CentreJoin=336,EastLimit=906,SurveyEast=932;
+    static bool ClassicMap=>System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-classicMap")>=0;
     static float ZoneEdge(V p){
         float ground=Max(BaseZoneEdge(p),CentreNorthWalkEdge(p));
         if(HasCepkovRiver)ground=Max(ground,CepkovRiverEdge(p));

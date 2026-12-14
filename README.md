@@ -38,7 +38,9 @@ Záznamy jsou v uživatelské složce perzistence Unity pod `Dispecink/smena-{1,
 
 Hra začíná po dešti za soumraku, čas a přeháňky se mění. Rychlou zkoušku konkrétního světla umožňují parametry aplikace. Například `open -n Build/Zlin-Rain.app --args -atmoTime 23 -atmoWeather rain -atmoWet 1 -atmoPause` spustí noční déšť a zastaví posun hodin. Pro suché poledne použij `-atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause`.
 
-**Soukromý test výhledu na Jižních Svazích:** `-skyline` zapne při pěším pohledu na jih pouze vzdálené pozadí; mapa se nezvětšuje. [Rozsah a ověření](Data/Skyline/README.md).
+**Rozšíření mapy** — v běžné hře jsou otevřené dvě obytné ulice pod Slunečnou, pěší spojky u Čepkova a severní cíp Sadu Svobody. `-classicMap` vrátí jen tyto tři výřezy do původního stavu.
+
+**Volitelný test výhledu na Jižních Svazích:** `-skyline` zapne při pěším pohledu na jih pouze vzdálené pozadí; mapa se nezvětšuje. [Rozsah a ověření](Data/Skyline/README.md).
 
 Od kavárny jdi doleva a dolů k červenému crossoveru. Vyjeď ze stání, zatoč vlevo do uličky mezi auty a na jejím konci doprava k třídě Tomáše Bati. Po třídě jeď doprava směrem k Atlasu. Další pravé odbočení vede zpátky na parkoviště. Bílá šipka je hráč, zlatý bod kavárna a červený bod auto. Vstup do Ranní je otevřený, projdi mezi dveřmi. Pokud není místo na vystoupení, popojeď.
 

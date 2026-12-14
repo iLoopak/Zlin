@@ -58,9 +58,9 @@ Stará zeď na mapě se vymění jen v nové ploše a půlmetrovém lemu.
 
 ## Přehrání v Unity
 
-V soukromém sestavení je blok aktivní při přítomnosti platných S1, S2
+V běžném sestavení je blok aktivní při přítomnosti platných S1, S2
 a `SvahySouth`. Chybějící nebo nesprávný formát znamená původní hranici.
-Pro srovnávací běh použij `-streetTest` společně s `-svahySouthBase`.
+Pro srovnávací běh s původním výřezem použij `-classicMap` (pouze Slunečnou vrátí `-streetTest -svahySouthBase`).
 Během průchodu za hráče vydává povely herní simulace; jen počáteční
 polohy nezávislých zkoušek jsou umístěny napevno.
 
@@ -76,6 +76,5 @@ polohy nezávislých zkoušek jsou umístěny napevno.
 Na .NET 8 se zástupnými Unity API prošly všechny tři pěší
 úseky tam i zpět, obě silnice v obou směrech bez nárazu, regresní
 průchody S1 a S2 a kontrola mobiliáře (6/7 a 7/7 přístupných laviček
-v dlaždici Slunecna). Není to obrazový test Unity. Před publikací
-porovnej tři záběry z obou běhů, zvlášť skutečné stíny a švy budov,
-sklon pěšin a pohled mimo jižní a východní hranu mapy.
+v dlaždici Slunecna). Není to obrazový test Unity. Nativní ověření kombinovaného Mac sestavení prošlo pro pěší trasy i obě
+silnice a zachytilo stejné tři záběry přímo z hry.

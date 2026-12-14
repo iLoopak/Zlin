@@ -18,7 +18,7 @@ public partial class District {
 
     void FindSvahySouth(){
         svahySouth=false;southSheet=null;
-        if(!slunecnaBlock||!okruzniBlock)return;
+        if(ClassicMap||!slunecnaBlock||!okruzniBlock)return;
         var args=Environment.GetCommandLineArgs();
         if(Array.IndexOf(args,"-streetTest")>=0&&Array.IndexOf(args,"-svahySouthBase")>=0)return;
         var resource=Resources.Load<TextAsset>("SvahySouth");
