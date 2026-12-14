@@ -53,7 +53,7 @@ public partial class District {
         void Eye(string name,float side){
             cam.fieldOfView=28;
             cam.transform.position=new(0,1.58f,10.6f*side*Max(1,1.72f/cam.aspect));
-            cam.transform.LookAt(new(0,1.079f,0));
+            cam.transform.LookAt(new Vector3(0,1.079f,0));
             CaptureFrame(Path.Combine(folder,name+".png"));
         }
         switch(++photoFrame){
