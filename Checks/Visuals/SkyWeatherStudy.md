@@ -1,6 +1,6 @@
-# Bílý kůň · Obloha nad městem (volitelná studie)
+# Bílý kůň · Obloha nad městem
 
-Studie je vypnutá, dokud nepředáte `-skyWeatherStudy`. Nedotýká se terénu, kamery, expozice, světel, mlhy u země ani samotného deště. Přebírá hodinový cyklus, oblačnost a srážky existujícího AtmosphereDirectoru. Nad horizontem doplní pozvolnou modrou, světlý závoj, dvě pomalu putující vrstvy mraků a tlumený rozptyl kolem směru slunce. Za deště zůstanou studené šedé vrstvy, v suché noci jen tmavé nebe a drobné hvězdy. Žádné paprsky přes budovy, světelné pruhy přes obrazovku ani globální přepal.
+Obloha je při běžném startu desktopové hry zapnutá. Přepínač `-skyWeatherBaseline` slouží jen k porovnání s původním pozadím. Nedotýká se terénu, kamery, expozice, světel, mlhy u země ani samotného deště. Přebírá hodinový cyklus, oblačnost a srážky existujícího AtmosphereDirectoru. Nad horizontem doplní pozvolnou modrou, světlý závoj, dvě pomalu putující vrstvy mraků a tlumený rozptyl kolem směru slunce. Za deště zůstanou studené šedé vrstvy, v suché noci jen tmavé nebe a drobné hvězdy. Žádné paprsky přes budovy, světelné pruhy přes obrazovku ani globální přepal.
 
 Letadlo je **fiktivní drobný bod ve výšce**, ne letový provoz ani objekt hry. Jeden deterministický kandidát na čtyři herní dny, jen za dostatečně světlé a viditelné oblohy; zakryjí ho mraky i popředí. Bod přeletí za nanejvýš 64 sekund při základním tempu času. Stopa se rozšiřuje a rozplyne nejpozději po 124 sekundách od začátku. Návrat hodin nebo stejný save vybere stejný obraz; žádný dotaz na externí provoz a žádný zásah do generátoru náhod hry.
 
@@ -9,16 +9,16 @@ Letadlo je **fiktivní drobný bod ve výšce**, ne letový provoz ani objekt hr
 Po sestavení aktuální aplikace z kořene projektu:
 
 ```sh
-open -n "$PWD/Build/Zlin-Rain.app" --args -batchmode -screen-width 1440 -screen-height 833 -skyWeatherStudy -skyWeatherProof -streetTest "$PWD/Build/SkyWeatherProof" -logFile "$PWD/Build/SkyWeatherProof.log"
+open -n "$PWD/Build/Zlin-Rain.app" --args -batchmode -screen-width 1440 -screen-height 833 -skyWeatherProof -streetTest "$PWD/Build/SkyWeatherProof" -logFile "$PWD/Build/SkyWeatherProof.log"
 ```
 
-Test nad Okružní ukládá devět snímků se stejnou kamerou: výchozí/studie za dne, tři fáze stopy, výchozí/studie za deště a výchozí/studie v noci. Za deště a v noci se bod ani vynuceným testem nezobrazí. Pro ruční hraní dejte za `--args` jen `-skyWeatherStudy`. Při natáčení kamery má být obloha pevná vůči světu, nikoli přilepená na obraz. Zkontrolujte výstup na reálném GPU a snímkování, nejen náhled z cloudu.
+Test nad Okružní ukládá devět snímků se stejnou kamerou: výchozí/studie za dne, tři fáze stopy, výchozí/studie za deště a výchozí/studie v noci. Za deště a v noci se bod ani vynuceným testem nezobrazí. Při ručním hraní není potřeba žádný přepínač. Při natáčení kamery má být obloha pevná vůči světu, nikoli přilepená na obraz. Zkontrolujte výstup na reálném GPU a snímkování, nejen náhled z cloudu.
 
 ## Rozhraní pro vzdálenou kulisu
 
-Základní studie má jeden trojúhelník na zadní hloubkové rovině, po neprůhledném světě a před průhlednými materiály, pouze pro hru a perspektivní hlavní kameru. Nepřidává vedlejší kameru, render texturu, kolize ani objekty do scény. Volitelná kulisa `-skyline` / `-skylineBlocks` má přednost a základní průchod studie se tam nevykreslí. Studie i tak připraví data pro společnou kompozici, pokud jsou oba režimy požadovány.
+Základní studie má jeden trojúhelník na zadní hloubkové rovině, po neprůhledném světě a před průhlednými materiály, pouze pro hru a perspektivní hlavní kameru. Nepřidává vedlejší kameru, render texturu, kolize ani objekty do scény. Volitelná kulisa `-skyline` má přednost a základní průchod studie se tam nevykreslí. Obloha i tak připraví data pro kompozici pod siluetou kopců. Při běžném startu se vzdálená zástavba nezapíná.
 
-Po importu URP Core může vlastní skybox načíst `Assets/Atmosphere/Shaders/SkyWeather.hlsl`. `SkyWeatherActive()` vede přes původní větev bez změn, pokud je vypnuto. `SkyWeatherColor(normalizedWorldDirection, linearCameraClear)` vrací lineární barvu pozadí. Pomocný `SkyWeatherWorldRay(ndc)` používá skutečnou inverzní projekci a ignoruje posun kamery. Pro společnou kompozici má pomocná kamera kulisy kreslit alpha=0 jen ve volném pozadí, alpha=1 v blízkém terénu, alpha=1−off na vnějším okraji; pokud RGB terénu už doznívá proti původní obloze, přičítá se rozdíl nové proti původní obloze vážený nezakrytým podílem, nikoli celá nová obloha. Tuto integraci ani soubory kulisy studie nemění.
+Po importu URP Core může vlastní skybox načíst `Assets/Atmosphere/Shaders/SkyWeather.hlsl`. `SkyWeatherActive()` vede přes původní větev bez změn, pokud je vypnuto. `SkyWeatherColor(normalizedWorldDirection, linearCameraClear)` vrací lineární barvu pozadí. Pomocný `SkyWeatherWorldRay(ndc)` používá skutečnou inverzní projekci a ignoruje posun kamery. Pro společnou kompozici má pomocná kamera kulisy kreslit alpha=0 jen ve volném pozadí, alpha=1 v blízkém terénu, alpha=1−off na vnějším okraji; pokud RGB terénu už doznívá proti původní obloze, přičítá se rozdíl nové proti původní obloze vážený nezakrytým podílem, nikoli celá nová obloha. Existující volitelná kulisa sdílí tutéž oblohu, aniž by se zapínala sama.
 
 ## Podklady a ověření
 

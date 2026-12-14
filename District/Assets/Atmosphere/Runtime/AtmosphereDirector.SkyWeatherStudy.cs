@@ -24,7 +24,7 @@ namespace Zlin.Atmosphere
 
         void ConfigureWeatherSky()
         {
-            weatherSkyRequested=AtmosphereArguments.Has("-skyWeatherStudy")&&!Application.isMobilePlatform;
+            weatherSkyRequested=!AtmosphereArguments.Has("-skyWeatherBaseline")&&!Application.isMobilePlatform;
             if(!weatherSkyRequested)return;
             weatherSkyProof=AtmosphereArguments.Has("-streetTest")&&AtmosphereArguments.Has("-skyWeatherProof");
         }

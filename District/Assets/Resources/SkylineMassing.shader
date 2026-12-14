@@ -31,7 +31,7 @@ Shader "District/Slunecna skyline massing" {
     half3 c=lerp(lit,AtmoHazeColor(),haze);
     float edge=min(min(i.p.x+1120,1568-i.p.x),min(i.p.z+1248,1184-i.p.z));
     float off=max(1-smoothstep(18,176,edge),smoothstep(1910,2390,d));
-    return half4(lerp(c,_SkylineClear.rgb,off),1);
+    return half4(lerp(c,_SkylineClear.rgb,off),1-off);
  }
  ENDHLSL
  }

@@ -24,9 +24,10 @@ float3 SkyWeatherWorldRay(float2 ndc) {
 float3 SkyWeatherContrail(float3 ray,float3 color,float transmittance) {
     float age=_SkyWeatherFlight.w-1;
     float f=dot(ray,_SkyWeatherFlight.xyz);
-    if(f<.90 || age<0 || age>=124 || transmittance<=.001) return color;
-    float x=dot(ray,_SkyWeatherCourse.xyz)/f;
-    float y=dot(ray,_SkyWeatherAcross.xyz)/f;
+    if(age<0 || age>=124) return color;
+    float face=smoothstep(.90,.935,f);
+    float x=dot(ray,_SkyWeatherCourse.xyz)/max(.4,f);
+    float y=dot(ray,_SkyWeatherAcross.xyz)/max(.4,f);
     // Emission time solved in the moving trail's frame; widely spread old
     // ice is not stuck to the aircraft. Both ends are continuously tapered.
     const float x0=-.264, speed=.00825, wind=.00015;
@@ -35,18 +36,18 @@ float3 SkyWeatherContrail(float3 ray,float3 color,float transmittance) {
     float wander=.0028*sin(made*.213+_SkyWeatherCourse.w*17)*smoothstep(8.,54.,elapsed);
     float drift=elapsed*.00040+wander;
     float width=.00083+.0049*smoothstep(4.,60.,elapsed);
-    float aa=max(fwidth(y)*.58,.00008);
-    float line=1-smoothstep(max(0.,width-aa),width+aa,abs(y-drift));
+    float aa=clamp(fwidth(y)*.58,.00008,.003);
+    float trailCore=1-smoothstep(max(0.,width-aa),width+aa,abs(y-drift));
     float lifetime=smoothstep(0.,6.,made)*(1-smoothstep(59.,64.,made))
                  *smoothstep(.75,5.5,age-made)*(1-smoothstep(22.,59.,age-made));
-    float density=line*lifetime*(width/(width+aa))*(.35+.65*(1-smoothstep(0.,63.,elapsed)));
+    float density=trailCore*lifetime*(width/(width+aa))*(.35+.65*(1-smoothstep(0.,63.,elapsed)));
     float px=x-(x0+speed*age);
-    float size=max(.00049,.43*max(fwidth(x),fwidth(y)));
+    float size=clamp(.43*max(fwidth(x),fwidth(y)),.00049,.003);
     float dotLight=(1-smoothstep(size*.31,size*1.65,length(float2(px*.7,y))))
         *smoothstep(0.,4.,age)*(1-smoothstep(59.,64.,age));
     float3 airframe=lerp(color,float3(.88,.9,.92),.55);
-    return lerp(lerp(color,float3(.91,.929,.951),.40*density*transmittance),
-                airframe,.88*dotLight*transmittance);
+    return lerp(lerp(color,float3(.91,.929,.951),.40*density*transmittance*face),
+                airframe,.88*dotLight*transmittance*face);
 }
 
 float SkyWeatherStars(float3 ray) {
@@ -59,8 +60,8 @@ float SkyWeatherStars(float3 ray) {
     float2 centre=.21+.58*frac(k*float2(519.29,306.79));
     float aa=max(length(fwidth(g))*.56,.012);
     float a=length(frac(g)-centre);
-    float point=1-smoothstep(.014,.032+aa,a);
-    return step(.948,k)*point*(.045/(.045+aa))*(.45+.55*frac(k*13.97));
+    float starDisc=1-smoothstep(.014,.032+aa,a);
+    return step(.948,k)*starDisc*(.045/(.045+aa))*(.45+.55*frac(k*13.97));
 }
 
 // Safe to call at every pixel; returns exactly the supplied clear color if

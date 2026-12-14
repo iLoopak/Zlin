@@ -20,7 +20,7 @@ public partial class District {
     CameraClearFlags weatherClear;
     int weatherMask;
     bool ConfigureSkyWeatherProof(string[] args){
-        skyWeatherProof=Array.IndexOf(args,"-skyWeatherProof")>=0&&Array.IndexOf(args,"-skyWeatherStudy")>=0;
+        skyWeatherProof=Array.IndexOf(args,"-skyWeatherProof")>=0;
         return skyWeatherProof;
     }
     void SkyWeatherFrames(){
@@ -38,11 +38,16 @@ public partial class District {
         if(stage==0){
             HoldClock();threeQuarter=thirdPerson=true;shiftOpen=true;desk=DeskPage.Play;
             clock=Max(clock,doorStart+.6f);hideHud=true;
+            bool withSkyline=skylineEnabled;
             skylineEnabled=false;SetSkylineVisible(false);LeaveShoulder();
             foot=new V(788.5f,982.29f);facing=202;velocity=walkMotion=V.zero;SnapView();
             ShoulderAxes(V.zero,new V(0,(QuarterPitch-3.5f)/.115f),0,0,false);
             Draw(2);
             if(!shoulderLive||Solid(foot,.34f)){Fail("walkable shoulder camera unavailable");return;}
+            if(withSkyline){
+                skylineEnabled=true;FollowSkyline();
+                if(!skylineVisible){Fail("combined skyline not visible in established view");return;}
+            }
             weatherView=cam.worldToCameraMatrix;weatherProjection=cam.projectionMatrix;
             weatherClear=cam.clearFlags;weatherMask=cam.cullingMask;
         }
