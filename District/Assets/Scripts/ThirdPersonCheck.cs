@@ -127,15 +127,18 @@ public partial class District {
             // that would otherwise feed a rotated W into the steering code.
             ride=rides[0];velocity=walkMotion=V.zero;
             foot=ride.p-Right(F(yaw))*(ride.width+.55f)+F(yaw)*.29f;
+            ShoulderAxes(V.zero,V.zero,0,0,true);Draw(1);
+            float heading=shoulderYaw;
             Sim(new Controls{axes=V.up,walkAxes=V.left,use=true});Draw(Step);
-            ShoulderNeed(driving&&input.axes==V.up&&!shoulderLive&&cam.nearClipPlane==.5f,
-                "normal car camera and unrotated throttle on entry");
+            ShoulderNeed(driving&&input.axes==V.up&&shoulderLive&&cam.nearClipPlane<.1f&&
+                Abs(DeltaAngle(bearing,heading))<.05f,
+                "close third-person car camera and unrotated throttle on entry");
             for(int i=0;i<60;i++)Sim(default);
             Sim(new Controls{use=true});Draw(Step);
-            ShoulderNeed(!driving&&!shoulderLive,"normal door transfer on exit");
+            ShoulderNeed(!driving&&shoulderLive,"continuous close orbit through the exit handoff");
             for(int i=0;i<55;i++)Sim(default);
             Draw(55*Step);
-            ShoulderNeed(shoulderLive&&Abs(DeltaAngle(bearing,facing))<.05f,"back on foot after door settles");
+            ShoulderNeed(shoulderLive&&Abs(DeltaAngle(bearing,heading))<.05f,"back on foot with the same orbit yaw");
             gallery.active=true;Follow(Step);
             ShoulderNeed(!shoulderLive&&Abs(cam.nearClipPlane-.5f)<.001f,"activity restores original near plane");
             gallery.active=false;

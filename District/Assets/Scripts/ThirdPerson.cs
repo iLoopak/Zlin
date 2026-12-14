@@ -5,14 +5,14 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector2;
 
 public partial class District {
-    // Desktop street exploration only. The original follow rig keeps tracking
-    // under this one, so handing back to a car, a scene or a minigame never
-    // drags an old focus across town. Nothing here enters a checkpoint.
+    // One desktop rig follows Vojta and the driven vehicle. Story sequences
+    // and purpose-built underground views still own their special cameras.
+    // Nothing here enters a checkpoint.
     bool thirdPerson,thirdPersonCheck,threeQuarter,threeQuarterCheck,shoulderLive,ownsPointer,ignoreWarp,previousVisible;
     bool remoteMouse,remoteDragReady;
     V remoteDragPosition;
     CursorLockMode previousLock;
-    float shoulderYaw,shoulderPitch,shoulderLength,shoulderReach,shoulderGround,streetNear;
+    float shoulderYaw,shoulderPitch,shoulderLength,shoulderReach,shoulderGround,streetNear,lastShoulderLook;
     const float StreetArm=3.35f,StreetPitch=11f,EyeMargin=.185f;
     const float StreetPivot=1.23f,ClosePivot=1.63f;
     // The higher preset looks a little ahead of Vojta instead of down at
@@ -30,7 +30,7 @@ public partial class District {
         return new Bounds((lo+hi)*.5f,hi-lo);
     }
     bool ShoulderView=>thirdPerson&&shiftOpen&&desk==DeskPage.Play&&!paused&&
-        !driving&&!below&&!InOpening&&StoryGuideFree&&clock-doorStart>.48f;
+        !below&&!PlayerUnderpass&&!InOpening&&StoryGuideFree;
     bool ShoulderModal=>atlasOpen||atmosphere&&atmosphere.PanelOpen;
 
     void ConfigureThirdPerson(string[] args){
@@ -64,13 +64,13 @@ public partial class District {
     void OnDisable(){remoteDragReady=false;ReleasePointer();LeaveShoulder();SetSkylineVisible(false);}
 
     void CentreShoulder(){
-        shoulderYaw=facing;shoulderPitch=threeQuarter?QuarterPitch:StreetPitch;
+        shoulderYaw=driving?yaw:facing;shoulderPitch=threeQuarter?QuarterPitch:StreetPitch;
         shoulderLength=threeQuarter?QuarterArm:StreetArm;
     }
     void EnterShoulder(){
         if(shoulderLive)return;
-        shoulderLive=true;streetNear=cam.nearClipPlane;
-        shoulderGround=HeroFooting(foot);
+        shoulderLive=true;streetNear=cam.nearClipPlane;lastShoulderLook=clock;
+        shoulderGround=driving?Grade(car.x,car.y):HeroFooting(foot);
         CentreShoulder();shoulderReach=shoulderLength;
     }
     void LeaveShoulder(){
@@ -84,6 +84,7 @@ public partial class District {
     // Sample once before fixed steps, using the same basis as the visible view.
     V ShoulderAxes(V keys,V pixels,float keysTurn,float wheel,bool reset){
         EnterShoulder();
+        if(reset||pixels.sqrMagnitude>.0001f||Abs(keysTurn)>.001f)lastShoulderLook=clock;
         if(reset)CentreShoulder();
         else {
             shoulderYaw=Repeat(shoulderYaw+keysTurn+pixels.x*.14f,360);
@@ -121,10 +122,12 @@ public partial class District {
     // colliders. Cast one *continuous* strip, including the shoulder offset.
     // Test actual concavities (doors, passages), not a whole block's AABB.
     // Only candidates intersecting the full strip need the short binary search.
-    float ShoulderClearance(V delta,float rise,float floor){
+    float ShoulderClearance(V delta,float rise,float floor)=>ShoulderClearance(foot,delta,rise,floor,null);
+    float ShoulderClearance(V anchor,V delta,float rise,float floor,Ride carried){
         float full=delta.magnitude,clear=full;
+        if(full<.001f)return 0;
         V dir=delta/full;
-        Footprint Strip(float run)=>new(foot+dir*(run*.5f),dir,run*.5f+EyeMargin,EyeMargin);
+        Footprint Strip(float run)=>new(anchor+dir*(run*.5f),dir,run*.5f+EyeMargin,EyeMargin);
         var extent=Strip(full);
         void Limit(Footprint body,V[] parcel=null,bool round=false){
             bool HitsStrip(float distance){
@@ -145,29 +148,47 @@ public partial class District {
         foreach(var b in walls){
             if(!extent.Near(b))continue;
             if(parkedBodies.TryGetValue(b,out var parkedCar)){
-                if(!parkedCar.bay.taken)Limit(CarShape(parkedCar));
+                if(parkedCar!=carried&&!parkedCar.bay.taken)Limit(CarShape(parkedCar));
             }else if(looseByWall.TryGetValue(b,out var prop))Limit(prop.standing);
             else Limit(new Footprint(b.center,V.up,b.height*.5f,b.width*.5f),null,roundBases.Contains(b));
         }
         foreach(var r in rides)
-            if(extent.Near(r.p,r.half+r.width)&&SharesFloor(r,foot,false))Limit(CarShape(r));
+            if(r!=carried&&extent.Near(r.p,r.half+r.width)&&SharesFloor(r,anchor,false))Limit(CarShape(r));
         foreach(var a in crowd){
-            if(a.person||!NearTraffic(foot,a,full+EyeMargin))continue;
+            if(a.person||!NearTraffic(anchor,a,full+EyeMargin))continue;
             int modules=TrafficModules(a,out var front,out var rear);
             Limit(front);if(modules==2)Limit(rear);
+        }
+        if(carried!=null){
+            // The broad road boom can rise into the canopy even when the
+            // trunk is well clear. Sweep the existing tree art envelopes in
+            // 3D, not a flat cylinder that would pull in under all foliage.
+            foreach(var tree in trees){
+                V centre=new(tree.x,tree.z);
+                float rx=tree.y*2.85f+.20f,ry=tree.y*2.52f+.20f;
+                if(rx<.20f||ry<.20f||!extent.Near(centre,rx))continue;
+                V q=(anchor-centre)/rx,d=dir/rx;
+                float yy=(floor+StreetPivot-Grade(centre.x,centre.y)-tree.y*5.12f)/ry;
+                float dy=rise/(full*ry);
+                float a=V.Dot(d,d)+dy*dy,b=V.Dot(q,d)+yy*dy;
+                float c=q.sqrMagnitude+yy*yy-1,disc=b*b-a*c;
+                if(disc<=0||b>=0&&c>=0)continue;
+                float enter=(-b-Sqrt(disc))/a,exit=(-b+Sqrt(disc))/a;
+                if(exit>0)clear=Min(clear,Max(0,enter-.14f));
+            }
         }
         // A normal parcel cast cannot see an overhead slab. Bound the same
         // physical boom in 3D using the highest possible short-arm pivot.
         // Retract on contact; the existing easing controls the release.
         var arm=P(delta,rise);
-        if(gateOneEyeStop.IntersectRay(new Ray(P(foot,floor+ClosePivot),arm),out float gate))
+        if(gateOneEyeStop.IntersectRay(new Ray(P(anchor,floor+ClosePivot),arm),out float gate))
             clear=Min(clear,full*gate/arm.magnitude);
         // Sample only the local height field, never the entire world at each
         // point. Keep the near plane above uphill ground even when looking up.
         int samples=CeilToInt(clear/.12f);
         for(int i=1;i<=samples;i++){
             float run=clear*i/samples;
-            V p=foot+dir*run;
+            V p=anchor+dir*run;
             float y=floor+StreetPivot+rise*run/full;
             if(y<Footing(p)+.31f||!PassageClear(p,EyeMargin)||
                (cafeRoom.Contains(p)&&y>cafeGroup.position.y+2.65f))return clear*(i-1)/samples;
@@ -192,21 +213,32 @@ public partial class District {
     void FollowShoulder(float dt){
         if(!ShoulderView){LeaveShoulder();return;}
         EnterShoulder();
-        float ground=HeroFooting(foot);
+        bool transfer=clock-doorStart<.48f;
+        float seat=transfer?Ramp(0,.42f,clock-doorStart):1;
+        V anchor=transfer?(driving?V.Lerp(depart,car,seat):V.Lerp(car,foot,seat)):Target;
+        float ground=driving||transfer?Grade(anchor.x,anchor.y):HeroFooting(anchor);
         shoulderGround=Abs(ground-shoulderGround)>.45f?ground:Lerp(shoulderGround,ground,1-Exp(-dt*21));
+        // In motion the vehicle gently takes over the rear chase direction.
+        // At a stop, on reversing and while the player looks, keep the orbit.
+        if(driving&&!transfer&&!ShoulderModal&&clock-lastShoulderLook>1.3f&&V.Dot(ride.vel,F(yaw))>3)
+            shoulderYaw=Repeat(LerpAngle(shoulderYaw,yaw,1-Exp(-dt*2.35f)),360);
         V forward=F(shoulderYaw);
         float pitch=(shoulderPitch+(threeQuarter?QuarterLift:0))*Deg2Rad;
-        V offset=Right(forward)*(threeQuarter?QuarterSide:.59f)-forward*(Cos(pitch)*shoulderLength);
-        float rise=Sin(pitch)*shoulderLength,span=offset.magnitude;
-        float allowed=ShoulderClearance(offset,rise,shoulderGround);
+        // Preserve the orbit, lens and pitch; give a close preset enough
+        // arm to see the back of a longer car. The wide preset is unchanged.
+        float carBlend=transfer?(driving?seat:1-seat):driving?1:0;
+        float arm=Lerp(shoulderLength,Max(shoulderLength,ride.half+2.55f),carBlend);
+        V offset=Right(forward)*(threeQuarter?QuarterSide:.59f)-forward*(Cos(pitch)*arm);
+        float rise=Sin(pitch)*arm,span=offset.magnitude;
+        float allowed=ShoulderClearance(anchor,offset,rise,shoulderGround,driving||transfer?ride:null);
         // Retract on this frame, ease back out only when the view clears.
         shoulderReach=Min(allowed,Lerp(shoulderReach,allowed,1-Exp(-dt*7.5f)));
         float weight=shoulderReach/span;
         float pivot=Lerp(ClosePivot,StreetPivot,Ramp(.48f,1.65f,shoulderReach));
-        HideCloseBody(shoulderReach<(nearBody.Count==0?.58f:.76f));
+        HideCloseBody(!driving&&shoulderReach<(nearBody.Count==0?.58f:.76f));
         bearing=shoulderYaw;
         cam.nearClipPlane=.075f;cam.fieldOfView=57;
-        cam.transform.SetPositionAndRotation(P(foot+offset*weight,shoulderGround+pivot+rise*weight),
+        cam.transform.SetPositionAndRotation(P(anchor+offset*weight,shoulderGround+pivot+rise*weight),
             Quaternion.Euler(shoulderPitch,bearing,0));
         Shader.SetGlobalFloat("_Lift",0);
         // Keep the arcade as a covered space at street level. Follow() still

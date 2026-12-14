@@ -4,7 +4,7 @@ using V=UnityEngine.Vector2;
 
 public partial class District {
     int quarterFailures,quarterRoadBefore;
-    float quarterPoseHeading,quarterPoseClock,quarterAvatarBefore,quarterHorizonBefore,quarterDriveFov;
+    float quarterPoseHeading,quarterPoseClock,quarterAvatarBefore,quarterHorizonBefore,quarterDriveFov,quarterDriveYaw;
     V quarterPoseFoot,quarterRideAt;
     Vector3 quarterDriveEye,quarterDriveForward;
     void QuarterNeed(bool ok,string what){
@@ -172,34 +172,48 @@ public partial class District {
             var r=ride;
             QuarterStage(r.p-Right(F(yaw))*(r.width+.55f)+F(yaw)*.29f,yaw);
             threeQuarter=true;
+            QuarterPreset(true,yaw);
+            Vector3 entryEye=cam.transform.position;
             Sim(new Controls{axes=V.up,walkAxes=V.left,use=true});Draw(Step);
-            QuarterNeed(driving&&input.axes==V.up&&!shoulderLive&&cam.nearClipPlane>.49f,
-                "ordinary steering and immediate fallback on vehicle entry");
+            QuarterNeed(driving&&input.axes==V.up&&shoulderLive&&cam.nearClipPlane<.10f&&
+                (cam.transform.position-entryEye).magnitude<.20f,
+                "ordinary steering and continuous camera on vehicle entry");
             for(int i=0;i<45;i++)Sim(default);
-            threeQuarter=false;Draw(2);quarterRideAt=car;quarterPoseClock=clock;
+            ShoulderAxes(V.zero,new V(24/.14f,0),0,0,false);
+            for(int i=0;i<30;i++)Sim(new Controls{axes=V.up,walkAxes=V.left});
+            float roadYaw=shoulderYaw;Draw(Step);
+            QuarterNeed(input.axes==V.up&&shoulderLive&&Abs(DeltaAngle(bearing,roadYaw))<.05f,
+                "moving car retains raw throttle and desired orbit");
+            for(int i=0;i<115;i++)Sim(new Controls{brake=true});
+            Draw(1);quarterRideAt=car;quarterPoseClock=clock;
             quarterDriveEye=cam.transform.position;quarterDriveForward=cam.transform.forward;
-            quarterDriveFov=cam.fieldOfView;QuarterCapture("07-car-shoulder");return;
+            quarterDriveFov=cam.fieldOfView;quarterDriveYaw=shoulderYaw;
+            QuarterNeed(QuarterInFrame(cam.WorldToViewportPoint(P(car,Grade(car.x,car.y)+.65f))),
+                "wide driving frame includes the vehicle");
+            QuarterCapture("07-auto-treti-osoba");return;
         }
         case 7:
-            threeQuarter=true;Follow(0);
+            Follow(0);
             QuarterNeed(driving&&car==quarterRideAt&&clock==quarterPoseClock&&
                 (cam.transform.position-quarterDriveEye).magnitude<.003f&&
                 (cam.transform.forward-quarterDriveForward).magnitude<.001f&&
-                Abs(cam.fieldOfView-quarterDriveFov)<.001f&&!shoulderLive,
-                "same car angle, position and field of view with the new flag");
-            QuarterCapture("08-car-three-quarter");return;
+                Abs(cam.fieldOfView-quarterDriveFov)<.001f&&shoulderLive,
+                "driving camera is stable across a draw without a simulation step");
+            QuarterCapture("08-auto-stejny-uhel");return;
         default:
             Sim(new Controls{use=true});Draw(Step);
-            QuarterNeed(!driving&&!shoulderLive&&cam.nearClipPlane>.49f,"original view until the door settles");
+            QuarterNeed(!driving&&shoulderLive&&cam.nearClipPlane<.10f&&
+                Abs(DeltaAngle(bearing,quarterDriveYaw))<.05f,
+                "same aim and near plane through vehicle exit");
             for(int i=0;i<55;i++)Sim(default);
             Draw(55*Step);
             QuarterNeed(ShoulderView&&shoulderLive&&Abs(shoulderPitch-30)<.01f&&
-                Abs(DeltaAngle(bearing,facing))<.05f&&cam.nearClipPlane<.10f,
-                "releases the original door view then restores a centered wide walk");
+                Abs(DeltaAngle(bearing,quarterDriveYaw))<.05f&&cam.nearClipPlane<.10f,
+                "returns to the same wide on-foot orbit without recentering");
             if(quarterFailures>0){
                 Debug.LogError($"THREE QUARTER {quarterFailures} errors");Application.Quit(2);
             }else{
-                Debug.Log("ROUTE PASS – three-quarter framing and same vehicle camera");Application.Quit();
+                Debug.Log("ROUTE PASS – three-quarter framing and continuous on-foot/vehicle camera");Application.Quit();
             }
             return;
         }
