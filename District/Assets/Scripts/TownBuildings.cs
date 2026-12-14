@@ -159,6 +159,9 @@ public partial class District {
             b.Box(p.x,top+.42f,p.y,2.7f,.84f,1.72f,0x9d9c96,Metal);
             b.Box(p.x,top+.88f,p.y,2.44f,.13f,1.51f,0x2d3e44,Metal);
         }
+        // The intact south shells span the Slunečná terrain cut. Discard
+        // only the clipped drawing, preserving registration and window RNG.
+        if(svahySouth&&System.Array.IndexOf(southHouseIds,id)>=0)return;
         (wholeShop??b).Finish("Zlín / město / "+id);
     }
 }

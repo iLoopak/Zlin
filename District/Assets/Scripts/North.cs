@@ -154,12 +154,14 @@ public partial class District {
         Random.InitState(141523);
         FindSlunecna();
         FindOkruzni();
+        FindSvahySouth();
         SurveyTile("North");
         SurveyTile("Centre");
         SurveyTile("Slope");
         SurveyTile("Slunecna");
         FinishSlunecna();
         FinishOkruzni();
+        FinishSvahySouth();
         FindVrsavaTrail();LoadStredovaDrive();BuildVrsavaTrail();BuildStredovaDriveArt();
         LoadSlopeDetail();
         BuildGahurovaPassage();

@@ -27,6 +27,8 @@ public partial class District {
         if(okruzniBlock)
             eastHill=Max(eastHill,Min(Min(p.x-OkruzniStart,OkruzniEast-p.x),
                                       Min(p.y-OkruzniSouth,OkruzniNorth-p.y)));
+        if(svahySouth)
+            eastHill=Max(eastHill,Min(798-p.x,Min(p.y-784,908-p.y)));
         float hillside=Min(Min(eastHill,p.x+124),Min(p.y-552,NorthLimit-p.y));
         return Max(centre,Max(bridge,hillside));
     }

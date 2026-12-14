@@ -61,7 +61,7 @@ public partial class District {
         // the original city with both gates to the expanded survey disabled.
         var audited=new List<(LooseSite site,int total,int reach)>{
             (LooseSite.Site,10,10),(LooseSite.North,7,7),(LooseSite.Centre,89,87),
-            (LooseSite.Slope,21,slunecnaBlock?13:12),(LooseSite.Backdrop,7,slunecnaBlock?6:0),
+            (LooseSite.Slope,21,slunecnaBlock?13:12),(LooseSite.Backdrop,7,svahySouth?7:slunecnaBlock?6:0),
             (LooseSite.Ranni,1,1)};
         if(slunecnaBlock)audited.Add((LooseSite.SlunecnaRunout,8,okruzniBlock?8:0));
         if(okruzniBlock)audited.Add((LooseSite.OkruzniVista,14,0));
