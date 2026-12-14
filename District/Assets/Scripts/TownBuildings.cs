@@ -135,6 +135,7 @@ public partial class District {
             b.Box(783.5f,top+9.87f,-15.7f,7.41f,4,7.41f,0x4c625f,Roof,0,23,.49f);
             b.Rod(new(783.5f,top+11.7f,-15.7f),new(783.5f,43.35f,-15.7f),2,0x596c66,0,8,.021f);
         }else if(congress){
+            if(Forms.InstallCongress(ring,triangles,top,floor,Grade))return;
             V middle=new(446,-100),d=F(-43),n=Right(d);
             for(int j=-13;j<=13;j++){
                 V a=middle+2.16f*j*d;
