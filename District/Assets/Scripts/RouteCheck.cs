@@ -30,6 +30,8 @@ public partial class District {
         if(rideTransferCheck||svitVergeCheck||miruFurnitureCheck||devMapWarpCheck||cepkovRiverCheck||centreNorthCheck)return;
         cycleRacksProof=System.Array.IndexOf(args,"-cycleRacksProof")>=0;
         if(cycleRacksProof||platformSeatProof)return;
+        vyletniTrackCheck=VyletniArg("-vyletniTrackCheck");
+        if(vyletniTrackCheck)return;
         recordEdge=System.Array.IndexOf(args,"-recordEdge")>=0;walkingTest=recordEdge||System.Array.IndexOf(args,"-walkEast")>=0;
         proof=System.Array.IndexOf(args,"-proof")>=0;
         benchmark=proof||System.Array.IndexOf(args,"-bench")>=0;
@@ -138,6 +140,7 @@ public partial class District {
         if(skylineCheck){SkylineFrames();return;}
         if(platformSeatProof){PlatformSeatFrames();return;}
         if(cycleRacksProof){CycleRackFrames();return;}
+        if(vyletniTrackCheck){VyletniTrackFrames();return;}
         if(contactFidelity){ContactFidelityFrame();return;}
         if(journeyCheck){JourneyFrames();return;}
         if(civilianAudioCheck){CheckCivilianAudio();return;}

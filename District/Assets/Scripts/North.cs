@@ -63,6 +63,7 @@ public partial class District {
         int layerIndex=-1;
         bool original=asset=="North";
         if(asset=="Slope"){ReadPodBabou();ReadCepkovBay();}
+        bool soil=asset=="Slope"&&VyletniArg("-vyletniTrack")&&!referenceDistrict;
         var ground=new System.Collections.Generic.Dictionary<int,Forms>();
         foreach(var layer in new[]{(0x494850,Road),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
             layerIndex++;
@@ -80,6 +81,7 @@ public partial class District {
                     V mid=(v[i]+v[i+1]+v[i+2])/3;
                     ink=CeBayInk(mid,PodInk(mid,ink,layer.Item2),layer.Item2);
                 }
+                if(soil&&layer.Item2==Grass&&DressVyletniGrass(g,v[i],v[i+1],v[i+2],ink))continue;
                 g.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),ink,layer.Item2);
             }
         }
