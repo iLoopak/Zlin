@@ -1,0 +1,11 @@
+{
+  "way": 771065860,
+  "hub": [346.8184, -70.0793],
+  "east": [395.8884, -57.2147],
+  "stations": [7.4, 9.5, 13.0, 21.0, 30.0, 38.0, 42.8, 45.6],
+  "bank_strength": [0, 0.3, 0.8, 1, 0.95, 0.8, 0.4, 0],
+  "offsets": [-4.6, -3.32, -2.62, -1.60, -1.25, 1.18, 1.49, 2.52, 3.30, 4.55],
+  "height_deltas_at_full_bank": [0, 0.27, 0.48, 0.37, -0.05, -0.05, 0.30, 0.39, 0.24, 0],
+  "preserved_adjacent_ways": [771065861, 65644990, 265944437, 65655700, 55968334],
+  "notes": "Survey axes from archived OSM. Widths bracketed by ČÚZK orthophoto; DMP OK lawn-to-axis rise ca 0.4 to 0.64 m at 3 m from axis. Conservative fit only, not wall survey. Last profile fades before the eastern crossing, first after the X hub."
+}

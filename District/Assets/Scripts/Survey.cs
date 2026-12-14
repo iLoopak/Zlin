@@ -42,13 +42,15 @@ public partial class District {
     static float TerrainHeight(float x,float z){
         if(terrain==null)return 0;
         if(ForestGrade(x,z,out float h))return h;
+        float lift=ProspektLift(x,z);
         // A wider surveyed tile on the hill does not extend the eastern
         // valley's samples. Preserve the old clamp on all other rows.
         int maxX=okruzniBlock&&z>=OkruzniGradeSouth&&z<=OkruzniGradeNorth?OkruzniGradeEast:SurveyEast;
         x=Clamp((x+144)*.25f,0,(maxX+144)*.25f-.001f);z=Clamp((z+176)*.25f,0,GradeHeight-1.001f);
         int i=(int)x,j=(int)z;float u=x-i,v=z-j;
         float a=terrain[i+1,j],b=terrain[i,j+1];
-        return u+v<=1?terrain[i,j]*(1-u-v)+a*u+b*v:terrain[i+1,j+1]*(u+v-1)+a*(1-v)+b*(1-u);
+        float baseHeight=u+v<=1?terrain[i,j]*(1-u-v)+a*u+b*v:terrain[i+1,j+1]*(u+v-1)+a*(1-v)+b*(1-u);
+        return lift==0?baseHeight:baseHeight+lift;
     }
     static Vector3 Ground(V p,float lift=.1f)=>P(p,Grade(p.x,p.y)+lift);
     static void PlaceCar(Transform model,V p,V dir){

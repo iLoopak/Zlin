@@ -48,6 +48,7 @@ public partial class District {
         using var f=new BinaryReader(new MemoryStream(packed));
         if(f.ReadInt32()!=0x31304c5a)throw new InvalidDataException(asset+": expected ZL01");
         int x0=f.ReadInt32(),z0=f.ReadInt32(),x1=f.ReadInt32(),z1=f.ReadInt32();
+        if(asset=="Centre")ReadProspekt(f.BaseStream);
         for(int z=z0;z<=z1;z+=4)
         for(int x=x0;x<=x1;x+=4)terrain[(x+144)/4,(z+176)/4]=f.ReadSingle();
         for(int count=f.ReadInt32();count>0;count--){
@@ -59,10 +60,12 @@ public partial class District {
             }else if((!slunecnaBlock||!IsSlunecnaLot(id))&&(!okruzniBlock||!okruzniWeld.Contains(id)))
                 TownParcel(id,top,levels,ring,triangles);
         }
+        int layerIndex=-1;
         bool original=asset=="North";
         if(asset=="Slope"){ReadPodBabou();ReadCepkovBay();}
         var ground=new System.Collections.Generic.Dictionary<int,Forms>();
         foreach(var layer in new[]{(0x494850,Road),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
+            layerIndex++;
             var v=ReadSurveyPoints(f);
             for(int i=0;i<v.Length;i+=3){
                 if(original&&!BeforeCentre(v,i))continue;
@@ -72,6 +75,7 @@ public partial class District {
                 int key=FloorToInt(v[i].x/96)*100+FloorToInt(v[i].y/96);
                 if(!ground.TryGetValue(key,out var g))ground[key]=g=new Forms();
                 int ink=layer.Item1;
+                if(asset=="Centre"&&DressProspekt(g,layerIndex,i/3,ink,layer.Item2))continue;
                 if(asset=="Slope"){
                     V mid=(v[i]+v[i+1]+v[i+2])/3;
                     ink=CeBayInk(mid,PodInk(mid,ink,layer.Item2),layer.Item2);
@@ -80,6 +84,7 @@ public partial class District {
             }
         }
         foreach(var chunk in ground)chunk.Value.Finish(asset+" • ČÚZK DMR 5G / OSM "+chunk.Key,null,false,false);
+        if(asset=="Centre")BuildProspektWalls();
         var curb=ReadSurveyPoints(f);
         Forms lowerKerbs=null;
         for(int i=0;i<curb.Length;i+=2){
