@@ -159,10 +159,10 @@ public partial class District {
             int modules=TrafficModules(a,out var front,out var rear);
             Limit(front);if(modules==2)Limit(rear);
         }
-        if(carried!=null){
-            // The broad road boom can rise into the canopy even when the
-            // trunk is well clear. Sweep the existing tree art envelopes in
-            // 3D, not a flat cylinder that would pull in under all foliage.
+        {
+            // Use the same canopy blockers on foot and in a vehicle. A
+            // boarding change must not suddenly retract an unchanged boom.
+            // Sweep foliage in 3D so a clear trunk remains passable.
             foreach(var tree in trees){
                 V centre=new(tree.x,tree.z);
                 float rx=tree.y*2.85f+.20f,ry=tree.y*2.52f+.20f;

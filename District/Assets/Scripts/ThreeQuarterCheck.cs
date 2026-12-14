@@ -177,7 +177,7 @@ public partial class District {
             Sim(new Controls{axes=V.up,walkAxes=V.left,use=true});Draw(Step);
             QuarterNeed(driving&&input.axes==V.up&&shoulderLive&&cam.nearClipPlane<.10f&&
                 (cam.transform.position-entryEye).magnitude<.20f,
-                "ordinary steering and continuous camera on vehicle entry");
+                $"ordinary steering and continuous camera on vehicle entry (eye travel {(cam.transform.position-entryEye).magnitude:F3}m)");
             for(int i=0;i<45;i++)Sim(default);
             ShoulderAxes(V.zero,new V(24/.14f,0),0,0,false);
             for(int i=0;i<30;i++)Sim(new Controls{axes=V.up,walkAxes=V.left});
