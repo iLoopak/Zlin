@@ -136,6 +136,7 @@ public partial class District {
         ArchiveEntryCamera(dt,boom-zoom);
         KilnCamera(dt,boom-zoom);
         if(thirdPerson)FollowShoulder(dt);
+        if(skylineEnabled||skylineVisible)FollowSkyline();
         Ears();
     }
     // Snap the view to the player after a retry instead of panning across the district.

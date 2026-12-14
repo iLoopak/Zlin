@@ -279,6 +279,7 @@ public partial class District : MonoBehaviour
         cam.nearClipPlane=.5f;cam.farClipPlane=170;
         var args=System.Environment.GetCommandLineArgs();
         ConfigureDevMapWarp(args);
+        ConfigureSkyline(args);
         if(System.Array.IndexOf(args,"-driveFeelCheck")>=0){CheckDriveFeel();return;}
         if(System.Array.IndexOf(args,"-driveReserveCheck")>=0){CheckDriveReserve();return;}
         driveFeelLegacy=System.Array.IndexOf(args,"-driveFeelLegacy")>=0;

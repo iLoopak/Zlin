@@ -61,7 +61,7 @@ public partial class District {
         Cursor.visible=false;
     }
     void OnApplicationFocus(bool focused){if(!focused){remoteDragReady=false;ReleasePointer();}}
-    void OnDisable(){remoteDragReady=false;ReleasePointer();LeaveShoulder();}
+    void OnDisable(){remoteDragReady=false;ReleasePointer();LeaveShoulder();SetSkylineVisible(false);}
 
     void CentreShoulder(){
         shoulderYaw=facing;shoulderPitch=threeQuarter?QuarterPitch:StreetPitch;
