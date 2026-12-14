@@ -12,8 +12,9 @@ public partial class District {
     // Only the visual mesh path. No new terrain, blockers, lights or Random calls.
     void BuildSvitVerge(){
         var args=System.Environment.GetCommandLineArgs();
-        svitVergeWanted=System.Array.IndexOf(args,"-svitVerge")>=0;
-        svitVergeCheck=System.Array.IndexOf(args,"-svitVergeCheck")>=0;
+        svitVergeCheck=System.Array.IndexOf(args,"-streetTest")>=0
+            &&System.Array.IndexOf(args,"-svitVergeCheck")>=0;
+        svitVergeWanted=!svitVergeCheck||System.Array.IndexOf(args,"-svitVergeBaseline")<0;
         if(!svitVergeWanted&&!svitVergeCheck)return;
         var before=svitVergeCheck?SvitVergeContacts():default;
         if(svitVergeWanted){
@@ -21,7 +22,7 @@ public partial class District {
             foreach(var p in SvitVergeWitnesses)
                 if(Surface(p)!=27||ZoneEdge(p)<1)turf=false;
             if(turf)svitVergeBuilt=Forms.LoadKit("SvitVerge",false);
-            if(!svitVergeBuilt)Debug.LogWarning("SVIT VERGE: surveyed lawn witness or optional mesh unavailable. Existing vegetation retained.");
+            if(!svitVergeBuilt)Debug.LogWarning("SVIT VERGE: surveyed lawn witness or mesh unavailable. Existing vegetation retained.");
         }
         svitVergePreservesContacts=!svitVergeCheck||before==SvitVergeContacts();
         if(svitVergeCheck)Debug.Log($"SVIT VERGE art={svitVergeBuilt} walls={before.walls} parcels={before.parcels} contact={before.probe:x8} same={svitVergePreservesContacts}");
@@ -43,7 +44,7 @@ public partial class District {
     void SvitVergeFrames(){
         if(delay-->0)return;
         if(!svitVergePreservesContacts||svitVergeBuilt!=svitVergeWanted){
-            Debug.LogError("SVIT VERGE: optional art or contact witness failed.");
+            Debug.LogError("SVIT VERGE: art or contact witness failed.");
             Application.Quit(2);return;
         }
         if(stage>=3){

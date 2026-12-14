@@ -1,6 +1,6 @@
 # Zelený klín mezi Svitem a náměstím Práce
 
-Soukromá zkouška `-svitVerge` pro už rozehraný výřez. Nejde o nové zelené
+Výsadba je součástí výchozí hry. Nejde o nové zelené
 ostrůvky. V existujícím trávníku mezi oběma rameny u náměstí Práce navazuje
 12 přerušovaných trsových úseků, 12 nízkých nepravidelně sesazených keřů
 a šest srpků suchého listí pod stávajícími stromy. Průhledy pro řidiče,
@@ -42,8 +42,8 @@ na pozadí tvoří zjednodušený kontext, nikoli snímek vykreslený Unity.
 ```sh
 ./build.command
 ab() {
-    ./check.command "$1-a" 1440 833 -svitVergeCheck -vibrantCity -atmoTime "$2" -atmoWeather "$3" -atmoWet "$4" -atmoPause -batchmode &&
-    ./check.command "$1-b" 1440 833 -svitVergeCheck -vibrantCity -svitVerge -atmoTime "$2" -atmoWeather "$3" -atmoWet "$4" -atmoPause -batchmode
+    ./check.command "$1-a" 1440 833 -svitVergeCheck -svitVergeBaseline -atmoTime "$2" -atmoWeather "$3" -atmoWet "$4" -atmoPause -batchmode &&
+    ./check.command "$1-b" 1440 833 -svitVergeCheck -atmoTime "$2" -atmoWeather "$3" -atmoWet "$4" -atmoPause -batchmode
 }
 ab SvitTravaDen 14:30 dry 0
 ab SvitTravaDest 14:30 rain 1
@@ -53,8 +53,8 @@ ab SvitTravaNoc 01:00 rain 1
 `01-okraj.png` čte krajní trávu, `02-pod-korunami.png` keře a listí,
 `03-paska.png` širší rozložení. V logu musí mít A a B stejný
 `contact=` a obě `ROUTE PASS – Svit verge`, jen B má `art=True`.
-Obvyklý kontakt ještě ověř `./check.command SvitTravaKontakt 1440 833 -contactCheck -svitVerge -batchmode`.
+Obvyklý kontakt ještě ověř `./check.command SvitTravaKontakt 1440 833 -contactCheck -batchmode`.
 
 Ruční volná jízda na nové kameře:
-`open -n "$PWD/Build/Zlin-Rain.app" --args -threeQuarter -vibrantCity -svitVerge`.
-Bez `-svitVerge` se nezmění vzhled ani původní chování.
+`open -n "$PWD/Build/Zlin-Rain.app"`.
+Původní stav pro A/B snímky vybere `-svitVergeBaseline` pouze v kontrolním běhu.
