@@ -196,6 +196,7 @@ public partial class District {
         CentreStreets();
         HillStreets();
         TransitStops();
+        InstallPlatformSeats();
         Random.state=state;
     }
 
