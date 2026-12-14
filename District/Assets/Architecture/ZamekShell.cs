@@ -426,8 +426,11 @@ public partial class District {
             if(!Solid(ShellWorld(new(-23.4f,-1.1f)),.28f)||!Solid(ShellWorld(new(-2f,0)),.28f)){
                 CastleCanopyFailure("ornamental portico or visibly open courtyard became enterable");return;
             }
+            if(castlePavingSurfaceProbes==0||castlePavingSurfaceError!=null){
+                CastleCanopyFailure(castlePavingSurfaceError??"missing chart sample");return;
+            }
             foreach(var p in new V[]{new(502.8404f,201.8149f),new(504.4141f,192.2629f),new(527.4359f,221.571f)}){
-                if(Surface(p)!=54||Solid(p,.39f)){
+                if(Solid(p,.39f)){
                     CastleCanopyFailure("visual shell obstructed measured exterior walkway");return;
                 }
             }

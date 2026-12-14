@@ -96,7 +96,7 @@ public partial class District {
     int castlePavingSurfaceProbes;
     string castlePavingSurfaceError;
     void CaptureCastlePavingSurface(){
-        if(!ParkArtFlag("-zamekForecourtProof")||chartBytes==null)return;
+        if((!ParkArtFlag("-zamekForecourtProof")&&!ParkArtFlag("-zamekShellProof"))||chartBytes==null)return;
         for(int i=1;i<castleForecourtRoute.Length;i++){
             var a=castleForecourtRoute[i-1];var b=castleForecourtRoute[i];
             int n=Mathf.CeilToInt(D(a,b)/.19f);
