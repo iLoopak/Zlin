@@ -73,7 +73,7 @@ public partial class District {
 
     void VyletniTrackFrames(){
         if(delay-->0)return;
-        bool dressed=VyletniArg("-vyletniTrack")&&!referenceDistrict;
+        bool dressed=!VyletniArg("-vyletniOriginal")&&!referenceDistrict;
         if(dressed ? vyletniSoilFaces<6||vyletniSoilArea<17.58||vyletniSoilArea>17.61 : vyletniSoilFaces!=0){
             Debug.LogError($"VYLETNI: missing or oversized survey surface: {vyletniSoilFaces} tri, {vyletniSoilArea:F4} m².");
             Application.Quit(2);return;

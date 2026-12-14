@@ -63,7 +63,7 @@ public partial class District {
         int layerIndex=-1;
         bool original=asset=="North";
         if(asset=="Slope"){ReadPodBabou();ReadCepkovBay();}
-        bool soil=asset=="Slope"&&VyletniArg("-vyletniTrack")&&!referenceDistrict;
+        bool soil=asset=="Slope"&&!VyletniArg("-vyletniOriginal")&&!referenceDistrict;
         var ground=new System.Collections.Generic.Dictionary<int,Forms>();
         foreach(var layer in new[]{(0x494850,Road),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
             layerIndex++;

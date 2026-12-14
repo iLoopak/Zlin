@@ -27,7 +27,7 @@ public partial class District {
 
     void ReadProspekt(Stream centre){
         prospekt=null;
-        if(referenceDistrict||!ProspektArg("-prospekt"))return;
+        if(referenceDistrict||ProspektArg("-prospektOriginal"))return;
         var art=Resources.Load<TextAsset>("Prospekt");
         if(!art){Debug.LogWarning("PROSPEKT: pilot not installed; using stock terrain.");return;}
         try{
@@ -151,7 +151,7 @@ public partial class District {
     void ProspektFrames(){
         if(delay-->0)return;
         void Fail(string why){Debug.LogError("PROSPEKT: "+why);Application.Quit(2);}
-        bool dressed=ProspektArg("-prospekt")&&!referenceDistrict;
+        bool dressed=!ProspektArg("-prospektOriginal")&&!referenceDistrict;
         if(stage==0){
             if(dressed ? prospekt==null||prospektFaces<1500||prospektWalls!=2 : prospekt!=null||prospektFaces!=0||prospektWalls!=0){Fail("pilot state");return;}
             if(Solid(ProspektQA[0],.32f)||Solid(ProspektQA[2],.32f)||Solid(ProspektHub,.32f)){Fail("existing junction closed");return;}

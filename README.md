@@ -38,7 +38,9 @@ Záznamy jsou v uživatelské složce perzistence Unity pod `Dispecink/smena-{1,
 
 Hra začíná po dešti za soumraku, čas a přeháňky se mění. Rychlou zkoušku konkrétního světla umožňují parametry aplikace. Například `open -n Build/Zlin-Rain.app --args -atmoTime 23 -atmoWeather rain -atmoWet 1 -atmoPause` spustí noční déšť a zastaví posun hodin. Pro suché poledne použij `-atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause`.
 
-**Rozšíření mapy** — v běžné hře jsou otevřené dvě obytné ulice pod Slunečnou, pěší spojky u Čepkova a severní cíp Sadu Svobody. `-classicMap` vrátí jen tyto tři výřezy do původního stavu.
+**Rozšíření mapy** — bez přepínačů jsou otevřené dvě obytné ulice pod Slunečnou, pěší spojky u Čepkova, severní cíp Sadu Svobody i Sportovní. Výletní má doplněnou část štěrkové stezky a Gahurův prospekt zapuštěný chodník. Na Obchodním domě jsou nové fasády a zahrádky; dál jsou osazené Kongresové centrum, U13 a vstup knihovny v budově 15. Vršava používá původní trasu se dvěma novými modely vegetace.
+
+Pro porovnání vrací `-classicMap` první tři výřezy; zvlášť fungují `-sportovniBase`, `-prospektOriginal`, `-vyletniOriginal`, `-departmentOriginal`, `-vrsavaFloraOriginal` a `-dagmar-original`.
 
 **Volitelný test výhledu na Jižních Svazích:** `-skyline` zapne při pěším pohledu na jih pouze vzdálené pozadí; mapa se nezvětšuje. [Rozsah a ověření](Data/Skyline/README.md).
 

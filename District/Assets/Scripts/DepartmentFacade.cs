@@ -12,7 +12,7 @@ sealed partial class Forms {
 
 public partial class District {
     // Opt-in comparison. Never fit a fixed crown to a closed, simplified or reordered footprint.
-    static bool DepartmentFacadeRequested=>System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-departmentFacade")>=0;
+    static bool DepartmentFacadeRequested=>System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-departmentOriginal")<0;
     static bool DepartmentFacadeFits(V[] ring,float top,LandmarkRoom s){
         if(s==null||!s.store||s.edge!=1||ring.Length!=8||Abs(top-44.20f)>.03f
            ||!DepartmentFacadeRequested)return false;

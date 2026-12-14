@@ -8,7 +8,7 @@ using V=UnityEngine.Vector2;
 public partial class District {
     // Lookdev only. No path, zone, grade, camera obstruction or physical
     // tree authority lives here. The original far atlas stays untouched.
-    const string FloraFlag="-vrsavaFlora";
+    const string FloraOriginalFlag="-vrsavaFloraOriginal";
     const float FloraNear=26,FloraFar=33;
     const int FloraTrail=111734652;
     WoodlandFlora[] woodlandFlora;
@@ -39,7 +39,7 @@ public partial class District {
         public bool near;
     }
 
-    static bool FloraRequested()=>Array.IndexOf(Environment.GetCommandLineArgs(),FloraFlag)>=0;
+    static bool FloraRequested()=>Array.IndexOf(Environment.GetCommandLineArgs(),FloraOriginalFlag)<0;
     void LoadWoodlandFlora(){
         if(!FloraRequested()||vrsava==null)return;
         var shader=Resources.Load<Shader>("ParkCanopy");
