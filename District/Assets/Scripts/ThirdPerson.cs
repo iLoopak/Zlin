@@ -12,6 +12,18 @@ public partial class District {
     CursorLockMode previousLock;
     float shoulderYaw,shoulderPitch,shoulderLength,shoulderReach,shoulderGround,streetNear;
     const float StreetArm=3.35f,StreetPitch=11f,EyeMargin=.185f;
+    const float StreetPivot=1.23f,ClosePivot=1.63f;
+    // Building 1's covered span and fascia, including the lowest lamp at
+    // world Y=1.183 (GateOne bake). The old fallback span fits inside the
+    // same envelope. A near-plane-sized margin is intentionally shared with
+    // the parcel cast. This excludes the eye above the ceiling on the ground
+    // route; it does not add a wall or change walking collision.
+    static readonly Bounds gateOneEyeStop=GateOneEyeStop();
+    static Bounds GateOneEyeStop(){
+        var lo=new Vector3(202.01f-EyeMargin,1.183f-EyeMargin,61.14f-EyeMargin);
+        var hi=new Vector3(206.99f+EyeMargin,4.571f+EyeMargin,74.96f+EyeMargin);
+        return new Bounds((lo+hi)*.5f,hi-lo);
+    }
     bool ShoulderView=>thirdPerson&&shiftOpen&&desk==DeskPage.Play&&!paused&&
         !driving&&!below&&!InOpening&&StoryGuideFree&&clock-doorStart>.48f;
     bool ShoulderModal=>atlasOpen||atmosphere&&atmosphere.PanelOpen;
@@ -116,13 +128,19 @@ public partial class District {
             int modules=TrafficModules(a,out var front,out var rear);
             Limit(front);if(modules==2)Limit(rear);
         }
+        // A normal parcel cast cannot see an overhead slab. Bound the same
+        // physical boom in 3D using the highest possible short-arm pivot.
+        // Retract on contact; the existing easing controls the release.
+        var arm=P(delta,rise);
+        if(gateOneEyeStop.IntersectRay(new Ray(P(foot,floor+ClosePivot),arm),out float gate))
+            clear=Min(clear,full*gate/arm.magnitude);
         // Sample only the local height field, never the entire world at each
         // point. Keep the near plane above uphill ground even when looking up.
         int samples=CeilToInt(clear/.12f);
         for(int i=1;i<=samples;i++){
             float run=clear*i/samples;
             V p=foot+dir*run;
-            float y=floor+1.23f+rise*run/full;
+            float y=floor+StreetPivot+rise*run/full;
             if(y<Footing(p)+.31f||!PassageClear(p,EyeMargin)||
                (cafeRoom.Contains(p)&&y>cafeGroup.position.y+2.65f))return clear*(i-1)/samples;
         }
@@ -156,12 +174,15 @@ public partial class District {
         // Retract on this frame, ease back out only when the view clears.
         shoulderReach=Min(allowed,Lerp(shoulderReach,allowed,1-Exp(-dt*7.5f)));
         float weight=shoulderReach/span;
-        float pivot=Lerp(1.63f,1.23f,Ramp(.48f,1.65f,shoulderReach));
+        float pivot=Lerp(ClosePivot,StreetPivot,Ramp(.48f,1.65f,shoulderReach));
         HideCloseBody(shoulderReach<(nearBody.Count==0?.58f:.76f));
         bearing=shoulderYaw;
         cam.nearClipPlane=.075f;cam.fieldOfView=57;
         cam.transform.SetPositionAndRotation(P(foot+offset*weight,shoulderGround+pivot+rise*weight),
             Quaternion.Euler(shoulderPitch,bearing,0));
         Shader.SetGlobalFloat("_Lift",0);
+        // Keep the arcade as a covered space at street level. Follow() still
+        // controls the overhead cutaway whenever it owns the rendered view.
+        Shader.SetGlobalFloat("_Arch",0);
     }
 }
