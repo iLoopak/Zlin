@@ -19,13 +19,26 @@ public partial class District {
             float seam=Sin(PI*t)*(3*Sin(7*a+19*t)+3.6f*Sin(12*t-3.2f*a));
             float scoop=585-78*Pow(Max(0,z),4.3f)+4.5f*Sin(3*a);
             float w=Lerp(width[k],width[k+1],u),d=Lerp(depth[k],depth[k+1],u);
-            float throat=t*t*t*t*Pow(Max(0,z),3);
-            return new(x*(w+seam+lift),Lerp(-84,scoop,t),8+z*(d+seam+lift)+38*throat);
+            float front=Pow(Max(0,z),3);
+            float throat=t*t*t*t*front;
+            // Only bring the open café neckline in towards the nape. Fade
+            // out before the shoulder and leave the open button in place.
+            float inset=evening?0:InverseLerp(8f/9,1,t)*InverseLerp(.98f,0,front);
+            return new(x*(w+seam+lift-25*inset),Lerp(-84,scoop,t),
+                8+z*(d+seam+lift)+38*throat+inset*(14-15*z));
         }
         b.CastGrid(Cloth,72,48,(i,j)=>Poplin(i*PI/36,j/48f),(i,j)=>
             CastMix(shirt,evening?0xa26855:0x7a6362,.15f+.09f*Sin(i*1.4f+j*.52f)+.069f*Sin(j*.93f)),true);
         b.CastGrid(Skin,72,21,(i,j)=>{
             float a=i*PI/36,t=j/21f;
+            if(!evening){
+                // Meet the exact poplin edge, then roll into the stationary
+                // base of the neck (head pivot y=616, centre near z=26 mm).
+                float x=Sin(a),z=Cos(a),front=Max(0,z);
+                var edge=Poplin(a,1);
+                var throat=new Vector3(42*x,605-36*front*front,26+49*z);
+                return Vector3.Lerp(edge,throat,t)-new Vector3(8*x,0,7*z)*(t*(1-t));
+            }
             Vector3 low=Poplin(a,1,-1.6f),high=new(38*Sin(a),592-22*Max(0,Cos(a)),23+43*Cos(a));
             low.y-=1;
             return Vector3.Lerp(low,high,t)+new Vector3(0,0,(Sin(a*3+1)*1.8f-3)*Sin(PI*t));
@@ -65,25 +78,19 @@ public partial class District {
             return;
         }
         for(int sign=-1;sign<=1;sign+=2){
-            // A thin curved turnover from the neckline towards the shoulder.
-            // Points are the inner seam and a free edge, not stiff lapel plates.
-            (Vector3 a,Vector3 c)[] roll={
-                (new(sign*37,532,103),new(sign*67,494,120)),
-                (new(sign*45,547,86),new(sign*82,522,108)),
-                (new(sign*54,566,74),new(sign*93,549,81)),
-                (new(sign*71,583,22),new(sign*93,574,12)),
-                (new(sign*62,583,-28),new(sign*80,577,-39))
-            };
-            Vector3 Fold(int i,int j){
-                float u=i/9f,t=j*.25f;
-                int at=Min(roll.Length-2,FloorToInt(t));
-                var s=Vector3.Lerp(roll[at].a,roll[at+1].a,t-at);
-                var e=Vector3.Lerp(roll[at].c,roll[at+1].c,t-at);
-                return Vector3.Lerp(s,e,u)+new Vector3(0,Sin(u*PI)*3.2f,Sin(u*PI)*2.1f);
+            Vector3 Fold(int i,int j,float lift=0){
+                // Follow the poplin around the neck so both sides keep
+                // their turn even where the opening rises asymmetrically.
+                float u=i/9f,t=j/16f;
+                float a=.46f+t*(.81f+1.01f*t)+.06f*u;
+                float edge=Lerp(.916f,.969f,SmoothStep(0,1,2*t));
+                float row=Lerp(.980f,edge,u);
+                float roll=SmoothStep(1,.48f,t);
+                return Poplin(sign*a,row,(4+lift+3*Sin(PI*u))*roll)+Vector3.up*(2*roll);
             }
-            b.CastGrid(Cloth,9,16,Fold,(i,j)=>CastMix(0x443b40,0x6a5752,.12f+.21f*Sin(PI*i/9)),
+            b.CastGrid(Cloth,9,16,(i,j)=>Fold(i,j),(i,j)=>CastMix(0x443b40,0x6a5752,.12f+.21f*Sin(PI*i/9)),
                 false,sign>0);
-            b.CastGrid(Cloth,9,16,(i,j)=>Fold(i,j)-Vector3.up*1.65f,(_,_)=>0x302b31,
+            b.CastGrid(Cloth,9,16,(i,j)=>Fold(i,j,-1.1f),(_,_)=>0x302b31,
                 false,sign<0);
         }
         // Tuck a single off-centre placket under the opening. The buttons sit
