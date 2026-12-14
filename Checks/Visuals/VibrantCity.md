@@ -1,13 +1,13 @@
-# Zlín ve dne · `-vibrantCity`
+# Zlín ve dne
 
-Volitelná světelná varianta, ne filtr přes obraz. Světlá obloha přisvěcuje stinné
+Výchozí světelná varianta, ne filtr přes obraz. Světlá obloha přisvěcuje stinné
 fasády, slunce zůstává teplé, shader odlišuje cihlu a zeleň. Za jasného dne
 začíná vzdušný opar nejdále v 51 m místo 41 m. Konec náběhu zůstává na 104 m,
 dohled kamery se nemění. Tato změna vzdálenosti neplatí při dešti, v noci
 ani za svítání. Hluboká noc zachovává původní světlo a materiály.
 
-Bez přepínače platí původní start. S přepínačem se úvodní hodiny nastaví
-na 14:30, nezasahuje se do počasí ani mokra vozovky. `-atmoTime`, uložení
+Úvodní hodiny se nastaví na 14:30, nezasahuje se do počasí ani mokra vozovky.
+Původní světlo a čas pro srovnání zapíná `-legacyCityLight`. `-atmoTime`, uložení
 a hodiny mise mají přednost. `-atmoOff` vypíná i tuto variantu.
 
 ## Stejné záběry přes macOS player
@@ -17,14 +17,14 @@ mít shodný čas, počasí a mokro. Vyžadují vykreslování, tedy bez `-nogra
 
 ```sh
 pair() {
-    ./check.command "$1-a" 1440 833 -cityLightCheck -atmoTime "$2" -atmoWeather "$3" -atmoWet "$4" -atmoPause -batchmode &&
-    ./check.command "$1-b" 1440 833 -cityLightCheck -atmoTime "$2" -atmoWeather "$3" -atmoWet "$4" -atmoPause -batchmode -vibrantCity
+    ./check.command "$1-a" 1440 833 -cityLightCheck -atmoTime "$2" -atmoWeather "$3" -atmoWet "$4" -atmoPause -batchmode -legacyCityLight &&
+    ./check.command "$1-b" 1440 833 -cityLightCheck -atmoTime "$2" -atmoWeather "$3" -atmoWet "$4" -atmoPause -batchmode
 }
 pair svetlo-den 14:30 dry 0
 pair svetlo-rano 05:46 dry 1
 pair svetlo-dest 14:30 rain 1
 pair svetlo-noc 01:00 rain 1
-./mission.command svetlo-ranni 1440 833 -storyCheck -vibrantCity -batchmode
+./mission.command svetlo-ranni 1440 833 -storyCheck -batchmode
 ```
 
 Porovnat `Checks/svetlo-*-{a,b}/01-bati.png` (obloha a střední vzdálenost),

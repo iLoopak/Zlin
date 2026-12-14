@@ -69,7 +69,7 @@ namespace Zlin.Atmosphere.Tests
         {
             var original = DayCycleProfile.CreateDefault();
             var city = DayCycleProfile.CreateDefault();
-            Assert.IsFalse(original.vibrantCity, "colour preview must be opt-in");
+            Assert.IsFalse(original.vibrantCity, "neutral raw profile; the player selects its palette at launch");
             city.vibrantCity = true;
             var dry = WeatherState.Settled(WeatherKind.Dry, 0);
             var rain = WeatherState.Settled(WeatherKind.Rain, 1);

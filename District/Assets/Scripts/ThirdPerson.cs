@@ -5,7 +5,7 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector2;
 
 public partial class District {
-    // Opt-in street exploration only. The original follow rig keeps tracking
+    // Desktop street exploration only. The original follow rig keeps tracking
     // under this one, so handing back to a car, a scene or a minigame never
     // drags an old focus across town. Nothing here enters a checkpoint.
     bool thirdPerson,thirdPersonCheck,threeQuarter,threeQuarterCheck,shoulderLive,ownsPointer,ignoreWarp,previousVisible;
@@ -33,8 +33,11 @@ public partial class District {
 
     void ConfigureThirdPerson(string[] args){
         bool desktopPlay=!testing&&!Application.isMobilePlatform;
-        threeQuarter=threeQuarterCheck||desktopPlay&&System.Array.IndexOf(args,"-threeQuarter")>=0;
-        thirdPerson=thirdPersonCheck||threeQuarter||desktopPlay&&System.Array.IndexOf(args,"-thirdPerson")>=0;
+        bool Has(string flag)=>System.Array.IndexOf(args,flag)>=0;
+        bool close=Has("-thirdPerson"),legacy=Has("-topDown");
+        threeQuarter=threeQuarterCheck||desktopPlay&&!legacy&&(Has("-threeQuarter")||!close);
+        thirdPerson=thirdPersonCheck||threeQuarter||desktopPlay&&!legacy&&close;
+        if(!testing)Debug.Log($"STREET CAMERA {(threeQuarter?"three-quarter":thirdPerson?"shoulder":"original")}");
     }
     void ReleasePointer(){
         if(!ownsPointer)return;

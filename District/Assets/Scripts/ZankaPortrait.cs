@@ -3,7 +3,7 @@ using static UnityEngine.Mathf;
 using static Forms;
 
 public partial class District {
-    static readonly bool ZankaPortraitEnabled=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-zanka-portrait")>=0;
+    static readonly bool ZankaPortraitEnabled=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-zanka-original")<0;
     const int ZankaPetrol=0x304b4a;
     static void ZankaShirt(Forms b,int dye,int skin,bool evening){
         const int brick=0x71443c;
