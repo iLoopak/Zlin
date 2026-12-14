@@ -98,6 +98,7 @@ public partial class District {
         if(asset=="Centre"){
             osvWestReady=BuildOsvWest(curb);
             gahEastReady=BuildGahEast(curb);
+            miruZebraReady=PrepareMiruZebra(curb);
         }
         Forms lowerKerbs=null;
         for(int i=0;i<curb.Length;i+=2){
@@ -120,7 +121,8 @@ public partial class District {
                     if(a.y>=330&&a.y<=544)a=cut;else b=cut;
                 }
             }
-            if(asset=="Centre"&&(DrawOsvWestKerb(curb[i],curb[i+1])||DrawGahEastLip(curb[i],curb[i+1])))continue;
+            if(asset=="Centre"&&(DrawOsvWestKerb(curb[i],curb[i+1])||DrawGahEastLip(curb[i],curb[i+1])||
+                DrawMiruZebraKerb(curb[i],curb[i+1])))continue;
             Trace(curb[i],curb[i+1],.94f,2);
             if(original)Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
             else if(asset=="Slope"&&PodBoardingKerb(curb[i],curb[i+1]))PodKerb(curb[i],curb[i+1]);
