@@ -33,6 +33,52 @@ public partial class District {
                 if(QuarterInFrame(cam.WorldToViewportPoint(Ground(new V(x,z)))))n++;
         return n;
     }
+    int QuarterCornerGround(){
+        int n=0;
+        for(int x=-8;x<=12;x+=2)for(int z=20;z<=36;z+=2)
+            if(QuarterInFrame(cam.WorldToViewportPoint(Ground(new V(x,z)))))n++;
+        return n;
+    }
+    V QuarterDesiredBoom(out float rise){
+        V d=F(shoulderYaw);
+        float pitch=(shoulderPitch+QuarterLift)*Deg2Rad;
+        rise=Sin(pitch)*shoulderLength;
+        return Right(d)*QuarterSide-d*(Cos(pitch)*shoulderLength);
+    }
+    bool QuarterCafePlanter(){
+        // Frontage registers the planter's round base in café-local space;
+        // Block() maps (8.69,-8.137) to (-5.39,38.987) in the world.
+        V expected=new(-5.39f,38.987f);
+        foreach(var b in roundBases){
+            if(D(b.center,expected)>.01f)continue;
+            V delta=QuarterDesiredBoom(out float rise),dir=delta.normalized;
+            float clear=ShoulderClearance(delta,rise,shoulderGround);
+            float eye=D(OnPlan(cam.transform.position),foot);
+            Footprint Strip(float run)=>new(foot+dir*(run*.5f),dir,run*.5f+EyeMargin,EyeMargin);
+            // Bracket contact against this single authored circle. The crop
+            // must agree with the live cast and not an arbitrary shorter arm.
+            bool before=Strip(Max(0,eye-.018f)).Meets(b.center,b.width*.5f,out _);
+            bool after=Strip(eye+.018f).Meets(b.center,b.width*.5f,out _);
+            Debug.Log($"THREE QUARTER PLANTER center={b.center} radius={b.width*.5f:F3} eye={eye:F3} allowed={clear:F3}/{delta.magnitude:F3} bracket={before}/{after}");
+            return Abs(eye-clear)<.018f&&eye<delta.magnitude-.8f&&!before&&after;
+        }
+        Debug.LogError("THREE QUARTER expected café planter absent from the round-base registry");
+        return false;
+    }
+    void QuarterCornerRecovery(){
+        // Turn left without moving Vojta. The wider arm clears this planter
+        // down the open sidewalk, then lengthens over several camera updates.
+        float blocked=shoulderReach;
+        ShoulderAxes(V.zero,new V(DeltaAngle(shoulderYaw,108)/.14f,0),0,0,false);
+        V delta=QuarterDesiredBoom(out float rise);
+        float clear=ShoulderClearance(delta,rise,shoulderGround);
+        Follow(1/60f);
+        float first=shoulderReach;
+        for(int i=1;i<60;i++)Follow(1/60f);
+        QuarterNeed(Abs(delta.magnitude-clear)<.018f&&clear-blocked>.8f&&
+            first>blocked+.02f&&first<clear-.30f&&Abs(shoulderReach-clear)<.02f,
+            $"corner: clear turn extends from {blocked:F3}m through {first:F3}m to {shoulderReach:F3}/{clear:F3}m");
+    }
     void QuarterPair(bool above,float heading,string label,bool junction=false){
         QuarterPreset(above,heading);
         var eye=cam.transform.position;float floor=HeroFooting(foot);
@@ -41,7 +87,8 @@ public partial class District {
         var horizon=cam.WorldToViewportPoint(eye+1000*P(F(bearing),0)).y;
         float mounted=(eye-P(foot,floor+StreetPivot)).magnitude;
         float middle=(head.y+sole.y)*.5f,height=head.y-sole.y;
-        int marks=junction?QuarterRoadMarks():0;
+        bool corner=label=="corner";
+        int marks=junction?QuarterRoadMarks():corner?QuarterCornerGround():0;
         if(!above){
             quarterPoseFoot=foot;quarterPoseHeading=facing;quarterPoseClock=clock;
             quarterAvatarBefore=height;quarterHorizonBefore=horizon;quarterRoadBefore=marks;
@@ -50,14 +97,17 @@ public partial class District {
         }else{
             QuarterNeed(foot==quarterPoseFoot&&facing==quarterPoseHeading&&clock==quarterPoseClock,
                 $"{label}: same simulation clock and player pose");
-            QuarterNeed(mounted>7.5f&&mounted<8.9f&&Abs(shoulderPitch-30)<.01f&&
+            bool distance=corner?QuarterCafePlanter():mounted>7.5f&&mounted<8.9f;
+            QuarterNeed(distance&&Abs(shoulderPitch-30)<.01f&&
                 QuarterInFrame(head)&&QuarterInFrame(sole)&&nearBody.Count==0&&middle>.27f&&middle<.41f&&
                 height<quarterAvatarBefore*.48f&&horizon>.96f&&horizon-quarterHorizonBefore>.28f,
                 $"{label}: arm {mounted:F2}m, player center {middle:F2}, height {height:F2}, horizon {horizon:F2}");
+            if(corner)QuarterNeed(marks>quarterRoadBefore,
+                $"corner pavement sample points in frustum {quarterRoadBefore} → {marks}/99");
             if(junction)QuarterNeed(marks>quarterRoadBefore,
                 $"Březnická road marks in frustum {quarterRoadBefore} → {marks}/105");
         }
-        Debug.Log($"THREE QUARTER VIEW {label} clock={clock:F3} foot={foot} bearing={bearing:F1} road={marks}");
+        Debug.Log($"THREE QUARTER VIEW {label} clock={clock:F3} foot={foot} bearing={bearing:F1} samplePoints={marks}");
     }
     void QuarterCapture(string name){
         if(atmosphere){
@@ -87,6 +137,7 @@ public partial class District {
         case 3:
             QuarterPair(true,124,"corner");QuarterCapture("04-corner-three-quarter");return;
         case 4:
+            QuarterCornerRecovery();
             QuarterStage(new V(111.6f,19.5f),160);
             QuarterPair(false,160,"junction",true);QuarterCapture("05-breznicka-shoulder");return;
         case 5:
