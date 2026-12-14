@@ -178,6 +178,7 @@ public partial class District {
         if(brezWalkProof){BrezWalkFrames();return;}
         if(slopeTest){SlopeFrames();return;}
         if(marketProbe){MarketFrames();return;}
+        if(ParkArtFlag("-zamekForecourtProof")){CastlePavingFrames();return;}
         if(parkProof){ParkGroveFrames();return;}
         if(shopProof){ShopFrames();return;}
         if(centreTest){CentreFrames();return;}

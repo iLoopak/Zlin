@@ -48,7 +48,7 @@ public partial class District {
         using var f=new BinaryReader(new MemoryStream(packed));
         if(f.ReadInt32()!=0x31304c5a)throw new InvalidDataException(asset+": expected ZL01");
         int x0=f.ReadInt32(),z0=f.ReadInt32(),x1=f.ReadInt32(),z1=f.ReadInt32();
-        if(asset=="Centre")ReadProspekt(f.BaseStream);
+        if(asset=="Centre"){ReadProspekt(f.BaseStream);ReadCastlePaving(packed);}
         bool kucForecourt=asset=="Centre"&&FitsKucForecourt(packed);
         for(int z=z0;z<=z1;z+=4)
         for(int x=x0;x<=x1;x+=4)terrain[(x+144)/4,(z+176)/4]=f.ReadSingle();
@@ -80,6 +80,7 @@ public partial class District {
                 if(!ground.TryGetValue(key,out var g))ground[key]=g=new Forms();
                 int ink=layer.Item1;
                 if(asset=="Centre"&&DressProspekt(g,layerIndex,i/3,ink,layer.Item2))continue;
+                if(asset=="Centre"&&layerIndex==1&&castlePaving?.Draw(g,v,i,ink)==true)continue;
                 if(asset=="Slope"){
                     V mid=(v[i]+v[i+1]+v[i+2])/3;
                     ink=CeBayInk(mid,PodInk(mid,ink,layer.Item2),layer.Item2);
