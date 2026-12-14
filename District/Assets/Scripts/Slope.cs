@@ -18,6 +18,7 @@ public partial class District {
         return Lerp(ground,Max(ground,h),Ramp(330,336,z)*Ramp(544,536,z));
     }
     static string HillsideName(V p){
+        if(SportovniPlace(p) is string sportovniName)return sportovniName;
         if(StredovaPlace(p) is string street)return street;
         if(OnVrsavaTrail(p))return TrailPlace(p);
         if(okruzniBlock&&p.x>=778&&p.x<OkruzniEast&&p.y>=OkruzniSouth&&p.y<=OkruzniNorth)

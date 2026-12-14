@@ -84,6 +84,7 @@ public partial class District {
         shopProof=System.Array.IndexOf(args,"-shopCheck")>=0;
         shopBase=System.Array.IndexOf(args,"-shopBase")>=0;
         northTest=System.Array.IndexOf(args,"-north")>=0;
+        sportovniProof=System.Array.IndexOf(args,"-sportovniProof")>=0;
         ConfigureInteriorCheck(args);
         ConfigureTowerCheck(args);
         ConfigureDepartmentCheck(args);
@@ -162,6 +163,7 @@ public partial class District {
         if(okruzniProof){OkruzniFrames();return;}
         if(svahySouthProof){SvahySouthFrames();return;}
         if(slunecnaProof){SlunecnaFrames();return;}
+        if(sportovniProof){SportovniFrames();return;}
         if(slopeTest){SlopeFrames();return;}
         if(marketProbe){MarketFrames();return;}
         if(parkProof){ParkGroveFrames();return;}

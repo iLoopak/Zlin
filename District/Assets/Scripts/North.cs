@@ -157,6 +157,7 @@ public partial class District {
         FindSvahySouth();
         SurveyTile("North");
         SurveyTile("Centre");
+        FindSportovni();
         SurveyTile("Slope");
         SurveyTile("Slunecna");
         LoadCentreNorth();
@@ -167,6 +168,7 @@ public partial class District {
         LoadSlopeDetail();
         BuildGahurovaPassage();
         TravnikCourt();
+        FinishSportovni();
         Random.state=state;
     }
 

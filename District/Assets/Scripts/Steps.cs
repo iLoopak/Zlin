@@ -5,6 +5,7 @@ using V=UnityEngine.Vector2;
 public partial class District {
     const float Upper=.448f,Lower=.447f;
     float Footing(V p){
+        if(SportStairFloor(p,out float raised))return raised;
         var visit=LandmarkAccessAt(p);
         if(visit!=null)return visit.Surface(p)+.004f;
         float cafe=Min(Min(p.x+19.7f,-4.7f-p.x),Min(p.y-39.5f,48.85f-p.y));

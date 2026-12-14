@@ -7,7 +7,7 @@ public partial class District {
     const int CentreJoin=336,EastLimit=906,SurveyEast=932;
     static bool ClassicMap=>System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-classicMap")>=0;
     static float ZoneEdge(V p){
-        float ground=Max(BaseZoneEdge(p),CentreNorthWalkEdge(p));
+        float ground=Max(Max(BaseZoneEdge(p),CentreNorthWalkEdge(p)),SportovniWalk(p));
         if(HasCepkovRiver)ground=Max(ground,CepkovRiverEdge(p));
         return vrsava==null?ground:Max(ground,Max(TrailEdge(p),StredovaWalkEdge(p)));
     }
