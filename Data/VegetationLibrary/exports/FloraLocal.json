@@ -1,0 +1,513 @@
+{
+  "assets": {
+    "alejova-lipa": {
+      "family": "tree",
+      "habit": "Vzdušné svislé větvení. Do aleje jen za průchozím profilem.",
+      "insertion": "X/Z at the central plant origin; y=local grade, Y up",
+      "lod": {
+        "mid": {
+          "bounds": [
+            [
+              -2.6875,
+              -0.1113,
+              -2.8008
+            ],
+            [
+              3.1504,
+              9.3867,
+              2.8047
+            ]
+          ],
+          "foliage_vertices": 864,
+          "triangles": 1423,
+          "vertices": 2030
+        },
+        "near": {
+          "bounds": [
+            [
+              -2.6074,
+              -0.1113,
+              -2.7168
+            ],
+            [
+              3.166,
+              9.3281,
+              2.7129
+            ]
+          ],
+          "foliage_vertices": 1956,
+          "triangles": 3557,
+          "vertices": 4774
+        }
+      },
+      "mid_distance_hint_metres": 25,
+      "name": "Upright lime",
+      "scale_range": [
+        0.87,
+        1.12
+      ],
+      "seed": 831
+    },
+    "dub-koreny": {
+      "family": "root",
+      "habit": "Volitelná pata parkového dubu na stejném otočení a měřítku. Jen v půdě na trávníku.",
+      "insertion": "X/Z at the central plant origin; y=local grade, Y up",
+      "lod": {
+        "mid": {
+          "bounds": [
+            [
+              -1.2363,
+              -0.0898,
+              -1.1445
+            ],
+            [
+              1.3906,
+              0.2617,
+              0.6465
+            ]
+          ],
+          "foliage_vertices": 0,
+          "triangles": 108,
+          "vertices": 126
+        },
+        "near": {
+          "bounds": [
+            [
+              -1.2363,
+              -0.0918,
+              -1.1445
+            ],
+            [
+              1.3906,
+              0.2754,
+              0.6426
+            ]
+          ],
+          "foliage_vertices": 0,
+          "triangles": 300,
+          "vertices": 330
+        }
+      },
+      "mid_distance_hint_metres": 18,
+      "name": "Oak root flare add-on",
+      "scale_range": [
+        0.94,
+        1.14
+      ],
+      "seed": 77
+    },
+    "krajova-briza": {
+      "family": "tree",
+      "habit": "Světlé tenké kmeny. Přechod mezi lesem a loukou.",
+      "insertion": "X/Z at the central plant origin; y=local grade, Y up",
+      "lod": {
+        "mid": {
+          "bounds": [
+            [
+              -2.5215,
+              -0.0938,
+              -2.3086
+            ],
+            [
+              2.668,
+              7.8105,
+              2.6055
+            ]
+          ],
+          "foliage_vertices": 1296,
+          "triangles": 2156,
+          "vertices": 3145
+        },
+        "near": {
+          "bounds": [
+            [
+              -2.4199,
+              -0.0938,
+              -2.2207
+            ],
+            [
+              2.5938,
+              7.7051,
+              2.541
+            ]
+          ],
+          "foliage_vertices": 2430,
+          "triangles": 4973,
+          "vertices": 6765
+        }
+      },
+      "mid_distance_hint_metres": 25,
+      "name": "Multi-stem birch",
+      "scale_range": [
+        0.83,
+        1.17
+      ],
+      "seed": 314
+    },
+    "kratky-trs": {
+      "family": "understory",
+      "habit": "Několik jemných trsů, ne stejnoměrný koberec.",
+      "insertion": "X/Z at the central plant origin; y=local grade, Y up",
+      "lod": {
+        "mid": {
+          "bounds": [
+            [
+              -0.2598,
+              -0.0566,
+              -0.3301
+            ],
+            [
+              0.2012,
+              0.2461,
+              0.125
+            ]
+          ],
+          "foliage_vertices": 48,
+          "triangles": 32,
+          "vertices": 48
+        },
+        "near": {
+          "bounds": [
+            [
+              -0.248,
+              -0.0508,
+              -0.3164
+            ],
+            [
+              0.207,
+              0.248,
+              0.1582
+            ]
+          ],
+          "foliage_vertices": 72,
+          "triangles": 48,
+          "vertices": 72
+        }
+      },
+      "mid_distance_hint_metres": 7,
+      "name": "Short verge fescue",
+      "scale_range": [
+        0.72,
+        1.21
+      ],
+      "seed": 542
+    },
+    "kulaty-podrost": {
+      "family": "understory",
+      "habit": "Nízký podrost do polostínu, nikoli doprostřed stávající pěšiny.",
+      "insertion": "X/Z at the central plant origin; y=local grade, Y up",
+      "lod": {
+        "mid": {
+          "bounds": [
+            [
+              -0.3086,
+              -0.0781,
+              -0.25
+            ],
+            [
+              0.3496,
+              0.2051,
+              0.2988
+            ]
+          ],
+          "foliage_vertices": 42,
+          "triangles": 28,
+          "vertices": 42
+        },
+        "near": {
+          "bounds": [
+            [
+              -0.2949,
+              -0.0684,
+              -0.2754
+            ],
+            [
+              0.334,
+              0.1914,
+              0.2852
+            ]
+          ],
+          "foliage_vertices": 66,
+          "triangles": 44,
+          "vertices": 66
+        }
+      },
+      "mid_distance_hint_metres": 7,
+      "name": "Round-leaved ground cover",
+      "scale_range": [
+        0.72,
+        1.24
+      ],
+      "seed": 209
+    },
+    "kvetouci-ker": {
+      "family": "shrub",
+      "habit": "Pár trsů drobných květů, ne souvislá bílá vrstva.",
+      "insertion": "X/Z at the central plant origin; y=local grade, Y up",
+      "lod": {
+        "mid": {
+          "bounds": [
+            [
+              -1.1016,
+              -0.0469,
+              -0.9922
+            ],
+            [
+              1.0312,
+              1.2402,
+              0.9473
+            ]
+          ],
+          "foliage_vertices": 336,
+          "triangles": 336,
+          "vertices": 476
+        },
+        "near": {
+          "bounds": [
+            [
+              -1.1074,
+              -0.0449,
+              -0.9395
+            ],
+            [
+              1.0723,
+              1.207,
+              0.8984
+            ]
+          ],
+          "foliage_vertices": 588,
+          "triangles": 728,
+          "vertices": 980
+        }
+      },
+      "mid_distance_hint_metres": 13,
+      "name": "Scattered blossom shrub",
+      "scale_range": [
+        0.84,
+        1.15
+      ],
+      "seed": 694
+    },
+    "lesni-kaprad": {
+      "family": "understory",
+      "habit": "Několik různě dlouhých složených listů u lesní hrany.",
+      "insertion": "X/Z at the central plant origin; y=local grade, Y up",
+      "lod": {
+        "mid": {
+          "bounds": [
+            [
+              -0.5527,
+              -0.1504,
+              -0.3926
+            ],
+            [
+              0.5098,
+              0.4043,
+              0.4844
+            ]
+          ],
+          "foliage_vertices": 36,
+          "triangles": 24,
+          "vertices": 36
+        },
+        "near": {
+          "bounds": [
+            [
+              -0.5137,
+              -0.1348,
+              -0.5234
+            ],
+            [
+              0.4805,
+              0.3711,
+              0.4453
+            ]
+          ],
+          "foliage_vertices": 54,
+          "triangles": 36,
+          "vertices": 54
+        }
+      },
+      "mid_distance_hint_metres": 8,
+      "name": "Low woodland fern",
+      "scale_range": [
+        0.73,
+        1.17
+      ],
+      "seed": 972
+    },
+    "nizka-obruba": {
+      "family": "shrub",
+      "habit": "Nízké podélné patro, ne překážka před výlohou ani u dveří.",
+      "insertion": "X/Z at the central plant origin; y=local grade, Y up",
+      "lod": {
+        "mid": {
+          "bounds": [
+            [
+              -1.2109,
+              -0.2188,
+              -0.6992
+            ],
+            [
+              1.0762,
+              0.6328,
+              0.8262
+            ]
+          ],
+          "foliage_vertices": 336,
+          "triangles": 336,
+          "vertices": 476
+        },
+        "near": {
+          "bounds": [
+            [
+              -1.1719,
+              -0.1836,
+              -0.6641
+            ],
+            [
+              1.0723,
+              0.6074,
+              0.7773
+            ]
+          ],
+          "foliage_vertices": 588,
+          "triangles": 721,
+          "vertices": 979
+        }
+      },
+      "mid_distance_hint_metres": 12,
+      "name": "Low border shrub",
+      "scale_range": [
+        0.83,
+        1.17
+      ],
+      "seed": 914
+    },
+    "parkovy-dub": {
+      "family": "tree",
+      "habit": "Těžká ramena a mezery mezi patry. Do volného parku, mimo obrubník.",
+      "insertion": "X/Z at the central plant origin; y=local grade, Y up",
+      "lod": {
+        "mid": {
+          "bounds": [
+            [
+              -4.6426,
+              -0.1523,
+              -5.4648
+            ],
+            [
+              4.9258,
+              10.4609,
+              4.459
+            ]
+          ],
+          "foliage_vertices": 1410,
+          "triangles": 1888,
+          "vertices": 2692
+        },
+        "near": {
+          "bounds": [
+            [
+              -4.5195,
+              -0.1523,
+              -5.3613
+            ],
+            [
+              4.8516,
+              10.4492,
+              4.6035
+            ]
+          ],
+          "foliage_vertices": 2772,
+          "triangles": 4698,
+          "vertices": 6250
+        }
+      },
+      "mid_distance_hint_metres": 28,
+      "name": "Spreading oak",
+      "scale_range": [
+        0.94,
+        1.14
+      ],
+      "seed": 610
+    },
+    "volny-ker": {
+      "family": "shrub",
+      "habit": "Nepravidelný opadavý objem; za pěším profilem.",
+      "insertion": "X/Z at the central plant origin; y=local grade, Y up",
+      "lod": {
+        "mid": {
+          "bounds": [
+            [
+              -0.9961,
+              -0.0449,
+              -0.8516
+            ],
+            [
+              1.0527,
+              1.5762,
+              0.7012
+            ]
+          ],
+          "foliage_vertices": 312,
+          "triangles": 312,
+          "vertices": 442
+        },
+        "near": {
+          "bounds": [
+            [
+              -0.9609,
+              -0.0469,
+              -0.8652
+            ],
+            [
+              1.0273,
+              1.5273,
+              0.6914
+            ]
+          ],
+          "foliage_vertices": 546,
+          "triangles": 674,
+          "vertices": 910
+        }
+      },
+      "mid_distance_hint_metres": 12,
+      "name": "Informal leaf shrub",
+      "scale_range": [
+        0.8,
+        1.17
+      ],
+      "seed": 323
+    }
+  },
+  "cc0_source_sha256": {
+    "ParkBark.jpg": "ad450b8d054a53a57d26814466a5209cff55da164b6f837deea37f63fbe47a4c",
+    "ParkLeaves.png": "b284fccba7aadfa5ec7b6e0a6cab142f483ef460bb1d1bba572d32aeae61abb4"
+  },
+  "coordinate_convention": "Unity local X/Y(up)/Z metres",
+  "format": "ZV01",
+  "season_tint_srgb": {
+    "léto": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "podzim": [
+      1.13,
+      0.91,
+      0.77
+    ],
+    "září": [
+      1.06,
+      1.0,
+      0.91
+    ]
+  },
+  "sha256": {
+    "FloraBark.jpg": "bae5afe8ed678a95d87e2d4e12957bd34a0047ec84c97ece8776dd91e7c0b884",
+    "FloraLeaves.png": "06da6fb9e76a43467f0a528426f6d19a3ab280339b58a9ab469787110bef8eb7",
+    "FloraLocal.bytes": "a67dc2ce00a7c97d7e25d8ed70d254b5aa7bbd3e3d22902616c1bc5eb2a330dc"
+  },
+  "shadow_cutoff": 0.42
+}
