@@ -1,4 +1,5 @@
 using System.IO;
+using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.Mathf;
 using static Forms;
@@ -85,7 +86,56 @@ public partial class District {
             float x=BridgeX(z)+dx;
             return P(new(x,z),Grade(x,z)+lift);
         }
-        void Strip(float west,float east,float z,float lift,int finish,int material){
+        // East footway only, in the final 4 m at Čepkov. SurveyTile draws
+        // the lower +.10 skin from packed triangles, and every such
+        // triangle lies on one side of its 4 m DMR cell's diagonal.
+        // Cut the existing deck triangles on those same lines before
+        // reducing the render lift. Lowering the old off-grid triangles
+        // lets the lower skin emerge through the paving.
+        const int northWalkStart=540,northWalkEnd=544;
+        void LandingPaving(Vector3 a,Vector3 b,Vector3 c,int finish,int material){
+            static List<Vector3> Clip(IList<Vector3> poly,int nx,int nz,int edge){
+                var result=new List<Vector3>(poly.Count+1);
+                if(poly.Count==0)return result;
+                double Side(Vector3 p)=>nx*(double)p.x+nz*(double)p.z-edge;
+                Vector3 prev=poly[poly.Count-1];double prior=Side(prev);
+                foreach(var q in poly){
+                    double current=Side(q);
+                    if((current>=0)!=(prior>=0))
+                        result.Add(Vector3.Lerp(prev,q,(float)(prior/(prior-current))));
+                    if(current>=0)result.Add(q);
+                    prev=q;prior=current;
+                }
+                return result;
+            }
+            Vector3 Taper(Vector3 q){
+                if(q.z<=northWalkStart)return q; // exact boundary with old paving
+                // Six mm above the source prevents coplanar pavement.
+                float tip=TerrainHeight(q.x,q.z)+.106f;
+                q.y=Lerp(tip,q.y,Ramp(northWalkEnd,northWalkStart,q.z));
+                return q;
+            }
+            void Emit(IList<Vector3> poly){
+                if(poly.Count<3)return;
+                Vector3 first=Taper(poly[0]),prev=Taper(poly[1]);
+                for(int i=2;i<poly.Count;i++){
+                    Vector3 next=Taper(poly[i]);
+                    if(Vector3.Cross(prev-first,next-first).y>1e-8f)
+                        deck.Triangle(first,prev,next,finish,material);
+                    prev=next;
+                }
+            }
+            var face=new[]{a,b,c};
+            // Every input face here lies in the single Z=540–544 DMR row.
+            int firstCell=FloorToInt(Min(a.x,Min(b.x,c.x))*.25f)*4;
+            int lastCell=FloorToInt(Max(a.x,Max(b.x,c.x))*.25f)*4;
+            for(int x=firstCell;x<=lastCell;x+=4){
+                var cell=Clip(Clip(face,1,0,x),-1,0,-x-4);
+                Emit(Clip(cell,-1,-1,-x-northWalkEnd));
+                Emit(Clip(cell,1,1,x+northWalkEnd));
+            }
+        }
+        void Strip(float west,float east,float z,float lift,int finish,int material,bool eastWalk=false){
             // The broad suspended sections are planar. At the two landings
             // the grade is not: one 13 m chord lets turf poke through and
             // swallows paint. Sample only those short ramps more densely.
@@ -97,7 +147,11 @@ public partial class District {
                 for(int i=1;i<=columns;i++){
                     float x=Lerp(west,east,(float)i/columns);
                     Vector3 c=Point(x,n,lift),d=Point(x,s,lift);
-                    deck.Triangle(a,b,c,finish,material);deck.Triangle(a,c,d,finish,material);
+                    if(eastWalk&&z>=northWalkStart){
+                        LandingPaving(a,b,c,finish,material);LandingPaving(a,c,d,finish,material);
+                    }else{
+                        deck.Triangle(a,b,c,finish,material);deck.Triangle(a,c,d,finish,material);
+                    }
                     a=d;b=c;
                 }
             }
@@ -105,7 +159,7 @@ public partial class District {
         for(int z=330;z<544;z+=2){
             Strip(-6.42f,6.42f,z,.134f,0x494850,Road);
             Strip(-9.92f,-6.42f,z,.196f,0xb6aca8,Stone);
-            Strip(6.42f,9.92f,z,.196f,0xb6aca8,Stone);
+            Strip(6.42f,9.92f,z,.196f,0xb6aca8,Stone,true);
             Strip(-.082f,.082f,z,.15f,0xe6e1d4,Paint);
             if(z%10<4){
                 Strip(3.12f,3.26f,z,.154f,0xe6e1d4,Paint);
