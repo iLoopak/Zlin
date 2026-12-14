@@ -9,7 +9,7 @@ using V=UnityEngine.Vector2;
 
 public partial class District {
     static bool SadCatalogRequested()=>!CastleCanopyRequested()&&
-        Array.IndexOf(Environment.GetCommandLineArgs(),"-sadCatalog")>=0;
+        !ParkArtFlag("-sadCatalogBaseline");
 
     static readonly V[] sadCatalogAnchors={new(499,173),new(510,184),new(518,189)};
     readonly List<LODGroup> sadCatalogViews=new();

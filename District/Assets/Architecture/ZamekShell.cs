@@ -6,7 +6,7 @@ using static UnityEngine.Mathf;
 using static Forms;
 
 public partial class District {
-    static bool CastleShellRequested()=>Array.IndexOf(Environment.GetCommandLineArgs(),"-zamekShell")>=0;
+    static bool CastleShellRequested()=>!ParkArtFlag("-zamekShellBaseline");
     LODGroup castleShellView;
     // 33891034, Centre ZL01. The middle east projection is the
     // existing balcony footprint, not the wall or the roof fascia.

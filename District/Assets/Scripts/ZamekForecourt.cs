@@ -8,7 +8,7 @@ using UnityEngine;
 using V=UnityEngine.Vector2;
 
 public partial class District {
-    static bool CastlePavingRequested()=>Array.IndexOf(Environment.GetCommandLineArgs(),"-zamekForecourt")>=0;
+    static bool CastlePavingRequested()=>!ParkArtFlag("-zamekForecourtBaseline");
     sealed class CastlePaving {
         const int Ink=0xbf9791;
         public int vertices,equipped,faces;

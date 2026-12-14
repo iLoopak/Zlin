@@ -108,3 +108,5 @@ ani obě střešní oka, okna a vstup se nemění.
 ./check.command zamek-shell-night 1440 833 -zamekShellProof -zamekShell -atmoTime 21:15 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
 open -n "$PWD/Build/Zlin-Rain.app" --args -zamekShell
 ```
+
+Plášť, předpolí a první tři lípy jsou v této větvi výchozí. Pro nezávislé A/B slouží příznaky `-zamekShellBaseline`, `-zamekForecourtBaseline` a `-sadCatalogBaseline`. V Unity byly ověřeny denní záběr a vynucený úsporný model v noci; nepovažuj je za měření FPS ani plynulosti přepnutí za pohybu.

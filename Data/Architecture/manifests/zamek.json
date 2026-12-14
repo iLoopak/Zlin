@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "id": "zamek",
   "title": "Zlínský zámek",
   "scope": "Výtvarná náhrada uzavřeného vnějšího pláště, východní portikus a mansarda s viditelným dvorem.",
@@ -61,7 +61,7 @@
   },
   "files": {
     "District/Assets/Architecture.meta": "39d37deca31821304ba89ac787c3013d17d0d5bb4b1458d2eabb93e0c3fed6d8",
-    "District/Assets/Architecture/ZamekShell.cs": "6c44125249d4946e2d54e0ec18cadf6aafb5c5d7a8ee460b80c1eadc439f0c8d",
+    "District/Assets/Architecture/ZamekShell.cs": "a33c429987d06ddc8de46038c396f6a46c9c6325afc430b0518b1c7c1abf0ff8",
     "District/Assets/Architecture/ZamekShell.cs.meta": "096df48d3680915c31284f867b099f24b2a7fad43abd23f45a3bfe08e13a1440"
   },
   "hooks": {
@@ -82,8 +82,8 @@
     },
     {
       "kind": "unity",
-      "status": "pending",
-      "label": "Základní nativní průchody revize 1 ověřeny; zopakovat den/noc a přepnutí LOD na matné střeše revize 2.",
+      "status": "passed",
+      "label": "Unity den a noční vynucený vzdálený LOD; zachované průchody a střecha bez světlých spojů ve shodném záběru.",
       "record": "Data/Survey/ZamekShell.md"
     }
   ]
