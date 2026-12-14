@@ -67,6 +67,7 @@ public partial class District {
         if(footFeelCheck||journeyCheck||shellCheck||contactFidelity||impactCheck)return;
         ConfigureAtlasCheck(args);
         slopeTest=System.Array.IndexOf(args,"-svahy")>=0;
+        svahySouthProof=System.Array.IndexOf(args,"-svahySouthProof")>=0;
         slunecnaProof=System.Array.IndexOf(args,"-slunecnaProof")>=0;
         okruzniProof=System.Array.IndexOf(args,"-okruzniProof")>=0;
         vrsavaProof=System.Array.IndexOf(args,"-vrsavaProof")>=0;
@@ -157,6 +158,7 @@ public partial class District {
         if(stredovaProof){StredovaFrames();return;}
         if(vrsavaProof){VrsavaFrames();return;}
         if(okruzniProof){OkruzniFrames();return;}
+        if(svahySouthProof){SvahySouthFrames();return;}
         if(slunecnaProof){SlunecnaFrames();return;}
         if(slopeTest){SlopeFrames();return;}
         if(marketProbe){MarketFrames();return;}
