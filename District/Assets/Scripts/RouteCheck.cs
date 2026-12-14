@@ -24,6 +24,7 @@ public partial class District {
         realtime=System.Array.IndexOf(args,"-realtime")>=0;testing=true;folder=args[i+1];Directory.CreateDirectory(folder);delay=10;
         if(skylineCheck||skylineBench||skylineMotion)return;
         if(ProspektCheck||CivicVisualCheck)return;
+        if(SkolniSignalProof)return;
         rideTransferCheck=System.Array.IndexOf(args,"-rideTransferCheck")>=0;
         cepkovRiverCheck=System.Array.IndexOf(args,"-cepkovRiverCheck")>=0;
         centreNorthCheck=System.Array.IndexOf(args,"-centreNorthCheck")>=0;
@@ -162,6 +163,7 @@ public partial class District {
         if(svitVergeCheck){SvitVergeFrames();return;}
         if(miruFurnitureCheck){MiruFurnitureFrames();return;}
         if(signalTest){SignalFrames();return;}
+        if(SkolniSignalProof){SkolniSignalFrames();return;}
         if(gahurovaCheck){GahurovaFrames();return;}
         if(ProspektCheck){ProspektFrames();return;}
         if(pracePassageCheck){PracePassageFrames();return;}

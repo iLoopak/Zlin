@@ -67,7 +67,7 @@ public partial class District {
     // the later check uses actual Solid() sweeps rather than chart colour.
     void BuildSkolniCrossings(){
         if(referenceDistrict)return;
-        bool art=Forms.LoadKit("SkolniCrossings",false);
+        bool art=TrySkolniSignalArt()||Forms.LoadKit("SkolniCrossings",false);
         var args=System.Environment.GetCommandLineArgs();
         if(System.Array.IndexOf(args,"-centre")<0)return;
         skolniShotMode=System.Array.IndexOf(args,"-skolniFrames")>=0;
