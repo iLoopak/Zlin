@@ -1,7 +1,6 @@
 # Náměstí Míru: výlep u zastávky
 
-Samostatná zkouška, v základní hře je vypnutá. Přidej `-miruFurniture` pro
-válec se čtyřmi různými plakáty, nízký stojánek kina, samostatný koš
+Ve výchozí hře je u zastávky válec se čtyřmi různými plakáty, nízký stojánek kina, samostatný koš
 s dřevěnými lamelami a jednu běžnou parkovou lampu. Plakáty jsou původní sazba
 bez log. Žádné pixely z referencí nejsou součástí herních dat.
 
@@ -39,17 +38,17 @@ Po sestavení aktuálního hráče na Macu:
 
 ```sh
 ./build.command
-./check.command miru-a 1440 833 -miruFurnitureCheck -atmoTime 14:30 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
-./check.command miru-b 1440 833 -miruFurnitureCheck -miruFurniture -atmoTime 14:30 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
-./check.command miru-dest 1440 833 -miruFurnitureCheck -miruFurniture -atmoTime 19:30 -atmoWeather rain -atmoWet 1 -atmoPause -batchmode
-./check.command miru-cestujici 1440 833 -passengerCheck -miruFurniture -batchmode
+./check.command miru-a 1440 833 -miruFurnitureCheck -miruFurnitureBaseline -atmoTime 14:30 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
+./check.command miru-b 1440 833 -miruFurnitureCheck -atmoTime 14:30 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
+./check.command miru-dest 1440 833 -miruFurnitureCheck -atmoTime 19:30 -atmoWeather rain -atmoWet 1 -atmoPause -batchmode
+./check.command miru-cestujici 1440 833 -passengerCheck -batchmode
 ```
 
 Čekej tři shodné pohledy A/B: zastávka → výlep, detail výlepu, pohled
 z nástupiště na označník. `MÍRU check` musí mít platnou kruhovou základnu,
 volný průchod u obou dveří, dvě trasy pěšky a 44 m volné silnice. Při poruše
 test dá návratový kód 2. Běžné spuštění:
-`open -n "$PWD/Build/Zlin-Rain.app" --args -miruFurniture`.
+`open -n "$PWD/Build/Zlin-Rain.app"`.
 
 V oddělené Linuxové zkoušce C# prošel stejný kód s přepínačem i bez něj, včetně
 skutečného prvního zastavení devítky: normální simulace, 7,00 s, oba přestupy

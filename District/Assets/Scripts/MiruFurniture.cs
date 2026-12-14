@@ -20,8 +20,9 @@ public partial class District {
 
     void BuildMiruFurniture(){
         var args=System.Environment.GetCommandLineArgs();
-        miruFurnitureWanted=System.Array.IndexOf(args,"-miruFurniture")>=0;
-        miruFurnitureCheck=System.Array.IndexOf(args,"-miruFurnitureCheck")>=0;
+        bool fixture=System.Array.IndexOf(args,"-streetTest")>=0;
+        miruFurnitureWanted=!fixture||System.Array.IndexOf(args,"-miruFurnitureBaseline")<0;
+        miruFurnitureCheck=fixture&&System.Array.IndexOf(args,"-miruFurnitureCheck")>=0;
         if(!miruFurnitureWanted)return;
         // Don't shift a missing/occupied site out onto a route. Existing
         // apron, guides, furniture, trees and light strength stay as built.
