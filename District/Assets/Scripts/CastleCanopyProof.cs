@@ -63,6 +63,20 @@ public partial class District {
                 }
                 group.ForceLOD(ParkArtFlag("-castleTreeForceMid")?1:0);
             }
+            if(ParkArtFlag("-sadCatalogProof")){
+                bool catalog=SadCatalogRequested()&&!ParkArtFlag("-sadCatalogFallbackProof");
+                if(sadCatalogViews.Count!=(catalog?3:0)){
+                    CastleCanopyFailure("unexpected number of catalogue renderers");return;
+                }
+                foreach(var group in sadCatalogViews){
+                    var levels=group.GetLODs();
+                    if(levels.Length!=2||group.fadeMode!=LODFadeMode.None||levels[0].renderers.Length!=1||
+                       levels[1].renderers.Length!=1||levels[0].screenRelativeTransitionHeight!=.39f||levels[1].screenRelativeTransitionHeight!=0){
+                        CastleCanopyFailure("catalogue LOD is not a two-level single renderer");return;
+                    }
+                    group.ForceLOD(ParkArtFlag("-sadCatalogForceMid")?1:0);
+                }
+            }
             foreach(var root in castleCanopyRoots){
                 if(!Solid(root,.1f)){
                     CastleCanopyFailure($"existing castle trunk missing collision at {root}");return;
@@ -90,10 +104,15 @@ public partial class District {
             var far=new V(534.9f,175.837f);
             var shot=stage==0?("01-kmen-shade",eye,118f,false):
                 stage==1?("02-trictvrtecni",quarter,107f,true):("03-mlada-koruna",far,30f,true);
+            if(ParkArtFlag("-sadCatalogProof"))
+                shot=stage==0?("01-sad-lipa-zblizka",eye,127f,false):
+                    stage==1?("02-sad-okraj-louky",new V(505.8f,179.55f),48f,true):
+                    ("03-sad-krizeni",new V(515.16f,176.72f),344f,true);
             CastleCanopyCamera(shot.Item2,shot.Item3,shot.Item4);Checkpoint(shot.Item1);return;
         }
         if(stage==3){
             foreach(var group in castleCanopyViews)group.ForceLOD(-1);
+            foreach(var group in sadCatalogViews)group.ForceLOD(-1);
             foot=focus=castleCanopyWalk[0];velocity=V.zero;castleWalkIndex=1;stage++;return;
         }
         int dir=stage==4?1:-1;

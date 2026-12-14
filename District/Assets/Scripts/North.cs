@@ -131,7 +131,7 @@ public partial class District {
         var crowns=new System.Collections.Generic.Dictionary<int,Forms>();
         var treePoints=ReadSurveyPoints(f);
         var replacement=asset=="Centre"?InstallParkGrove(treePoints):null;
-        if(asset=="Centre"&&InstallCastleCanopy(treePoints) is { } parkStudy){
+        if(asset=="Centre"&&(InstallSadCatalog(treePoints,replacement,packed)??InstallCastleCanopy(treePoints)) is { } parkStudy){
             if(replacement==null)replacement=parkStudy;
             else replacement.UnionWith(parkStudy);
         }

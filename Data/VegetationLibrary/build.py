@@ -142,7 +142,7 @@ OAK=(
 )
 
 
-def tree(plot,name,seed,near):
+def tree(plot,name,seed,near,lime_shape=None):
     r=Random(seed)
     spec=[]
     if name=='alejova-lipa':
@@ -150,7 +150,24 @@ def tree(plot,name,seed,near):
         spine=[(x,h*t,z) for x,t,z in ((0,-.012,0),(.02,.08,.019),(.09,.27,.005),
                    (.15,.44,-.033),(.10,.60,-.075),(.156,.78,-.032),(.22,.91,.12),(.33,1.0,.096))]
         stem=[1.33,1.10,.85,.66,.52,.33,.182,.047]
-        spec.append((spine,stem,LIME,h,span,tr,temp,column,0.0))
+        arms=LIME
+        if lime_shape is not None:
+            # One selected individual of the same species. Reuse the
+            # original taper, spray atlas and near/mid branch profiles.
+            # Displace from the surveyed root upward, never move the root.
+            hs,ws,rs=lime_shape['proportion']
+            lean_x,lean_z=lime_shape['lean']
+            spine=[(x+lean_x*(max(0.,y/h)**1.57),y*hs,z+lean_z*(max(0.,y/h)**1.57))
+                   for x,y,z in spine]
+            h*=hs;span*=ws;tr*=rs
+            changes=lime_shape.get('arms',{})
+            adapted=[]
+            for j,(az,st,reach,end,sag) in enumerate(LIME):
+                if j==lime_shape.get('gap'):continue
+                da,ds,scale,de=changes.get(j,(0.,0.,1.,0.))
+                adapted.append((az+da,st+ds,reach*scale,end+de,sag))
+            arms=tuple(adapted)
+        spec.append((spine,stem,arms,h,span,tr,temp,column,0.0))
         pattern=(0,0,1,1,2,2,0,1)
     elif name=='parkovy-dub':
         h,span,tr,temp,column=9.7,3.8,.386,(173,165,148),1
