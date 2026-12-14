@@ -159,6 +159,7 @@ public partial class District {
         SurveyTile("Centre");
         SurveyTile("Slope");
         SurveyTile("Slunecna");
+        LoadCentreNorth();
         FinishSlunecna();
         FinishOkruzni();
         FinishSvahySouth();

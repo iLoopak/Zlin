@@ -25,7 +25,8 @@ public partial class District {
         if(skylineCheck||skylineBench||skylineMotion)return;
         rideTransferCheck=System.Array.IndexOf(args,"-rideTransferCheck")>=0;
         cepkovRiverCheck=System.Array.IndexOf(args,"-cepkovRiverCheck")>=0;
-        if(rideTransferCheck||svitVergeCheck||miruFurnitureCheck||devMapWarpCheck||cepkovRiverCheck)return;
+        centreNorthCheck=System.Array.IndexOf(args,"-centreNorthCheck")>=0;
+        if(rideTransferCheck||svitVergeCheck||miruFurnitureCheck||devMapWarpCheck||cepkovRiverCheck||centreNorthCheck)return;
         cycleRacksProof=System.Array.IndexOf(args,"-cycleRacksProof")>=0;
         if(cycleRacksProof||platformSeatProof)return;
         recordEdge=System.Array.IndexOf(args,"-recordEdge")>=0;walkingTest=recordEdge||System.Array.IndexOf(args,"-walkEast")>=0;
@@ -128,6 +129,7 @@ public partial class District {
     int orbitFrames;
     void RunTest(){
         if(cepkovRiverCheck){CepkovRiverFrames();return;}
+        if(centreNorthCheck){CentreNorthFrames();return;}
         if(devMapWarpCheck){CheckDevMapWarp();return;}
         if(skylineBench){SkylineBenchFrames();return;}
         if(skylineMotion){SkylineMotionFrames();return;}

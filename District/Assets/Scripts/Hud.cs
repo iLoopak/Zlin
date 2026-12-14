@@ -30,10 +30,11 @@ public partial class District {
         else if(point.x>193)place=point.y>91?(point.x<214?"Desátá":point.x>302?"Trávník":"Dům kultury"):point.y>79?"J. A. Bati":point.y>Street(point.x)+5?"náměstí Práce":point.y>EastZ(point.x)+8?"třída Tomáše Bati":point.y<EastZ(point.x)-4?"náměstí Práce":"Štefánikova";
         if(point.y>145)place=NorthName(point);
         if(point.x>=CentreJoin)place=CentreName(point);
-        if(point.y>328)place=VillaGrounds(point)?"Vila Tomáše Bati":HillsideName(point);
+        if(OnCentreNorth(point))place="Vodní · Sad Svobody";
+        else if(point.y>328)place=VillaGrounds(point)?"Vila Tomáše Bati":HillsideName(point);
         return place;
     }
-    string DistrictName=>OnVrsavaTrail(Target)&&Target.x>=1981?"VRŠAVA":Target.y>803?"JIŽNÍ SVAHY":Target.y>328?"ČEPKOV":Target.x>=CentreJoin?"CENTRUM":Target.y>145?"SVIT":Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
+    string DistrictName=>OnCentreNorth(Target)?"CENTRUM":OnVrsavaTrail(Target)&&Target.x>=1981?"VRŠAVA":Target.y>803?"JIŽNÍ SVAHY":Target.y>328?"ČEPKOV":Target.x>=CentreJoin?"CENTRUM":Target.y>145?"SVIT":Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
     string StreetName=>TowerElevated?(tower.lift.Busy?"Výtah · Jednadvacítka":TowerStopNames[tower.lift.Floor]):
         DepartmentRaised?"Obchodní dům · galerie":PlaceLabel(Target,Inside,PlayerUnderpass);
 

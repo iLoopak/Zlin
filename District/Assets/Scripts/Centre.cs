@@ -6,7 +6,7 @@ using V=UnityEngine.Vector2;
 public partial class District {
     const int CentreJoin=336,EastLimit=906,SurveyEast=932;
     static float ZoneEdge(V p){
-        float ground=BaseZoneEdge(p);
+        float ground=Max(BaseZoneEdge(p),CentreNorthWalkEdge(p));
         if(HasCepkovRiver)ground=Max(ground,CepkovRiverEdge(p));
         return vrsava==null?ground:Max(ground,Max(TrailEdge(p),StredovaWalkEdge(p)));
     }
