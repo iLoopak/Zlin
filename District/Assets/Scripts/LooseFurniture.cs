@@ -6,7 +6,7 @@ using V=UnityEngine.Vector2;
 
 public partial class District {
     enum LooseKind { ParkBench, ShelterSeat, LitterBin, EdgeBin, EdgeCrate, EdgeCarton }
-    enum LooseSite { Site, North, Centre, Slope, Backdrop, Ranni, Transit, Street, SlunecnaRunout, OkruzniVista, CentreEdge }
+    enum LooseSite { Site, North, Centre, Slope, Backdrop, Ranni, Transit, Street, SlunecnaRunout, OkruzniVista, CentreEdge, Miru }
     // A profile describes the same little prop for art, collision, car wear
     // and motion. Hard structural objects never enter this registry.
     sealed class LooseProfile {
@@ -93,7 +93,10 @@ public partial class District {
         var b=new Forms();var shadow=new Forms();
         switch(p.profile.kind){
             case LooseKind.ShelterSeat:BuildTransitSeat(b,p.halfWidth);break;
-            case LooseKind.LitterBin:BuildLitterBin(b,p.halfWidth);break;
+            case LooseKind.LitterBin:
+                if(p.site==LooseSite.Miru)BuildMiruBin(b,p.halfWidth);
+                else BuildLitterBin(b,p.halfWidth);
+                break;
             default:BuildWoodenBench(b);break;
         }
         var f=p.profile;
