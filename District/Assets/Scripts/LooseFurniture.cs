@@ -5,8 +5,8 @@ using static Forms;
 using V=UnityEngine.Vector2;
 
 public partial class District {
-    enum LooseKind { ParkBench, ShelterSeat, LitterBin }
-    enum LooseSite { Site, North, Centre, Slope, Backdrop, Ranni, Transit, Street, SlunecnaRunout, OkruzniVista }
+    enum LooseKind { ParkBench, ShelterSeat, LitterBin, EdgeBin, EdgeCrate, EdgeCarton }
+    enum LooseSite { Site, North, Centre, Slope, Backdrop, Ranni, Transit, Street, SlunecnaRunout, OkruzniVista, CentreEdge }
     // A profile describes the same little prop for art, collision, car wear
     // and motion. Hard structural objects never enter this registry.
     sealed class LooseProfile {
@@ -127,6 +127,7 @@ public partial class District {
     }
     void FinishLooseProps(){
         BuildLooseWalkway();
+        BuildCentreEdges();
         foreach(var cell in looseCells.Values)BuildPropCell(cell);
     }
     readonly Dictionary<Vector2Int,List<Footprint>> looseWalkway=new();
@@ -202,6 +203,7 @@ public partial class District {
         prop=null;n=V.zero;return false;
     }
     bool LoosePoseFree(LooseProp p,PropPose pose){
+        if(p.site==LooseSite.CentreEdge&&!CentreEdgePoseAllowed(p,pose.hull))return false;
         if(!driving&&ApproachesHero(pose.hull.p)&&pose.hull.Meets(foot,.34f,out _))return false;
         return ContactFor(null,pose.hull,p).kind==0;
     }

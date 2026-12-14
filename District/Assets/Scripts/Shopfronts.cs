@@ -46,6 +46,7 @@ public partial class District {
                 return null;
             }
             tenantCount++;
+            RememberCentreEdge(t);
             if(test)Debug.Log($"SHOP {t.kit}: {dst.VertexCount} vertices, parcel {id}");
             if(id==Orchard){
                 // Local lights baked into the existing weather-aware street field.
@@ -97,6 +98,7 @@ public partial class District {
         if(tenantCount!=expected){
             Fail($"expected {expected} façades, got {tenantCount}");return;
         }
+        if(edgeReview){CentreEdgeFrames();return;}
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-dlouha507Frames")>=0){
             DrogerieFrames();return;
         }

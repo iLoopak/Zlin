@@ -34,7 +34,7 @@ public partial class District {
     }
     void CheckFurniture(){
         if(furnitureStage>0){FurnitureFrame();return;}
-        int n=0,bin=0,binMobile=0,seat=0,seatMobile=0;
+        int n=0,bin=0,binMobile=0,seat=0,seatMobile=0,shopEdge=0;
         var siteTotals=new Dictionary<LooseSite,(int n,int reachable)>();
         bool exactlyOne=true,bounds=true,noDuplicate=true;
         var unique=new HashSet<V>();
@@ -43,6 +43,7 @@ public partial class District {
             int copies=walls.FindAll(w=>w==p.upright).Count;
             exactlyOne&=p.reachable?copies==1&&Solid(p.p,.035f)&&looseByWall[p.upright]==p:copies==0;
             bounds&=p.shift.magnitude<=p.profile.slideMax;
+            if(p.site==LooseSite.CentreEdge){shopEdge++;continue;}
             switch(p.profile.kind){
                 case LooseKind.ParkBench:
                     n++;siteTotals.TryGetValue(p.site,out var s);
@@ -74,7 +75,7 @@ public partial class District {
         // once S1 opens; no second seat, flag, or planted approach is added.
         Expect(seat==11&&seatMobile==(slunecnaBlock?11:10)&&bin==5&&binMobile==5,
             "eleven fitted slat seats respect the current play boundary; five loose bins");
-        Expect(bounds&&exactlyOne&&noDuplicate&&n+seat+bin==looseAnchors.Count&&looseByWall.Count==expectedReach+seatMobile+binMobile,
+        Expect(bounds&&exactlyOne&&noDuplicate&&shopEdge==edgeProps.Count&&n+seat+bin+shopEdge==looseAnchors.Count&&looseByWall.Count==expectedReach+seatMobile+binMobile+shopEdge,
             "each accessible fixture has one upright owner and every background fixture has zero gameplay blockers");
         Expect(looseWalkway.Count>0&&transitCovers.Count==11&&transitStops.Length==13,
             "built walking lanes and the unchanged transit shelters are present");
