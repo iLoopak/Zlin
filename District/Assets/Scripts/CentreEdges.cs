@@ -53,8 +53,8 @@ public partial class District {
             ("EdgeCrate",breadCrate,1.46f,.58f,90f),("EdgeCarton",tapedCarton,2.17f,.52f,10f)),
         new(33903920,"banka",27,.63f,3.73f,.48f,1.106f,7.46f,2.29f,1.65f,
             ("EdgeBinSlate",slateEdgeBin,1.65f,.818f,90f)),
-        new(55781162,"lekarna",27,6.86f,10.43f,2.24f,2.98f,5.38f,4.36f,8.35f,
-            ("EdgeBinPark",parkEdgeBin,8.35f,2.62f,90f))
+        new(55781162,"lekarna",27,7.64f,10.42f,.61f,1.47f,5.38f,4.36f,8.83f,
+            ("EdgeBinPark",parkEdgeBin,9.17f,1.02f,90f))
     };
 
     readonly struct EdgePocket {
