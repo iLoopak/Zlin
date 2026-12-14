@@ -93,6 +93,22 @@ public partial class District {
     };
     float castlePavingProgress,castlePavingStall;
     int castlePavingPoint,castlePavingSteps;
+    int castlePavingSurfaceProbes;
+    string castlePavingSurfaceError;
+    void CaptureCastlePavingSurface(){
+        if(!ParkArtFlag("-zamekForecourtProof")||chartBytes==null)return;
+        for(int i=1;i<castleForecourtRoute.Length;i++){
+            var a=castleForecourtRoute[i-1];var b=castleForecourtRoute[i];
+            int n=Mathf.CeilToInt(D(a,b)/.19f);
+            for(int j=0;j<=n;j++){
+                V p=V.Lerp(a,b,j/(float)n);
+                castlePavingSurfaceProbes++;
+                if(Surface(p)==54)continue;
+                castlePavingSurfaceError=$"forecourt walk does not reach original gray surface at {p}";
+                return;
+            }
+        }
+    }
     void CastlePavingFrames(){
         if(delay-->0)return;
         if(stage==0){
@@ -103,18 +119,21 @@ public partial class District {
             if(active&&(castlePaving.equipped!=castlePaving.Expected||castlePaving.faces==0)){
                 CastleCanopyFailure("no valid paving face from the loaded archive");return;
             }
+            if(castlePavingSurfaceProbes==0||castlePavingSurfaceError!=null){
+                CastleCanopyFailure(castlePavingSurfaceError??"missing chart sample");return;
+            }
             int probes=0;
             for(int i=1;i<castleForecourtRoute.Length;i++){
                 var a=castleForecourtRoute[i-1];var b=castleForecourtRoute[i];
                 int n=Mathf.CeilToInt(D(a,b)/.19f);
                 for(int j=0;j<=n;j++){
                     V p=V.Lerp(a,b,j/(float)n);probes++;
-                    if(Surface(p)!=54||Solid(p,.39f)){
-                        CastleCanopyFailure($"forecourt walk does not reach original gray surface at {p}");return;
+                    if(Solid(p,.39f)){
+                        CastleCanopyFailure($"forecourt walk is obstructed at {p}");return;
                     }
                 }
             }
-            Debug.Log($"ZÁMEK {probes} pavement probes, {castlePaving?.equipped??0} replaced parent faces, {castlePaving?.faces??0} pieces");
+            Debug.Log($"ZÁMEK {castlePavingSurfaceProbes} pavement probes, {probes} collider probes, {castlePaving?.equipped??0} replaced parent faces, {castlePaving?.faces??0} pieces");
             CastleCanopyCamera(new V(526.4f,195.61f),279,true);
             Checkpoint("01-zamek-od-chodniku");return;
         }
