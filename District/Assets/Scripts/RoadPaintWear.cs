@@ -54,7 +54,7 @@ sealed partial class Forms {
 }
 
 public partial class District {
-    static readonly bool miruPaintWear=Array.IndexOf(Environment.GetCommandLineArgs(),"-miruPaintWear")>=0;
+    static readonly bool miruPaintWear=Array.IndexOf(Environment.GetCommandLineArgs(),"-miruPaintOriginal")<0;
     static readonly bool miruPaintProof=Array.IndexOf(Environment.GetCommandLineArgs(),"-miruPaintCheck")>=0;
     static readonly Forms.PaintStroke[] miruPaintStrokes=MiruStrokes();
     int miruWornPaintTriangles,miruWornPaintMask;
