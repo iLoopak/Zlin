@@ -111,6 +111,10 @@ public partial class District {
         var crowns=new System.Collections.Generic.Dictionary<int,Forms>();
         var treePoints=ReadSurveyPoints(f);
         var replacement=asset=="Centre"?InstallParkGrove(treePoints):null;
+        if(asset=="Centre"&&InstallCastleCanopy(treePoints) is { } parkStudy){
+            if(replacement==null)replacement=parkStudy;
+            else replacement.UnionWith(parkStudy);
+        }
         // Run the established registration and random stream unchanged.
         // Old geometry of replaced trees is never uploaded, only built once.
         Forms parkedCrowns=replacement!=null?new Forms():null;
