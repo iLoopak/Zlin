@@ -42,7 +42,12 @@ public partial class District {
            !On(new(140,10.3f),50,"west signal refuge")||
            !On(new(141,19.2f),27,"west signal verge")||
            !On(new(137.1f,-17.35f),27,"side signal verge"))return;
-        Debug.Log("SIGNALS raw chart: through lane, two cycle landings, road crossing, three stop bars, four posts OK");
+        foreach(var (post,wait) in new[]{BrezWalkWest,BrezWalkEast}){
+            if(!On(post,signalPaving,"pedestrian signal base")||
+               !On(wait,signalPaving,"pedestrian waiting point")||
+               !On(post+(wait-post).normalized*.258f,signalPaving,"pedestrian call box"))return;
+        }
+        Debug.Log("SIGNALS raw chart: through lane, two cycle landings, road crossing, three stop bars, four vehicle and two walk posts OK");
     }
 
     static bool NoseBehindSignalBar(Agent a,int bar){
@@ -78,6 +83,24 @@ public partial class District {
             if(!signalSurveySampled){FailCheck("missing raw survey sample");return;}
             if(signalSurveyError!=null){FailCheck(signalSurveyError);return;}
             if(!districtKit){FailCheck("missing DistrictKit; cycle pavement and paint fell back");return;}
+            // Probe permanent obstacles only, not a random vehicle passing
+            // the crossing at the moment this test starts.
+            bool Clear(string role,V[] axis){
+                for(int j=1;j<axis.Length;j++){
+                    V a=axis[j-1],b=axis[j];
+                    int n=Max(1,CeilToInt(D(a,b)*10));
+                    for(int i=0;i<=n;i++){
+                        V p=V.Lerp(a,b,(float)i/n);
+                        if(Solid(p,.42f)){FailCheck("blocked "+role+" "+p);return false;}
+                    }
+                }
+                return true;
+            }
+            if(!Clear("pedestrian crossing",new V[]{new(115,-12.25f),new(116,-12.35f),BrezWalkWest.wait,
+                    new(118.365f,-12.525f),new(128.55f,-12.775f),new(138.55f,-13.12f),BrezWalkEast.wait,
+                    new(140.15f,-13.02f),new(140.55f,-12.92f),new(141,-12.79f),new(141.85f,-12.66f)})||
+               !Clear("cycle crossing",new V[]{new(116,-15.08f),new(117.17f,-15.21f),
+                    new(137.89f,-15.34f),new(140,-14.67f),new(142.501f,-14.1224f)}))return;
         }
         for(int tick=0;tick<27;tick++){
             Sim(default);

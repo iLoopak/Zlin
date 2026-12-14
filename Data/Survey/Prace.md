@@ -43,6 +43,8 @@ Podklad pro třídu Tomáše Bati × Štefánikovu × Březnickou: [OSM 75081930
 
 Jeden herní cyklus trvá 45 sekund simulace a neodpovídá časování ve městě. Hlavní směr, pěší fáze a Březnická dostávají zelenou zvlášť. Na světla reagují stávající průjezdné trasy aut na východ a trolejbusů na západ. Při zastavení před čárou trolejbus neotvírá dveře. Křižovatka nevytváří další odbočující vozy ani pěší trasu. Hráče, hlídku, linku 9 a scénářové jízdy neřídí. V úseku herního X 68–128 obchází trasa aut vyvýšený ostrůvek; vedení troleje, povrch a obruby se nemění.
 
+Dva pěší sloupky stojí i celou patkou na dlažbě mimo obrubu, varovné pásy a cyklostezku. Chodec čte světlo naproti sobě. Žluté tlačítko míří na čekajícího na stejné straně; jde o model, ne o změnu řízení. `python3 Data/Survey/check-signal-landings.py` změří odstupy na trojúhelnících Site a DistrictKit včetně průchodu mezi východním sloupkem a cyklostezkou. Půlmetrová mapa sama nestačí.
+
 Na sestavené hře:
 
 ```sh
@@ -52,7 +54,7 @@ Na sestavené hře:
 ./check.command semafory-jih-mokro 1440 833 -south -atmoTime 21:10 -atmoWeather rain -atmoWet 1 -batchmode
 ```
 
-`-signalCheck` kontroluje 241 bodů jízdní osy proti povrchu, pak 4 500 kroků v běžném provozu: všech osm světelných okruhů, soulad jejich stavu s cyklem, stání auta a trolejbusu na červenou před čárou a rozjezd na zelenou. Přemisťuje jen pozorovatele pro sedm záběrů. `-south` ověřuje průjezd běžným řízením vozu.
+`-signalCheck` kontroluje 241 bodů jízdní osy proti povrchu, všech šest sloupků, průchod přechodem a přejezdem s poloměrem 42 cm a pak 4 500 kroků v běžném provozu: všech osm světelných okruhů, soulad jejich stavu s cyklem, stání auta a trolejbusu na červenou před čárou a rozjezd na zelenou. Přemisťuje jen pozorovatele pro sedm záběrů. `-south` ověřuje průjezd běžným řízením vozu.
 
 ## Přesnost a omezení
 
