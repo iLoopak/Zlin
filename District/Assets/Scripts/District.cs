@@ -35,6 +35,9 @@ public partial class District : MonoBehaviour
         public BusRig rig;
         public float half=2.14f,width=.94f;
         public int trafficStyle=-1;
+        public Ride trafficRide;
+        public bool exitDriver;
+        public float trafficReturnAt,exitStartedAt;
         public Transform model;
         public V[] route;
         public float length;
@@ -122,11 +125,11 @@ public partial class District : MonoBehaviour
         if(porterOn&&D(porterAt,p)<r+.31f)return true;
         return false;
     }
-    bool CanWalk(V p,float r=.32f){
+    bool CanWalk(V p,float r=.32f,Agent omitTraffic=null){
         if(!PassageClear(p,r)||RallyActive&&RallyBlocked(p,r)||ServiceActive&&ServicePropBlocks(p,r))return false;
         if(below&&(Slot(p)||OnGhLevel(p,true))&&Grade(p.x,p.y)-LowLevel(p.x,p.y)>1.35f)
             return !HitsRide(p,r,belowStreet:true);
-        return !Solid(p,r)&&!HitsRide(p,r,belowStreet:below)&&!Occupied(p,r,belowStreet:below);
+        return !Solid(p,r)&&!HitsRide(p,r,belowStreet:below)&&!Occupied(p,r,omitTraffic,belowStreet:below);
     }
     void Warn(string s){warning=s; warned=clock+(s.Length>24?2.6f:1.6f);}
     void Use(){
@@ -206,7 +209,8 @@ public partial class District : MonoBehaviour
         foreach(var a in crowd){
             a.motion=V.zero;
             if(a.bus&&Stop(a))continue;
-            if(a.person&&(StepWalkerImpact(a)||StepAside(a)||RestOnWalk(a)))continue;
+            if(a.person&&(StepWalkerImpact(a)||StepTrafficDriver(a)||StepAside(a)||RestOnWalk(a)))continue;
+            if(a.trafficRide is {Alive:false}){a.moved=0;continue;}
             bool blocked=a.bus&&(PodMergeWait(a)||BusYieldToHero(a));
             for(int i=0;i<3&&!blocked;i++){
                 float lead=a.person?.35f:a.half-.16f;
@@ -219,7 +223,7 @@ public partial class District : MonoBehaviour
             if(!blocked)AdvanceAgent(a);
             a.moved=Lerp(a.moved,Abs(a.travel-was)/Step,.08f);
         }
-        StepLooseProps();AttentionStep();MissionStep();
+        StepLooseProps();AttentionStep();ReturnTrafficCars();MissionStep();
         if(ranni.Active)RanniStep(c);
         if(odvoz.Active)OdvozStep(c);
         if(!TowerElevated&&!DepartmentRaised)PassportStep();

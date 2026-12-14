@@ -42,7 +42,7 @@ public partial class District {
             for(int i=0;i<14;i++)b.Rod(Edge(PI*i/14),Edge(PI*(i+1)/14),r*.075f,trim,0,6);
         }
     }
-    Transform Vehicle(int style,int paint,bool moving=false,bool damageable=false,Transform parkedBodySource=null){
+    Transform Vehicle(int style,int paint,bool moving=false,bool damageable=false,Transform parkedBodySource=null,bool ambientLighting=false){
         if(!moving&&!damageable&&parkedModels.TryGetValue((style,paint),out var source)){
             var copy=Instantiate(source);
             // The authored template may itself be a parked car that was hit
@@ -65,7 +65,7 @@ public partial class District {
         if(coach)new Coachwork(b,f,style,paint,moving,lamps).Build();
         else if(rim<0)StandardShell(b,f,style,paint,moving,lamps);
         foreach(int end in new[]{-1,1})
-            if(moving&&!damageable)s?.Spot(0,.039f,end*(l+.61f),3.7f,3.8f,end>0?0xffdc98:0xff3118,.14f);
+            if(moving&&(!damageable||ambientLighting))s?.Spot(0,.039f,end*(l+.61f),3.7f,3.8f,end>0?0xffdc98:0xff3118,.14f);
         var t=b.Finish(f.name,parkedBodySource?parkedBodySource.parent:null,readable:damageable);
         if(parkedBodySource){
             t.SetLocalPositionAndRotation(parkedBodySource.localPosition,parkedBodySource.localRotation);

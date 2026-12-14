@@ -132,6 +132,10 @@ public partial class District {
             foreach(var c in StoryGuideScript())yield return c;
             yield break;
         }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-trafficTakeoverCheck")>=0){
+            foreach(var c in TrafficTakeoverScript())yield return c;
+            yield break;
+        }
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-carCheck")>=0){
             foreach(var c in StreetCarScript())yield return c;
             yield break;

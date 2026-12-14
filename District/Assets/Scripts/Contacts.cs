@@ -243,11 +243,11 @@ public partial class District {
         Abs(HeroFooting(foot)-Footing(p))<1.29f;
     static bool DriveLimit(V q)=>DriveZoneEdge(q)<0||GhOpen(q,.12f)||(Slot(q)&&Mouth(q))||(Abs(q.x-204.5f)<3&&q.y>60&&q.y<76);
 
-    Contact ContactAt(Ride self,V p,float heading,float margin=0)=>
-        ContactFor(self,BodyShape(self.style,p,F(heading),margin));
+    Contact ContactAt(Ride self,V p,float heading,float margin=0,Agent omitTraffic=null)=>
+        ContactFor(self,BodyShape(self.style,p,F(heading),margin),omitTraffic:omitTraffic);
 
     // Read-only footprint query. A null owner excludes no vehicle.
-    Contact ContactFor(Ride self,Footprint box,LooseProp omitProp=null){
+    Contact ContactFor(Ride self,Footprint box,LooseProp omitProp=null,Agent omitTraffic=null){
         V p=box.p;bool lower=InLower(self,box);
         if(lower&&LowerFrameContact(box,out V rail))return new(1,rail);
         for(int i=0;i<8;i++){
@@ -275,6 +275,7 @@ public partial class District {
         if(HitsFallenLamp(box,out var fallen,out n))return new(1,n,lamp:fallen);
         if(HitsLooseProp(box,out var tipped,out n,omitProp))return new(1,n,prop:tipped);
         foreach(var a in crowd){
+            if(a==omitTraffic)continue;
             if(a.person){
                 if(box.Near(a.p,PersonReach(a))&&box.Meets(PedestrianBody(a,a.p),out n))return new(4,n,a);
             }else if(MeetsTraffic(box,a,out n))return new(3,n,a);

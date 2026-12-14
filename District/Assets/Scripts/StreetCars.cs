@@ -4,8 +4,8 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector2;
 
 public partial class District {
-    // Opt in only at authored civilian parking rows. Neither active traffic, buses,
-    // scenery on roofs, patrols nor mission vehicles ever enter this registry.
+    // The parking registry owns static bays only; ambient vehicles keep AI
+    // ownership until the separate occupied handoff has been validated.
     sealed class CivilianBay {
         public Transform scenery,damagedBody;
         public Rect[] footprint;
@@ -23,7 +23,8 @@ public partial class District {
     Ride offer;
     float offerUntil;
     const float confirmWindow=2.5f;
-    bool TakeoversAllowed=>!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!driving&&!below&&!Inside&&!paused&&!atlasOpen&&job==Job.None&&!ranni.Active&&!odvoz.Active;
+    bool TakeoversAllowed=>shiftOpen&&desk==DeskPage.Play&&!driving&&!below&&!Inside&&!paused&&!atlasOpen&&!InOpening&&StoryGuideFree;
+    Handling CivilianHandling(int style)=>style switch{0=>hatchback,1=>sedan,2=>estate,3=>crossover,4=>deliveryVan,_=>compact};
 
     // Replace the former visual parking proxy with a broad AABB that is
     // never a solid on its own. Both parked and claimed cars use BodyShape.
@@ -31,7 +32,7 @@ public partial class District {
         walls.RemoveRange(walls.Count-blocks,blocks);
         var r=new Ride{
             label=profiles[style].name,style=style,paint=paint,
-            h=style switch{0=>hatchback,1=>sedan,2=>estate,3=>crossover,4=>deliveryVan,_=>compact},
+            h=CivilianHandling(style),
             p=p,home=p,yaw=heading,homeYaw=heading
         };
         var bounds=CarShape(r).Bounds;
@@ -55,7 +56,7 @@ public partial class District {
         return best;
     }
     void CheckCarOffer(){
-        if(offer!=null&&(clock>=offerUntil||NearStreetCar()!=offer||NearCar))offer=null;
+        if(offer!=null&&(clock>=offerUntil||NearbyTakeover()!=offer||NearCar))offer=null;
     }
     void RestoreFootprint(CivilianBay bay){
         walls.AddRange(bay.footprint);parked.AddRange(bay.footprint);
@@ -68,7 +69,7 @@ public partial class District {
         return true;
     }
     Ride TakeStreetCar(){
-        var r=NearStreetCar();
+        var r=NearbyTakeover();
         if(r==null)return null;
         if(offer!=r||clock>=offerUntil){
             offer=r;offerUntil=clock+confirmWindow;
@@ -76,6 +77,7 @@ public partial class District {
             return null;
         }
         offer=null;
+        if(r.trafficSource!=null)return TakeTrafficCar(r);
         var bay=r.bay;
         foreach(var rect in bay.footprint){walls.Remove(rect);parked.Remove(rect);}
         if(!Free(r,r.p,r.yaw)||!ClearApproach(r)){
@@ -93,9 +95,7 @@ public partial class District {
         bay.scenery.gameObject.SetActive(false);
         r.model.gameObject.SetActive(true);
         rides.Add(r);
-        Reckless(alarmAt);
-        Warn("Krádež auta · "+r.label);
-        Note($"STREETCAR taken {r.label} at {r.p}");
+        ReportTakeover(r,false,TakeoverWitness());
         return r;
     }
 

@@ -144,12 +144,14 @@ public partial class District {
                 var r=NearRide();
                 Hint(pos.x-80,pos.y-48,"E",Refuse(r)!=null?"Jen auto Ranní":r.Alive?"Nastoupit":"Nastoupit · na odpis",160);
             }
-            else if(NearStreetCar() is Ride next){
-                var anchor=Ground(next.p,profiles[next.style].height+.55f);
+            else if(NearbyTakeover() is Ride next){
+                bool occupied=next.trafficSource!=null;
+                var anchor=Ground(occupied?next.trafficSource.p:next.p,profiles[next.style].height+.55f);
                 if(!ShoulderView||cam.WorldToScreenPoint(anchor).z>cam.nearClipPlane)
                     Pin(Screen2(anchor,scale,h),offer==next?alarm:amber);
-                string text=offer==next?"Potvrdit krádež":"Ukrást · "+next.label;
-                Hint(pos.x-94,pos.y-48,"E",text,188);
+                string text=offer==next?(occupied?"Potvrdit převzetí":"Potvrdit krádež")
+                    :(occupied?"Obsazené auto · ":"Prázdné auto · ")+next.label;
+                Hint(pos.x-116,pos.y-48,"E",text,232);
                 if(offer==next)Fill(new(pos.x-94,pos.y-21,188*Clamp01((offerUntil-clock)/confirmWindow),2),alarm);
             }
         }

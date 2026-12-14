@@ -88,7 +88,9 @@ Nová hra začíná ve volné jízdě. Žádnou z misí nemusíš přijmout.
 
 Čas je jen bonus, mise kvůli němu nikdy neskončí. Výsledek hodnotí zvlášť čas doručení a stav vozu. Do 48 s včetně jsou tři hvězdy, do 75 s dvě. Stav vozu se ukáže vpravo dole po nárazu nebo poškození. Když auto skončí na odpis, dones balík pěšky. Na výsledkové obrazovce R spustí rozvoz znovu od pultu s opravenými auty, E vrátí volnou jízdu. Před misí i po ní se dá volně chodit a jezdit. Mise jde zrušit nebo začít znovu v pauze.
 
-**Cizí auta ve volné jízdě** · Dojdi třeba k řadě zaparkovaných vozů západně od červeného crossoveru. Šipka označí konkrétní auto. První **E** nabídne krádež, druhé **E** do 2,5 s ji potvrdí. Když odejdeš, výběr se zruší. Vlastní auto, vozy Ranní a už převzaté auto otevřeš jedním **E**. Řízení i zvuk se liší podle typu auta, od hatchbacku po dodávku. Auta v provozu, trolejbusy a hlídky převzít nejde. Začátek rozvozu obnoví původní parkování.
+**Cizí auta ve volné jízdě** · U prázdného zaparkovaného vozu nebo u dveří řidiče běžného auta, které stojí či se jen pomalu posouvá, nabídne **E** převzetí. Druhý stisk **E** do 2,5 s ho potvrdí. Když auto popojede, odejdeš nebo řidič nemá kam vystoupit, převzetí neproběhne. Zůstane stejný vůz i jeho poškození. Vlastní, služební nebo už převzaté auto otevřeš jedním **E**. Trolejbusy, hlídky a příběhové postavy se tím nemění.
+
+Bez svědka nepřitáhne prázdné auto pozornost. U obsazeného vozu řidič ustoupí a pozornost stoupne. Vidí-li převzetí také blízký chodec, hra naplánuje jednu hlídku se stejnou prodlevou jako u jiných incidentů.
 
 **Pozornost** · Nárazy zvyšují pozornost postupně. Krádež rovnou spustí druhý stupeň. Vlevo nahoře běží pětisekundový odpočet do výjezdu, pak se do provozu na jedné ze dvou hlavních ulic zapojí jedna hlídka. Neobjeví se přímo u hráče, nehoní ho a nezatýká. Další incident neodloží výjezd ani nepřidá druhou hlídku. Chůze nebo jízda pod 45 km/h postupně sníží pozornost, nejdřív po 12 a pak po 8 sekundách. Při pauze nebo rozhovoru odpočet stojí.
 
