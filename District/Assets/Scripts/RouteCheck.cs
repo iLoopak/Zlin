@@ -25,6 +25,7 @@ public partial class District {
         if(skylineCheck||skylineBench||skylineMotion)return;
         if(ProspektCheck||CivicVisualCheck)return;
         if(SkolniSignalProof||osvWestProof||gahEastProof)return;
+        if(ConfigureSkyWeatherProof(args))return;
         rideTransferCheck=System.Array.IndexOf(args,"-rideTransferCheck")>=0;
         cepkovRiverCheck=System.Array.IndexOf(args,"-cepkovRiverCheck")>=0;
         centreNorthCheck=System.Array.IndexOf(args,"-centreNorthCheck")>=0;
@@ -135,6 +136,7 @@ public partial class District {
     int orbitFrames;
     void RunTest(){
         if(CivicVisualCheck){CivicVisualFrames();return;}
+        if(skyWeatherProof){SkyWeatherFrames();return;}
         if(cepkovRiverCheck){CepkovRiverFrames();return;}
         if(centreNorthCheck){CentreNorthFrames();return;}
         if(devMapWarpCheck){CheckDevMapWarp();return;}
