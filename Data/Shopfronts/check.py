@@ -1,4 +1,4 @@
-"""Read the actual six ZCK1 meshes against the two shipping ZL01 tiles."""
+"""Read the six default ZCK1 meshes and optional Dlouhá 507 against shipping tiles."""
 from math import hypot, isfinite
 from pathlib import Path
 import sys
@@ -30,7 +30,13 @@ def check(tile,way,edge,roof,a,b,name,triangle_budget):
         u,v=wall.uv(x,z)
         h=y-tile.grade(x,z)
         coords.append((u,v,h))
-        if name=='Orchard':
+        if name=='Drogerie':
+            # Only edge zero. No apron, and no geometry over the retained windows.
+            assert -.001<u<wall.width+.001 and -.736<v<.325 and -.6<y<2.971
+            assert u>=-.001-.172*v  # angled party wall at the south end
+            if y<2.38:
+                assert v<.203
+        elif name=='Orchard':
             # Includes the side and rear elevations, plus graded parking paint.
             assert -5.3<u<wall.width+1.4 and -70.3<v<24.0 and -1.7<h<8.9
             assert not (6.70<v<11.38), ('service aisle',p)
@@ -55,8 +61,13 @@ def check(tile,way,edge,roof,a,b,name,triangle_budget):
             assert min(h)>2.38 or (max(h)<.21 and a[4]>.95),(name,j,u,v,h)
         if name=='Orchard' and a[6:9]==(255,240,204) and min(h)>3.6 and min(v)>.18:
             letters.extend(u)
+        if name=='Drogerie' and min(v)>.32:
+            assert a[6:9]==(255,239,209) and min(h)>2.49
+            letters.extend(u)
     if name=='Orchard':
         assert max(letters)-min(letters)>18
+    if name=='Drogerie':
+        assert 2.7<max(letters)-min(letters)<3
     print(f'{name:10}: {way:8} {n:6} vertices {ix//3:6} triangles {len(raw):8} bytes')
     return len(raw)
 
@@ -73,7 +84,9 @@ def main():
     ]
     total=sum(check(*entry) for entry in assets)
     assert total<3_500_000
-    print(f'Shop checks PASS: 6 kits, {total} bytes')
+    optional=check(c,55819950,0,4.5,(876.776,62.876),(883.841,75.991),'Drogerie',2900)
+    assert optional<250_000
+    print(f'Shop checks PASS: 6 default kits, {total} bytes + {optional} optional')
 
 
 if __name__=='__main__':

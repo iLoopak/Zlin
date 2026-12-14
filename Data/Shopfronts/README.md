@@ -40,6 +40,29 @@ hračky 120,35 m ([4882412023](https://www.openstreetmap.org/node/4882412023)),
 obuv 132,89 m ([13637909605](https://www.openstreetmap.org/node/13637909605)).
 Vstupy a výlohy jsou scénografie. Všech šest budov zůstává uzavřených.
 
+## Volitelná drogerie · Dlouhá 507
+
+[Blender před a po, omezení a záběry pro Unity](../../Checks/Visuals/Dlouha507/README.md)
+
+Přepínač `-dlouha507` mění pouze západní hranu 0 v Centre, dlouhou 14,897 m.
+Půdorys [OSM 55819950](https://www.openstreetmap.org/way/55819950),
+RÚIAN 4182464. [Bod 810141607](https://www.openstreetmap.org/node/810141607)
+leží uvnitř parcely. [Podklad pro adresu a druh prodejny](https://www.rossmann.cz/obsah/prodejny/zlin)
+slouží jen k určení provozu. Zavřené dveře uprostřed jsou výtvarná volba.
+Bod 69 cm před nimi má X/Z 879,70 / 69,76.
+
+Střecha má Y 4,50 m. Řez v Y 2,93 m nahradí tři nízké řady původních
+oken a ponechá horní řadu. Vitríny sahají 73,5 cm do domu. V úrovni očí
+vyčnívají nejdál madla o 16,6 cm. Neprůhledné sklo ze společného shaderu
+leží za výrobky, přední rovinu naznačují příčky a odlesky. Model nepřidává
+interiér, podlahu, chodník ani kolize. Export pouze této sady v Blenderu 4.5.17
+ponechá původních šest balíků beze změny.
+
+```sh
+blender -t 2 -b --factory-startup --python-exit-code 1 --python Data/Shopfronts/bake.py -- --dlouha507-only --blend Build/Shopfronts/Dlouha507.blend
+python3 -B Data/Shopfronts/check.py
+```
+
 ## Rozšíření a kontrola
 
 - Ověřit druh provozu i obrys. Nepřiřazovat značku, náhodnou nejbližší

@@ -419,11 +419,16 @@ def landing(t,way,datum):
 PEDESTRIAN=(0xe8a95b,PAINT,0)
 
 
-def bake():
+def bake(dlouha507_only=False):
     global fonts
     bpy.ops.wm.read_factory_settings(use_empty=True)
     fonts={key:bpy.data.fonts.load(str(RESOURCES/'Dispecink'/name)) for key,name in (
         ('tall','BarlowCondensed_700Bold.ttf'),('broad','IBMPlexSans_700Bold.ttf'))}
+    if dlouha507_only:
+        b=Wall(Edge(Tile('Centre'),55819950,0),'ShopDrogerie',0)
+        drogerie(b)
+        export(b.name,b.parts())
+        return
     t=Tile('Slope')
     way=55729286
     datum=t.grade(*Edge(t,way,6).xy(27))
@@ -745,6 +750,108 @@ def gallery(b):
     b.label(SILL,'P A S Á Ž',1.027,80.216,.149,5.384,0,'broad')
 
 
+def drogerie(b):
+    """Dlouhá 507. Shallow closed displays, no apron or floor outside the wall."""
+    petrol=(0x19444e,METAL,0)
+    sea=(0x387074,METAL,.02)
+    copper=(0xe79560,METAL,.08)
+    ivory=(0xffefd1,0,.24)
+    jade=(0x80cec0,0,.11)
+    clay=(0xd56f50,0,.12)
+    blue=(0x305167,0,.06)
+    mid=b.w/2
+    # The low parcel leaves just 2.93 m under the retained window row.
+    # Stop deep returns short of the oblique party wall at u=0.
+    b.box(FRAME,0,b.w,0,.022,2.22,2.93)
+    b.box(petrol,.014,b.w-.014,-.04,.179,2.285,2.92)
+    b.box(copper,.03,b.w-.03,.172,.202,2.30,2.337)
+    b.box(ZINC,.01,b.w-.01,.006,.274,2.911,2.96)
+    b.fascia(mid-2.58,mid+2.58,.29,2.683,.574,0,petrol,FRAME)
+    b.label(ivory,'D R O G E R I E',.583,mid,.324,2.676,0,'broad')
+    for sign in (-1,1):
+        x=mid+sign*4.97
+        b.bar(copper,x,.184,2.608,3.98,.017,.024)
+        b.bar(copper,x,.184,2.537,3.98,.017,.012)
+    for u in (0,b.w-.25):
+        b.box(STONE_LIP,u,u+.25,0,.115,-.59,2.285)
+    b.box(FRAME,.16,b.w-.16,-.735,-.7,-.59,2.27)
+    # Two fixed leaves. The kick plates meet the sloping ground, with
+    # handles and contrast stripes proud of the dark panes.
+    bottom=b.g(mid)+.103
+    b.box(FRAME,mid-1.17,mid+1.17,-.14,.005,-.59,2.24)
+    for sign in (-1,1):
+        x=mid+sign*.523
+        b.bar(sea,x,.018,1.135,1.036,.058,2.205)
+        b.panel(PANE,x,.054,1.175,.924,1.93)
+        b.panel(LIGHT,x,.061,1.961,.924,.355)
+        b.bar(ZINC,x,.051,bottom+.079,.928,.034,.158)
+        b.panel(ivory,x,.066,1.012,.924,.035)
+        b.panel(copper,x,.067,1.076,.924,.015)
+        u=mid+sign*.151
+        for h in (.832,1.374):
+            b.bar(FRAME,u,.092,h,.048,.095,.044)
+        b.bar(SILL,u,.148,1.103,.038,.036,.596)
+        b.bar(petrol,mid+sign*1.102,.021,1.10,.121,.192,2.31)
+
+    def pump(u,h,tint,height):
+        neck=h+height
+        b.lathe(tint,u,-.276,((h,.079),(neck-.04,.079),(neck,.038)),8)
+        b.bar(FRAME,u,-.276,neck+.028,.068,.071,.061)
+        b.bar(SILL,u+.035,-.276,neck+.063,.138,.047,.021)
+        b.panel(sea if tint==ivory else ivory,u,-.195,h+height*.46,.102,.083)
+
+    def jar(u,h,tint):
+        b.lathe(tint,u,-.252,((h,.101),(h+.114,.101)),8)
+        b.lathe(SILL,u,-.252,((h+.114,.105),(h+.151,.105)),8)
+
+    # A pair of stepped displays on each side. Glass is opaque in the
+    # district shader, so put it behind the stock and frame the near plane.
+    for u in (3.31,b.w-3.31):
+        b.box(petrol,u-.049,u+.049,-.68,.112,-.59,2.24)
+    bays=((.248,3.28),(3.34,mid-1.16),(mid+1.16,b.w-3.34),(b.w-3.28,b.w-.248))
+    for i,(a,z) in enumerate(bays):
+        x=(a+z)/2
+        sill=.435 if i<2 else .33
+        b.box(BASE,a,z,-.61,.045,-.59,sill)
+        b.box(STONE_LIP,a,z,-.635,.135,sill-.067,sill)
+        b.box(PANE,a,z,-.68,-.642,sill-.014,2.266)
+        b.box(FRAME,a,z,-.68,.079,2.177,2.269)
+        b.bar(MILK,x,-.289,2.168,z-a-.25,.089,.022)
+        for u in (a+.032,z-.032):
+            b.box(petrol,u-.032,u+.032,-.665,.089,sill,2.231)
+        b.bar(sea,x,.047,1.94,z-a-.12,.089,.054)
+        b.bar(sea,x,.044,(sill+2.178)/2,.054,.092,2.178-sill)
+        b.panel(LIGHT,x,-.628,2.047,z-a-.149,.24)
+        # Broken sky streaks on the front plane, clear of the merchandise.
+        for offset,width,drop in ((.21,.062,.395),(.336,.023,.264)):
+            edge=a+offset
+            b.face((0x78949a,0,.03),(edge+drop*.52+width,.026,1.91-drop),
+                   (edge+drop*.52,.026,1.91-drop),(edge,.026,1.91),(edge+width,.026,1.91))
+        d=1 if i in (0,2) else -1
+        warm=i in (1,2)
+        card,ink=(0xe6b18b,clay) if warm else (0x8dbdb7,jade)
+        u=x+d*.644
+        # Round-ended colour card behind each featured group.
+        arch=[(u+.477*cos(j*pi/12),-.607,1.241+.477*sin(j*pi/12)) for j in range(13)]
+        b.face((card,0,.14),(u+.477,-.607,.52),(u-.477,-.607,.52),*reversed(arch))
+        b.box(sea,a+.106,z-.106,-.57,-.085,sill,.674)
+        b.bar(SILL,x,-.319,.689,z-a-.213,.491,.03)
+        b.bar(HONEY,u,-.327,.847,1.014,.456,.286)
+        for j,tint in enumerate((ink,ivory,blue) if warm else (ivory,blue,ink)):
+            pump(u+(j-1)*.243,.99,tint,(.222,.305,.268)[(j+i)%3])
+        v=x-d*.692
+        b.bar(blue,v,-.316,.777,.966,.433,.146)
+        for j in range(3):
+            if warm:
+                jar(v+(j-1)*.25,.85,(jade,ink,ivory)[j])
+            else:
+                h=(.252,.326,.301)[j]
+                b.bar((ivory,clay,ivory)[j],v+(j-1)*.191,-.283,.85+h/2,.165,.161,h)
+                b.panel(sea,v+(j-1)*.191,-.198,.944,.124,.038)
+        if warm:
+            jar(v,1.001,blue)
+
+
 def secondary(slope,centre):
     for t,way,n,label,datum,artist in (
         (centre,33903920,0,'ShopBank',.02,bank),
@@ -759,9 +866,10 @@ def secondary(slope,centre):
 
 if __name__=='__main__':
     args=ArgumentParser()
+    args.add_argument('--dlouha507-only',action='store_true')
     args.add_argument('--blend',type=Path)
     opt=args.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
-    bake()
+    bake(opt.dlouha507_only)
     if opt.blend:
         path=opt.blend.resolve()
         path.parent.mkdir(parents=True,exist_ok=True)
