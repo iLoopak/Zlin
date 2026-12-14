@@ -35,6 +35,7 @@ public partial class District {
         f.outfit=outfit;
         f.streetCast=outfit.Active||role!=CastRole.Extra&&UseStreetCast();
         if(role==CastRole.Zanka&&ZankaPortraitEnabled)f.zankaPortrait=Forms.LoadZankaPortrait(f.streetCast);
+        var dagmar=role==CastRole.Dagmar?DagmarHead(f.streetCast):null;
         f.root=new GameObject(style.ToString()).transform;
         f.root.localScale=Vector3.one*f.scale;
         int skin=id%5==2?0xa56845:id%3==1?0xd3966f:0xe1aa82;
@@ -47,7 +48,11 @@ public partial class District {
         if(outfit.Active){fabric=outfit.shell;hair=outfit.hair;pants=outfit.denim;}
         var b=new Forms(f.streetCast);
         float w=build;
-        if(player)CourierShell(b);
+        if(dagmar!=null){
+            fabric=0xab754c;
+            DagmarCoat(b,fabric);
+        }
+        else if(player)CourierShell(b);
         else if(f.zankaPortrait!=null)ZankaShirt(b,fabric,skin,style!=Look.Server);
         else if(NewStreetFigure(f))TailoredStreetTorso(b,f,fabric,skin);
         else{
@@ -79,7 +84,7 @@ public partial class District {
         }
         if(outfit.Active)StreetLayers(b,f);
         else if(role==CastRole.Extra)Layers(b,f,fabric);
-        else if(f.zankaPortrait==null)Wardrobe(b,f,fabric);
+        else if(f.zankaPortrait==null&&dagmar==null)Wardrobe(b,f,fabric);
         else if(style==Look.Server)ZankaApron(b);
         var (headScale,jacket,shoulder,sleeve)=CastFit(role);
         if(jacket!=1)b.StretchCast(new(jacket,1,1));
@@ -88,12 +93,13 @@ public partial class District {
             CastRole.Extra=>NewStreetFigure(f)?TailoredStreetFace(f,skin,hair):Head(f,skin,hair),
             CastRole.Vojta=>Vojta.Sculpt(f),
             CastRole.Zanka when f.zankaPortrait!=null=>f.zankaPortrait.Attach(f.chest),
+            CastRole.Dagmar when dagmar!=null=>dagmar.Attach(f.chest),
             _=>PortraitHead(f)
         };
         // Scale around the base of the chin; do not move the neck pivot.
         f.head.localScale=outfit.Active?new Vector3(1.06f,1.05f,1.05f):headScale;
         if(outfit.Active)fabric=outfit.sleeve;
-        for(int i=0;i<2;i++)Limbs(f,i,fabric,pants,shoes,skin,shoulder,sleeve);
+        for(int i=0;i<2;i++)Limbs(f,i,fabric,pants,shoes,skin,shoulder,sleeve,dagmar!=null);
         var shadow=new Forms();
         shadow.Spot(0,.013f,0,1.47f,1.26f,0x110e1c,.56f);
         shadow.Spot(.031f,.014f,-.067f,.89f,.863f,0x14111b,.47f);
@@ -126,7 +132,7 @@ public partial class District {
         else Hair(b,f,hair);
         var head=b.Finish("Head",f.chest);head.localPosition=new(0,.625f,.029f);return head;
     }
-    void Limbs(Figure f,int i,int fabric,int pants,int shoes,int skin,float shoulder,float sleeve){
+    void Limbs(Figure f,int i,int fabric,int pants,int shoes,int skin,float shoulder,float sleeve,bool tailoredCoat){
         int side=i==0?-1:1;
         var b=new Forms(f.streetCast);
         bool fitted=f.role==CastRole.Vojta&&VojtaFit.Active;
@@ -165,6 +171,7 @@ public partial class District {
         f.shade[i]=b.Finish("Sole shadow",f.root,true);
         b=new Forms(f.streetCast);
         if(f.style==Look.Courier)Raglan(b,side,false);
+        else if(tailoredCoat)DagmarSleeve(b,fabric,side,false);
         else if(f.zankaPortrait!=null)ZankaSleeve(b,f.style==Look.Server?fabric:ZankaPetrol,f.style==Look.Server,side);
         else b.Loft(fabric,Cloth,(-.343f,.046f,-.046f,.043f,.042f),(-.306f,.069f,-.078f,.062f,.058f),
             (-.263f,.061f,-.073f,.057f,.056f),(-.237f,.071f,-.085f,.065f,.064f),
@@ -190,6 +197,7 @@ public partial class District {
             }
         }else{
             if(f.style==Look.Courier)Raglan(b,side,true);
+            else if(tailoredCoat)DagmarSleeve(b,fabric,side,true);
             else b.Loft(f.zankaPortrait!=null?ZankaPetrol:fabric,Cloth,(-.255f,.044f,-.046f,.047f,.041f),(-.224f,.061f,-.059f,.062f,.052f),
                 (-.192f,.053f,-.057f,.055f,.051f),(-.127f,.061f,-.063f,.075f,.06f),
                 (-.063f,.067f,-.064f,.078f,.063f),(.011f,.061f,-.062f,.062f,.055f));

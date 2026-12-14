@@ -218,17 +218,20 @@ sealed partial class Forms {
             return joint;
         }
 
-        public static ZankaPortrait Read(string name){
+        // Dagmar shares only this two-bone reader. Her DM01 stream is a head
+        // without hands; never accept it in place of a complete ZP02 rig.
+        public static ZankaPortrait Read(string name,bool headOnly=false){
             var asset=Resources.Load<TextAsset>(name);
             if(!asset)return null;
             var raw=asset.bytes;
             if(raw==null||raw.Length<20)return null;
             using var memory=new System.IO.MemoryStream(raw,false);
             using var r=new System.IO.BinaryReader(memory);
-            if(r.ReadUInt32()!=0x3230505au)return null; // ZP02
+            if(r.ReadUInt32()!=(headOnly?0x31304d44u:0x3230505au))return null; // DM01 or ZP02
             int v=r.ReadInt32(),n=r.ReadInt32(),h=r.ReadInt32(),m=r.ReadInt32();
             if(v<1200||v>65000||n<3||n>390000||n%3!=0||
-               h<100||h>6000||m<3||m>36000||m%3!=0||raw.Length!=20+29*(v+h)+2*(n+m))return null;
+               (headOnly?(h!=0||m!=0):(h<100||h>6000||m<3||m>36000||m%3!=0))||
+               raw.Length!=20+29*(v+h)+2*(n+m))return null;
             var p=new Vector3[v];var norm=new Vector3[v];var col=new Color32[v];
             var tex=new Vector2[v];var weights=new BoneWeight[v];var ind=new int[n];
             var sleeve=new Forms();

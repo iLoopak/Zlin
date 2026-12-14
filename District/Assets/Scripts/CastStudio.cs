@@ -7,6 +7,7 @@ public partial class District {
     bool castStudio;
     static readonly bool streetLineup=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-street-lineup")>=0;
     static readonly bool zankaProof=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-zanka-proof")>=0;
+    static readonly bool dagmarProof=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-dagmar-proof")>=0;
     void StudioCast(Forms floor){
         castStudio=true;
         if(streetLineup){StudioStreetPeople(floor);return;}
@@ -34,6 +35,7 @@ public partial class District {
         // A separate inspection mark keeps the neighbouring actors out of
         // the profile lens. No extra actor in the regular lineup or street.
         if(zankaProof)Stand(CastFigure(CastRole.Zanka),44,202);
+        if(dagmarProof)Stand(CastFigure(CastRole.Dagmar),48,180);
         floor.Finish("Studio");
         cam.fieldOfView=16;
     }
@@ -96,6 +98,8 @@ public partial class District {
             case 67 when zankaProof:Frame(new(44,1.735f,0),new(-1.772f,.125f,.313f),"zanka-profile");break;
             case 70:Frame(new(27.17f,1.789f,-.044f),new(-.153f,.091f,-1.47f),"vojta");break;
             case 75 when zankaProof:Frame(new(44,1.182f,0),new(-1.42f,1.51f,-5.34f),"zanka-apron");break;
+            case 76 when dagmarProof:Frame(new(48,1.58f,0),new(-.24f,-.08f,-1.52f),"dagmar-portrait");break;
+            case 78 when dagmarProof:Frame(new(48,1.40f,0),new(-1.91f,.69f,-2.73f),"dagmar-three");break;
             case 80:Debug.Log("ROUTE PASS – cast lineup");Application.Quit();break;
         }
     }

@@ -39,6 +39,111 @@ public partial class District {
         _=>(Vector3.one,1,1,1)
     };
 
+    // Dagmar: a single unbroken coat body, from the hem to the shoulder.
+    // The revers and cashmere share this curved cutting surface, so neither
+    // needs to float in front of a second, generic jacket or meet a boxy neck.
+    static void DagmarCoat(Forms b,int wool){
+        const int knit=0x5c5754,edge=0x70442f,button=0x47312a;
+        (float y,float w,float d)[] cut={
+            (-338,213,181),(-326,216,184),(-165,208,169),(0,195,148),
+            (152,163,129),(268,178,142),(361,196,151),(435,207,148),
+            (482,210,125),(506,189,111),(537,143,93),(570,78,66)
+        };
+        (float w,float d) Size(float y){
+            int k=0;
+            while(k<cut.Length-2&&cut[k+1].y<y)k++;
+            float t=InverseLerp(cut[k].y,cut[k+1].y,y);
+            return (Lerp(cut[k].w,cut[k+1].w,t),Lerp(cut[k].d,cut[k+1].d,t));
+        }
+        Vector3 Shell(float angle,float y){
+            var (width,depth)=Size(y);
+            float pleat=InverseLerp(402,-330,y)*(3*Sin(7*angle+.006f*y)+4*Sin(12*angle-.002f*y));
+            return new(Sin(angle)*width,y,6+Cos(angle)*(depth+pleat));
+        }
+        Vector3 Face(float x,float y,float lift){
+            var (width,_)=Size(y);
+            var p=Shell((float)System.Math.Asin(Clamp(x/width,-1,1)),y);
+            return p+Vector3.forward*lift;
+        }
+        float Y(int j){
+            int k=Min(cut.Length-2,j/4);
+            return Lerp(cut[k].y,cut[k+1].y,(j-k*4)*.25f);
+        }
+        b.CastGrid(Cloth,80,44,(i,j)=>Shell(i*PI/40,Y(j)),(i,j)=>{
+            float t=.085f+.046f*Sin(.91f*i+.13f*j)+.029f*Sin(3*i-.31f*j);
+            return CastMix(wool,0x523522,j==0?.58f:i==40?.28f:t);
+        },true);
+        b.CastGrid(Cloth,80,2,(i,j)=>Shell(i*PI/40,-338)*(1-.475f*j)+Vector3.down*(338*.475f*j),
+            (i,j)=>edge,true,true);
+        // Soft V and vertical rib. Each piece ends beneath the adjacent one.
+        float Opening(float y)=>Lerp(3,78,InverseLerp(235,511,y));
+        b.CastGrid(Cloth,44,24,(i,j)=>{
+            float y=231+13*j;
+            return Face((Opening(y)+7)*(i/22f-1),y,3.8f+.83f*Cos(PI*i*.5f));
+        },(i,j)=>CastMix(knit,0x28272a,.12f+.07f*Cos(PI*i*.5f)+.04f*Sin(1.7f*j)));
+        // Dark base, folded cashmere lip and a return inside the neck mesh.
+        float[] h={465,493,514,518,532,567,594,601,604,598,572,558};
+        float[] radius={100,91,84,86,91,89,80,74,63,52,43,33};
+        float[] depth={130,111,101,108,111,101,86,81,73,65,56,41};
+        b.CastGrid(Cloth,112,11,(i,j)=>{
+            float a=2*PI*i/112,c=Cos(a),r=.95f*Cos(i*PI*.5f)+1.4f*Sin(4*a+j*.66f);
+            float drape=InverseLerp(3,8,j)*(-13*c+5*Sin(3*a+.37f)-5*Sin(a));
+            return new(Sin(a)*(radius[j]+r),h[j]+drape,19+c*(depth[j]+r));
+        },(i,j)=>CastMix(knit,0x181519,.10f+.085f*Cos(i*PI*.5f)+.04f*Sin(i*.39f)
+                        +(j==2?.39f:j>7?.12f*(j-7):0)),true,false,false);
+        // The narrow notch is a real turn along the outer silhouette,
+        // not an intersection of two triangular lapel cards.
+        (float y,float x)[] corners={(228,9),(273,32),(377,98),(444,150),
+            (457,157),(464,113),(477,158),(510,144),(538,121),(561,98),(568,79)};
+        for(int s=-1;s<=1;s+=2){
+            Vector3 Revers(int i,int j,float back=0){
+                int k=Min(corners.Length-2,j/2);
+                float t=.5f*(j-2*k),u=i/12f;
+                float y=Lerp(corners[k].y,corners[k+1].y,t);
+                float x=Lerp(Opening(y)-1,Lerp(corners[k].x,corners[k+1].x,t),u);
+                float fold=9+9*Sin(u*PI)+8*InverseLerp(450,530,y);
+                return Face(s*x,y,fold+back);
+            }
+            b.CastGrid(Cloth,12,20,(i,j)=>Revers(i,j),(i,j)=>
+                CastMix(0xba8050,edge,.15f+.13f*Sin(i*.57f)+.10f*Sin(2.4f*j+.22f*i)+(i==12?.32f:0)),
+                false,s<0,false);
+            b.CastGrid(Cloth,12,20,(i,j)=>Revers(i,j,-3),(i,j)=>edge,false,s>0,false);
+            foreach(int i in new[]{0,12})
+                b.CastGrid(Cloth,1,20,(u,j)=>Revers(i,j,-3*u),(u,j)=>edge,false,(i==0)==(s>0),false);
+            b.Stroke(edge,Cloth,4,3,Face(91*s,76,2),Face(128*s,39,2),Face(152*s,-9,2),.6f,.68f);
+        }
+        b.CastGrid(Cloth,2,20,(i,j)=>Face(10+i*2,-337+j*28,2.4f),(i,j)=>i==0?edge:wool);
+        for(int j=0;j<3;j++){
+            float y=189-112*j;
+            Detail(b,button,Face(-9,y,5),10,10,5,Leather);
+            Detail(b,0x836149,Face(-9,y,9),6,6,2,Leather);
+        }
+    }
+
+    // Round cap comes inward to meet the shoulder seam. Overlap the two
+    // elbow pieces around the existing joint instead of adding a new bone.
+    static void DagmarSleeve(Forms b,int wool,int side,bool forearm){
+        (float y,float x,float r,float d)[] cut=forearm?
+            new (float,float,float,float)[]{
+                (-251,0,43,44),(-249,0,49,50),(-244,0,50,51),(-236,0,50,51),
+                (-164,0,52,55),(-96,-2,56,59),(-57,-2,56,60),(-32,-2,55,59),
+                (-19,-2,57,60),(0,-2,55,55),(17,-2,50,51),(33,-3,39,42),(43,-3,9,10)
+            }:
+            new (float,float,float,float)[]{
+                (-349,-1,9,10),(-341,-1,39,40),(-326,-1,51,53),(-308,-1,55,57),
+                (-291,-1,56,59),(-277,-1,55,58),(-262,-2,58,61),(-238,-1,57,60),
+                (-154,-2,58,68),(-83,-4,63,76),(-22,-7,68,82),(0,-11,68,83),
+                (15,-16,67,81),(31,-24,61,73),(43,-33,54,62),(54,-42,40,44),(58,-51,23,29)
+            };
+        b.CastGrid(Cloth,28,cut.Length-1,(i,j)=>{
+            var (y,x,r,d)=cut[j];
+            float a=PI*i/14;
+            float pleat=1.3f*Sin(4*a+.24f*j)+.8f*Sin(7*a+j*.19f);
+            return new(side*x+Sin(a)*(r+pleat),y,Cos(a)*(d+pleat));
+        },(i,j)=>CastMix(wool,0x523522,.07f+.045f*Sin(i*.91f+.19f*j)+
+                        (forearm&&j<2?.37f:i==14?.14f:0)),true,false,false);
+    }
+
     static void CourierKit(Forms b){
         if(VojtaFit.Active){VojtaFit.Kit(b);return;}
         const int canvas=0x24333a,webbing=0x181f23,turn=0xedddbc;

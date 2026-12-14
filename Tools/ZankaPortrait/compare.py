@@ -181,6 +181,12 @@ def direction(heading,tilt):
 
 # Other than mesh inputs, base and candidate use the same optics and pose.
 views={
+    'dagmar':('stand',-9,-3,2.4,.431,(0,.02,1.435),(512,535)),
+    'dagmar-side':('stand',73,6,2.4,.442,(0,.02,1.435),(426,492)),
+    'dagmar-back':('stand',152,8,2.4,.58,(0,.02,1.394),(440,480)),
+    'dagmar-mid':('stand',-35,12,2.4,.92,(0,.02,1.28),(452,585)),
+    'dagmar-play':('stand',-36,37.5,8.15,None,(0,0,1.23),(1440,833)),
+    'dagmar-body':('stand',18,12,2.4,1.86,(0,.02,.806),(320,530)),
     'body':('stand',-15,4,3.10,2.1,(0,0,.91),(505,810)),
     'fullback':('stand',156,18,3.10,2.1,(0,0,.91),(505,810)),
     'mid':('stand',-15,16,3.10,1.1,(0,0,1.29),(602,680)),
@@ -220,6 +226,14 @@ for name in args.views.split(','):
         if name in ('intro','counter','turn'):
             sc.render.border_min_x=.365;sc.render.border_max_x=.635
             sc.render.border_min_y=.387;sc.render.border_max_y=.845
+        if name=='dagmar-play':
+            # 3/4 desktop preset, neutral grade, no camera compression. Yaw the
+            # actor around its pivot. The border is a 1:1 crop, not a zoom.
+            cam.rotation_euler=(-direction(yaw,30)).to_track_quat('-Z','Y').to_euler()
+            cam.location-=direction(yaw+90,0)*.92
+            cam.data.lens=cam.data.sensor_height/(2*math.tan(math.radians(28.5)))
+            sc.render.border_min_x=.35;sc.render.border_max_x=.54
+            sc.render.border_min_y=.185;sc.render.border_max_y=.51
     sc.render.filepath=str((args.output/(name+'.png')).resolve())
     bpy.ops.render.render(write_still=True)
     mesh=obj.data;bpy.data.objects.remove(obj,do_unlink=True);bpy.data.meshes.remove(mesh)

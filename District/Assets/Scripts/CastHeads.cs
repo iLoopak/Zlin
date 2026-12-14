@@ -34,6 +34,19 @@ public partial class District {
             return c+new Vector3(x*Sin(angle)*Cos(lat),y*Sin(lat),z*Cos(angle)*Cos(lat));
         },(_,_)=>colour,true);
     }
+    static readonly bool dagmarOriginal=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-dagmar-original")>=0;
+    static readonly Forms.ZankaPortrait[] dagmarHeads=new Forms.ZankaPortrait[2];
+    static readonly bool[] lookedForDagmar=new bool[2];
+    static Forms.ZankaPortrait DagmarHead(bool street){
+        if(dagmarOriginal)return null;
+        int tier=street?0:1;
+        if(!lookedForDagmar[tier]){
+            lookedForDagmar[tier]=true;
+            dagmarHeads[tier]=Forms.ZankaPortrait.Read(street?"DagmarPortraitStreet":"DagmarPortrait",headOnly:true);
+        }
+        return dagmarHeads[tier];
+    }
+
     static Transform PortraitHead(Figure f){
         var b=new Forms(f.streetCast);
         var role=f.role;
