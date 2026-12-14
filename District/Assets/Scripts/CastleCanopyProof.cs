@@ -36,6 +36,18 @@ public partial class District {
         Debug.LogError("CASTLE CANOPY FAIL – "+reason);Application.Quit(2);
     }
 
+    bool castleSurfaceClear;
+    void CaptureCastleCanopySurface(){
+        if(!ParkArtFlag("-castleTreeProof")||chartBytes==null)return;
+        for(int i=1;i<castleCanopyWalk.Length;i++){
+            V a=castleCanopyWalk[i-1],b=castleCanopyWalk[i];
+            int n=CeilToInt(D(a,b)/.19f);
+            for(int j=0;j<=n;j++)
+                if(Surface(V.Lerp(a,b,j/(float)n))!=54)return;
+        }
+        castleSurfaceClear=true;
+    }
+
     void CastleCanopyFrames(){
         if(stage==0){
             bool expected=CastleCanopyRequested()&&!ParkArtFlag("-castleTreeFallbackProof");
@@ -56,13 +68,16 @@ public partial class District {
                     CastleCanopyFailure($"existing castle trunk missing collision at {root}");return;
                 }
             }
+            if(!castleSurfaceClear){
+                CastleCanopyFailure("castle footway surface check failed");return;
+            }
             int samples=0;float len=0;
             for(int i=1;i<castleCanopyWalk.Length;i++){
                 V a=castleCanopyWalk[i-1],b=castleCanopyWalk[i];float l=D(a,b);len+=l;
                 int n=CeilToInt(l/.19f);
                 for(int j=0;j<=n;j++){
                     V p=V.Lerp(a,b,j/(float)n);samples++;
-                    if(Solid(p,.39f)||Surface(p)!=54){
+                    if(Solid(p,.39f)){
                         CastleCanopyFailure($"castle footway clearance failed at {p}");return;
                     }
                 }
