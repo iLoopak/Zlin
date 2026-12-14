@@ -113,13 +113,20 @@ sealed partial class Forms {
             void Half(V p,V q,bool forward){
                 V n=Left((q-p).normalized);
                 int frost=forward?0xb7c5c6:0x9cadb2;
+                if(!close){
+                    // Retain every major seam after the 13 x 13 joints
+                    // disappear. Their average tint is baked into the panel.
+                    frost=forward?0xadbdc0:0x96a6ac;
+                    V line=p+n*.045f;
+                    Band(line,line+(q-p).normalized*.13f,sill,top,White);
+                }
                 for(int row=0;row<6;row++){
                     float y=sill+row*2.7f;
                     int variation=row==2||row==4?0x0d0e0e:0;
                     Band(p,q,y,y+2.7f,frost-variation,0,.053f);
                     Band(p+n*.022f,q+n*.022f,y,y+.095f,Steel,Metal);
-                    if(!close)continue;
                     Band(p+n*.027f,q+n*.027f,y+.095f,y+.161f,0x637079);
+                    if(!close)continue;
                     // Shallow, low-contrast joints; one continuous vertical
                     // strip across six tiers, never individual block meshes.
                     for(int j=1;j<13;j++){
@@ -151,7 +158,7 @@ sealed partial class Forms {
                 Band(a,b,hi-.38f,hi,White,Metal);
             }else{
                 float middle=top-5.77f;
-                Band(a,b,sill,middle,0x17222c);
+                Band(a,b,sill,middle,close?0x17222c:0x21303b);
                 Band(a,b,middle,hi,0x233440,Metal);
                 Band(a+n*.018f,b+n*.018f,middle-.055f,middle+.047f,0x101d29);
                 Band(a+n*.028f,b+n*.028f,sill,sill+.105f,Steel,Metal);
@@ -173,7 +180,7 @@ sealed partial class Forms {
                             Band(p+n*.024f,q+n*.024f,top-12.14f,top-12.08f,0xe3e1c4);
                         }
                     }
-                }else if(j%2==0)Band(p+.024f*n,p+.024f*n+.1f*(q-p),lo,hi,Frame);
+                }else Band(p+.024f*n,p+.024f*n+.06f*(q-p),lo,hi,Frame);
             }
             V over=n*(low?.15f:.11f);
             Band(a+over,b+over,hi-.17f,hi+.018f,White,Metal);
