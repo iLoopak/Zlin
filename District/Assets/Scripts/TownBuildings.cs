@@ -123,6 +123,9 @@ public partial class District {
         }
         // Preserve the procedural window RNG sequence for the next streets.
         if(villa)return;
+        // ARCHITECTURE:BEGIN zamek-shell-parcel
+        if(castle&&InstallCastleShell(ring,top,floor))return;
+        // ARCHITECTURE:END zamek-shell-parcel
         if(sportovni!=null&&id==SportovniShellId)return;
         // ARCHITECTURE:BEGIN u13-install
         if(id==40671400&&InstallUniversity(ring,top,floor))return;

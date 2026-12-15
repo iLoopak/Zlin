@@ -434,7 +434,10 @@ Shader "District/Dusk" {
     if(k==3)rgb*=half3(1.06,1.04,1.03);
     rgb*=1-.58*contact*saturate(1-glow)*(1-cafe);
     if(k==6)rgb*=.77+.34*saturate((h-2)*.27);
-    if(k<1||(k>4&&k!=11))rgb*=.88+.14*grit;
+    // Matte Zámek mansard: no projected joints, metal glints or grit.
+    // Keep the common directional light, weather lighting, shadows and haze.
+    const int CastleRoof=28;
+    if(k<1||(k>4&&k!=11&&k!=CastleRoof))rgb*=.88+.14*grit;
     if(k==0)rgb*=.82+.13*fine+.21*broad;
     if(k==5)rgb*=.87;
     if(k==4)rgb+=half3(.054,.074,.104)*AtmoWetness()*smoothstep(.54,.73,.68*broad+.23*grit+.09*fine)*(1-.48*roofRain);
