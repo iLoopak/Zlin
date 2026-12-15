@@ -87,6 +87,7 @@ public partial class District {
             magnification=1.03f;orbit=desiredOrbit=shot.Item3;hideHud=true;
             Draw(2);Checkpoint(shot.Item1);return;
         }
+        if(TrailFlag("-vrsavaFloraFrames")&&FloraProofViews(stage-(TrailFlag("-vrsavaLandingFrame")?9:8)))return;
         Debug.Log("ROUTE PASS – Vršava foot-only, independent seams, both walking directions.");
         Application.Quit();
     }

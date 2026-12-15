@@ -17,20 +17,26 @@ public partial class District {
     }
 
     const int Orchard=55729286;
+    static readonly Tenant drogerie=new(55819950,"ShopDrogerie",0,
+        new(876.776f,62.876f),new(883.841f,75.991f),4.5f,2.93f);
+    // Retain a baseline for paired QA captures, never a gameplay toggle.
+    static readonly bool drogerieBaseline=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-streetTest")>=0
+        &&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-dlouha507Baseline")>=0;
     static readonly Tenant[] tenants={
         new(Orchard,"ShopOrchard",6,new(-52.247f,651.058f),new(-45.069f,683.195f),-6.40f,0),
         new(33903920,"ShopBank",0,new(850.30f,77.75f),new(846.07f,70.31f),14.7f,3.54f),
         new(33903899,"ShopOven",13,new(604.04f,182.86f),new(606.01f,193.83f),8.7f,-2.55f),
         new(55781162,"ShopRemedy",4,new(714.59f,79.46f),new(724.50f,75.26f),13.7f,2.04f),
         new(55972887,"ShopLaundry",4,new(-20.13f,830.75f),new(-23.71f,822.56f),-6.5f,-6.76f),
-        new(36987659,"ShopGallery",7,new(490.46f,503.20f),new(516.91f,652.82f),-5.6f,-5.86f)
+        new(36987659,"ShopGallery",7,new(490.46f,503.20f),new(516.91f,652.82f),-5.6f,-5.86f),
+        drogerie
     };
     int tenantCount;
     bool shopProof,shopBase;
 
     Tenant DressTenant(int id,float roof,V[] ring,Forms dst){
         foreach(var t in tenants){
-            if(t.parcel!=id)continue;
+            if(t.parcel!=id||(t==drogerie&&drogerieBaseline))continue;
             var args=System.Environment.GetCommandLineArgs();
             bool test=System.Array.IndexOf(args,"-streetTest")>=0;
             if(test&&System.Array.IndexOf(args,"-shopBase")>=0)return null;
@@ -40,6 +46,7 @@ public partial class District {
                 return null;
             }
             tenantCount++;
+            RememberCentreEdge(t);
             if(test)Debug.Log($"SHOP {t.kit}: {dst.VertexCount} vertices, parcel {id}");
             if(id==Orchard){
                 // Local lights baked into the existing weather-aware street field.
@@ -52,6 +59,32 @@ public partial class District {
         return null;
     }
 
+    // -shopCheck -dlouha507Frames: fixed eye-level views on the existing footway.
+    void DrogerieFrames(){
+        V axis=(drogerie.b-drogerie.a).normalized;
+        V At(float u,float v)=>drogerie.a+axis*u-Right(axis)*v;
+        if(stage==0){
+            for(float u=.5f;u<14.5f;u+=.125f){
+                if(Solid(At(u,.69f),.35f)||!HitsParcels(At(u,-.28f),.24f)){
+                    Debug.LogError($"SHOP Dlouhá 507 clearance / backing at {u:F2}");
+                    Application.Quit(2);return;
+                }
+            }
+        }
+        if(stage>=2){
+            Debug.Log($"ROUTE PASS – Dlouhá 507, closed frontage, {tenantCount} façades");
+            Application.Quit();return;
+        }
+        bool front=stage==0;
+        foot=focus=At(7.45f,8.5f);velocity=V.zero;hideHud=true;
+        Draw(2);
+        cam.fieldOfView=front?58:43;
+        cam.transform.position=Ground(front?At(7.45f,6.72f):At(.45f,5.95f),1.75f);
+        cam.transform.LookAt(P(At(front?7.45f:4.03f,0),1.64f));
+        Shader.SetGlobalFloat("_Lift",0);
+        Checkpoint(front?"01-dlouha":"02-dlouha-detail");
+    }
+
     // -streetTest <folder> -shopCheck [-shopBase]. Use the ordinary follow
     // camera and test contacts in both variants; no clickable fake doors.
     void ShopFrames(){
@@ -61,10 +94,15 @@ public partial class District {
             var t=tenants[i];V axis=(t.b-t.a).normalized;
             return t.a+axis*u-Right(axis)*v;
         }
+        int expected=shopBase?0:tenants.Length-(drogerieBaseline?1:0);
+        if(tenantCount!=expected){
+            Fail($"expected {expected} façades, got {tenantCount}");return;
+        }
+        if(edgeReview){CentreEdgeFrames();return;}
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-dlouha507Frames")>=0){
+            DrogerieFrames();return;
+        }
         if(stage==0){
-            if(tenantCount!=(shopBase?0:tenants.Length)){
-                Fail($"expected {(shopBase?0:tenants.Length)} façades, got {tenantCount}");return;
-            }
             // Cross from the far bays to the marked closed entrance. Also
             // allow the player to walk along the full shop without snagging.
             for(float q=.62f;q<=15;q+=.13f){

@@ -45,7 +45,7 @@ public partial class District {
         below=false;atlasOpen=false;doorStart=-10;
         ResetStreetLamps();ResetLooseProps();
         ResetWalkerImpacts();
-        RestoreStreetCars();
+        RestoreStreetCars();RestoreTrafficCars();
         foreach(var r in rides)Repair(r);
         ride=rides[0];
         if(retry||driving){driving=false;foot=counter;facing=150;velocity=V.zero;SnapView();}

@@ -20,6 +20,7 @@ Shader "District/Dusk" {
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
  #include_with_pragmas "Assets/Atmosphere/Shaders/AtmosphereHooks.hlsl"
+ #include "Assets/Resources/BrezPavers.hlsl"
 
  float4 _Car;
  float _Lift,_Studio,_Under,_Arch;
@@ -51,8 +52,31 @@ Shader "District/Dusk" {
     float2 cover=jointAxes(cell,span,joint);
     return cover.x+(1-cover.x)*cover.y;
  }
- struct Out {float4 pos:SV_POSITION; float3 p:TEXCOORD0; half3 n:TEXCOORD1; half3 col:COLOR; float2 info:TEXCOORD2; float3 finish:TEXCOORD3;};
- Out vert(float4 p:POSITION,float2 info:TEXCOORD0,half4 col:COLOR,float3 normal:NORMAL){
+ // Mark-local coordinates in metres (xy), plus continuous normalised
+ // offsets from its rectangular core (zw). Chipping follows an authored
+ // stroke boundary instead of every mesh triangle's tessellation.
+ float TrafficPaintLoss(float4 data,float strength){
+    float2 s=data.xy;
+    float2 metres=fwidth(s);
+    float2 edgeMetres=max(0,1-abs(data.zw))*metres/max(fwidth(data.zw),.00001);
+    float pixels=max(metres.x,metres.y);
+    float chipAA=1-smoothstep(.018,.087,pixels);
+    float wearAA=1-smoothstep(.10,.30,pixels);
+    // Two faint wheel tracks per model lane, in continuous world scale.
+    // Filter the unwrapped coordinate, not the step of its lane index.
+    const float lanePitch=3.15;
+    float wheel=abs(abs(frac(s.y/lanePitch+.5)-.5)*lanePitch-.77);
+    float wander=.17*(grain(s*float2(.63,1.21)+float2(6.7,2.1))-.5);
+    float track=1-smoothstep(.15,.43,max(0,wheel-wander));
+    float abrasion=smoothstep(.33,.75,grain(s*float2(1.7,5.1)+float2(8.9,37.1)));
+    float shallow=smoothstep(.44,.77,grain(s*float2(3.2,5.7)+float2(2.4,16.9)));
+    float grainChip=smoothstep(.53,.86,grain(s*float2(37.1,52.3)+float2(17.2,4.7)));
+    float rim=1-smoothstep(.008,.045,min(edgeMetres.x,edgeMetres.y));
+    return min(.315,saturate(strength)*((.036*shallow+.29*track*abrasion)*wearAA+
+                   (.080*track+.140*rim)*grainChip*chipAA));
+ }
+ struct Out {float4 pos:SV_POSITION; float3 p:TEXCOORD0; half3 n:TEXCOORD1; half3 col:COLOR; float2 info:TEXCOORD2; float3 finish:TEXCOORD3; float4 roadPaint:TEXCOORD4;};
+ Out vert(float4 p:POSITION,float2 info:TEXCOORD0,float4 roadPaint:TEXCOORD1,half4 col:COLOR,float3 normal:NORMAL){
     // Kind 19 is the shallow cabin relief in Solaris. Reflect the same
     // plane across the passengers and pane, not a chrome head.
     if(info.x==19)normal=float3(sign(p.x),0,0);
@@ -60,7 +84,7 @@ Shader "District/Dusk" {
     // Oblique object-space grain: no axis switch on a rotating sleeve or axle.
     o.finish=float3(.76*p.x+.65*p.z,p.y+.33*p.z-.28*p.x,p.y);
     if(info.x==21||info.x==22)o.finish=p.xzy; // local axes for the Tržnice finishes
-    o.col=col.rgb*col.rgb;o.info=info;return o;
+    o.col=col.rgb*col.rgb;o.info=info;o.roadPaint=roadPaint;return o;
  }
  half4 frag(Out i):SV_Target {
     float3 p=i.p,n=SafeNormalize((float3)i.n);
@@ -71,7 +95,11 @@ Shader "District/Dusk" {
     if(_Under>.5 && p.x>=373.18 && p.x<=395.42 && abs(p.z-262.869-(p.x-373.4099)*.08627)<1.50 && p.y> -8.67)discard;
     if(_Arch>.5 && p.z>61 && p.z<75 && abs(p.x-204.5)<2.51 && p.y>1.17)discard;
     int k=(int)round(i.info.x);
-    float glow=i.info.y;
+    bool brezPavers=k==24; // BrezWalk-only finish; all other render logic still sees Stone.
+    if(brezPavers)k=3;
+    bool wornPaint=k==25; // opt-in, no existing Paint (11) props are remapped.
+    if(wornPaint)k=11;
+    float glow=wornPaint?0:i.info.y; // strength is data, never emission.
     half3 base=i.col;
     float atmoGlow=k==18?AtmoLamps():AtmoGlowScale(k,glow,p);if(k==5)base=AtmoWindowBase(base,glow,atmoGlow);glow*=atmoGlow;
     float2 uv=abs(n.y)>.65?g:float2(abs(n.z)>.65?p.x:p.z,p.y);
@@ -129,6 +157,13 @@ Shader "District/Dusk" {
           // repeat over upright signs or fixtures that also use this material.
           float wearMark=smoothstep(.63,.98,fine)*saturate(n.y);
           base*=.825+.36*gritStone-.069*wearMark;
+          if(wornPaint){
+             float exposed=TrafficPaintLoss(i.roadPaint,i.info.y);
+             // Blend down to the binder; the opaque footprint, track borders
+             // and paint specular lighting remain, including in rain/night.
+             half3 binder=half3(.083,.080,.076)*(.945+.43*gritStone);
+             base=lerp(base,binder,exposed);
+          }
        }
        base*=(1-.12*tracks*damp-.32*water-.31*drain)*AtmoDryLift(damp);
        float streak=SAMPLE_TEXTURE2D(_StreetField,sampler_StreetField,atlas+float2((ripple-.5)*.002,3.8/max(_StreetExtent.y,1.0))).g*AtmoLamps();
@@ -190,6 +225,9 @@ Shader "District/Dusk" {
        // between factory, café and warehouse survive. No second mortar grid.
        half3 fired=clamp(clay*half3(3.61,7.25,11.68),.34,2.35);
        base*=half3(1.24,1.12,1.10)*lerp(half3(1,1,1),fired,.68);
+       // Kiln red and warm terracotta; don't add red to the pale mortar.
+       float firedRed=saturate((base.r-base.g)*4);
+       base*=1+half3(.145,.012,-.042)*firedRed*AtmoCityColour();
        float foot=1-smoothstep(.07,.46,h+.09*(grit-.5));
        float splash=foot*AtmoWetness()*saturate(1-abs(n.y));
        base*=(1-.11*foot)*(1-half3(.32,.23,.14)*splash);
@@ -201,6 +239,13 @@ Shader "District/Dusk" {
        float2 courses=k==4 ? float2(.86,.21) : (square ? float2(2,2.5) : float2(1/.60,2.5));
        float2 slab=paving*courses;
        float2 span=fwidth(slab);
+       float2 courseTangent=float2(1,0);
+       bool directed=brezPavers&&pavingTop;
+       if(directed){
+          BrezPaverCoordinates laid=BrezPaving(g);
+          slab=laid.cell;span=laid.span;courses=laid.scale;
+          courseTangent=laid.tangent;base=laid.tint;
+       }
        float slabAA=1-smoothstep(.31,.77,max(span.x,span.y));
        float wet,rain;AtmoGroundWater(p,wet,rain);
        float wetness=AtmoFilm(wet);
@@ -214,7 +259,8 @@ Shader "District/Dusk" {
           float joint=gap.x+(1-gap.x)*gap.y;
           float2 bevel=jointAxes(slab,span,.025*courses)-gap;
           bevel*=sign(frac(slab)-.5)*slabAA;
-          if(square)bevel=float2(.98*bevel.x-.2*bevel.y,.2*bevel.x+.98*bevel.y);
+          if(directed)bevel=courseTangent*bevel.x+BrezLeft(courseTangent)*bevel.y;
+          else if(square)bevel=float2(.98*bevel.x-.2*bevel.y,.2*bevel.x+.98*bevel.y);
           sunNormal=SafeNormalize(n+float3(bevel.x,0,bevel.y)*.39);
           float batch=hash(floor(slab))-.5;
           // Pigment differs between pours. Fine pores and a compressed
@@ -226,7 +272,7 @@ Shader "District/Dusk" {
           // Use full darker courses, not strips across the middle of a slab.
           float2 stripe=frac(floor(slab)/(square?float2(12,15):float2(12,12)));
           float band=1-step(.055,square?min(stripe.x,stripe.y):stripe.y);
-          base*=lerp(half3(1,1,1),half3(.83,.86,.89),band*slabAA);
+          if(!directed)base*=lerp(half3(1,1,1),half3(.83,.86,.89),band*slabAA);
           base*=1-site.b*.15;
           float wick=jointCoverage(slab,span,(.052+.034*grit)*courses)*slabAA;
           patch=smoothstep(.57,.84,.59*broad+.26*grit+.15*fine+.145*wick);
@@ -342,6 +388,8 @@ Shader "District/Dusk" {
        contact=0;pool=0;
     }
     if(k==9){
+       // Keep variation in moss and dry grass; remove the brown cast in sunlight.
+       base*=1+half3(-.052,.205,.048)*AtmoCityColour();
        float moss=grain(uv*.125)*.6+.26*broad+.14*grit;
        base*=lerp(half3(.49,.65,.68),half3(1.36,1.14,.73),moss);
        base*=(.68+.32*fine+.23*grain(uv*9))*(1-.38*site.b);
@@ -399,7 +447,12 @@ Shader "District/Dusk" {
        float edge=.59+.41*saturate(nearWall*1.16);
        light*=lerp(1,edge*(.59+.69*cosLight),cafe);
        float highlight=pow(saturate(dot(normalize(_WorldSpaceCameraPos-world),reflect(-lampDir,n))),26);
-       spec+=cafe*half3(1,.58,.21)*highlight*(k==10?.43:.19);
+       if(k==23){
+           // Only the opt-in Žanka groom uses this tag. A broad, soft
+           // copper reflection replaces the sharp pinpoint carried over from cloth.
+           float fibre=pow(saturate(dot(normalize(_WorldSpaceCameraPos-world),reflect(-lampDir,n))),14);
+           spec+=cafe*half3(1,.54,.24)*fibre*.044;
+       }else spec+=cafe*half3(1,.58,.21)*highlight*(k==10?.43:.19);
        if(k==7)base*=.81+.14*grit+.18*fine;
     }
     float2 gate=p.xz-float2(11,-8.6);p=world;
@@ -413,16 +466,27 @@ Shader "District/Dusk" {
     if(k==3)rgb*=half3(1.06,1.04,1.03);
     rgb*=1-.58*contact*saturate(1-glow)*(1-cafe);
     if(k==6)rgb*=.77+.34*saturate((h-2)*.27);
-    if(k<1||(k>4&&k!=11))rgb*=.88+.14*grit;
+    // Matte Zámek mansard: no projected joints, metal glints or grit.
+    // Keep the common directional light, weather lighting, shadows and haze.
+    const int CastleRoof=28;
+    if(k<1||(k>4&&k!=11&&k!=CastleRoof))rgb*=.88+.14*grit;
     if(k==0)rgb*=.82+.13*fine+.21*broad;
     if(k==5)rgb*=.87;
     if(k==4)rgb+=half3(.054,.074,.104)*AtmoWetness()*smoothstep(.54,.73,.68*broad+.23*grit+.09*fine)*(1-.48*roofRain);
     if(k==6)rgb+=base*max(0,n.y)*(.11+.27*grit);
     if(k==3||k==9)rgb*=.84;
     if(k==15||k==17)rgb+=base*half3(.092,.10,.138);
+    if(k==23)rgb+=base*half3(.089,.078,.073);
     rgb=lerp(rgb,AtmoHazeColor(),smoothstep(AtmoHazeStart(),104,length(_WorldSpaceCameraPos-p)-_Lift)*AtmoHazeAmount());
     if(_Studio>0){
         rgb=base*(half3(.57,.61,.68)*(.86+.14*n.y)+half3(.68,.61,.48)*facing+glow)+spec*.58;
+    }
+    if(k==23){
+        float3 v=normalize(_WorldSpaceCameraPos-p);
+        float softEdge=pow(1-saturate(dot(n,v)),2.6);
+        // Keep depth between the existing locks. Tint the silhouette light
+        // with the pigment instead of putting a blue-grey halo on dark roots.
+        rgb+=base*(.09+.13*softEdge)+half3(.012,.006,.003)*softEdge;
     }
     if(k>=15 && k<=17){
         float3 v=normalize(_WorldSpaceCameraPos-p);

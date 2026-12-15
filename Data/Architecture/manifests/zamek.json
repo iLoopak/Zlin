@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "revision": 3,
+  "id": "zamek",
+  "title": "Zlínský zámek",
+  "scope": "Výtvarná náhrada uzavřeného vnějšího pláště, východní portikus a mansarda s viditelným dvorem.",
+  "era": "Dosavadní stav před úplnou revitalizací, ve hmotě Bauerovy přestavby 1904–1905. Bez baťovského modulu.",
+  "parcel": {
+    "osm_way": 33891034,
+    "survey": "Data/Survey/Centre.md",
+    "anchor": "Centre; 18 bodů, DMP top 9,9 m, výchozí podklad −8,18351 m. Hrana hlavního portiku X498,208/Z205,081.",
+    "preserves": "Stejná registrace parcely, překážka a RNG, žádný vstup ani navigační, terénní, světelný či dopravní zásah."
+  },
+  "interpretation": "Půdorys čtyř křídel a skutečná dutina dvora; výšky střechy, rytmus jednotlivých polí, počet sloupů, odstíny a detaily jsou vlastní stylizace.",
+  "sources": {
+    "design": [
+      {
+        "url": "https://zam.zlin.eu/objekt/8-zamek",
+        "use": "Provedená Bauerova modernizace, čtyři křídla, oba balkony a skutečná mansarda."
+      },
+      {
+        "url": "https://www.zlin.eu/zlinsky-zamek",
+        "use": "Datace, skutečná vnitřní arkáda a tvar střechy."
+      }
+    ],
+    "current": [
+      {
+        "url": "https://www.kamzlin.cz/aktuality/detail/sad-svobody-zlin-vyhlasil-soutez-pro-krajinare-a-architekty/",
+        "use": "Fotografie západní fasády a kontext parku před úplnou obnovou."
+      },
+      {
+        "url": "https://www.zlin.eu/tiskove-zpravy/zlinsky-zamek-meni-podobu-postupna-rekonstrukce-potrva-nekolik-let-63ff",
+        "use": "První rekonstrukční etapa 2023, současná okna, nikoli budoucí půdorys."
+      }
+    ],
+    "footprint": [
+      {
+        "url": "https://www.openstreetmap.org/way/33891034",
+        "use": "Ověřené vnější okraje výstupků včetně hlavního portiku."
+      },
+      {
+        "url": "https://www.openstreetmap.org/way/33899660",
+        "use": "Deset lomových bodů půdorysu dvora."
+      }
+    ],
+    "grade": [
+      {
+        "url": "https://ags.cuzk.gov.cz/arcgis2/rest/services/dmr5g/ImageServer",
+        "use": "Stávající výšky základů Centre."
+      },
+      {
+        "url": "https://ags.cuzk.gov.cz/arcgis2/rest/services/dmp/ImageServer",
+        "use": "Medián střešní hladiny, nikoli přesný výškopis říms."
+      }
+    ]
+  },
+  "triangles": {
+    "near": 10723,
+    "far": 3656,
+    "why": "Shodná souvislá mansarda a obě římsy ve dvou LOD, bez dvojité střešní spáry; jeden aktivní renderer."
+  },
+  "files": {
+    "District/Assets/Architecture.meta": "39d37deca31821304ba89ac787c3013d17d0d5bb4b1458d2eabb93e0c3fed6d8",
+    "District/Assets/Architecture/ZamekShell.cs": "a33c429987d06ddc8de46038c396f6a46c9c6325afc430b0518b1c7c1abf0ff8",
+    "District/Assets/Architecture/ZamekShell.cs.meta": "096df48d3680915c31284f867b099f24b2a7fad43abd23f45a3bfe08e13a1440"
+  },
+  "hooks": {
+    "zamek-shell-parcel": "9a4bd8a4f0f99b7cf8da322453dcb8a79eae911462a66cfaaad9fb2da0729754"
+  },
+  "proof": [
+    {
+      "kind": "data",
+      "status": "passed",
+      "label": "Shodné sklony, bounds, geometrie mimo střechu, nedotčené podmínky parcely i RNG po revizi 2.",
+      "record": "Data/Survey/ZamekShell.md"
+    },
+    {
+      "kind": "blender",
+      "status": "passed",
+      "label": "Obálka revize 1 před nativně zjištěným problémem, shodná stanoviště a vynucený vzdálený mesh.",
+      "record": "Data/Survey/ZamekShell.md"
+    },
+    {
+      "kind": "unity",
+      "status": "passed",
+      "label": "Unity den a noční vynucený vzdálený LOD; zachované průchody a střecha bez světlých spojů ve shodném záběru.",
+      "record": "Data/Survey/ZamekShell.md"
+    }
+  ]
+}

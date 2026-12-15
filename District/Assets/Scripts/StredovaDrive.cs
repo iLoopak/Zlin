@@ -99,7 +99,7 @@ public partial class District {
 
     static float StredovaDriveEdge(V p)=>stredovaDrive?.Edge(p,false)??-999;
     static float StredovaWalkEdge(V p)=>stredovaDrive?.Edge(p,true)??-999;
-    static float DriveZoneEdge(V p)=>Max(BaseZoneEdge(p),StredovaDriveEdge(p));
+    static float DriveZoneEdge(V p)=>Max(SportovniDrive(p),Max(BaseZoneEdge(p),StredovaDriveEdge(p)));
     static string StredovaPlace(V p){
         var b=stredovaDrive;
         if(b==null||p.x<886||StredovaWalkEdge(p)<-.62f)return null;

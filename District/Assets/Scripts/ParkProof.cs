@@ -13,6 +13,7 @@ public partial class District {
     };
     void ParkGroveFrames(){
         if(delay-->0)return;
+        if(ParkArtFlag("-castleTreeProof")){CastleCanopyFrames();return;}
         if(stage==0){
             float len=0;
             for(int i=1;i<parkWalk.Length;i++){

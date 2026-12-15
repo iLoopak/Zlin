@@ -1,0 +1,28 @@
+{
+  "trail": 111734652,
+  "station": [17.0, 53.0],
+  "trail_sha256": "a269b1eb6864fd689d98e4daaa6c6deb32591a2b8b8791632807eb40db6b9919",
+  "tiles": [
+    {
+      "cell": [2112, 1536],
+      "stock_root": [2165.678, 1542.131],
+      "tree": ["krajova-briza", 0.95, 37],
+      "pocket": [
+        ["lesni-kaprad", 21.42, 9.96, 1.12, -55],
+        ["kulaty-podrost", 21.89, 10.95, 0.88, 52],
+        ["lesni-kaprad", 22.46, 10.42, 0.76, 105]
+      ]
+    },
+    {
+      "cell": [2112, 1472],
+      "stock_root": [2158.428, 1497.506],
+      "tree": ["parkovy-dub", 1.14, 135],
+      "root_flare": "dub-koreny",
+      "pocket": [
+        ["lesni-kaprad", 38.21, -9.85, 0.94, 69],
+        ["kulaty-podrost", 39.05, -10.53, 1.13, -31],
+        ["kulaty-podrost", 39.69, -9.53, 0.77, -104]
+      ]
+    }
+  ]
+}

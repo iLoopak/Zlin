@@ -17,6 +17,7 @@ public partial class District {
         public bool ready;
         public bool streetCast;
         public Walkwear outfit;
+        public Forms.ZankaPortrait zankaPortrait;
         public float canopy;
         public bool sheltering;
         public float scale,build,seed,phase,pace,weight,heading,turn;
@@ -33,6 +34,8 @@ public partial class District {
         var f=new Figure{style=style,role=role,scale=height/1.81f,build=build,seed=id*2.39996f,phase=Repeat(.245f+id*.38197f,1)};
         f.outfit=outfit;
         f.streetCast=outfit.Active||role!=CastRole.Extra&&UseStreetCast();
+        if(role==CastRole.Zanka&&ZankaPortraitEnabled)f.zankaPortrait=Forms.LoadZankaPortrait(f.streetCast);
+        var dagmar=role==CastRole.Dagmar?DagmarHead(f.streetCast):null;
         f.root=new GameObject(style.ToString()).transform;
         f.root.localScale=Vector3.one*f.scale;
         int skin=id%5==2?0xa56845:id%3==1?0xd3966f:0xe1aa82;
@@ -45,7 +48,13 @@ public partial class District {
         if(outfit.Active){fabric=outfit.shell;hair=outfit.hair;pants=outfit.denim;}
         var b=new Forms(f.streetCast);
         float w=build;
-        if(player)CourierShell(b);
+        if(dagmar!=null){
+            fabric=0xab754c;
+            DagmarCoat(b,fabric);
+        }
+        else if(player)CourierShell(b);
+        else if(f.zankaPortrait!=null)ZankaShirt(b,fabric,skin,style!=Look.Server);
+        else if(NewStreetFigure(f))TailoredStreetTorso(b,f,fabric,skin);
         else{
             b.Loft(fabric,Cloth,(-.083f,.184f*w,-.134f,.119f,.094f),(-.048f,.195f*w,-.143f,.125f,.108f),
                 (.036f,.19f*w,-.139f,.129f,.115f),(.138f,.168f*w,-.121f,.125f,.094f),
@@ -75,19 +84,22 @@ public partial class District {
         }
         if(outfit.Active)StreetLayers(b,f);
         else if(role==CastRole.Extra)Layers(b,f,fabric);
-        else Wardrobe(b,f,fabric);
+        else if(f.zankaPortrait==null&&dagmar==null)Wardrobe(b,f,fabric);
+        else if(style==Look.Server)ZankaApron(b);
         var (headScale,jacket,shoulder,sleeve)=CastFit(role);
         if(jacket!=1)b.StretchCast(new(jacket,1,1));
         f.chest=b.Finish("Jacket",f.root);
         f.head=role switch {
-            CastRole.Extra=>Head(f,skin,hair),
+            CastRole.Extra=>NewStreetFigure(f)?TailoredStreetFace(f,skin,hair):Head(f,skin,hair),
             CastRole.Vojta=>Vojta.Sculpt(f),
+            CastRole.Zanka when f.zankaPortrait!=null=>f.zankaPortrait.Attach(f.chest),
+            CastRole.Dagmar when dagmar!=null=>dagmar.Attach(f.chest),
             _=>PortraitHead(f)
         };
         // Scale around the base of the chin; do not move the neck pivot.
         f.head.localScale=outfit.Active?new Vector3(1.06f,1.05f,1.05f):headScale;
         if(outfit.Active)fabric=outfit.sleeve;
-        for(int i=0;i<2;i++)Limbs(f,i,fabric,pants,shoes,skin,shoulder,sleeve);
+        for(int i=0;i<2;i++)Limbs(f,i,fabric,pants,shoes,skin,shoulder,sleeve,dagmar!=null);
         var shadow=new Forms();
         shadow.Spot(0,.013f,0,1.47f,1.26f,0x110e1c,.56f);
         shadow.Spot(.031f,.014f,-.067f,.89f,.863f,0x14111b,.47f);
@@ -120,23 +132,26 @@ public partial class District {
         else Hair(b,f,hair);
         var head=b.Finish("Head",f.chest);head.localPosition=new(0,.625f,.029f);return head;
     }
-    void Limbs(Figure f,int i,int fabric,int pants,int shoes,int skin,float shoulder,float sleeve){
+    void Limbs(Figure f,int i,int fabric,int pants,int shoes,int skin,float shoulder,float sleeve,bool tailoredCoat){
         int side=i==0?-1:1;
         var b=new Forms(f.streetCast);
         bool fitted=f.role==CastRole.Vojta&&VojtaFit.Active;
         if(fitted)VojtaFit.Denim(b,side,false);
+        else if(NewStreetFigure(f))TailoredStreetLeg(b,f,pants,false,side);
         else b.Loft(pants,Cloth,(-.494f,.052f,-.042f,.047f,.038f),(-.452f,.072f,-.068f,.083f,.061f),
             (-.377f,.071f,-.061f,.081f,.059f),(-.233f,.081f,-.082f,.089f,.08f),
             (-.111f,.093f,-.115f,.098f,.091f),(.017f,.091f,-.103f,.092f,.083f),(.067f,.064f,-.056f,.067f,.052f));
         f.thigh[i]=b.Finish("Hip",f.root);
         b=new Forms(f.streetCast);
         if(fitted)VojtaFit.Denim(b,side,true);
+        else if(NewStreetFigure(f))TailoredStreetLeg(b,f,pants,true,side);
         else b.Loft(pants,Cloth,(-.427f,.056f,-.066f,.055f,.051f),(-.401f,.064f,-.069f,.057f,.055f),
             (-.365f,.055f,-.066f,.047f,.05f),(-.184f,.067f,-.093f,.055f,.063f),
             (-.119f,.072f,-.094f,.064f,.066f),(-.043f,.068f,-.073f,.071f,.064f),(.027f,.058f,-.06f,.061f,.057f));
         f.shin[i]=b.Finish("Knee",f.thigh[i]);f.shin[i].localPosition=Vector3.down*Upper;
         b=new Forms(f.streetCast);
         if(fitted)VojtaFit.Boot(b);
+        else if(NewStreetFigure(f))TailoredStreetShoe(b,f,shoes);
         else{
             bool laced=f.style==Look.Hiker||f.style==Look.Courier||f.style==Look.Jersey||f.role==CastRole.Patrik;
             int sole=f.style==Look.Hiker||f.style==Look.Jersey||f.role==CastRole.Patrik?0xad9d80:0x242123;
@@ -156,26 +171,34 @@ public partial class District {
         f.shade[i]=b.Finish("Sole shadow",f.root,true);
         b=new Forms(f.streetCast);
         if(f.style==Look.Courier)Raglan(b,side,false);
+        else if(tailoredCoat)DagmarSleeve(b,fabric,side,false);
+        else if(f.zankaPortrait!=null)ZankaSleeve(b,f.style==Look.Server?fabric:ZankaPetrol,f.style==Look.Server,side);
         else b.Loft(fabric,Cloth,(-.343f,.046f,-.046f,.043f,.042f),(-.306f,.069f,-.078f,.062f,.058f),
             (-.263f,.061f,-.073f,.057f,.056f),(-.237f,.071f,-.085f,.065f,.064f),
             (-.107f,.076f,-.092f,.077f,.069f),(-.015f,.077f,-.09f,.082f,.076f),
             (.032f,.062f,-.068f,.065f,.058f),(.06f,.032f,-.039f,.043f,.031f));
+        if(NewStreetFigure(f)&&f.outfit.cut==StreetCut.Windbreaker)
+            b.Stroke(f.outfit.trim,Cloth,7.2f,3.4f,new(side*58,-72,64),new(side*77,-114,39),new(side*74,-162,4),.81f,.81f,new(side,0,.45f),5);
         if(sleeve!=1)b.StretchCast(new(sleeve,1,sleeve));
         f.sleeve[i]=b.Finish("Shoulder",f.chest);
         f.sleeve[i].localPosition=new(side*.202f*f.build*shoulder,.462f,0);
         b=new Forms(f.streetCast);
+        if(f.zankaPortrait!=null)f.zankaPortrait.Hand(b,side,f.style==Look.Server);
         if(f.style==Look.Server){
-            b.Loft(skin,Skin,(-.297f,.03f,-.027f,.035f,.028f),(-.176f,.041f,-.045f,.048f,.039f),
-                (-.095f,.054f,-.054f,.065f,.052f),(.019f,.051f,-.05f,.057f,.049f));
-            b.Loft(0x55514f,Cloth,(-.064f,.067f,-.069f,.069f,.062f),(-.012f,.069f,-.072f,.071f,.066f));
-            // Žanka's cube house tattoo on the outside of her forearm.
-            if(i==1){
-                b.Piece(0x514035,Skin,new(48,-165,-19),new(48,-165,20),new(51,-126,-19),new(51,-126,20));
-                b.Box(.052f,-.148f,0,.004f,.014f,.023f,skin,Skin);
+            if(f.zankaPortrait==null){
+                b.Loft(skin,Skin,(-.297f,.03f,-.027f,.035f,.028f),(-.176f,.041f,-.045f,.048f,.039f),
+                    (-.095f,.054f,-.054f,.065f,.052f),(.019f,.051f,-.05f,.057f,.049f));
+                b.Loft(0x55514f,Cloth,(-.064f,.067f,-.069f,.069f,.062f),(-.012f,.069f,-.072f,.071f,.066f));
+                // Žanka's cube house tattoo on the outside of her forearm.
+                if(i==1){
+                    b.Piece(0x514035,Skin,new(48,-165,-19),new(48,-165,20),new(51,-126,-19),new(51,-126,20));
+                    b.Box(.052f,-.148f,0,.004f,.014f,.023f,skin,Skin);
+                }
             }
         }else{
             if(f.style==Look.Courier)Raglan(b,side,true);
-            else b.Loft(fabric,Cloth,(-.255f,.044f,-.046f,.047f,.041f),(-.224f,.061f,-.059f,.062f,.052f),
+            else if(tailoredCoat)DagmarSleeve(b,fabric,side,true);
+            else b.Loft(f.zankaPortrait!=null?ZankaPetrol:fabric,Cloth,(-.255f,.044f,-.046f,.047f,.041f),(-.224f,.061f,-.059f,.062f,.052f),
                 (-.192f,.053f,-.057f,.055f,.051f),(-.127f,.061f,-.063f,.075f,.06f),
                 (-.063f,.067f,-.064f,.078f,.063f),(.011f,.061f,-.062f,.062f,.055f));
             b.Loft(ink,Cloth,(-.274f,.043f,-.044f,.045f,.042f),(-.241f,.046f,-.047f,.046f,.044f));
@@ -189,7 +212,7 @@ public partial class District {
             }
         }
         if(fitted)VojtaFit.Hand(b,side);
-        else{
+        else if(f.zankaPortrait==null){
             b.Loft(skin,Skin,(-.397f,.018f,.008f,.061f,.017f),(-.377f,.028f,-.012f,.066f,.024f),
                 (-.329f,.032f,-.034f,.058f,.029f),(-.268f,.026f,-.029f,.036f,.025f));
             b.Orb(-side*.026f,-.328f,.051f,.017f,.033f,.018f,skin,Skin);

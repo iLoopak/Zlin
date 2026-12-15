@@ -149,6 +149,7 @@ namespace Zlin.Atmosphere
                 return;
             }
             AtmosphereArguments.ApplyTo(this);
+            ConfigureWeatherSky();
             Initialise();
         }
 
@@ -184,6 +185,7 @@ namespace Zlin.Atmosphere
         void OnDestroy()
         {
             if (Active == this) { Release(); Active = null; }
+            DisposeWeatherSky();
         }
 
         void Release()
@@ -193,6 +195,7 @@ namespace Zlin.Atmosphere
             keyLight = null;
             boundCamera = null;
             if (rainField != null && rainField.Renderer != null) rainField.Renderer.enabled = false;
+            WithdrawWeatherSky();
             AtmosphereShader.Clear();
             Atmosphere.Withdraw();
         }
@@ -204,6 +207,7 @@ namespace Zlin.Atmosphere
             if (Active != this) return;
             Simulate(Time.deltaTime);
             Refresh();
+            DrawWeatherSky();
         }
 
         /// <summary>Evaluate and apply the look for the current clock and weather.</summary>

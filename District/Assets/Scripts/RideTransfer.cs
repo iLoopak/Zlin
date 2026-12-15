@@ -92,19 +92,19 @@ public partial class District {
         if(pose>0&&!RideArtClear(ride,point,.19f,handoff.lower)){point=foot;pose=0;}
         return new RideTransferFrame(point,facing,pose,angle,pose>0);
     }
-    void DrawTransferPose(RideTransferFrame frame){
+    void DrawTransferPose(RideTransferFrame frame)=>DrawTransferPoseFor(hero,frame,driving);
+    void DrawTransferPoseFor(Figure f,RideTransferFrame frame,bool boarding){
         if(!frame.show)return;
-        var f=hero;
         float ground=PoseFloor(f,frame.spot),weight=frame.weight;
-        human.SetPositionAndRotation(P(frame.spot,ground),Quaternion.Euler(0,frame.heading,0));
+        f.root.SetPositionAndRotation(P(frame.spot,ground),Quaternion.Euler(0,frame.heading,0));
         V ahead=F(frame.heading),right=Right(ahead);
-        float pelvis=.954f-weight*(driving?.37f:.25f);
+        float pelvis=.954f-weight*(boarding?.37f:.25f);
         var chest=new Vector3(0,pelvis,0);
-        f.chest.localPosition=driving?chest:Vector3.Lerp(f.chest.localPosition,chest,weight);
+        f.chest.localPosition=boarding?chest:Vector3.Lerp(f.chest.localPosition,chest,weight);
         var torso=Quaternion.Euler(4+weight*19,0,0);
         var head=Quaternion.Euler(-2+weight*10,0,0);
-        f.chest.localRotation=driving?torso:Quaternion.Slerp(f.chest.localRotation,torso,weight);
-        f.head.localRotation=driving?head:Quaternion.Slerp(f.head.localRotation,head,weight);
+        f.chest.localRotation=boarding?torso:Quaternion.Slerp(f.chest.localRotation,torso,weight);
+        f.head.localRotation=boarding?head:Quaternion.Slerp(f.head.localRotation,head,weight);
         for(int i=0;i<2;i++){
             int side=i==0?-1:1;
             float z=side*Lerp(.046f,.187f,weight);
@@ -113,7 +113,7 @@ public partial class District {
             var thigh=f.thigh[i].localRotation;var shin=f.shin[i].localRotation;var boot=f.boot[i].localRotation;
             var hip=f.thigh[i].localPosition;var shadow=f.shade[i].localPosition;var shadeScale=f.shade[i].localScale;
             Plant(f,i,pelvis,z,lift,0,across:side*.018f*f.build);
-            if(!driving){
+            if(!boarding){
                 f.thigh[i].localPosition=Vector3.Lerp(hip,f.thigh[i].localPosition,weight);
                 f.thigh[i].localRotation=Quaternion.Slerp(thigh,f.thigh[i].localRotation,weight);
                 f.shin[i].localRotation=Quaternion.Slerp(shin,f.shin[i].localRotation,weight);
@@ -123,8 +123,8 @@ public partial class District {
             }
             var sleeve=Quaternion.Euler(Lerp(12,-34,weight),0,side*(7+weight*6));
             var arm=Quaternion.Euler(Lerp(-25,-51,weight),0,-side*5);
-            f.sleeve[i].localRotation=driving?sleeve:Quaternion.Slerp(f.sleeve[i].localRotation,sleeve,weight);
-            f.arm[i].localRotation=driving?arm:Quaternion.Slerp(f.arm[i].localRotation,arm,weight);
+            f.sleeve[i].localRotation=boarding?sleeve:Quaternion.Slerp(f.sleeve[i].localRotation,sleeve,weight);
+            f.arm[i].localRotation=boarding?arm:Quaternion.Slerp(f.arm[i].localRotation,arm,weight);
         }
     }
 }

@@ -34,7 +34,9 @@ public partial class District {
         if(wholeShop!=null)b=new Forms();
         float rise=top-floor;
         bool hall=id==33903889,castle=id==33891034,church=id==36987654;
+        // ARCHITECTURE:BEGIN kc-parcel
         bool congress=id==40671845,cinema=id==44744902,theatre=id==33893999;
+        // ARCHITECTURE:END kc-parcel
         bool modern=cinema||theatre||congress;
         bool panel=levels>=6 && lot.width>12 && lot.height>12;
         bool tile=!modern&&!panel&&levels>1&&(church||castle||hall||id%3!=0);
@@ -121,6 +123,13 @@ public partial class District {
         }
         // Preserve the procedural window RNG sequence for the next streets.
         if(villa)return;
+        // ARCHITECTURE:BEGIN zamek-shell-parcel
+        if(castle&&InstallCastleShell(ring,top,floor))return;
+        // ARCHITECTURE:END zamek-shell-parcel
+        if(sportovni!=null&&id==SportovniShellId)return;
+        // ARCHITECTURE:BEGIN u13-install
+        if(id==40671400&&InstallUniversity(ring,top,floor))return;
+        // ARCHITECTURE:END u13-install
         if(hall){
             b.Box(715,top+1.66f,208,6.8f,3.35f,6.52f,0xa95742,Brick,0,23);
             b.Box(715,top+4.32f,208,7.3f,2.1f,7,0x6a4840,Roof,0,23,.54f);
@@ -133,7 +142,9 @@ public partial class District {
             b.Box(783.5f,top+4,-15.7f,6.39f,8,6.4f,0xf0dfbb,Stone,0,23);
             b.Box(783.5f,top+9.87f,-15.7f,7.41f,4,7.41f,0x4c625f,Roof,0,23,.49f);
             b.Rod(new(783.5f,top+11.7f,-15.7f),new(783.5f,43.35f,-15.7f),2,0x596c66,0,8,.021f);
+        // ARCHITECTURE:BEGIN kc-install
         }else if(congress){
+            if(Forms.InstallCongress(ring,triangles,top,floor,Grade))return;
             V middle=new(446,-100),d=F(-43),n=Right(d);
             for(int j=-13;j<=13;j++){
                 V a=middle+2.16f*j*d;
@@ -143,6 +154,7 @@ public partial class District {
                     b.Rod(ridge,P(a+n*(r*s*16.3f),top+.1f),.203f,0xf0ead8,0,7);
                 if(j<13)b.Rod(ridge,P(a+2.16f*d,top+4.63f*Sqrt(1-(j+1)*(j+1)/196f)+.11f),.27f,0xdad7d0);
             }
+        // ARCHITECTURE:END kc-install
         }else if(theatre){
             b.Box(895.5f,top+4.89f,-26.1f,17.4f,10,19.1f,0x9d9b8e,Stone,0,23);
         }else if(cinema){
@@ -159,6 +171,9 @@ public partial class District {
             b.Box(p.x,top+.42f,p.y,2.7f,.84f,1.72f,0x9d9c96,Metal);
             b.Box(p.x,top+.88f,p.y,2.44f,.13f,1.51f,0x2d3e44,Metal);
         }
+        // The intact south shells span the Slunečná terrain cut. Discard
+        // only the clipped drawing, preserving registration and window RNG.
+        if(svahySouth&&System.Array.IndexOf(southHouseIds,id)>=0)return;
         (wholeShop??b).Finish("Zlín / město / "+id);
     }
 }

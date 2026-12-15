@@ -35,6 +35,9 @@ public partial class District : MonoBehaviour
         public BusRig rig;
         public float half=2.14f,width=.94f;
         public int trafficStyle=-1;
+        public Ride trafficRide;
+        public bool exitDriver;
+        public float trafficReturnAt,exitStartedAt;
         public Transform model;
         public V[] route;
         public float length;
@@ -122,11 +125,11 @@ public partial class District : MonoBehaviour
         if(porterOn&&D(porterAt,p)<r+.31f)return true;
         return false;
     }
-    bool CanWalk(V p,float r=.32f){
+    bool CanWalk(V p,float r=.32f,Agent omitTraffic=null){
         if(!PassageClear(p,r)||RallyActive&&RallyBlocked(p,r)||ServiceActive&&ServicePropBlocks(p,r))return false;
         if(below&&(Slot(p)||OnGhLevel(p,true))&&Grade(p.x,p.y)-LowLevel(p.x,p.y)>1.35f)
             return !HitsRide(p,r,belowStreet:true);
-        return !Solid(p,r)&&!HitsRide(p,r,belowStreet:below)&&!Occupied(p,r,belowStreet:below);
+        return !Solid(p,r)&&!HitsRide(p,r,belowStreet:below)&&!Occupied(p,r,omitTraffic,belowStreet:below);
     }
     void Warn(string s){warning=s; warned=clock+(s.Length>24?2.6f:1.6f);}
     void Use(){
@@ -164,7 +167,7 @@ public partial class District : MonoBehaviour
         LeaveWith(ride);Alighted(ride);
         return true;
     }
-    struct Controls {public V axes; public bool shift,brake,use;}
+    struct Controls {public V axes; public bool shift,brake,use; public V? walkAxes;}
     void MoveOnFoot(Controls c,float pace){
         velocity=TowerElevated&&tower.lift.Busy?V.zero:V.MoveTowards(velocity,c.axes.normalized*pace,Step*32);
         V start=foot;
@@ -191,6 +194,8 @@ public partial class District : MonoBehaviour
         if(!TowerElevated&&!DepartmentRaised)CheckCarOffer();
         if(c.use)Use();
         if(StoryTalking)return;
+        // E may switch owners mid-frame. Never steer a car with rotated walking axes.
+        if(!driving&&c.walkAxes.HasValue)c.axes=c.walkAxes.Value;
         if(odvoz.Active&&((driving&&!odvoz.CanDrive)||odvoz.Goal==Zlin.Story.Odvoz.Leg.Exchange))
             c=new Controls{brake=true};
         input=c;
@@ -204,7 +209,8 @@ public partial class District : MonoBehaviour
         foreach(var a in crowd){
             a.motion=V.zero;
             if(a.bus&&Stop(a))continue;
-            if(a.person&&(StepWalkerImpact(a)||StepAside(a)||RestOnWalk(a)))continue;
+            if(a.person&&(StepWalkerImpact(a)||StepTrafficDriver(a)||StepAside(a)||RestOnWalk(a)))continue;
+            if(a.trafficRide is {Alive:false}){a.moved=0;continue;}
             bool blocked=a.bus&&(PodMergeWait(a)||BusYieldToHero(a));
             for(int i=0;i<3&&!blocked;i++){
                 float lead=a.person?.35f:a.half-.16f;
@@ -217,7 +223,7 @@ public partial class District : MonoBehaviour
             if(!blocked)AdvanceAgent(a);
             a.moved=Lerp(a.moved,Abs(a.travel-was)/Step,.08f);
         }
-        StepLooseProps();AttentionStep();MissionStep();
+        StepLooseProps();AttentionStep();ReturnTrafficCars();MissionStep();
         if(ranni.Active)RanniStep(c);
         if(odvoz.Active)OdvozStep(c);
         if(!TowerElevated&&!DepartmentRaised)PassportStep();
@@ -272,6 +278,8 @@ public partial class District : MonoBehaviour
         cam=new GameObject("Follow").AddComponent<Camera>();cam.tag="MainCamera";
         cam.nearClipPlane=.5f;cam.farClipPlane=170;
         var args=System.Environment.GetCommandLineArgs();
+        ConfigureDevMapWarp(args);
+        ConfigureSkyline(args);
         if(System.Array.IndexOf(args,"-driveFeelCheck")>=0){CheckDriveFeel();return;}
         if(System.Array.IndexOf(args,"-driveReserveCheck")>=0){CheckDriveReserve();return;}
         driveFeelLegacy=System.Array.IndexOf(args,"-driveFeelLegacy")>=0;
@@ -308,16 +316,18 @@ public partial class District : MonoBehaviour
         BuildWorld();
         if(showroom){cam.gameObject.AddComponent<AudioListener>();return;}
         if(startAtLink)car=new(139.5f,89.3f);
-        BuildMission();BuildPassengers();BakeChart();BeginTest();
+        BuildMission();BuildPassengers();CaptureMiruRoadSurface();BakeChart();BeginTest();
         BuildPassport();
         if(!testing||missionTest||civilianAudioCheck)InitSound();else cam.gameObject.AddComponent<AudioListener>();
         Draw(1);
+        ConfigureThirdPerson(args);
         PrepareDispatch();
     }
     void Update(){
         TickDistrict();
         RefreshCivilianCall();
         ReconcileCarriedSvit();
+        if(thirdPerson)SyncShoulderPointer();
     }
     void TickDistrict(){
         if(driveYard){YardFrame();return;}
@@ -331,14 +341,13 @@ public partial class District : MonoBehaviour
         // No HUD/debug/atlas/gameplay command is buffered through a film.
         if(!testing&&InOpening){AdvanceOpeningInput(k,mouse);return;}
         if(k!=null&&k.hKey.wasPressedThisFrame)legend=!legend;
-        if(k!=null&&!paused&&!KilnActive&&!ArchiveActive&&!ServiceActive&&!RallyActive&&!StoryTalking&&job!=Job.Results&&k.mKey.wasPressedThisFrame){
-            atlasOpen=!atlasOpen;
-            if(atlasOpen)PrepareStoryGuide();
-        }
+        if(k!=null&&k.mKey.wasPressedThisFrame||DevWarpPadMenu)ToggleCityPlan();
         if(k!=null&&k.f9Key.wasPressedThisFrame)hideHud=!hideHud;
         if(testing){RunTest();return;}
+        if(devMapWarp&&hideHud)DismissCityPlan();
+        if(DevWarpInput(k,mouse)){Mix(Time.unscaledDeltaTime);return;}
         if(k==null)return;
-        if(StoryGuideInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
+        if(!ShowDevWarpSheet&&StoryGuideInput(k)){Draw(0);Mix(Time.unscaledDeltaTime);return;}
         if(!TowerElevated&&!DepartmentRaised&&(KilnInput(k)||!KilnActive&&(ArchiveInput(k)||!ArchiveActive&&(ServiceInput(k)||!ServiceActive&&RallyInput(k))))){
             Draw(0);Mix(Time.unscaledDeltaTime);return;
         }
@@ -353,9 +362,12 @@ public partial class District : MonoBehaviour
         if(results)c=new Controls{brake=true};
         float dt=Min(Time.deltaTime,.09f);
         float turn=((k.rightArrowKey.isPressed?1:0)-(k.leftArrowKey.isPressed?1:0))*dt*94;
-        if(mouse!=null && mouse.rightButton.isPressed)turn+=mouse.delta.ReadValue().x*.24f;
-        if(!InOpening&&!kiln.Intro&&!archive.Comparing)Orbit(turn,mouse==null?0:mouse.scroll.ReadValue().y,!results&&k.rKey.wasPressedThisFrame);
-        if(!driving)c.axes=Relative(c.axes);
+        if(ShoulderView)ShoulderInput(ref c,k,mouse,turn);
+        else {
+            if(mouse!=null && mouse.rightButton.isPressed)turn+=mouse.delta.ReadValue().x*.24f;
+            if(!InOpening&&!kiln.Intro&&!archive.Comparing)Orbit(turn,mouse==null?0:mouse.scroll.ReadValue().y,!results&&k.rKey.wasPressedThisFrame);
+            if(!driving)c.axes=Relative(c.axes);
+        }
         accumulator+=dt;
         while(accumulator>=Step){c.use=interact;interact=false;Sim(c);accumulator-=Step;}
         if(k.vKey.wasPressedThisFrame&&!k.kKey.wasPressedThisFrame&&!k.eKey.wasPressedThisFrame&&!k.mKey.wasPressedThisFrame)

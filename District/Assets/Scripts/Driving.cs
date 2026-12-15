@@ -51,6 +51,7 @@ public partial class District {
         public string label; public Handling h; public int style,paint; public bool mission;
         public Transform model, sign, smoke, door;
         public CivilianBay bay;
+        public Agent trafficSource,trafficDriver;
         public bool inPracePassage;
         public RideWear wear;
         public V p, home, vel; public float yaw, homeYaw, steer;
@@ -111,7 +112,7 @@ public partial class District {
     }
     Ride NearRide(){
         Ride best=null;float d=99;
-        foreach(var o in rides)if((o.bay==null||TakeoversAllowed||below&&o.bay.taken)&&SharesFloor(o,foot,below)&&HitsCar(foot,1.48f,o.p,F(o.yaw),o.half,o.width)&&D(foot,o.p)<d){best=o;d=D(foot,o.p);}
+        foreach(var o in rides)if(((o.bay==null&&o.trafficSource==null)||TakeoversAllowed||below&&(o.bay is {taken:true}||o.trafficSource!=null))&&SharesFloor(o,foot,below)&&HitsCar(foot,1.48f,o.p,F(o.yaw),o.half,o.width)&&D(foot,o.p)<d){best=o;d=D(foot,o.p);}
         return best;
     }
     bool NearCar=>NearRide()!=null;
@@ -189,6 +190,11 @@ public partial class District {
             HurtBody(r,hit.face.prop==null?impact:LooseDamage(hit.face.prop,impact),kind,hit.point);
             if(hit.other is Ride other)
                 HurtBody(other,impact*.64f,kind,CarShape(other).ContactPoint(hit.normal,hit.point));
+            else if(kind==3&&who?.trafficRide is Ride civilian){
+                SyncTrafficRide(who);
+                civilian.hitAt=clock;civilian.lastImpact=impact*.64f;
+                HurtBody(civilian,civilian.lastImpact,kind,TrafficShape(who).ContactPoint(hit.normal,hit.point));
+            }
         }
         shake=Max(shake,Clamp01(impact/(kind==4?22f:11f)));
         HitSound(hit);

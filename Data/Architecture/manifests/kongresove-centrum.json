@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "id": "kongresove-centrum",
+  "title": "Kongresové centrum Zlín",
+  "scope": "Náhrada pláště, střechy a nízké foyer/rotundy.",
+  "era": "Současná stavba z roku 2010; ne baťovský modul.",
+  "parcel": {
+    "osm_way": 40671845,
+    "survey": "Data/Survey/Centre.md",
+    "anchor": "Centre; 68 bodů, top 19,5 m, střed střechy X448,12 / Z−98,62.",
+    "preserves": "Shodná herní registrace, obálka, niveleta, osvětlení, trasy i RNG. Prosklený vstup je jen vizuální."
+  },
+  "interpretation": "Dvě střešní páteře, žebra a lomené panely podle předlohy. Překlady, barvy a detaily v okolí dveří jsou vlastní; původní plášť při neshodě kotev.",
+  "sources": {
+    "design": [
+      {
+        "url": "https://zam.zlin.eu/ostatni/381-eva-jiricna",
+        "use": "Identita autorky a kulturní kontext dvojice KC/U13."
+      },
+      {
+        "url": "https://www.zlin.eu/kongresove-centrum-zlin-2010-0",
+        "use": "Rozměry panelů, stavební řešení."
+      },
+      {
+        "url": "https://events.scia.net/UC-pdf/Skala%26Vit-CongressCentre.pdf",
+        "use": "Rozpětí, vzepětí a hlavní oblouky."
+      }
+    ],
+    "current": [
+      {
+        "url": "https://kc-zlin.cz/24857-o-budove",
+        "use": "Realizovaný tvar a foyer; provozovatel."
+      }
+    ],
+    "footprint": [
+      {
+        "url": "https://www.openstreetmap.org/way/40671845",
+        "use": "Existující obrys tří částí; rotunda patří ke KC."
+      }
+    ],
+    "grade": [
+      {
+        "url": "https://ags.cuzk.gov.cz/arcgis2/rest/services/dmr5g/ImageServer",
+        "use": "Terén výřezu Centre; ne řez fasádou."
+      }
+    ]
+  },
+  "triangles": {
+    "near": 18354,
+    "far": 3480,
+    "why": "Offline měření. Jeden aktivní renderer; v dálce zůstane obrys a pásy fasády."
+  },
+  "files": {
+    "District/Assets/Scripts/CongressCentre.cs": "5dea32e00d170a797cfd7cce3a58fe67c17ebbf71dbdef4f33b556f2eee0d3d1",
+    "District/Assets/Scripts/CongressCentre.cs.meta": "18594246cd500c12ed86b814081209272dc31b67d0f5a056182f2fe184f1f6a5"
+  },
+  "hooks": {
+    "kc-parcel": "a329fb3652e7b1c80e9568fd7f3ad81e8b41355b5bf1920cecf8dd59d5add376",
+    "kc-install": "b1e0b55daa2fb8a731e2c459a430c7654cd468cf017e599750d160fd325ad673"
+  },
+  "proof": [
+    {
+      "kind": "blender",
+      "status": "passed",
+      "label": "Před/po ze stejné kamery na skutečných generovaných sítích; ne snímek Unity.",
+      "record": "Data/Survey/CongressCentre.md"
+    },
+    {
+      "kind": "unity",
+      "status": "pending",
+      "label": "Potvrdit nativně vstup a volný průchod k U13, siluetu a LOD za pohybu, světlo/stíny.",
+      "record": "Data/Survey/CongressCentre.md"
+    }
+  ]
+}

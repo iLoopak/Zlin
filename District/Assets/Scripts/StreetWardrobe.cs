@@ -54,6 +54,37 @@ public partial class District {
                 case StreetCut.Blazer:
                     hair=alternate?0x2c2526:0xa19788;trim=0xcfc6b9;break;
             }
+            if(classicStreetPeople)return;
+            // Accents identify a cut at playing scale. No logos or textures.
+            switch(cut){
+                case StreetCut.Wrap:
+                    shell=sleeve=alternate?0x835046:0x4a6170;trim=alternate?0xccb27c:0xc88165;
+                    hair=alternate?0x644338:0x342628;denim=0x343b43;break;
+                case StreetCut.Shopper:
+                    shell=sleeve=alternate?0x843d4b:0x506660;trim=0xc6ae8f;
+                    hair=alternate?0xbcb4a8:0x8c8173;denim=alternate?0x776b55:0x675852;break;
+                case StreetCut.Daypack:
+                    shell=sleeve=alternate?0x344c56:0x864532;trim=alternate?0xd0a466:0xc76c41;
+                    denim=alternate?0x414951:0x3d4c48;break;
+                case StreetCut.Windbreaker:
+                    shell=alternate?0x567c8c:0x676581;sleeve=alternate?0x304957:0x363c57;
+                    trim=alternate?0xd2caaa:0xb7bd9c;denim=0x385265;break;
+                case StreetCut.Peacoat:
+                    shell=sleeve=alternate?0x323d51:0x57524d;trim=alternate?0x925746:0xa9a889;
+                    hair=alternate?0xa2978b:0xb0a79d;denim=alternate?0x554838:0x464349;break;
+                case StreetCut.Gilet:
+                    shell=alternate?0x697052:0x946852;sleeve=alternate?0xb1a78e:0x627684;
+                    hair=alternate?0x787167:0x4f4239;trim=0x42494b;denim=0x414851;break;
+                case StreetCut.Mac:
+                    shell=sleeve=alternate?0x8d5063:0x49837e;trim=alternate?0x71404f:0x315e70;
+                    denim=alternate?0x4f4350:0x3b414a;break;
+                case StreetCut.Headset:
+                    shell=alternate?0x55787b:0x665169;sleeve=alternate?0xc8b59b:0xa7a0ad;
+                    trim=alternate?0xbc8566:0xb39671;denim=alternate?0x624f49:0x5c514b;break;
+                case StreetCut.Blazer:
+                    shell=sleeve=alternate?0x6a6951:0x66767d;hair=alternate?0x76685f:0x4e4541;
+                    trim=0xc8bc9e;denim=alternate?0x474952:0x5b5863;break;
+            }
         }
     }
 
@@ -70,9 +101,14 @@ public partial class District {
         void Hood(int lining){
             b.Loft(dark,Cloth,(.265f,.08f,-.174f,-.12f,.023f),(.425f,.164f,-.229f,-.083f,.071f),
                 (.54f,.176f,-.205f,-.045f,.076f),(.585f,.137f,-.158f,.031f,.077f));
-            b.Loft(lining,Cloth,(.517f,.176f,-.217f,-.114f,.048f),(.548f,.17f,-.21f,-.04f,.072f),
-                (.589f,.139f,-.153f,.025f,.075f));
-            b.Loft(dark,Cloth,(.569f,.107f,-.131f,0,.052f),(.596f,.106f,-.117f,.01f,.061f));
+            if(NewStreetFigure(f)){
+                int edge=CastMix(dark,lining,.36f);
+                b.Stroke(edge,Cloth,9,7,new(-130,521,-172),new(0,462,-237),new(130,521,-172),.51f,.51f,new(0,0,-1),5);
+            }else{
+                b.Loft(lining,Cloth,(.517f,.176f,-.217f,-.114f,.048f),(.548f,.17f,-.21f,-.04f,.072f),
+                    (.589f,.139f,-.153f,.025f,.075f));
+                b.Loft(dark,Cloth,(.569f,.107f,-.131f,0,.052f),(.596f,.106f,-.117f,.01f,.061f));
+            }
         }
         switch(kit.cut){
             case StreetCut.Wrap:
@@ -107,9 +143,16 @@ public partial class District {
                 }
                 break;
             case StreetCut.Windbreaker:
-                b.Loft(0x343e4a,Cloth,(.335f,.2f*w,-.151f,.161f,.123f),(.454f,.212f*w,-.133f,.15f,.119f),
-                    (.52f,.181f*w,-.121f,.122f,.105f),(.559f,.119f,-.091f,.091f,.081f));
-                b.Loft(trim,Cloth,(.308f,.196f*w,-.149f,.158f,.12f),(.352f,.202f*w,-.153f,.165f,.12f));
+                if(NewStreetFigure(f)){
+                    // Straight front zip, short reflective panels on both sleeves.
+                    // The contrast lives on the garment, not a second torso shell.
+                    for(int s=-1;s<=1;s+=2)
+                        b.Stroke(dark,Cloth,6.6f,3.8f,new(75*s,117,129),new(109*s,143,126),new(132*s,178,112),.64f,.54f,segments:4);
+                }else{
+                    b.Loft(0x343e4a,Cloth,(.335f,.2f*w,-.151f,.161f,.123f),(.454f,.212f*w,-.133f,.15f,.119f),
+                        (.52f,.181f*w,-.121f,.122f,.105f),(.559f,.119f,-.091f,.091f,.081f));
+                    b.Loft(trim,Cloth,(.308f,.196f*w,-.149f,.158f,.12f),(.352f,.202f*w,-.153f,.165f,.12f));
+                }
                 Hood(trim);
                 break;
             case StreetCut.Peacoat:
@@ -128,8 +171,15 @@ public partial class District {
                 if(full)Collar(trim);
                 break;
             case StreetCut.Gilet:
-                // Five decreasing padded channels give a scalloped outline from the back.
-                for(int i=0;i<5;i++){
+                if(NewStreetFigure(f)){
+                    // One continuous down-filled shell, no overlapping caps.
+                    float x=.19f*w;
+                    b.Loft(shell,Cloth,(-.088f,x,-.158f,.141f,.119f),(-.052f,x+.015f,-.185f,.165f,.131f),
+                        (.02f,x-.007f,-.157f,.144f,.112f),(.061f,x+.016f,-.186f,.17f,.133f),
+                        (.134f,x-.012f,-.152f,.149f,.112f),(.175f,x+.003f,-.182f,.181f,.129f),
+                        (.249f,x-.009f,-.159f,.159f,.116f),(.286f,x+.009f,-.186f,.178f,.132f),
+                        (.36f,x,-.165f,.156f,.118f),(.407f,x+.012f,-.167f,.159f,.128f),(.466f,x-.009f,-.138f,.141f,.118f));
+                }else for(int i=0;i<5;i++){
                     float y=-.086f+.111f*i,x=.19f*w-(i==2?.019f:0);
                     b.Loft(shell,Cloth,(y,x,-.16f,.145f,.12f),(y+.05f,x+.013f,-.191f,.17f,.138f),
                         (y+.106f,x+.002f,-.163f,.149f,.117f));
@@ -143,7 +193,7 @@ public partial class District {
                 break;
             case StreetCut.Headset:
                 b.Loft(trim,Cloth,(-.079f,.19f,-.148f,.129f,.115f),(-.049f,.192f,-.151f,.131f,.118f));
-                b.Loft(kit.sleeve,Cloth,(.492f,.219f*w,-.12f,.131f,.102f),(.538f,.166f*w,-.102f,.114f,.085f),
+                if(!NewStreetFigure(f))b.Loft(kit.sleeve,Cloth,(.492f,.219f*w,-.12f,.131f,.102f),(.538f,.166f*w,-.102f,.114f,.085f),
                     (.572f,.09f,-.083f,.085f,.079f));
                 // A compact sling across the upper back, not the hero's waist bag.
                 b.Stroke(ink,Cloth,24,17,new(-146,526,87),new(-162,607,-41),new(-110,441,-156),1,1);

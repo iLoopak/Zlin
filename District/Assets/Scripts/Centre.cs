@@ -5,7 +5,12 @@ using V=UnityEngine.Vector2;
 
 public partial class District {
     const int CentreJoin=336,EastLimit=906,SurveyEast=932;
-    static float ZoneEdge(V p)=>vrsava==null?BaseZoneEdge(p):Max(BaseZoneEdge(p),Max(TrailEdge(p),StredovaWalkEdge(p)));
+    static bool ClassicMap=>System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-classicMap")>=0;
+    static float ZoneEdge(V p){
+        float ground=Max(Max(BaseZoneEdge(p),CentreNorthWalkEdge(p)),Max(SportovniWalk(p),BrezWalkEdge(p)));
+        if(HasCepkovRiver)ground=Max(ground,CepkovRiverEdge(p));
+        return vrsava==null?ground:Max(ground,Max(TrailEdge(p),StredovaWalkEdge(p)));
+    }
     static float BaseZoneEdge(V p){
         float south=Min(p.y+169,Min(Max(p.y+150,p.x-CentreJoin),Max(p.y+22,p.x-86)));
         float centre=Min(Min(EastLimit-p.x,p.x+124),Min(south,328-p.y));
@@ -23,6 +28,8 @@ public partial class District {
         if(okruzniBlock)
             eastHill=Max(eastHill,Min(Min(p.x-OkruzniStart,OkruzniEast-p.x),
                                       Min(p.y-OkruzniSouth,OkruzniNorth-p.y)));
+        if(svahySouth)
+            eastHill=Max(eastHill,Min(798-p.x,Min(p.y-784,908-p.y)));
         float hillside=Min(Min(eastHill,p.x+124),Min(p.y-552,NorthLimit-p.y));
         return Max(centre,Max(bridge,hillside));
     }
@@ -61,6 +68,7 @@ public partial class District {
     }
 
     static string CentreName(V p){
+        if(BrezWalkEdge(p)>0&&BaseZoneEdge(p)<-.12f)return "Březnická · pěší spojka";
         if(PrintDepth(p)>=0)return "Tisk pod kaštany";
         if(p.x<410)return p.y> -36?"Gahurova":"náměstí T. G. Masaryka";
         if(Abs(p.y-BusZ(p.x)+3)<9)return "třída Tomáše Bati";
@@ -129,8 +137,11 @@ public partial class District {
                 for(;next<len;next+=9,index++){
                     V p=path[j-1]+next*d+offset*n;
                     if(Surface(p)!=137)continue;
-                    foreach(float margin in new[]{-1.55f,1.55f})
-                        if(Surface(p+margin*n)==137)Mark(p+margin*n,p+margin*n+3*d,.136f);
+                    foreach(float margin in new[]{-1.55f,1.55f}){
+                        V a=p+margin*n,b=a+3*d;
+                        if(Surface(a)==137&&(path!=eastStreet||PassOsvWestDivider(a,b))&&
+                            (path!=westStreet||(GahEastDivider(a,b)&&MiruZebraDivider(a,b))))Mark(a,b,.136f);
+                    }
                     if(index%3!=phase)continue;
                     V lamp=p+n*(index%2==0?7.34f:-7.34f);
                     if(!Solid(lamp,1.12f)&&Surface(lamp)!=137)RoadLamp(lamp,p-lamp);
@@ -156,6 +167,8 @@ public partial class District {
         }
         // Three short pedestrian crossings, not a fictional road across the square.
         foreach(float x in new[]{423,640,760}){
+            if(x==423&&gahEastReady){gahEastOld++;continue;}
+            if(x==760&&miruZebraReady){miruZebraOld++;continue;}
             V t=new V(2,BusZ(x+1)-BusZ(x-1)).normalized,n=Right(t);
             V mid=new V(x,BusZ(x))+n*3;
             for(int j=-3;j<=3;j++)Mark(mid+j*.81f*t-n*4.3f,mid+j*.81f*t+n*4.3f,.39f);

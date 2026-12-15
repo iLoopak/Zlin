@@ -36,3 +36,28 @@ Model, evidenční číslo, plynulé nájezdy, odsazení jízdního pruhu a doby
 Na konci jízdy ve zkušebním sestavení zůstal napravo šedý okraj zobrazení. Přidaná dlaždice je **pouze pohledová**, bez dalšího přístupu hráče. Vyplňuje místní X = 668…808, Z = 780…1 196 m (58 240 m²); poslední hratelné X zůstává 646 m. Okružní pokračuje podle OSM 180091722 ještě 143,6 m přímo v tomto sousedním výřezu. Tudy odjíždí trolejbus na stejném povrchu jako zbytek silnice. Dál je vidět parková zeleň, 27 dalších obrysů domů, 50 odhadnutých korun a sedm laviček. Bez umělé zdi a bez přepsání minimapy.
 
 Stejný výběr a licence dat jako výše (12. 12. 2026): © OpenStreetMap contributors, `slunecna.json.gz` a `Slunecna.bytes` jako odvozená databáze pod ODbL 1.0; terén DMR 5G a DMP © ČÚZK, CC BY 4.0. Opakování: `python3 Data/Survey/horizon.py` a `python3 Data/Survey/check-horizon.py` (volitelně předtím obnova vstupů přes `horizon.py --source DIR`, stejné vstupy jako `slope.py`). Kontrola 14 741 trojúhelníků, nulový přepis mapy, souvislá Okružní ve výšce 272,0…275,1 m Bpv a přesný styk všech 105 výškových vzorků. Ve `-svahy` porovnat nezměněný pohled `06-segment` s `06b-ke-slunecne` a `06c-segment-vychod`, pak stejné auto na konci výjezdu v `09-slunecna` a `09b-slunecna-vychod`. Je to standardní kamera hráče, ne jiné zorné pole ani zvětšený rozsah pohybu.
+
+### Plynulé čelo východního chodníku u Čepkova
+
+Na posledních 4 m mostovky (Z 540–544) se **jen vykreslená**
+dlažba východního chodníku plynule sníží k navazující dlažbě.
+Plocha je 14 m², šířka zůstává stejná. Síť se dělí na stejných
+úhlopříčkách 4m buněk, jaké používají trojúhelníky podkladu.
+Bez tohoto dělení sníženou dlažbou na několika místech prochází
+terén. U samotného styku zůstává odstup 6 mm od nižší plochy.
+Vyšší původní vrstva se tak opticky ztratí, neřeší se změnou průchodu.
+
+Podklad, kolize, výšky pohybu, obruby, zábradlí, asfalt a ostatní
+konce chodníků se nemění. Z výchozí hry přejdi přes severovýchodní
+styk od X 387,25 / Z 546,3 směrem na jih a zpět přes Z 540. Porovnej
+hrany těsně nad chodníkem a od silnice, ve dne i za deště.
+Při pohybu kamery nesmí dlažba probleskovat nebo vypadnout do terénu.
+
+```sh
+./build.command
+./check.command most-styk 1440 833 -centre -joinFrames -atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause -batchmode
+./check.command most-svahy 1440 833 -svahy -batchmode
+```
+
+Porovnej `join-08-deck-north`; `CENTRE PASS` je v logu prvního
+scénáře. `check-joins.py` a `check-slope.py` mají projít beze změny.

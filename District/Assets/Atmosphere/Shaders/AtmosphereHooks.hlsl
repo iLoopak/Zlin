@@ -13,7 +13,7 @@
 #pragma multi_compile _ ZLIN_ATMOSPHERE
 #endif
 
-float4 _AtmoAmbient;            // rgb ambient sky light, linear
+float4 _AtmoAmbient;            // rgb ambient sky light, linear; a sunny city material response
 float4 _AtmoKey;                // rgb key light: sun, twilight glow or moon, linear
 float4 _AtmoHaze;               // rgb distance haze, a amount
 float4 _AtmoSky;                // rgb sky tint in wet reflections, a glass reflection scale
@@ -26,6 +26,7 @@ float  _AtmoShelterCount;
 #if defined(ZLIN_ATMOSPHERE)
 
 half3 AtmoAmbient()    { return (half3)_AtmoAmbient.rgb; }
+float AtmoCityColour() { return _AtmoAmbient.a; }
 half3 AtmoKey()        { return (half3)_AtmoKey.rgb; }
 half3 AtmoHazeColor()  { return (half3)_AtmoHaze.rgb; }
 float AtmoHazeAmount() { return _AtmoHaze.a; }
@@ -151,6 +152,7 @@ half3 AtmoUnlitTint()
 #else   // No director: the original constants, folded by the compiler exactly as before.
 
 half3 AtmoAmbient()    { return half3(.26, .357, .58); }
+float AtmoCityColour() { return 0; }
 half3 AtmoKey()        { return half3(.53, .357, .26); }
 half3 AtmoHazeColor()  { return half3(.19, .2, .29); }
 float AtmoHazeAmount() { return .57; }

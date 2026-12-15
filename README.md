@@ -26,6 +26,8 @@ Pouliční osvětlení se zapíná podle výšky slunce. Ve hře je 55 nižšíc
 ## Noční dispečink
 Po spuštění stiskni libovolnou klávesu nebo klikni. Menu u živého pohledu na Jednadvacítku ovládáš myší, šipkami, W/S nebo tabulátorem; Enter potvrdí a Esc se vrací. **P / Esc** zastaví rozehranou hru, **Pokračovat ve hře** ji pustí. Z hlavního menu **Pokračovat** otevírá nejnovější platný záznam, **Načíst hru** nabízí všechny tři. **Nastavení** má čtyři nezávislé hlasitosti, režim okna/celé plochy, chvění kamery a přehled ovládání. Volby se ukládají lokálně; režim okna se uplatní v samostatné aplikaci.
 
+Pokud se pěší kamera při vzdáleném ovládání netočí, spusť stejný build s argumentem `-remoteMouse` (na Macu `open -n "/cesta/Zlin-Rain.app" --args -remoteMouse`). V tomto režimu kurzor zůstává volný a rozhled ovládáš přetažením pravým tlačítkem uvnitř okna. I bez myši fungují **← / →** a **R** vrátí kameru za Vojtu.
+
 **Uložení** je ruční. V pauze vyber **Uložit hru**, stojíš-li venku na volném místě, pěšky, bez rozpracované mise, okruhu, terčů nebo policejní pozornosti. Zapisuje se poloha, natočení, hodina dne a dohraný výsledek Ranní včetně rozhodnutí o obálce a nalezených stop. Nezapisují se vozidla, počasí, rozehrané rozhovory, časy misí ani pohyb provozu. Razítka a osobní rekordy pasu zůstávají uložené zvlášť. Načtení z pauzy po potvrzení otevře čistou scénu. Když uložené místo blokuje terén nebo provoz, objevíš se u Ranní; soubor se tím nezmění.
 
 Záznamy jsou v uživatelské složce perzistence Unity pod `Dispecink/smena-{1,2,3}.zls`. Obsah je verzovaný, omezený a kontrolovaný otiskem. Nelze načíst poškozený nebo nekompatibilní slot, ostatní fungují dál. Každé přepsání vyžaduje potvrzení, zachovává přesné původní bajty v samostatném `.bak` a zapisuje atomicky. Nová hra ani odchod do menu sloty nemažou.
@@ -35,6 +37,12 @@ Záznamy jsou v uživatelské složce perzistence Unity pod `Dispecink/smena-{1,
 **Kamera** — drž pravé tlačítko a táhni myší vodorovně, případně drž šipku vlevo nebo vpravo. Kolečko mění přiblížení. R plynule vrátí původní úhel i vzdálenost. Pěší pohyb se otáčí s pohledem, řízení auta zůstává vztažené k vozu. Při přiblížení se kamera sklopí blíž k ulici. Mapka drží orientaci čtvrti, zlatá šipka v pravém horním rohu ukazuje zeměpisný sever. **M** otevře městský plán, **H** přepíná nápovědu a **F9** skryje nebo ukáže celé rozhraní. Při prohlížení mapy provoz pokračuje.
 
 Hra začíná po dešti za soumraku, čas a přeháňky se mění. Rychlou zkoušku konkrétního světla umožňují parametry aplikace. Například `open -n Build/Zlin-Rain.app --args -atmoTime 23 -atmoWeather rain -atmoWet 1 -atmoPause` spustí noční déšť a zastaví posun hodin. Pro suché poledne použij `-atmoTime 12 -atmoWeather dry -atmoWet 0 -atmoPause`.
+
+**Rozšíření mapy** — bez přepínačů jsou otevřené dvě obytné ulice pod Slunečnou, pěší spojky u Čepkova, severní cíp Sadu Svobody i Sportovní. Výletní má doplněnou část štěrkové stezky a Gahurův prospekt zapuštěný chodník. Na Obchodním domě jsou nové fasády a zahrádky; dál jsou osazené Kongresové centrum, U13 a vstup knihovny v budově 15. Vršava používá původní trasu se dvěma novými modely vegetace.
+
+Pro porovnání vrací `-classicMap` první tři výřezy; zvlášť fungují `-sportovniBase`, `-prospektOriginal`, `-vyletniOriginal`, `-departmentOriginal`, `-vrsavaFloraOriginal` a `-dagmar-original`.
+
+**Volitelný test výhledu na Jižních Svazích:** `-skyline` zapne při pěším pohledu na jih pouze vzdálené pozadí; mapa se nezvětšuje. [Rozsah a ověření](Data/Skyline/README.md).
 
 Od kavárny jdi doleva a dolů k červenému crossoveru. Vyjeď ze stání, zatoč vlevo do uličky mezi auty a na jejím konci doprava k třídě Tomáše Bati. Po třídě jeď doprava směrem k Atlasu. Další pravé odbočení vede zpátky na parkoviště. Bílá šipka je hráč, zlatý bod kavárna a červený bod auto. Vstup do Ranní je otevřený, projdi mezi dveřmi. Pokud není místo na vystoupení, popojeď.
 
@@ -88,7 +96,9 @@ Nová hra začíná ve volné jízdě. Žádnou z misí nemusíš přijmout.
 
 Čas je jen bonus, mise kvůli němu nikdy neskončí. Výsledek hodnotí zvlášť čas doručení a stav vozu. Do 48 s včetně jsou tři hvězdy, do 75 s dvě. Stav vozu se ukáže vpravo dole po nárazu nebo poškození. Když auto skončí na odpis, dones balík pěšky. Na výsledkové obrazovce R spustí rozvoz znovu od pultu s opravenými auty, E vrátí volnou jízdu. Před misí i po ní se dá volně chodit a jezdit. Mise jde zrušit nebo začít znovu v pauze.
 
-**Cizí auta ve volné jízdě** · Dojdi třeba k řadě zaparkovaných vozů západně od červeného crossoveru. Šipka označí konkrétní auto. První **E** nabídne krádež, druhé **E** do 2,5 s ji potvrdí. Když odejdeš, výběr se zruší. Vlastní auto, vozy Ranní a už převzaté auto otevřeš jedním **E**. Řízení i zvuk se liší podle typu auta, od hatchbacku po dodávku. Auta v provozu, trolejbusy a hlídky převzít nejde. Začátek rozvozu obnoví původní parkování.
+**Cizí auta ve volné jízdě** · U prázdného zaparkovaného vozu nebo u dveří řidiče běžného auta, které stojí či se jen pomalu posouvá, nabídne **E** převzetí. Druhý stisk **E** do 2,5 s ho potvrdí. Když auto popojede, odejdeš nebo řidič nemá kam vystoupit, převzetí neproběhne. Zůstane stejný vůz i jeho poškození. Vlastní, služební nebo už převzaté auto otevřeš jedním **E**. Trolejbusy, hlídky a příběhové postavy se tím nemění.
+
+Bez svědka nepřitáhne prázdné auto pozornost. U obsazeného vozu řidič ustoupí a pozornost stoupne. Vidí-li převzetí také blízký chodec, hra naplánuje jednu hlídku se stejnou prodlevou jako u jiných incidentů.
 
 **Pozornost** · Nárazy zvyšují pozornost postupně. Krádež rovnou spustí druhý stupeň. Vlevo nahoře běží pětisekundový odpočet do výjezdu, pak se do provozu na jedné ze dvou hlavních ulic zapojí jedna hlídka. Neobjeví se přímo u hráče, nehoní ho a nezatýká. Další incident neodloží výjezd ani nepřidá druhou hlídku. Chůze nebo jízda pod 45 km/h postupně sníží pozornost, nejdřív po 12 a pak po 8 sekundách. Při pauze nebo rozhovoru odpočet stojí.
 

@@ -44,9 +44,12 @@ public partial class District {
         return points;
     }
     void SurveyTile(string asset) {
-        using var f=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>(asset).bytes));
+        byte[] packed=Resources.Load<TextAsset>(asset).bytes;
+        using var f=new BinaryReader(new MemoryStream(packed));
         if(f.ReadInt32()!=0x31304c5a)throw new InvalidDataException(asset+": expected ZL01");
         int x0=f.ReadInt32(),z0=f.ReadInt32(),x1=f.ReadInt32(),z1=f.ReadInt32();
+        if(asset=="Centre"){ReadProspekt(f.BaseStream);ReadCastlePaving(packed);}
+        bool kucForecourt=asset=="Centre"&&FitsKucForecourt(packed);
         for(int z=z0;z<=z1;z+=4)
         for(int x=x0;x<=x1;x+=4)terrain[(x+144)/4,(z+176)/4]=f.ReadSingle();
         for(int count=f.ReadInt32();count>0;count--){
@@ -58,11 +61,16 @@ public partial class District {
             }else if((!slunecnaBlock||!IsSlunecnaLot(id))&&(!okruzniBlock||!okruzniWeld.Contains(id)))
                 TownParcel(id,top,levels,ring,triangles);
         }
+        int layerIndex=-1;
         bool original=asset=="North";
         if(asset=="Slope"){ReadPodBabou();ReadCepkovBay();}
+        bool soil=asset=="Slope"&&!VyletniArg("-vyletniOriginal")&&!referenceDistrict;
         var ground=new System.Collections.Generic.Dictionary<int,Forms>();
         foreach(var layer in new[]{(0x494850,Road),(0xb6aca8,Stone),(0x666677,Road),(0x697341,Grass)}){
+            layerIndex++;
             var v=ReadSurveyPoints(f);
+            bool kuc=kucForecourt&&layerIndex==3&&v.Length==KucGrassVertices;
+            int kucRun=0;
             for(int i=0;i<v.Length;i+=3){
                 if(original&&!BeforeCentre(v,i))continue;
                 // The independent stair and landing meshes occupy the exact
@@ -71,15 +79,28 @@ public partial class District {
                 int key=FloorToInt(v[i].x/96)*100+FloorToInt(v[i].y/96);
                 if(!ground.TryGetValue(key,out var g))ground[key]=g=new Forms();
                 int ink=layer.Item1;
+                if(asset=="Centre"&&DressProspekt(g,layerIndex,i/3,ink,layer.Item2))continue;
+                if(asset=="Centre"&&layerIndex==1&&castlePaving?.Draw(g,v,i,ink)==true)continue;
                 if(asset=="Slope"){
                     V mid=(v[i]+v[i+1]+v[i+2])/3;
                     ink=CeBayInk(mid,PodInk(mid,ink,layer.Item2),layer.Item2);
                 }
-                g.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),ink,layer.Item2);
+                if(soil&&layer.Item2==Grass&&DressVyletniGrass(g,v[i],v[i+1],v[i+2],ink))continue;
+                int kind=layer.Item2;
+                if(kuc&&KucStoneFace(i/3,ref kucRun)){
+                    ink=0xb6aca8;kind=Stone;kucForecourtApplied++;
+                }
+                g.Triangle(Ground(v[i]),Ground(v[i+1]),Ground(v[i+2]),ink,kind);
             }
         }
         foreach(var chunk in ground)chunk.Value.Finish(asset+" • ČÚZK DMR 5G / OSM "+chunk.Key,null,false,false);
+        if(asset=="Centre")BuildProspektWalls();
         var curb=ReadSurveyPoints(f);
+        if(asset=="Centre"){
+            osvWestReady=BuildOsvWest(curb);
+            gahEastReady=BuildGahEast(curb);
+            miruZebraReady=PrepareMiruZebra(curb);
+        }
         Forms lowerKerbs=null;
         for(int i=0;i<curb.Length;i+=2){
             if(original&&!ClipCurb(ref curb[i],ref curb[i+1]))continue;
@@ -101,6 +122,8 @@ public partial class District {
                     if(a.y>=330&&a.y<=544)a=cut;else b=cut;
                 }
             }
+            if(asset=="Centre"&&(DrawOsvWestKerb(curb[i],curb[i+1])||DrawGahEastLip(curb[i],curb[i+1])||
+                DrawMiruZebraKerb(curb[i],curb[i+1])))continue;
             Trace(curb[i],curb[i+1],.94f,2);
             if(original)Stripe(curb[i],curb[i+1],.18f,0xa89b8c,.115f,.12f);
             else if(asset=="Slope"&&PodBoardingKerb(curb[i],curb[i+1]))PodKerb(curb[i],curb[i+1]);
@@ -111,6 +134,10 @@ public partial class District {
         var crowns=new System.Collections.Generic.Dictionary<int,Forms>();
         var treePoints=ReadSurveyPoints(f);
         var replacement=asset=="Centre"?InstallParkGrove(treePoints):null;
+        if(asset=="Centre"&&(InstallSadCatalog(treePoints,replacement,packed)??InstallCastleCanopy(treePoints)) is { } parkStudy){
+            if(replacement==null)replacement=parkStudy;
+            else replacement.UnionWith(parkStudy);
+        }
         // Run the established registration and random stream unchanged.
         // Old geometry of replaced trees is never uploaded, only built once.
         Forms parkedCrowns=replacement!=null?new Forms():null;
@@ -138,6 +165,7 @@ public partial class District {
             for(int i=0;i<width;i++)chartBytes[4*(first+i)]=f.ReadByte();
         }
         if(f.BaseStream.Position!=f.BaseStream.Length)throw new InvalidDataException(asset+": extra bytes");
+        if(asset=="Slope")LoadCepkovRiver(packed);
     }
 
     void GrowSurvey(BinaryReader site){
@@ -148,16 +176,21 @@ public partial class District {
         Random.InitState(141523);
         FindSlunecna();
         FindOkruzni();
+        FindSvahySouth();
         SurveyTile("North");
         SurveyTile("Centre");
+        FindSportovni();
         SurveyTile("Slope");
         SurveyTile("Slunecna");
+        LoadCentreNorth();
         FinishSlunecna();
         FinishOkruzni();
+        FinishSvahySouth();
         FindVrsavaTrail();LoadStredovaDrive();BuildVrsavaTrail();BuildStredovaDriveArt();
         LoadSlopeDetail();
         BuildGahurovaPassage();
         TravnikCourt();
+        FinishSportovni();
         Random.state=state;
     }
 
@@ -196,10 +229,12 @@ public partial class District {
         CentreStreets();
         HillStreets();
         TransitStops();
+        InstallPlatformSeats();
         Random.state=state;
     }
 
     void InstituteSquare(){
+        if(!referenceDistrict)InstallCycleRacks();
         for(int x=112;x<=192;x+=4)
             Stripe(new(x,241),new(x,275),.038f,0x927c6a,.114f,.009f);
         for(int j=0;j<8;j++){

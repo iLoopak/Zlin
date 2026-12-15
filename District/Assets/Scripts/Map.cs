@@ -28,10 +28,14 @@ public partial class District {
             if(edge<0)pixels[i]=Color.clear;
             else pixels[i]=edge<2?rim:palette[chartBytes[4*i]];
         }
+        ColourBrezSplitPlan(pixels,palette);
+        PrepareDevWarpStops();
         PrepareSignalSurveyCheck();
         PreparePodBabouAudit();
         PrepareCepkovBayAudit();
         PrepareCastleFitAudit();
+        CaptureCastleCanopySurface();
+        CaptureCastlePavingSurface();
         chartBytes=null;
         chart=new Texture2D(mapW,mapH,TextureFormat.RGBA32,true);
         chart.SetPixels32(pixels);chart.Apply(true,true);chart.wrapMode=TextureWrapMode.Clamp;
@@ -138,34 +142,61 @@ public partial class District {
     }
 
     bool atlasOpen;
-    void Map(float w,float h){
-        bool full=atlasOpen;
+    void ToggleCityPlan(){
+        if(!shiftOpen||desk!=DeskPage.Play||paused||InOpening||KilnActive||ArchiveActive||ServiceActive||
+            RallyActive||StoryTalking||job==Job.Results)return;
+        atlasOpen=!atlasOpen;
+        if(atlasOpen){PrepareStoryGuide();ResetDevWarpSheet();}
+    }
+    readonly struct AtlasView {
+        public readonly Rect area;
+        public readonly float ratio,left,bottom,sidebar;
+        public AtlasView(Rect area,float ratio,float left,float bottom,float sidebar){
+            this.area=area;this.ratio=ratio;this.left=left;this.bottom=bottom;this.sidebar=sidebar;
+        }
+        public V At(V p){
+            V q=Chart(p);
+            return new(area.x+(q.x-left)*ratio,area.yMax-(q.y-bottom)*ratio);
+        }
+        public bool Visible(V p)=>p.x>=area.x+7&&p.x<=area.xMax-7&&p.y>=area.y+7&&p.y<=area.yMax-7;
+    }
+    AtlasView CityAtlasView(float w,float h,bool full,bool warpSheet){
         float planW=PlanWidth,planH=PlanHeight;
-        float width=full?Min(w-114,(h-148)*planW/planH):208;
+        float width=full?Min(Max(1,w-114),Max(1,h-148)*planW/planH):208;
         float height=full?width*planH/planW:139;
         float x=full?(w-width)/2:23,y=full?(h-height)/2+6:h-height-47;
-        float sidebar=full&&StoryGuideLayout(w,h)?Min(286,w*.33f):0;
-        var area=StoryGuideMapRect(w,new Rect(x,y,width,height),sidebar);
-        x=area.x;y=area.y;width=area.width;height=area.height;
+        float sidebar=full&&!warpSheet&&StoryGuideLayout(w,h)?Min(286,w*.33f):0;
+        var area=warpSheet?DevWarpMapArea(w,h,planW,planH):StoryGuideMapRect(w,new Rect(x,y,width,height),sidebar);
+        // A full atlas is an overview, not the player-centred minimap.
+        if(full)return new(area,area.width/planW,0,0,sidebar);
         V focus=Chart(Target);
-        float span=full?planW:driving?469:337;
-        float ratio=width/span;
-        float left=Clamp(focus.x-span*.5f,0,planW-span),bottom=Clamp(focus.y-height*.5f/ratio,0,Max(0,planH-height/ratio));
-        V At(V p){var v=Chart(p);return new(x+(v.x-left)*ratio,y+height-(v.y-bottom)*ratio);}
-        bool Visible(V t)=>t.x>=x+7&&t.x<=x+width-7&&t.y>=y+7&&t.y<=y+height-7;
+        float span=driving?469:337;
+        float ratio=area.width/span;
+        float left=Clamp(focus.x-span*.5f,0,planW-span);
+        float bottom=Clamp(focus.y-area.height*.5f/ratio,0,Max(0,planH-area.height/ratio));
+        return new(area,ratio,left,bottom,sidebar);
+    }
+    void Map(float w,float h){
+        bool full=atlasOpen,warpSheet=full&&ShowDevWarpSheet;
+        var view=CityAtlasView(w,h,full,warpSheet);
+        var area=view.area;
+        float sidebar=view.sidebar,ratio=view.ratio,x=area.x,y=area.y,width=area.width,height=area.height;
+        V At(V p)=>view.At(p);
+        bool Visible(V p)=>view.Visible(p);
         V pos=At(Target);
         if(full){
             AtlasHeading(area,w,h);
             atlasInk.Clear();atlasPoints.Clear();
             atlasInk.Add(new Rect(pos.x-17,pos.y-17,34,34));
             atlasInk.Add(new Rect(area.xMax-65,y,65,41));
+            if(warpSheet)ReserveDevWarpMarkers(view);
             if(PassportAllowed&&!paused)foreach(var stamp in stamps){
                 V spot=At(stamp.p);
                 if(Visible(spot))atlasInk.Add(new Rect(spot.x-8,spot.y-8,16,16));
             }
         }
         Fill(new(x-2,y-2,width+4,height+4),dark);
-        DrawMapSheets(area,left,bottom,ratio);
+        DrawMapSheets(area,view.left,view.bottom,ratio);
         void Point(V coord,Color32 c,string name,bool onLeft=false){
             V t=At(coord);
             if(!Visible(t))return;
@@ -205,6 +236,7 @@ public partial class District {
         Point(new(446,-100),paper,compact?"KC":"Kongresové centrum");
         Point(new(382,451),paper,"Most");
         Point(new(363,589),paper,"Čepkov");
+        if(HasCepkovRiver&&full)Point(new(329.92f,520.16f),paper,"Nábřeží · pěšky");
         Point(new(88,981),paper,"Pod Babou");
         Point(new(495,1240),paper,"Družstevní",true);
         Point(new(607,979),amber,"Slunečná");
@@ -300,9 +332,9 @@ public partial class District {
                     Icon(disc,story,d-7,deskInk);
                 }else StorySeal(story,full?19:13);
             }
-            if(full)StoryGuideCard(new Rect(area.xMax+Min(57,w-area.xMax-sidebar-26),y,sidebar,height));
+            if(full)StoryGuideCard(StoryGuidePanelRect(area,w,h,sidebar));
         }
-        if(full&&PassActive)PassportItinerary(area,w);
+        if(full&&!warpSheet&&PassActive)PassportItinerary(area,w);
         float angle=driving?yaw:facing;
         Icon(arrow,pos,together?(full?26:21):(full?34:27),dark,angle);
         Icon(arrow,pos,together?(full?21:16):(full?25:20),paper,angle);
@@ -319,6 +351,8 @@ public partial class District {
             // Retain the pin in the map header, never draw a floating distance over H help.
             if(!legend)StoryGuideTrail(w,h);
         }
+        if(warpSheet)DrawDevWarpSheet(view,w,h);
+        else if(full&&devMapWarp)Caption(new(28,h-42,220,26),"Tab · Testovací přesun",15,warpInk,true,TextAnchor.MiddleLeft);
         float creditWidth=full?Max(245,width-100):width;
         float creditY=area.yMax+(full&&width<352?34:2);
         Caption(new(x,creditY,creditWidth,full?35:22),"© OpenStreetMap contributors · ČÚZK",full?13:11,paper,false,full?TextAnchor.MiddleLeft:TextAnchor.MiddleCenter);

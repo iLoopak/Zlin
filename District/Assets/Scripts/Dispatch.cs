@@ -40,12 +40,12 @@ public partial class District {
     readonly List<DeskRow> deskRows=new(9);
 
     void PrepareDispatch(){
-        if(testing&&!shellCheck&&!journeyCheck)return;
+        if(testing&&!shellCheck&&!journeyCheck&&!devMapWarpCheck)return;
         if(!testing){
             ReadOptions();
             shiftStore=new ShiftStore(Path.Combine(Application.persistentDataPath,"Dispecink"));
         }else if(journeyCheck)PrepareJourneyProof();
-        else PrepareShellProof();
+        else if(shellCheck)PrepareShellProof();
         var entry=launch;launch=null;
         if(!testing&&entry==null&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-mycka")>=0&&CheckpointReachable(archiveEntry)){
             ArriveAtArchiveDemo();OpenShift(false,default);

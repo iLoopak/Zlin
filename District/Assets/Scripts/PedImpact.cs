@@ -102,6 +102,7 @@ public partial class District {
         var f=a.walker;
         if(f==null||dt<=0)return;
         StepPose(f,a.p,Angle(a.d),dt);
+        DrawTrafficDriverExit(a);
         var p=a.bump;
         if(p==null&&!a.bumpShown)return;
         a.bumpShown=p!=null;

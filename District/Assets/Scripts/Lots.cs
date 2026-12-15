@@ -1,6 +1,7 @@
 using UnityEngine;
 using static UnityEngine.Mathf;
 using static Forms;
+using V=UnityEngine.Vector2;
 public partial class District {
     Material letters;
     Transform Letter(string value,float x,float y,float z,float size){
@@ -49,6 +50,37 @@ public partial class District {
         plants=new Forms();
         for(int i=0;i<48;i++)
             town.Box(x+R(-2,2),.16f,z+R(-2,2),.091f,.016f,.153f,col,0,0,R(0,180));
+    }
+    // OSM 13061367862. The mapped tree predates the authored 3.40 m walk.
+    static readonly V RanniWalkTree=new(1.476335f,28.259296f);
+    void RanniTreeGrate(V p){
+        const float edge=.45f,rim=.405f,opening=.233f;
+        // Split at the local DMR cell edge so the finish stays within a
+        // centimetre of the sloped paving. No collision beyond the trunk.
+        void Panel(float x0,float z0,float x1,float z1,float y,int tint,int kind){
+            void Span(float from,float to){
+                var a=new Vector3(p.x+x0,y,p.y+from);var b=new Vector3(p.x+x0,y,p.y+to);
+                var c=new Vector3(p.x+x1,y,p.y+to);var d=new Vector3(p.x+x1,y,p.y+from);
+                town.Triangle(a,b,c,tint,kind);town.Triangle(a,c,d,tint,kind);
+            }
+            float split=28-p.y;
+            if(z0<split&&split<z1){Span(z0,split);Span(split,z1);}
+            else Span(z0,z1);
+        }
+        Panel(-edge,-edge,edge,edge,.104f,0x514438,0); // earth under the slots
+        Panel(-edge,-edge,-rim,edge,.110f,0x827a6d,Stone);
+        Panel(rim,-edge,edge,edge,.110f,0x827a6d,Stone);
+        Panel(-rim,-edge,rim,-rim,.110f,0x827a6d,Stone);
+        Panel(-rim,rim,rim,edge,.110f,0x827a6d,Stone);
+        for(int i=-5;i<=5;i++){
+            float x=i*.072f;
+            if(Abs(x)>=opening)Panel(x-.014f,-rim,x+.014f,rim,.109f,0x6b6d65,Metal);
+            else{
+                float r=Sqrt(opening*opening-x*x);
+                Panel(x-.014f,-rim,x+.014f,-r,.109f,0x6b6d65,Metal);
+                Panel(x-.014f,r,x+.014f,rim,.109f,0x6b6d65,Metal);
+            }
+        }
     }
     void Bench(float x,float z)=>RegisterBench(new(x,z));
 }

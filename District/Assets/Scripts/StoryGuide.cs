@@ -79,12 +79,20 @@ public partial class District {
             k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame,Screen.width/scale,Screen.height/scale);
     }
 
-    // Only borrow the atlas's spare space; leave its full habitual map size
-    // at a typical landscape play resolution. Compact charts get no card.
+    // Borrow room for the story panel without changing the aspect of the
+    // loaded atlas. Its full extent can be much wider than the first sheet.
     static Rect StoryGuideMapRect(float w,Rect plain,float sidebar){
         if(sidebar<=0)return plain;
-        float width=Min(plain.width,w-sidebar-104);
-        return new Rect(Min((w-width)*.5f,w-width-sidebar-53),plain.center.y-width*mapH/mapW*.5f,width,width*mapH/mapW);
+        float width=Min(plain.width,Max(1,w-sidebar-104));
+        float height=plain.height*width/plain.width;
+        return new Rect(Min((w-width)*.5f,w-width-sidebar-53),plain.center.y-height*.5f,width,height);
+    }
+    static Rect StoryGuidePanelRect(Rect map,float w,float h,float sidebar){
+        // The narrow version still needs space for its text and key hints
+        // even when a wide survey is fitted into a nearly square window.
+        float height=Max(262,map.height);
+        float x=map.xMax+Min(57,w-map.xMax-sidebar-26);
+        return new Rect(x,Clamp(map.center.y-height*.5f,54,h-height-42),sidebar,height);
     }
     void StorySeal(V p,float size){
         Icon(disc,p,size+4,dark);

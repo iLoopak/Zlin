@@ -80,13 +80,17 @@ sealed partial class Forms {
             Resources.UnloadAsset(data);
         }
     }
-    public static bool LoadKit(string resource,bool casts=true){
+    public static bool LoadKit(string resource,bool casts=true,System.Action<Forms> decorate=null){
         var data=Resources.Load<TextAsset>(resource);
         if(!data){Debug.LogWarning($"{resource} missing; using procedural geometry.");return false;}
         try {
             // Do not touch the live scene until the complete stream passes validation.
             var tiles=ReadKit(data.bytes);
-            foreach(var pair in tiles)pair.Value.mesh.Finish($"{resource} {pair.Key.x}:{pair.Key.z}",null,false,casts);
+            foreach(var pair in tiles){
+                var mesh=pair.Value.mesh;
+                decorate?.Invoke(mesh);
+                mesh.Finish($"{resource} {pair.Key.x}:{pair.Key.z}",null,false,casts);
+            }
             return true;
         }catch(InvalidDataException e){
             Debug.LogWarning($"{resource}: {e.Message}; using procedural geometry.");return false;

@@ -40,7 +40,8 @@ public partial class District {
             Debug.LogError("CAPTURE unsupported URP render request");
             checkRequest=null;Application.Quit(2);return;
         }
-        RenderPipeline.SubmitRenderRequest(cam,checkRequest);
+        if(skyMotionPair!=null){WriteSkylineMotionPair();return;}
+        if(SubmitSkylineCapture())RenderPipeline.SubmitRenderRequest(cam,checkRequest);
     }
 
     void CaptureFrame(string path){
@@ -78,6 +79,9 @@ public partial class District {
         ResumeClock();
         DestroyContactDebug();
         DisposeLampLighting();
+        RestoreSkyBenchPacing();
+        DisposeSkyline();
+        DisposeWoodlandFlora();
         if(!checkTarget)return;
         checkRequest=null;
         checkTarget.Release();Destroy(checkTarget);

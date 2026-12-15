@@ -40,6 +40,7 @@ namespace Zlin.Atmosphere
     [Serializable]
     public class DayCycleProfile
     {
+        [NonSerialized] public bool vibrantCity;
         [Tooltip("Keys from high sun to deep night, used after solar noon")] public SkyKey[] evening;
         [Tooltip("Keys from high sun to deep night, used before solar noon")] public SkyKey[] morning;
         [Tooltip("Lowest elevation of the shadow-casting key light, original 38°")] public float keyMinimumElevation = 38;

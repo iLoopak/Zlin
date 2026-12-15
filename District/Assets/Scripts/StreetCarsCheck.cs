@@ -57,9 +57,12 @@ public partial class District {
         Expect(Ready(first)&&rides.Count==fleet+1,"civilian sedan promoted once");
         if(!Ready(first))yield break;
         Expect(walls.Count==wallsBefore-1&&parked.Count==spaces-1&&!Solid(car,.2f),"old wall gone");
+        Expect(Level<=1&&!WaitingForPatrol&&patrol==null,"one parked takeover never automatically dispatches");
+        Snap("cars-01-parked");
+        // Preserve the existing queue/repair regression with a separate
+        // district incident; the ambient traffic check drives a real report.
+        Reckless(alarmAt);
         float due=dispatchAt;
-        Expect(Level==2&&WaitingForPatrol&&patrol==null&&due-clock>=patrolDelay-.05f,"report, no immediate patrol");
-        Snap("cars-01-report");
         for(float t=0;t<.55f;t+=Step)yield return new Controls{axes=V.up};
         Expect(D(first.p,first.home)>.5f,"sedan drove out of original space");
         foreach(var c in Leave())yield return c;
@@ -73,7 +76,7 @@ public partial class District {
         Expect(Ready(second)&&rides.Count==fleet+2&&walls.Count==wallsBefore-2&&parked.Count==spaces-2
             &&!Solid(car,.2f),"angled van removes its single parked hull, not the new body");
         if(!Ready(second))yield break;
-        Expect(WaitingForPatrol&&dispatchAt==due&&patrol==null,"second report cannot stack or defer the response");
+        Expect(WaitingForPatrol&&dispatchAt==due&&patrol==null,"second parked takeover cannot stack or defer a response");
         while(clock+Step<due)yield return new Controls{brake=true};
         Expect(patrol==null,"no patrol before timer elapses");
         for(float t=0;t<2&&patrol==null;t+=Step)yield return new Controls{brake=true};

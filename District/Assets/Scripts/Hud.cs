@@ -30,10 +30,11 @@ public partial class District {
         else if(point.x>193)place=point.y>91?(point.x<214?"Desátá":point.x>302?"Trávník":"Dům kultury"):point.y>79?"J. A. Bati":point.y>Street(point.x)+5?"náměstí Práce":point.y>EastZ(point.x)+8?"třída Tomáše Bati":point.y<EastZ(point.x)-4?"náměstí Práce":"Štefánikova";
         if(point.y>145)place=NorthName(point);
         if(point.x>=CentreJoin)place=CentreName(point);
-        if(point.y>328)place=VillaGrounds(point)?"Vila Tomáše Bati":HillsideName(point);
+        if(OnCentreNorth(point))place="Vodní · Sad Svobody";
+        else if(point.y>328)place=VillaGrounds(point)?"Vila Tomáše Bati":HillsideName(point);
         return place;
     }
-    string DistrictName=>OnVrsavaTrail(Target)&&Target.x>=1981?"VRŠAVA":Target.y>803?"JIŽNÍ SVAHY":Target.y>328?"ČEPKOV":Target.x>=CentreJoin?"CENTRUM":Target.y>145?"SVIT":Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
+    string DistrictName=>OnCentreNorth(Target)?"CENTRUM":OnVrsavaTrail(Target)&&Target.x>=1981?"VRŠAVA":Target.y>803?"JIŽNÍ SVAHY":Target.y>328?"ČEPKOV":Target.x>=CentreJoin?"CENTRUM":Target.y>145?"SVIT":Target.y< -22?"CENTRUM":Target.x>193?"PRÁCE":"SVIT";
     string StreetName=>TowerElevated?(tower.lift.Busy?"Výtah · Jednadvacítka":TowerStopNames[tower.lift.Floor]):
         DepartmentRaised?"Obchodní dům · galerie":PlaceLabel(Target,Inside,PlayerUnderpass);
 
@@ -62,7 +63,7 @@ public partial class District {
             Entry("W A S D",driving?"Jízda a řízení":"Chůze");
             Entry(driving?"Mezerník":"Shift",driving?"Ruční brzda":"Běh");
             Entry("E",driving?"Vystoupit":"Nastoupit / použít");
-            Entry("Pravá myš","Otáčení kamery");
+            Entry(ShoulderView?"Myš":"Pravá myš","Otáčení kamery");
             Entry("Kolečko","Přiblížení");
             Entry("R","Srovnat kameru");
             Entry("M","Městský plán");
@@ -122,7 +123,9 @@ public partial class District {
         if(!driving&&job!=Job.Results){
             var p=cam.WorldToScreenPoint(below?P(foot,LowLevel(foot.x,foot.y)+2.38f):P(foot,HeroFooting(foot)+2.27f));
             var pos=new V(p.x/scale,h-p.y/scale-5);
-            Icon(arrow,pos,16,dark,180);Icon(arrow,pos,12,amber,180);
+            // A compressed shoulder view can put the old above-head hint behind the lens.
+            if(ShoulderView)pos=new(w*.5f,h-116);
+            else {Icon(arrow,pos,16,dark,180);Icon(arrow,pos,12,amber,180);}
             if(TowerCanChoose&&towerCard==0)Hint(pos.x-78,pos.y-48,"E","Vybrat patro",156);
             else if(AtTowerExhibit&&towerCard==0)Hint(pos.x-96,pos.y-48,"E",tower.lift.Floor==1?"Prohlédnout výkres":"Rozhlédnout se",192);
             else if(AtDepartmentView&&towerCard==0)Hint(pos.x-95,pos.y-48,"E","Podívat se do atria",190);
@@ -142,10 +145,14 @@ public partial class District {
                 var r=NearRide();
                 Hint(pos.x-80,pos.y-48,"E",Refuse(r)!=null?"Jen auto Ranní":r.Alive?"Nastoupit":"Nastoupit · na odpis",160);
             }
-            else if(NearStreetCar() is Ride next){
-                Pin(Screen2(Ground(next.p,profiles[next.style].height+.55f),scale,h),offer==next?alarm:amber);
-                string text=offer==next?"Potvrdit krádež":"Ukrást · "+next.label;
-                Hint(pos.x-94,pos.y-48,"E",text,188);
+            else if(NearbyTakeover() is Ride next){
+                bool occupied=next.trafficSource!=null;
+                var anchor=Ground(occupied?next.trafficSource.p:next.p,profiles[next.style].height+.55f);
+                if(!ShoulderView||cam.WorldToScreenPoint(anchor).z>cam.nearClipPlane)
+                    Pin(Screen2(anchor,scale,h),offer==next?alarm:amber);
+                string text=offer==next?(occupied?"Potvrdit převzetí":"Potvrdit krádež")
+                    :(occupied?"Obsazené auto · ":"Prázdné auto · ")+next.label;
+                Hint(pos.x-116,pos.y-48,"E",text,232);
                 if(offer==next)Fill(new(pos.x-94,pos.y-21,188*Clamp01((offerUntil-clock)/confirmWindow),2),alarm);
             }
         }

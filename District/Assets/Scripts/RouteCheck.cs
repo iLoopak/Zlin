@@ -19,16 +19,28 @@ public partial class District {
     void BeginTest(){
         var args=System.Environment.GetCommandLineArgs();int i=System.Array.IndexOf(args,"-streetTest");
         if(i<0)return;
-        ConfigureCapture(args);
+        ConfigureSkylineProof(args);
+        if(!skylineBench)ConfigureCapture(args);
         realtime=System.Array.IndexOf(args,"-realtime")>=0;testing=true;folder=args[i+1];Directory.CreateDirectory(folder);delay=10;
+        if(skylineCheck||skylineBench||skylineMotion)return;
+        if(ProspektCheck||CivicVisualCheck)return;
+        if(SkolniSignalProof||osvWestProof||gahEastProof||miruZebraProof)return;
+        if(ConfigureSkyWeatherProof(args))return;
         rideTransferCheck=System.Array.IndexOf(args,"-rideTransferCheck")>=0;
-        if(rideTransferCheck)return;
+        cepkovRiverCheck=System.Array.IndexOf(args,"-cepkovRiverCheck")>=0;
+        centreNorthCheck=System.Array.IndexOf(args,"-centreNorthCheck")>=0;
+        if(rideTransferCheck||svitVergeCheck||miruFurnitureCheck||devMapWarpCheck||cepkovRiverCheck||centreNorthCheck)return;
+        cycleRacksProof=System.Array.IndexOf(args,"-cycleRacksProof")>=0;
+        if(cycleRacksProof||platformSeatProof)return;
+        vyletniTrackCheck=VyletniArg("-vyletniTrackCheck");
+        if(vyletniTrackCheck)return;
         recordEdge=System.Array.IndexOf(args,"-recordEdge")>=0;walkingTest=recordEdge||System.Array.IndexOf(args,"-walkEast")>=0;
         proof=System.Array.IndexOf(args,"-proof")>=0;
         benchmark=proof||System.Array.IndexOf(args,"-bench")>=0;
         routeFilm=System.Array.IndexOf(args,"-film")>=0;
         longDrive=southTrip=routeFilm||System.Array.IndexOf(args,"-south")>=0;
         linkTest=System.Array.IndexOf(args,"-link")>=0;
+        cityLightCheck=System.Array.IndexOf(args,"-cityLightCheck")>=0;
         survey=System.Array.IndexOf(args,"-site")>=0;
         recordCast=System.Array.IndexOf(args,"-recordCast")>=0;
         checkCast=recordCast||System.Array.IndexOf(args,"-castCheck")>=0;
@@ -54,10 +66,14 @@ public partial class District {
         civilianAudioCheck=System.Array.IndexOf(args,"-civilianAudioCheck")>=0;
         journeyCheck=System.Array.IndexOf(args,"-journeyCheck")>=0;
         if(journeyCheck)missionTest=true;
+        threeQuarterCheck=System.Array.IndexOf(args,"-threeQuarterCheck")>=0;
+        thirdPersonCheck=System.Array.IndexOf(args,"-thirdPersonCheck")>=0;
+        if(thirdPersonCheck||threeQuarterCheck)return;
         footFeelCheck=System.Array.IndexOf(args,"-footFeelCheck")>=0;
         if(footFeelCheck||journeyCheck||shellCheck||contactFidelity||impactCheck)return;
         ConfigureAtlasCheck(args);
         slopeTest=System.Array.IndexOf(args,"-svahy")>=0;
+        svahySouthProof=System.Array.IndexOf(args,"-svahySouthProof")>=0;
         slunecnaProof=System.Array.IndexOf(args,"-slunecnaProof")>=0;
         okruzniProof=System.Array.IndexOf(args,"-okruzniProof")>=0;
         vrsavaProof=System.Array.IndexOf(args,"-vrsavaProof")>=0;
@@ -73,6 +89,8 @@ public partial class District {
         shopProof=System.Array.IndexOf(args,"-shopCheck")>=0;
         shopBase=System.Array.IndexOf(args,"-shopBase")>=0;
         northTest=System.Array.IndexOf(args,"-north")>=0;
+        sportovniProof=System.Array.IndexOf(args,"-sportovniProof")>=0;
+        brezWalkProof=System.Array.IndexOf(args,"-brezWalkProof")>=0;
         ConfigureInteriorCheck(args);
         ConfigureTowerCheck(args);
         ConfigureDepartmentCheck(args);
@@ -117,9 +135,22 @@ public partial class District {
     float[] distance0;
     int orbitFrames;
     void RunTest(){
+        if(CivicVisualCheck){CivicVisualFrames();return;}
+        if(skyWeatherProof){SkyWeatherFrames();return;}
+        if(cepkovRiverCheck){CepkovRiverFrames();return;}
+        if(centreNorthCheck){CentreNorthFrames();return;}
+        if(devMapWarpCheck){CheckDevMapWarp();return;}
+        if(skylineBench){SkylineBenchFrames();return;}
+        if(skylineMotion){SkylineMotionFrames();return;}
+        if(skylineCheck){SkylineFrames();return;}
+        if(platformSeatProof){PlatformSeatFrames();return;}
+        if(cycleRacksProof){CycleRackFrames();return;}
+        if(vyletniTrackCheck){VyletniTrackFrames();return;}
         if(contactFidelity){ContactFidelityFrame();return;}
         if(journeyCheck){JourneyFrames();return;}
         if(civilianAudioCheck){CheckCivilianAudio();return;}
+        if(threeQuarterCheck){QuarterFrames();return;}
+        if(thirdPersonCheck){ShoulderFrames();return;}
         if(footFeelCheck){FootFeelFrames();return;}
         if(shellCheck){CheckShell();return;}
         if(impactCheck){CheckImpact();return;}
@@ -131,16 +162,28 @@ public partial class District {
         if(passengerTest){PassengerFrames();return;}
         if(podBabouTest){PodBabouFrames();return;}
         if(rideTransferCheck){RideTransferFrames();return;}
+        if(svitVergeCheck){SvitVergeFrames();return;}
+        if(miruFurnitureCheck){MiruFurnitureFrames();return;}
         if(signalTest){SignalFrames();return;}
+        if(SkolniSignalProof){SkolniSignalFrames();return;}
+        if(osvWestProof){OsvWestFrames();return;}
+        if(gahEastProof){GahEastFrames();return;}
+        if(miruZebraProof||miruPaintProof){MiruZebraFrames();return;}
         if(gahurovaCheck){GahurovaFrames();return;}
+        if(ProspektCheck){ProspektFrames();return;}
         if(pracePassageCheck){PracePassageFrames();return;}
         if(stredovaProof){StredovaFrames();return;}
         if(vrsavaProof){VrsavaFrames();return;}
         if(okruzniProof){OkruzniFrames();return;}
+        if(svahySouthProof){SvahySouthFrames();return;}
         if(slunecnaProof){SlunecnaFrames();return;}
+        if(sportovniProof){SportovniFrames();return;}
+        if(brezWalkProof){BrezWalkFrames();return;}
         if(slopeTest){SlopeFrames();return;}
         if(marketProbe){MarketFrames();return;}
+        if(ParkArtFlag("-zamekForecourtProof")){CastlePavingFrames();return;}
         if(parkProof){ParkGroveFrames();return;}
+        if(ParkArtFlag("-zamekShellProof")){CastleShellFrames();return;}
         if(shopProof){ShopFrames();return;}
         if(centreTest){CentreFrames();return;}
         if(northTest){NorthFrames();return;}
@@ -155,6 +198,7 @@ public partial class District {
         }
         if(walkingTest){WalkCheck();return;}
         if(linkTest){LinkTest();return;}
+        if(cityLightCheck){CityLightFrames();return;}
         if(survey){SiteFrames();return;}
         if(checkCast){CastFrames();return;}
         if(missionTest){MissionFrames();return;}

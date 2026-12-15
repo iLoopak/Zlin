@@ -59,7 +59,8 @@ public partial class District {
         var tone=volume.profile.Add<Tonemapping>();tone.mode.Override(TonemappingMode.Neutral);
         if(driveYard){BuildYard();return;}
         if(Showroom())return;
-        Survey();Streets();Prace();StreetCraft();InfillLighting();NorthernStreets();StreetLitter();RallyBoard();town.Drape(Grade);pools.Drape(Grade);
+        Survey();Streets();Prace();StreetCraft();InfillLighting();NorthernStreets();StreetLitter();RallyBoard();
+        BuildMiruFurniture();town.Drape(Grade);pools.Drape(Grade);
         town.Finish("Street furniture");pools.Finish("Patches of light",null,true);
         FinishLampChunks();FinishLooseProps();
 
@@ -74,11 +75,10 @@ public partial class District {
                 a.half=a.articulated?9:6;a.width=1.32f;
             }else{
                 int style=traffic[j++%traffic.Length];
-                a.trafficStyle=style;
-                a.model=Vehicle(style,j>6||style==3?alternate[style]:colors[style],true);
-                a.half=profiles[style].l+.05f;a.width=profiles[style].w+.06f;
+                RegisterTrafficCar(a,style,j>6||style==3?alternate[style]:colors[style]);
             }
         }
+        BuildSvitVerge();
     }
     void Draw(float dt){
         DrawFallenLamps();DrawLooseProps();
